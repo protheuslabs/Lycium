@@ -4,6 +4,7 @@ import {
   inspectPdfBytes,
   mergePdfDocuments,
   parsePageRanges,
+  resolveOrganizedPdfPageSelection,
   PdfInspectionError,
   splitPdfDocument,
   transformPdfPages,
@@ -62,6 +63,17 @@ describe("pdfMutation primitive (SVC-06B)", () => {
       ],
     );
     expect(parts.map(p => p.pageCount)).toEqual([2, 2]);
+  });
+
+  it("splits only included pages in the current arranged order while applying the range filter", () => {
+    const arranged = [
+      { pageIndex: 0, included: false },
+      { pageIndex: 2, included: true },
+      { pageIndex: 1, included: true },
+    ];
+    expect(resolveOrganizedPdfPageSelection(arranged, "1-3", 3)).toEqual([2, 1]);
+    expect(resolveOrganizedPdfPageSelection(arranged, "2-3", 3)).toEqual([2, 1]);
+    expect(() => resolveOrganizedPdfPageSelection(arranged, "1", 3)).toThrow(/no included pages/i);
   });
 
   it("explicitly rejects corrupted files and warns/blocks signed PDFs unless confirmed", async () => {

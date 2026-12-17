@@ -161,6 +161,8 @@ export function ExpenseSplitterUtility() {
             </label>
           ))}
         </div>
+        <div className="utility-row-actions"><button type="button" disabled={!hydrated} className="utility-chip" onClick={() => setSplitAmongIds(participants.map(person => person.id))}>Select everyone</button>
+          <button type="button" disabled={!hydrated} className="utility-chip" onClick={() => setSplitAmongIds([])}>Clear selection</button></div>
         {expenseError && <p role="alert">{expenseError}</p>}
         <div className="utility-row-actions">
           <button type="submit" className="utility-primary-button">{editingId ? "Save expense" : "Add expense"}</button>

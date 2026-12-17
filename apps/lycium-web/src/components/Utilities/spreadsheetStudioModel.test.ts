@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { evaluateSpreadsheetWorkbook, spreadsheetCellKey } from "./spreadsheetStudioModel";
+import { buildCleanSpreadsheetCsv, evaluateSpreadsheetWorkbook, profileSpreadsheetSheet, spreadsheetCellKey } from "./spreadsheetStudioModel";
 
 const key = spreadsheetCellKey;
 
@@ -85,5 +85,27 @@ describe("Spreadsheet Studio formula model", () => {
     ]);
     expect(result.get(key("s1", "A1"))).toBe("5");
     expect(result.get(key("s2", "B1"))).toBe("60");
+  });
+
+  it("profiles populated, missing, duplicate, mixed, and numeric column values", () => {
+    const sheet = { id: "s1", name: "Data", data: {
+      A1: "Item", B1: "Cost", C1: "Note", A2: "Book", B2: "12", C2: " ok ", A3: "Pen", B3: "12", C3: " ", B4: "", A5: "Marker", B5: "=B2*2", C5: "TRUE",
+    } };
+    const evaluated = new Map([[key("s1", "B5"), "24"]]);
+    const profile = profileSpreadsheetSheet(sheet, evaluated, true);
+    expect(profile.records).toBe(4);
+    expect(profile.blankRows).toBe(1);
+    expect(profile.columns[0]).toMatchObject({ label: "Item", type: "Text", populated: 3, missing: 1, unique: 3, duplicates: 0 });
+    expect(profile.columns[1]).toMatchObject({ type: "Number", populated: 3, missing: 1, unique: 2, duplicates: 1, numeric: { min: 12, max: 24, mean: 16 } });
+    expect(profile.columns[2]).toMatchObject({ type: "Mixed", populated: 2, missing: 2 });
+  });
+
+  it("exports an optional cleaned CSV without mutating workbook cells or formulas", () => {
+    const sheet = { id: "s1", name: "Data", data: { A1: "Name ", B1: "Value", A2: " Book ", B2: "4", A4: "Pen", B4: "=2+4" } };
+    const evaluated = evaluateSpreadsheetWorkbook([sheet]);
+    const csv = buildCleanSpreadsheetCsv(sheet, evaluated, { firstRowIsHeader: true, trimText: true, removeBlankRows: true });
+    expect(csv).toBe('"Name","Value"\r\n"Book","4"\r\n"Pen","6"');
+    expect(sheet.data.A2).toBe(" Book ");
+    expect(sheet.data.B4).toBe("=2+4");
   });
 });

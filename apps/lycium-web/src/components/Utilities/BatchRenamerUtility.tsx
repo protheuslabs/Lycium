@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Download, Upload, Archive } from "lucide-react";
+import { Download, Upload, Archive, X } from "lucide-react";
 import { zipSync } from "fflate";
 import { buildRenamePlan } from "./batchRenamerModel";
 import "./studentUtilities.css";
@@ -25,7 +25,7 @@ export function BatchRenamerUtility() {
     try {
       const totalBytes = files.reduce((sum, file) => sum + file.size, 0);
       if (totalBytes > 64 * 1024 * 1024) throw new Error("Keep the combined file size under 64 MiB for browser ZIP export.");
-      if (visibleError) throw new Error(visibleError);
+      if (planError) throw new Error(planError);
       const entries: Record<string, Uint8Array> = {};
       for (let index = 0; index < files.length; index += 1) entries[renamed[index]!.nextName] = new Uint8Array(await files[index]!.arrayBuffer());
       const blob = new Blob([zipSync(entries)], { type: "application/zip" });
@@ -38,22 +38,29 @@ export function BatchRenamerUtility() {
     <div className="utility-chemistry batch-renamer-workspace">
       <label className="utility-chem-action" style={{ display: "inline-flex", alignItems: "center", gap: 6, cursor: "pointer" }}>
         <Upload size={15} /> Select files
-        <input type="file" multiple hidden aria-label="Select files to rename" onChange={(e) => { setFiles(Array.from(e.target.files ?? [])); setError(""); }} />
+        <input type="file" multiple hidden aria-label="Select files to rename" onChange={(e) => {
+          const incoming = Array.from(e.target.files ?? []);
+          if (files.length + incoming.length > 500) {
+            setError("Rename up to 500 files at once."); e.currentTarget.value = ""; return;
+          }
+          setFiles(previous => [...previous, ...incoming]);
+          setError(""); e.currentTarget.value = "";
+        }} />
       </label>
 
       <div className="utility-subgrid">
-        <label className="utility-chem-field"><span>Prefix</span><input value={prefix} onChange={(e) => setPrefix(e.target.value)} /></label>
-        <label className="utility-chem-field"><span>Find</span><input value={find} onChange={(e) => setFind(e.target.value)} /></label>
-        <label className="utility-chem-field"><span>Replace with</span><input value={replaceWith} onChange={(e) => setReplaceWith(e.target.value)} /></label>
+        <label className="utility-chem-field"><span>Prefix</span><input value={prefix} onChange={(e) => { setPrefix(e.target.value); setError(""); }} /></label>
+        <label className="utility-chem-field"><span>Find</span><input value={find} onChange={(e) => { setFind(e.target.value); setError(""); }} /></label>
+        <label className="utility-chem-field"><span>Replace with</span><input value={replaceWith} onChange={(e) => { setReplaceWith(e.target.value); setError(""); }} /></label>
       </div>
 
-      {files.length > 0 && <div className="batch-renamer-summary"><strong>{files.length} files selected</strong><button type="button" className="utility-primary-button" disabled={busy || !!visibleError} onClick={() => void downloadZip()}><Archive size={14}/>{busy ? "Creating ZIP…" : "Download renamed ZIP"}</button></div>}
+      {files.length > 0 && <div className="batch-renamer-summary" style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}><strong>{files.length} files selected</strong><button type="button" className="utility-chip" disabled={busy} onClick={() => { setFiles([]); setError(""); }}>Clear</button><button type="button" className="utility-primary-button" disabled={busy || !!planError} onClick={() => void downloadZip()}><Archive size={14}/>{busy ? "Creating ZIP…" : "Download renamed ZIP"}</button></div>}
       {visibleError && <p role="alert">{visibleError}</p>}
-      {renamed.length > 0 && !visibleError && (
+      {renamed.length > 0 && !planError && (
         <div className="utility-list-card">
           {renamed.map((r, i) => (
-            <div key={i} className="utility-list-row">
-              <span style={{ flex: 1, fontSize: "0.8rem" }}><span className="batch-old-name">{r.originalName}</span> → <strong>{r.nextName}</strong></span>
+            <div key={i} className="utility-list-row" style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
+              <span style={{ flex: "1 1 180px", minWidth: 0, overflowWrap: "anywhere", fontSize: "0.8rem" }}><span className="batch-old-name">{r.originalName}</span> → <strong>{r.nextName}</strong></span>
               <button
                 type="button"
                 className="utility-chip"
@@ -68,6 +75,7 @@ export function BatchRenamerUtility() {
               >
                 <Download size={12} /> Save
               </button>
+              <button type="button" className="utility-chip" disabled={busy} aria-label={`Remove ${r.originalName}`} onClick={() => { setFiles(previous => previous.filter((_, index) => index !== i)); setError(""); }}><X size={12}/></button>
             </div>
           ))}
         </div>

@@ -1,0 +1,4693 @@
+{
+  "editions": [
+    {
+      "id": "hefferon-linear-algebra-4e-pdf",
+      "assets": [],
+      "status": "published",
+      "content": [],
+      "version": "4th Edition",
+      "language": "en",
+      "pageCount": 525,
+      "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/a/a3/Jim_Hefferon_-_Linear_Algebra_%284th_Edition%29.pdf",
+      "publishedAt": "2020",
+      "importReport": {
+        "status": "needs-review",
+        "warnings": [
+          "Catalog preview: metadata and registered cover assets only; document content is not included."
+        ],
+        "nodeCount": 0,
+        "assetCount": 0,
+        "passageCount": 0
+      },
+      "academicLevel": "Undergraduate",
+      "publicationId": "hefferon-linear-algebra-4e"
+    },
+    {
+      "id": "ia-cnx-org-col10615-pdf",
+      "assets": [],
+      "status": "published",
+      "content": [],
+      "version": "Fundamentals of Mathematics; Internet Archive item cnx-org-col10615; 44860c639c25",
+      "language": "en",
+      "pageCount": 1357,
+      "sourceUrl": "https://dn720005.ca.archive.org/0/items/cnx-org-col10615/fundamentals-of-mathematics.pdf",
+      "publishedAt": null,
+      "importReport": {
+        "status": "needs-review",
+        "warnings": [
+          "Catalog preview: metadata and registered cover assets only; document content is not included."
+        ],
+        "nodeCount": 0,
+        "assetCount": 0,
+        "passageCount": 0
+      },
+      "academicLevel": "undergraduate",
+      "publicationId": "ia-cnx-org-col10615"
+    },
+    {
+      "id": "ia-cnx-org-col10621-pdf",
+      "assets": [],
+      "status": "published",
+      "content": [],
+      "version": "Programming Fundamentals: A Modular Structured Approach using C++; Internet Archive item cnx-org-col10621; c3da05b92a47",
+      "language": "en",
+      "pageCount": 444,
+      "sourceUrl": "https://ia601406.us.archive.org/34/items/cnx-org-col10621/programming-fundamentals-a-modular-structured-approach.pdf",
+      "publishedAt": null,
+      "importReport": {
+        "status": "needs-review",
+        "warnings": [
+          "Catalog preview: metadata and registered cover assets only; document content is not included."
+        ],
+        "nodeCount": 0,
+        "assetCount": 0,
+        "passageCount": 0
+      },
+      "academicLevel": "undergraduate",
+      "publicationId": "ia-cnx-org-col10621"
+    },
+    {
+      "id": "ia-cnx-org-col11325-pdf",
+      "assets": [],
+      "status": "published",
+      "content": [],
+      "version": "Sustainability: A Comprehensive Foundation; Internet Archive item cnx-org-col11325; 61cf4cccb11e",
+      "language": "en",
+      "pageCount": 922,
+      "sourceUrl": "https://dn720001.ca.archive.org/0/items/cnx-org-col11325/sustainability-a-comprehensive-foundation.pdf",
+      "publishedAt": null,
+      "importReport": {
+        "status": "needs-review",
+        "warnings": [
+          "Catalog preview: metadata and registered cover assets only; document content is not included."
+        ],
+        "nodeCount": 0,
+        "assetCount": 0,
+        "passageCount": 0
+      },
+      "academicLevel": "undergraduate",
+      "publicationId": "ia-cnx-org-col11325"
+    },
+    {
+      "id": "ia-lm_20220102-pdf",
+      "assets": [],
+      "status": "published",
+      "content": [],
+      "version": "Light and Matter; Internet Archive item lm_20220102; 43bc4835b63f",
+      "language": "en",
+      "pageCount": 1062,
+      "sourceUrl": "https://ia800100.us.archive.org/27/items/lm_20220102/lm.pdf",
+      "publishedAt": null,
+      "importReport": {
+        "status": "needs-review",
+        "warnings": [
+          "Catalog preview: metadata and registered cover assets only; document content is not included."
+        ],
+        "nodeCount": 0,
+        "assetCount": 0,
+        "passageCount": 0
+      },
+      "academicLevel": "undergraduate",
+      "publicationId": "ia-lm_20220102"
+    },
+    {
+      "id": "louis-general-chemistry-2022-7522fe2bf68a59bc338c834f6cd27d5a5f68584e69e54d81673d9288cc222605-r4",
+      "assets": [],
+      "status": "published",
+      "content": [],
+      "version": "LOUIS 2022 PDF normalized text",
+      "language": "en",
+      "pageCount": 779,
+      "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+      "publishedAt": "2022",
+      "importReport": {
+        "status": "needs-review",
+        "warnings": [
+          "Catalog preview: metadata and registered cover assets only; document content is not included."
+        ],
+        "nodeCount": 0,
+        "assetCount": 0,
+        "passageCount": 0
+      },
+      "academicLevel": "College and dual enrollment",
+      "publicationId": "louis-general-chemistry-science-majors"
+    },
+    {
+      "id": "macewan-open-textbook-authoring-guide-b4a138c890b1965e92738fb136301cedffb974deb515e6d2cabe234b3227e9bb-r2",
+      "assets": [],
+      "status": "published",
+      "content": [],
+      "version": "2019",
+      "language": "en",
+      "pageCount": null,
+      "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
+      "publishedAt": "2019",
+      "importReport": {
+        "status": "needs-review",
+        "warnings": [
+          "Catalog preview: metadata and registered cover assets only; document content is not included."
+        ],
+        "nodeCount": 0,
+        "assetCount": 0,
+        "passageCount": 0
+      },
+      "academicLevel": "Higher education",
+      "publicationId": "macewan-open-textbook-authoring-guide"
+    },
+    {
+      "id": "obp-0074-history-international-relations-pdf-2019",
+      "assets": [],
+      "status": "published",
+      "content": [],
+      "version": "2019 PDF",
+      "language": "en",
+      "pageCount": 218,
+      "sourceUrl": "https://tile.loc.gov/storage-services/master/gdc/gdcebookspublic/20/19/45/28/64/2019452864/2019452864.pdf",
+      "publishedAt": "2019-07-31",
+      "importReport": {
+        "status": "needs-review",
+        "warnings": [
+          "Catalog preview: metadata and registered cover assets only; document content is not included."
+        ],
+        "nodeCount": 0,
+        "assetCount": 0,
+        "passageCount": 0
+      },
+      "academicLevel": "undergraduate",
+      "publicationId": "obp-0074-history-international-relations"
+    },
+    {
+      "id": "obp-0125-ethics-for-a-level-pdf-2017",
+      "assets": [],
+      "status": "published",
+      "content": [],
+      "version": "2017 PDF",
+      "language": "en",
+      "pageCount": 264,
+      "sourceUrl": "https://tile.loc.gov/storage-services/master/gdc/gdcebookspublic/20/19/45/25/98/2019452598/2019452598.pdf",
+      "publishedAt": "2017-07-31",
+      "importReport": {
+        "status": "needs-review",
+        "warnings": [
+          "Catalog preview: metadata and registered cover assets only; document content is not included."
+        ],
+        "nodeCount": 0,
+        "assetCount": 0,
+        "passageCount": 0
+      },
+      "academicLevel": "secondary",
+      "publicationId": "obp-0125-ethics-for-a-level"
+    },
+    {
+      "id": "obp-0177-conservation-biology-sub-saharan-africa-pdf-2019",
+      "assets": [],
+      "status": "published",
+      "content": [],
+      "version": "2019 second edition, PDF ISBN 978-1-78374-752-8",
+      "language": "en",
+      "pageCount": 697,
+      "sourceUrl": "https://tile.loc.gov/storage-services/master/gdc/gdcebookspublic/20/19/45/28/60/2019452860/2019452860.pdf",
+      "publishedAt": "2019",
+      "importReport": {
+        "status": "needs-review",
+        "warnings": [
+          "Catalog preview: metadata and registered cover assets only; document content is not included."
+        ],
+        "nodeCount": 0,
+        "assetCount": 0,
+        "passageCount": 0
+      },
+      "academicLevel": "undergraduate",
+      "publicationId": "obp-0177-conservation-biology-sub-saharan-africa"
+    },
+    {
+      "id": "obp-0187-prose-fiction-pdf-2019",
+      "assets": [],
+      "status": "published",
+      "content": [],
+      "version": "2019 PDF",
+      "language": "en",
+      "pageCount": 161,
+      "sourceUrl": "https://tile.loc.gov/storage-services/master/gdc/gdcebookspublic/20/19/45/29/62/2019452962/2019452962.pdf",
+      "publishedAt": "2019-12-12",
+      "importReport": {
+        "status": "needs-review",
+        "warnings": [
+          "Catalog preview: metadata and registered cover assets only; document content is not included."
+        ],
+        "nodeCount": 0,
+        "assetCount": 0,
+        "passageCount": 0
+      },
+      "academicLevel": "undergraduate",
+      "publicationId": "obp-0187-prose-fiction"
+    },
+    {
+      "id": "obp-0229-platos-republic-introduction-pdf-2020",
+      "assets": [],
+      "status": "published",
+      "content": [],
+      "version": "2020 PDF (Library of Congress digitized edition)",
+      "language": "en",
+      "pageCount": 351,
+      "sourceUrl": "https://tile.loc.gov/storage-services/master/gdc/gdcebookspublic/20/19/39/45/71/2019394571/2019394571.pdf",
+      "publishedAt": "2020-11-06",
+      "importReport": {
+        "status": "needs-review",
+        "warnings": [
+          "Catalog preview: metadata and registered cover assets only; document content is not included."
+        ],
+        "nodeCount": 0,
+        "assetCount": 0,
+        "passageCount": 0
+      },
+      "academicLevel": "Undergraduate",
+      "publicationId": "obp-0229-platos-republic-introduction"
+    },
+    {
+      "id": "openstax-chemistry-2015-a2637ddf9f3a89f568bfc0af9b9b1f99a02e2ecd811009148145c9fc81bd730f-r1",
+      "assets": [],
+      "status": "published",
+      "content": [],
+      "version": "OpenStax Chemistry, 2015 original PDF",
+      "language": "en",
+      "pageCount": 1393,
+      "sourceUrl": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/236",
+      "publishedAt": "2015",
+      "importReport": {
+        "status": "needs-review",
+        "warnings": [
+          "Catalog preview: metadata and registered cover assets only; document content is not included."
+        ],
+        "nodeCount": 0,
+        "assetCount": 0,
+        "passageCount": 0
+      },
+      "academicLevel": "College and dual enrollment",
+      "publicationId": "openstax-chemistry-2015"
+    },
+    {
+      "id": "openstax-intro-business-pdf",
+      "assets": [],
+      "status": "published",
+      "content": [],
+      "version": "Verified OpenStax PDF (46e718b187ba)",
+      "language": "en",
+      "pageCount": 744,
+      "sourceUrl": "https://assets.openstax.org/oscms-prodcms/media/documents/IntroductionToBusiness-OP_8D04gAa.pdf",
+      "publishedAt": null,
+      "importReport": {
+        "status": "needs-review",
+        "warnings": [
+          "Catalog preview: metadata and registered cover assets only; document content is not included."
+        ],
+        "nodeCount": 0,
+        "assetCount": 0,
+        "passageCount": 0
+      },
+      "academicLevel": "undergraduate",
+      "publicationId": "openstax-intro-business"
+    },
+    {
+      "id": "openstax-macroeconomics-2e-pdf",
+      "assets": [],
+      "status": "published",
+      "content": [],
+      "version": "Verified OpenStax PDF (709ce86fdf57)",
+      "language": "en",
+      "pageCount": 617,
+      "sourceUrl": "https://assets.openstax.org/oscms-prodcms/media/documents/Macroeconomics2e-OP_WRQqkIv.pdf",
+      "publishedAt": null,
+      "importReport": {
+        "status": "needs-review",
+        "warnings": [
+          "Catalog preview: metadata and registered cover assets only; document content is not included."
+        ],
+        "nodeCount": 0,
+        "assetCount": 0,
+        "passageCount": 0
+      },
+      "academicLevel": "undergraduate",
+      "publicationId": "openstax-macroeconomics-2e"
+    },
+    {
+      "id": "openstax-microeconomics-2e-pdf",
+      "assets": [],
+      "status": "published",
+      "content": [],
+      "version": "Verified OpenStax PDF (009b4bb0e112)",
+      "language": "en",
+      "pageCount": 581,
+      "sourceUrl": "https://assets.openstax.org/oscms-prodcms/media/documents/Microeconomics2e-OP.pdf",
+      "publishedAt": null,
+      "importReport": {
+        "status": "needs-review",
+        "warnings": [
+          "Catalog preview: metadata and registered cover assets only; document content is not included."
+        ],
+        "nodeCount": 0,
+        "assetCount": 0,
+        "passageCount": 0
+      },
+      "academicLevel": "undergraduate",
+      "publicationId": "openstax-microeconomics-2e"
+    },
+    {
+      "id": "openstax-precalculus-pdf",
+      "assets": [],
+      "status": "published",
+      "content": [],
+      "version": "Verified OpenStax PDF (f0a83745e1ea)",
+      "language": "en",
+      "pageCount": 1156,
+      "sourceUrl": "https://assets.openstax.org/oscms-prodcms/media/documents/Precalculus-OP_9wwF7YT.pdf",
+      "publishedAt": null,
+      "importReport": {
+        "status": "needs-review",
+        "warnings": [
+          "Catalog preview: metadata and registered cover assets only; document content is not included."
+        ],
+        "nodeCount": 0,
+        "assetCount": 0,
+        "passageCount": 0
+      },
+      "academicLevel": "undergraduate",
+      "publicationId": "openstax-precalculus"
+    },
+    {
+      "id": "otl-1011-marine-ecology-notes-pdf",
+      "assets": [],
+      "status": "published",
+      "content": [],
+      "version": "Marine Ecology Notes - 2nd Edition; Open Textbook Library edition 1011; b7218477ac38",
+      "language": "en",
+      "pageCount": 192,
+      "sourceUrl": "https://www.biom.uni-freiburg.de/mitarbeiter/dormann/marineecologynotes-compressed.pdf",
+      "publishedAt": "2021",
+      "importReport": {
+        "status": "needs-review",
+        "warnings": [
+          "Catalog preview: metadata and registered cover assets only; document content is not included."
+        ],
+        "nodeCount": 0,
+        "assetCount": 0,
+        "passageCount": 0
+      },
+      "academicLevel": "undergraduate",
+      "publicationId": "otl-1011-marine-ecology-notes"
+    },
+    {
+      "id": "otl-1044-statistical-thinking-pdf",
+      "assets": [],
+      "status": "published",
+      "content": [],
+      "version": "2010 PDF edition",
+      "language": "en",
+      "pageCount": 380,
+      "sourceUrl": "https://open.umn.edu/opentextbooks/textbooks/1044",
+      "publishedAt": "2010",
+      "importReport": {
+        "status": "needs-review",
+        "warnings": [
+          "Catalog preview: metadata and registered cover assets only; document content is not included."
+        ],
+        "nodeCount": 0,
+        "assetCount": 0,
+        "passageCount": 0
+      },
+      "academicLevel": "Undergraduate",
+      "publicationId": "otl-1044-statistical-thinking"
+    },
+    {
+      "id": "otl-1224-tea-time-linear-algebra-explorations-in-mathematics-2nd-edition-pdf",
+      "assets": [],
+      "status": "published",
+      "content": [],
+      "version": "2022 PDF edition",
+      "language": "en",
+      "pageCount": 386,
+      "sourceUrl": "https://raw.githubusercontent.com/lqbrin/tea-time-linear/main/TeaTimeLinearAlgebra-edition02.pdf",
+      "publishedAt": "2022",
+      "importReport": {
+        "status": "needs-review",
+        "warnings": [
+          "Catalog preview: metadata and registered cover assets only; document content is not included."
+        ],
+        "nodeCount": 0,
+        "assetCount": 0,
+        "passageCount": 0
+      },
+      "academicLevel": "Undergraduate",
+      "publicationId": "otl-1224-tea-time-linear-algebra-explorations-in-mathematics-2nd-edition"
+    },
+    {
+      "id": "otl-1237-the-fundamentals-of-healthcare-administration-navigating-challenges-and-coordinating-care-pdf",
+      "assets": [],
+      "status": "published",
+      "content": [],
+      "version": "Open Textbook Library edition 1237",
+      "language": "en",
+      "pageCount": 344,
+      "sourceUrl": "https://web.ung.edu/media/university-press/fundamentals-of-healthcare-administration.pdf?t=1661432340837",
+      "publishedAt": "2021",
+      "importReport": {
+        "status": "needs-review",
+        "warnings": [
+          "Catalog preview: metadata and registered cover assets only; document content is not included."
+        ],
+        "nodeCount": 0,
+        "assetCount": 0,
+        "passageCount": 0
+      },
+      "academicLevel": "undergraduate",
+      "publicationId": "otl-1237-the-fundamentals-of-healthcare-administration-navigating-challenges-and-coordinating-care"
+    },
+    {
+      "id": "otl-1239-overview-of-healthcare-compliance-pdf",
+      "assets": [],
+      "status": "published",
+      "content": [],
+      "version": "Open Textbook Library edition 1239",
+      "language": "en",
+      "pageCount": 132,
+      "sourceUrl": "https://web.ung.edu/media/university-press/overview-of-healthcare-compliance.pdf?t=1661448716344",
+      "publishedAt": "2021",
+      "importReport": {
+        "status": "needs-review",
+        "warnings": [
+          "Catalog preview: metadata and registered cover assets only; document content is not included."
+        ],
+        "nodeCount": 0,
+        "assetCount": 0,
+        "passageCount": 0
+      },
+      "academicLevel": "undergraduate",
+      "publicationId": "otl-1239-overview-of-healthcare-compliance"
+    },
+    {
+      "id": "otl-1240-principles-of-managerial-accounting-pdf",
+      "assets": [],
+      "status": "published",
+      "content": [],
+      "version": "Open Textbook Library edition 1240",
+      "language": "en",
+      "pageCount": 126,
+      "sourceUrl": "https://web.ung.edu/media/university-press/Principles%20of%20Managerial%20Accounting.pdf?t=1661449521181",
+      "publishedAt": "2017",
+      "importReport": {
+        "status": "needs-review",
+        "warnings": [
+          "Catalog preview: metadata and registered cover assets only; document content is not included."
+        ],
+        "nodeCount": 0,
+        "assetCount": 0,
+        "passageCount": 0
+      },
+      "academicLevel": "undergraduate",
+      "publicationId": "otl-1240-principles-of-managerial-accounting"
+    },
+    {
+      "id": "otl-1241-public-policy-origins-practice-and-analysis-pdf",
+      "assets": [],
+      "status": "published",
+      "content": [],
+      "version": "Open Textbook Library edition 1241",
+      "language": "en",
+      "pageCount": 146,
+      "sourceUrl": "https://web.ung.edu/media/university-press/public-policy.pdf?t=1661449833017",
+      "publishedAt": null,
+      "importReport": {
+        "status": "needs-review",
+        "warnings": [
+          "Catalog preview: metadata and registered cover assets only; document content is not included."
+        ],
+        "nodeCount": 0,
+        "assetCount": 0,
+        "passageCount": 0
+      },
+      "academicLevel": "undergraduate",
+      "publicationId": "otl-1241-public-policy-origins-practice-and-analysis"
+    },
+    {
+      "id": "otl-1381-producing-open-source-software-pdf",
+      "assets": [],
+      "status": "published",
+      "content": [],
+      "version": "Second Edition PDF (2005)",
+      "language": "en",
+      "pageCount": 233,
+      "sourceUrl": "https://open.umn.edu/opentextbooks/textbooks/1381",
+      "publishedAt": "2005",
+      "importReport": {
+        "status": "needs-review",
+        "warnings": [
+          "Catalog preview: metadata and registered cover assets only; document content is not included."
+        ],
+        "nodeCount": 0,
+        "assetCount": 0,
+        "passageCount": 0
+      },
+      "academicLevel": "Undergraduate",
+      "publicationId": "otl-1381-producing-open-source-software"
+    },
+    {
+      "id": "otl-1414-introduction-to-college-research-pdf",
+      "assets": [],
+      "status": "published",
+      "content": [],
+      "version": "Introduction to College Research; Open Textbook Library edition 1414; 91fbe7aaac74",
+      "language": "en",
+      "pageCount": 231,
+      "sourceUrl": "https://pressbooks.pub/app/uploads/sites/1163/2023/03/Introduction-to-College-Research-1677596378.pdf",
+      "publishedAt": "2021",
+      "importReport": {
+        "status": "needs-review",
+        "warnings": [
+          "Catalog preview: metadata and registered cover assets only; document content is not included."
+        ],
+        "nodeCount": 0,
+        "assetCount": 0,
+        "passageCount": 0
+      },
+      "academicLevel": "undergraduate",
+      "publicationId": "otl-1414-introduction-to-college-research"
+    },
+    {
+      "id": "otl-153-educational-psychology-pdf",
+      "assets": [],
+      "status": "published",
+      "content": [],
+      "version": "Educational Psychology - Second Edition; Open Textbook Library edition 153; 4905ee1ace21",
+      "language": "en",
+      "pageCount": 376,
+      "sourceUrl": "https://home.cc.umanitoba.ca/~seifert/EdPsy2009.pdf",
+      "publishedAt": "2009",
+      "importReport": {
+        "status": "needs-review",
+        "warnings": [
+          "Catalog preview: metadata and registered cover assets only; document content is not included."
+        ],
+        "nodeCount": 0,
+        "assetCount": 0,
+        "passageCount": 0
+      },
+      "academicLevel": "undergraduate",
+      "publicationId": "otl-153-educational-psychology"
+    },
+    {
+      "id": "otl-1706-the-crystal-ball-instruction-manual-volume-two-foundations-for-data-science-pdf",
+      "assets": [],
+      "status": "published",
+      "content": [],
+      "version": "The Crystal Ball Instruction Manual Volume Two: Foundations For Data Science; Open Textbook Library edition 1706; 1a473f6b57c3",
+      "language": "en",
+      "pageCount": 330,
+      "sourceUrl": "https://stephendavies.org/crystal2.pdf",
+      "publishedAt": "2020",
+      "importReport": {
+        "status": "needs-review",
+        "warnings": [
+          "Catalog preview: metadata and registered cover assets only; document content is not included."
+        ],
+        "nodeCount": 0,
+        "assetCount": 0,
+        "passageCount": 0
+      },
+      "academicLevel": "undergraduate",
+      "publicationId": "otl-1706-the-crystal-ball-instruction-manual-volume-two-foundations-for-data-science"
+    },
+    {
+      "id": "otl-172-contract-doctrine-theory-practice-volume-3-pdf",
+      "assets": [],
+      "status": "published",
+      "content": [],
+      "version": "Contract Doctrine, Theory & Practice Volume 3; Open Textbook Library edition 172; 5a3aa151d15c",
+      "language": "en",
+      "pageCount": 240,
+      "sourceUrl": "https://www.cali.org/sites/default/files/ContractDoctrineTheoryPractice3_Verkerke_Dec2014.pdf",
+      "publishedAt": "2012",
+      "importReport": {
+        "status": "needs-review",
+        "warnings": [
+          "Catalog preview: metadata and registered cover assets only; document content is not included."
+        ],
+        "nodeCount": 0,
+        "assetCount": 0,
+        "passageCount": 0
+      },
+      "academicLevel": "undergraduate",
+      "publicationId": "otl-172-contract-doctrine-theory-practice-volume-3"
+    },
+    {
+      "id": "otl-218-java-java-java-pdf",
+      "assets": [],
+      "status": "published",
+      "content": [],
+      "version": "Third Edition PDF (2016)",
+      "language": "en",
+      "pageCount": 856,
+      "sourceUrl": "https://open.umn.edu/opentextbooks/textbooks/218",
+      "publishedAt": "2016",
+      "importReport": {
+        "status": "needs-review",
+        "warnings": [
+          "Catalog preview: metadata and registered cover assets only; document content is not included."
+        ],
+        "nodeCount": 0,
+        "assetCount": 0,
+        "passageCount": 0
+      },
+      "academicLevel": "Undergraduate",
+      "publicationId": "otl-218-java-java-java"
+    },
+    {
+      "id": "otl-248-francais-interactif-pdf",
+      "assets": [],
+      "status": "published",
+      "content": [],
+      "version": "Français interactif; Open Textbook Library edition 248; 7b990fe2688c",
+      "language": "en",
+      "pageCount": 345,
+      "sourceUrl": "https://laits.utexas.edu/fi/FrancaisInteractif-textbook.pdf",
+      "publishedAt": "2019",
+      "importReport": {
+        "status": "needs-review",
+        "warnings": [
+          "Catalog preview: metadata and registered cover assets only; document content is not included."
+        ],
+        "nodeCount": 0,
+        "assetCount": 0,
+        "passageCount": 0
+      },
+      "academicLevel": "undergraduate",
+      "publicationId": "otl-248-francais-interactif"
+    },
+    {
+      "id": "otl-262-le-litteraire-dans-le-quotidien-pdf",
+      "assets": [],
+      "status": "published",
+      "content": [],
+      "version": "Le Littéraire dans le quotidien; Open Textbook Library edition 262; 78de4e1ed881",
+      "language": "en",
+      "pageCount": 220,
+      "sourceUrl": "https://www.coerll.utexas.edu/lldq/LLDQ-textbook.pdf",
+      "publishedAt": "2015",
+      "importReport": {
+        "status": "needs-review",
+        "warnings": [
+          "Catalog preview: metadata and registered cover assets only; document content is not included."
+        ],
+        "nodeCount": 0,
+        "assetCount": 0,
+        "passageCount": 0
+      },
+      "academicLevel": "undergraduate",
+      "publicationId": "otl-262-le-litteraire-dans-le-quotidien"
+    },
+    {
+      "id": "otl-315-deep-into-pharo-pdf",
+      "assets": [],
+      "status": "published",
+      "content": [],
+      "version": "Deep into Pharo; Open Textbook Library edition 315; deb3bbe733e9",
+      "language": "en",
+      "pageCount": 420,
+      "sourceUrl": "https://files.pharo.org/books-pdfs/deep-into-pharo/2013-DeepIntoPharo-EN.pdf",
+      "publishedAt": "2013",
+      "importReport": {
+        "status": "needs-review",
+        "warnings": [
+          "Catalog preview: metadata and registered cover assets only; document content is not included."
+        ],
+        "nodeCount": 0,
+        "assetCount": 0,
+        "passageCount": 0
+      },
+      "academicLevel": "undergraduate",
+      "publicationId": "otl-315-deep-into-pharo"
+    },
+    {
+      "id": "otl-331-torts-cases-and-contexts-volume-1-pdf",
+      "assets": [],
+      "status": "published",
+      "content": [],
+      "version": "Torts: Cases and Contexts Volume 1; Open Textbook Library edition 331; a844974cf97e",
+      "language": "en",
+      "pageCount": 454,
+      "sourceUrl": "https://www.cali.org/sites/default/files/Dec212015FINAL_Johnson_Torts_Cases_and_Context_Volume_1.pdf",
+      "publishedAt": "2016",
+      "importReport": {
+        "status": "needs-review",
+        "warnings": [
+          "Catalog preview: metadata and registered cover assets only; document content is not included."
+        ],
+        "nodeCount": 0,
+        "assetCount": 0,
+        "passageCount": 0
+      },
+      "academicLevel": "undergraduate",
+      "publicationId": "otl-331-torts-cases-and-contexts-volume-1"
+    },
+    {
+      "id": "otl-337-fundamentals-of-electrical-engineering-1-pdf",
+      "assets": [],
+      "status": "published",
+      "content": [],
+      "version": "Fundamentals of Electrical Engineering I; Open Textbook Library edition 337; 3774aab6d6d7",
+      "language": "en",
+      "pageCount": 278,
+      "sourceUrl": "https://www.ece.rice.edu/~dhj/courses/elec241/col10040.pdf",
+      "publishedAt": "2014",
+      "importReport": {
+        "status": "needs-review",
+        "warnings": [
+          "Catalog preview: metadata and registered cover assets only; document content is not included."
+        ],
+        "nodeCount": 0,
+        "assetCount": 0,
+        "passageCount": 0
+      },
+      "academicLevel": "undergraduate",
+      "publicationId": "otl-337-fundamentals-of-electrical-engineering-1"
+    },
+    {
+      "id": "otl-368-history-in-the-making-a-history-of-the-people-of-the-united-states-of-america-to-1877-pdf",
+      "assets": [],
+      "status": "published",
+      "content": [],
+      "version": "Open Textbook Library edition 368",
+      "language": "en",
+      "pageCount": 863,
+      "sourceUrl": "https://ung.edu/university-press/_uploads/files/us-history/US-History-I-Full-Text%20.pdf?t=1657213684154",
+      "publishedAt": "2013",
+      "importReport": {
+        "status": "needs-review",
+        "warnings": [
+          "Catalog preview: metadata and registered cover assets only; document content is not included."
+        ],
+        "nodeCount": 0,
+        "assetCount": 0,
+        "passageCount": 0
+      },
+      "academicLevel": "undergraduate",
+      "publicationId": "otl-368-history-in-the-making-a-history-of-the-people-of-the-united-states-of-america-to-1877"
+    },
+    {
+      "id": "otl-375-world-history-cultures-states-and-societies-to-1500-pdf",
+      "assets": [],
+      "status": "published",
+      "content": [],
+      "version": "World History: Cultures, States, and Societies to 1500; Open Textbook Library edition 375; d034e3b6900a",
+      "language": "en",
+      "pageCount": 487,
+      "sourceUrl": "https://web.ung.edu/media/university-press/World%20History%20Textbook-082817.pdf?t=1510261063109",
+      "publishedAt": "2016",
+      "importReport": {
+        "status": "needs-review",
+        "warnings": [
+          "Catalog preview: metadata and registered cover assets only; document content is not included."
+        ],
+        "nodeCount": 0,
+        "assetCount": 0,
+        "passageCount": 0
+      },
+      "academicLevel": "undergraduate",
+      "publicationId": "otl-375-world-history-cultures-states-and-societies-to-1500"
+    },
+    {
+      "id": "otl-407-understanding-music-past-and-present-pdf",
+      "assets": [],
+      "status": "published",
+      "content": [],
+      "version": "Understanding Music: Past and Present; Open Textbook Library edition 407; 00d022cfe16a",
+      "language": "en",
+      "pageCount": 315,
+      "sourceUrl": "https://web.ung.edu/media/university-press/Understanding%20Music-Past%20and%20Present-082817.pdf?t=1510261279926",
+      "publishedAt": "2015",
+      "importReport": {
+        "status": "needs-review",
+        "warnings": [
+          "Catalog preview: metadata and registered cover assets only; document content is not included."
+        ],
+        "nodeCount": 0,
+        "assetCount": 0,
+        "passageCount": 0
+      },
+      "academicLevel": "undergraduate",
+      "publicationId": "otl-407-understanding-music-past-and-present"
+    },
+    {
+      "id": "otl-408-writing-the-nation-a-concise-introduction-to-american-literature-1865-to-present-pdf",
+      "assets": [],
+      "status": "published",
+      "content": [],
+      "version": "Open Textbook Library edition 408",
+      "language": "en",
+      "pageCount": 775,
+      "sourceUrl": "https://ung.edu/university-press/_uploads/files/Writing-the-Nation.pdf?t=1510261164762",
+      "publishedAt": "2015",
+      "importReport": {
+        "status": "needs-review",
+        "warnings": [
+          "Catalog preview: metadata and registered cover assets only; document content is not included."
+        ],
+        "nodeCount": 0,
+        "assetCount": 0,
+        "passageCount": 0
+      },
+      "academicLevel": "undergraduate",
+      "publicationId": "otl-408-writing-the-nation-a-concise-introduction-to-american-literature-1865-to-present"
+    },
+    {
+      "id": "otl-447-statistical-inference-everyone-pdf",
+      "assets": [],
+      "status": "published",
+      "content": [],
+      "version": "2017 PDF edition",
+      "language": "en",
+      "pageCount": 242,
+      "sourceUrl": "https://open.umn.edu/opentextbooks/textbooks/447",
+      "publishedAt": "2017",
+      "importReport": {
+        "status": "needs-review",
+        "warnings": [
+          "Catalog preview: metadata and registered cover assets only; document content is not included."
+        ],
+        "nodeCount": 0,
+        "assetCount": 0,
+        "passageCount": 0
+      },
+      "academicLevel": "Undergraduate",
+      "publicationId": "otl-447-statistical-inference-everyone"
+    },
+    {
+      "id": "otl-451-open-research-pdf",
+      "assets": [],
+      "status": "published",
+      "content": [],
+      "version": "Open Research; Open Textbook Library edition 451; ee3cf0acef0d",
+      "language": "en",
+      "pageCount": 79,
+      "sourceUrl": "https://oerhub.net/wp-content/uploads/2016/12/OpenResearch.FINAL_.pdf",
+      "publishedAt": "2016",
+      "importReport": {
+        "status": "needs-review",
+        "warnings": [
+          "Catalog preview: metadata and registered cover assets only; document content is not included."
+        ],
+        "nodeCount": 0,
+        "assetCount": 0,
+        "passageCount": 0
+      },
+      "academicLevel": "undergraduate",
+      "publicationId": "otl-451-open-research"
+    },
+    {
+      "id": "otl-506-laboratory-manual-for-introductory-geology-pdf",
+      "assets": [],
+      "status": "published",
+      "content": [],
+      "version": "Laboratory Manual for Introductory Geology; Open Textbook Library edition 506; 70f794ae0c78",
+      "language": "en",
+      "pageCount": 361,
+      "sourceUrl": "https://web.ung.edu/media/university-press/Laboratory%20Manual%20for%20Introductory%20Geology%20Updated%20082817.pdf?t=1510260756287",
+      "publishedAt": "2015",
+      "importReport": {
+        "status": "needs-review",
+        "warnings": [
+          "Catalog preview: metadata and registered cover assets only; document content is not included."
+        ],
+        "nodeCount": 0,
+        "assetCount": 0,
+        "passageCount": 0
+      },
+      "academicLevel": "undergraduate",
+      "publicationId": "otl-506-laboratory-manual-for-introductory-geology"
+    },
+    {
+      "id": "otl-557-gnu-octave-pdf",
+      "assets": [],
+      "status": "published",
+      "content": [],
+      "version": "2017 PDF edition",
+      "language": "en",
+      "pageCount": 182,
+      "sourceUrl": "https://open.umn.edu/opentextbooks/textbooks/557",
+      "publishedAt": "2017",
+      "importReport": {
+        "status": "needs-review",
+        "warnings": [
+          "Catalog preview: metadata and registered cover assets only; document content is not included."
+        ],
+        "nodeCount": 0,
+        "assetCount": 0,
+        "passageCount": 0
+      },
+      "academicLevel": "Undergraduate",
+      "publicationId": "otl-557-gnu-octave"
+    },
+    {
+      "id": "otl-559-learning-statistics-with-r-a-tutorial-for-psychology-students-and-other-beginners-pdf",
+      "assets": [],
+      "status": "published",
+      "content": [],
+      "version": "2018 PDF edition",
+      "language": "en",
+      "pageCount": 796,
+      "sourceUrl": "https://learningstatisticswithr.com/Learning-Statistics-with-R.pdf",
+      "publishedAt": "2018",
+      "importReport": {
+        "status": "needs-review",
+        "warnings": [
+          "Catalog preview: metadata and registered cover assets only; document content is not included."
+        ],
+        "nodeCount": 0,
+        "assetCount": 0,
+        "passageCount": 0
+      },
+      "academicLevel": "Undergraduate",
+      "publicationId": "otl-559-learning-statistics-with-r-a-tutorial-for-psychology-students-and-other-beginners"
+    },
+    {
+      "id": "otl-583-music-fundamentals-2-rhythm-and-meter-pdf",
+      "assets": [],
+      "status": "published",
+      "content": [],
+      "version": "Music Fundamentals 2: Rhythm and Meter; Open Textbook Library edition 583; 30e2a1e16fc8",
+      "language": "en",
+      "pageCount": 50,
+      "sourceUrl": "https://dn720004.ca.archive.org/0/items/cnx-org-col10716/music-fundamentals-2-rhythm-and-meter.pdf",
+      "publishedAt": "2013",
+      "importReport": {
+        "status": "needs-review",
+        "warnings": [
+          "Catalog preview: metadata and registered cover assets only; document content is not included."
+        ],
+        "nodeCount": 0,
+        "assetCount": 0,
+        "passageCount": 0
+      },
+      "academicLevel": "undergraduate",
+      "publicationId": "otl-583-music-fundamentals-2-rhythm-and-meter"
+    },
+    {
+      "id": "otl-614-chemical-process-dynamics-and-controls-pdf",
+      "assets": [],
+      "status": "published",
+      "content": [],
+      "version": "Chemical Process Dynamics and Controls; Open Textbook Library edition 614; b4f589095afe",
+      "language": "en",
+      "pageCount": 1400,
+      "sourceUrl": "https://ia601905.us.archive.org/24/items/ChemicalProcessDynamicsAndControls/ChemicalProcessDynamicsAndControls.pdf",
+      "publishedAt": "2009",
+      "importReport": {
+        "status": "needs-review",
+        "warnings": [
+          "Catalog preview: metadata and registered cover assets only; document content is not included."
+        ],
+        "nodeCount": 0,
+        "assetCount": 0,
+        "passageCount": 0
+      },
+      "academicLevel": "undergraduate",
+      "publicationId": "otl-614-chemical-process-dynamics-and-controls"
+    },
+    {
+      "id": "otl-618-object-oriented-reengineering-patterns-pdf",
+      "assets": [],
+      "status": "published",
+      "content": [],
+      "version": "2008 PDF edition",
+      "language": "en",
+      "pageCount": 360,
+      "sourceUrl": "https://www.oscar.nierstrasz.org/files/oorp/OORP-2013-11-27.pdf",
+      "publishedAt": "2008",
+      "importReport": {
+        "status": "needs-review",
+        "warnings": [
+          "Catalog preview: metadata and registered cover assets only; document content is not included."
+        ],
+        "nodeCount": 0,
+        "assetCount": 0,
+        "passageCount": 0
+      },
+      "academicLevel": "Undergraduate",
+      "publicationId": "otl-618-object-oriented-reengineering-patterns"
+    },
+    {
+      "id": "otl-639-british-literature-i-anthology-from-the-middle-ages-to-neoclassicism-and-the-eighteenth-century-pdf",
+      "assets": [],
+      "status": "published",
+      "content": [],
+      "version": "British Literature I Anthology: From the Middle Ages to Neoclassicism and the Eighteenth Century; Open Textbook Library edition 639; 6fd28e695547",
+      "language": "en",
+      "pageCount": 2982,
+      "sourceUrl": "https://web.ung.edu/media/university-press/Brit-Lit-I.pdf?t=1542406724004",
+      "publishedAt": "2018",
+      "importReport": {
+        "status": "needs-review",
+        "warnings": [
+          "Catalog preview: metadata and registered cover assets only; document content is not included."
+        ],
+        "nodeCount": 0,
+        "assetCount": 0,
+        "passageCount": 0
+      },
+      "academicLevel": "undergraduate",
+      "publicationId": "otl-639-british-literature-i-anthology-from-the-middle-ages-to-neoclassicism-and-the-eighteenth-century"
+    },
+    {
+      "id": "otl-640-principles-of-financial-accounting-pdf",
+      "assets": [],
+      "status": "published",
+      "content": [],
+      "version": "Open Textbook Library edition 640",
+      "language": "en",
+      "pageCount": 318,
+      "sourceUrl": "https://web.ung.edu/media/university-press/Principles-of-Financial-Accounting.pdf?t=1542408454385",
+      "publishedAt": "2017",
+      "importReport": {
+        "status": "needs-review",
+        "warnings": [
+          "Catalog preview: metadata and registered cover assets only; document content is not included."
+        ],
+        "nodeCount": 0,
+        "assetCount": 0,
+        "passageCount": 0
+      },
+      "academicLevel": "undergraduate",
+      "publicationId": "otl-640-principles-of-financial-accounting"
+    },
+    {
+      "id": "otl-673-yet-another-introductory-number-theory-textbook-cryptology-emphasis-version-pdf",
+      "assets": [
+        {
+          "id": "cover-otl-673-yaintt-r1",
+          "alt": "Original cover page for Yet Another Introductory Number Theory Textbook (Cryptology Emphasis Version)",
+          "path": "https://raw.githubusercontent.com/protheuslabs/Lycium/b44ca768e957ae3c5845196254686d7c0e1a810a/apps/lycium-web/public/library-covers/otl-673-yaintt-r1.png",
+          "sha256": "6a43e7a72f93ab61eca87f2f696e2f083d45ec85df9ecc44fcd9c0a1a1893749",
+          "caption": "Page 1 rendering from the exact published PDF edition.",
+          "license": {
+            "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "name": "CC BY-SA 4.0",
+            "identifier": "CC-BY-SA-4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "attribution": "Jonathan A. Poritz, Yet Another Introductory Number Theory Textbook (Cryptology Emphasis Version), CC BY-SA 4.0. Cover image is a page-1 rendering of the original PDF.",
+            "evidenceUrl": "https://www.poritz.net/jonathan/share/yaintt.pdf",
+            "evidenceType": "PDF preface; source PDF checksum matches published edition",
+            "licenseVersion": "4.0",
+            "commercialRedistributionPermitted": true
+          },
+          "mediaType": "image/png",
+          "attribution": "Jonathan A. Poritz, Yet Another Introductory Number Theory Textbook (Cryptology Emphasis Version), CC BY-SA 4.0. Cover image is a page-1 rendering of the original PDF."
+        }
+      ],
+      "status": "published",
+      "content": [],
+      "version": "Yet Another Introductory Number Theory Textbook (Cryptology Emphasis Version); Open Textbook Library edition 673; 44ae6b2b3dd3",
+      "language": "en",
+      "pageCount": 128,
+      "sourceUrl": "https://www.poritz.net/jonathan/share/yaintt.pdf",
+      "publishedAt": "2014",
+      "importReport": {
+        "status": "needs-review",
+        "warnings": [
+          "Catalog preview: metadata and registered cover assets only; document content is not included."
+        ],
+        "nodeCount": 0,
+        "assetCount": 0,
+        "passageCount": 0
+      },
+      "academicLevel": "undergraduate",
+      "publicationId": "otl-673-yet-another-introductory-number-theory-textbook-cryptology-emphasis-version"
+    },
+    {
+      "id": "otl-691-phylogenetic-comparative-methods-pdf",
+      "assets": [],
+      "status": "published",
+      "content": [],
+      "version": "2019 PDF edition",
+      "language": "en",
+      "pageCount": 234,
+      "sourceUrl": "https://lukejharmon.github.io/pcm/pdf/phylogeneticComparativeMethods.pdf",
+      "publishedAt": "2019",
+      "importReport": {
+        "status": "needs-review",
+        "warnings": [
+          "Catalog preview: metadata and registered cover assets only; document content is not included."
+        ],
+        "nodeCount": 0,
+        "assetCount": 0,
+        "passageCount": 0
+      },
+      "academicLevel": "Undergraduate",
+      "publicationId": "otl-691-phylogenetic-comparative-methods"
+    },
+    {
+      "id": "otl-794-bad-ideas-about-writing-pdf",
+      "assets": [
+        {
+          "id": "cover-otl-794-bad-ideas-r1",
+          "alt": "Original cover page for Bad Ideas About Writing",
+          "path": "https://raw.githubusercontent.com/protheuslabs/Lycium/11997a31f4bd57e78d7845fab468b6d16e761838/apps/lycium-web/public/library-covers/otl-794-bad-ideas-r1.jpg",
+          "sha256": "f46b75015236c0b59cdff73722c7b0eb16f80119f2d52607cedb72de92286cad",
+          "caption": "Page 1 rendering from the exact published PDF edition.",
+          "license": {
+            "name": "Public domain cover image",
+            "identifier": "Public-Domain",
+            "attribution": "Cover photograph identified as public domain in the exact publication front matter.",
+            "evidenceUrl": "https://textbooks.lib.wvu.edu/badideas/badideasaboutwriting-book.pdf#page=2",
+            "evidenceType": "Exact PDF front matter; source PDF checksum matches published edition"
+          },
+          "mediaType": "image/jpeg",
+          "attribution": "Cheryl E. Ball and Drew M. Loewe, eds., Bad Ideas About Writing (2017), West Virginia University Libraries. Cover photograph is public domain."
+        }
+      ],
+      "status": "published",
+      "content": [],
+      "version": "Open Textbook Library edition 794",
+      "language": "en",
+      "pageCount": 382,
+      "sourceUrl": "https://textbooks.lib.wvu.edu/badideas/badideasaboutwriting-book.pdf",
+      "publishedAt": "2017",
+      "importReport": {
+        "status": "needs-review",
+        "warnings": [
+          "Catalog preview: metadata and registered cover assets only; document content is not included."
+        ],
+        "nodeCount": 0,
+        "assetCount": 0,
+        "passageCount": 0
+      },
+      "academicLevel": "undergraduate",
+      "publicationId": "otl-794-bad-ideas-about-writing"
+    },
+    {
+      "id": "otl-80-how-to-think-like-a-computer-scientist-learning-with-python-pdf",
+      "assets": [],
+      "status": "published",
+      "content": [],
+      "version": "How to Think Like a Computer Scientist: Learning with Python; Open Textbook Library edition 80; 19ec37dde818",
+      "language": "en",
+      "pageCount": 280,
+      "sourceUrl": "https://greenteapress.com/thinkpython/thinkCSpy/thinkCSpy.pdf",
+      "publishedAt": "2008",
+      "importReport": {
+        "status": "needs-review",
+        "warnings": [
+          "Catalog preview: metadata and registered cover assets only; document content is not included."
+        ],
+        "nodeCount": 0,
+        "assetCount": 0,
+        "passageCount": 0
+      },
+      "academicLevel": "undergraduate",
+      "publicationId": "otl-80-how-to-think-like-a-computer-scientist-learning-with-python"
+    },
+    {
+      "id": "otl-802-introduction-to-game-theory-a-discovery-approach-2nd-edition-pdf",
+      "assets": [],
+      "status": "published",
+      "content": [],
+      "version": "2025 PDF edition",
+      "language": "en",
+      "pageCount": 121,
+      "sourceUrl": "https://nordstrommath.com/IGT2ndEd.pdf",
+      "publishedAt": "2025",
+      "importReport": {
+        "status": "needs-review",
+        "warnings": [
+          "Catalog preview: metadata and registered cover assets only; document content is not included."
+        ],
+        "nodeCount": 0,
+        "assetCount": 0,
+        "passageCount": 0
+      },
+      "academicLevel": "Undergraduate",
+      "publicationId": "otl-802-introduction-to-game-theory-a-discovery-approach-2nd-edition"
+    },
+    {
+      "id": "otl-820-biotechnology-foundations-2nd-edition-pdf",
+      "assets": [],
+      "status": "published",
+      "content": [],
+      "version": "Open Textbook Library edition 820",
+      "language": "en",
+      "pageCount": 625,
+      "sourceUrl": "https://peachf.org/images/Science/BiotechnologyFoundationsOGrady.pdf",
+      "publishedAt": "2013",
+      "importReport": {
+        "status": "needs-review",
+        "warnings": [
+          "Catalog preview: metadata and registered cover assets only; document content is not included."
+        ],
+        "nodeCount": 0,
+        "assetCount": 0,
+        "passageCount": 0
+      },
+      "academicLevel": "undergraduate",
+      "publicationId": "otl-820-biotechnology-foundations-2nd-edition"
+    },
+    {
+      "id": "otl-842-blueprints-creating-describing-and-implementing-designs-for-larger-scale-software-projects-davis-pdf",
+      "assets": [],
+      "status": "published",
+      "content": [],
+      "version": "Blueprints: Creating, Describing, and Implementing Designs for Larger-scale Software Projects - version 2.5; Open Textbook Library edition 842; 36047d137d02",
+      "language": "en",
+      "pageCount": 322,
+      "sourceUrl": "https://stephendavies.org/blue.pdf",
+      "publishedAt": "2024",
+      "importReport": {
+        "status": "needs-review",
+        "warnings": [
+          "Catalog preview: metadata and registered cover assets only; document content is not included."
+        ],
+        "nodeCount": 0,
+        "assetCount": 0,
+        "passageCount": 0
+      },
+      "academicLevel": "undergraduate",
+      "publicationId": "otl-842-blueprints-creating-describing-and-implementing-designs-for-larger-scale-software-projects-davis"
+    },
+    {
+      "id": "otl-843-a-cool-brisk-walkthrough-discrete-mathematics-davis-pdf",
+      "assets": [],
+      "status": "published",
+      "content": [],
+      "version": "A Cool Brisk Walk Through Discrete Mathematics - version 2.2; Open Textbook Library edition 843; 861eacfb7090",
+      "language": "en",
+      "pageCount": 254,
+      "sourceUrl": "https://stephendavies.org/brisk.pdf",
+      "publishedAt": "2023",
+      "importReport": {
+        "status": "needs-review",
+        "warnings": [
+          "Catalog preview: metadata and registered cover assets only; document content is not included."
+        ],
+        "nodeCount": 0,
+        "assetCount": 0,
+        "passageCount": 0
+      },
+      "academicLevel": "undergraduate",
+      "publicationId": "otl-843-a-cool-brisk-walkthrough-discrete-mathematics-davis"
+    },
+    {
+      "id": "otl-915-the-crystal-ball-instruction-manual-volume-one-introduction-to-data-science-pdf",
+      "assets": [],
+      "status": "published",
+      "content": [],
+      "version": "The Crystal Ball Instruction Manual - version 1.1 Volume One: Introduction to Data Science; Open Textbook Library edition 915; 7493eecbb43e",
+      "language": "en",
+      "pageCount": 314,
+      "sourceUrl": "https://stephendavies.org/crystal1.pdf",
+      "publishedAt": "2020",
+      "importReport": {
+        "status": "needs-review",
+        "warnings": [
+          "Catalog preview: metadata and registered cover assets only; document content is not included."
+        ],
+        "nodeCount": 0,
+        "assetCount": 0,
+        "passageCount": 0
+      },
+      "academicLevel": "undergraduate",
+      "publicationId": "otl-915-the-crystal-ball-instruction-manual-volume-one-introduction-to-data-science"
+    },
+    {
+      "id": "otl-927-philosophical-ethics-pdf",
+      "assets": [],
+      "status": "published",
+      "content": [],
+      "version": "2020 PDF edition",
+      "language": "en",
+      "pageCount": 185,
+      "sourceUrl": "https://gwmatthews.github.io/ethics/ethics-guidebook.pdf",
+      "publishedAt": "2020",
+      "importReport": {
+        "status": "needs-review",
+        "warnings": [
+          "Catalog preview: metadata and registered cover assets only; document content is not included."
+        ],
+        "nodeCount": 0,
+        "assetCount": 0,
+        "passageCount": 0
+      },
+      "academicLevel": "Undergraduate",
+      "publicationId": "otl-927-philosophical-ethics"
+    },
+    {
+      "id": "otl-972-foundations-of-learning-and-instructional-design-technology-pdf",
+      "assets": [],
+      "status": "published",
+      "content": [],
+      "version": "Foundations of Learning and Instructional Design Technology; Open Textbook Library edition 972; 8c23b1cc6374",
+      "language": "en",
+      "pageCount": 622,
+      "sourceUrl": "https://edtechbooks.s3.us-west-2.amazonaws.com/pdfs/3/_3.pdf",
+      "publishedAt": "2018",
+      "importReport": {
+        "status": "needs-review",
+        "warnings": [
+          "Catalog preview: metadata and registered cover assets only; document content is not included."
+        ],
+        "nodeCount": 0,
+        "assetCount": 0,
+        "passageCount": 0
+      },
+      "academicLevel": "undergraduate",
+      "publicationId": "otl-972-foundations-of-learning-and-instructional-design-technology"
+    },
+    {
+      "id": "otl-98-math-in-society-pdf",
+      "assets": [],
+      "status": "published",
+      "content": [],
+      "version": "Math in Society - Edition 2.5; Open Textbook Library edition 98; 82078aaaff0b",
+      "language": "en",
+      "pageCount": 476,
+      "sourceUrl": "https://www.opentextbookstore.com/mathinsociety/2.5/MathinSociety.pdf",
+      "publishedAt": "2017",
+      "importReport": {
+        "status": "needs-review",
+        "warnings": [
+          "Catalog preview: metadata and registered cover assets only; document content is not included."
+        ],
+        "nodeCount": 0,
+        "assetCount": 0,
+        "passageCount": 0
+      },
+      "academicLevel": "undergraduate",
+      "publicationId": "otl-98-math-in-society"
+    },
+    {
+      "id": "otl-99-introduction-to-basic-legal-citation-pdf",
+      "assets": [],
+      "status": "published",
+      "content": [],
+      "version": "Introduction to Basic Legal Citation; Open Textbook Library edition 99; 01097e4d022f",
+      "language": "en",
+      "pageCount": 277,
+      "sourceUrl": "https://www.cali.org/sites/default/files/basic_legal_citation_1.pdf",
+      "publishedAt": "2013",
+      "importReport": {
+        "status": "needs-review",
+        "warnings": [
+          "Catalog preview: metadata and registered cover assets only; document content is not included."
+        ],
+        "nodeCount": 0,
+        "assetCount": 0,
+        "passageCount": 0
+      },
+      "academicLevel": "undergraduate",
+      "publicationId": "otl-99-introduction-to-basic-legal-citation"
+    },
+    {
+      "id": "siefken-ibl-linear-algebra-pdf",
+      "assets": [],
+      "status": "published",
+      "content": [],
+      "version": "2024 PDF",
+      "language": "en",
+      "pageCount": 284,
+      "sourceUrl": "https://raw.githubusercontent.com/siefkenj/IBLLinearAlgebra/046a11a794e7555b0b3a70c89c8a0b39a50b28fa/dist/linearalgebra-book.pdf",
+      "publishedAt": "2024",
+      "importReport": {
+        "status": "needs-review",
+        "warnings": [
+          "Catalog preview: metadata and registered cover assets only; document content is not included."
+        ],
+        "nodeCount": 0,
+        "assetCount": 0,
+        "passageCount": 0
+      },
+      "academicLevel": "Undergraduate",
+      "publicationId": "siefken-ibl-linear-algebra"
+    }
+  ],
+  "publications": [
+    {
+      "id": "otl-843-a-cool-brisk-walkthrough-discrete-mathematics-davis",
+      "isbn": null,
+      "tags": [
+        "open textbook",
+        "open textbook library",
+        "mathematics - pure"
+      ],
+      "title": "A Cool Brisk Walk Through Discrete Mathematics - version 2.2",
+      "status": "published",
+      "authors": [
+        "Stephen Davies"
+      ],
+      "editors": [],
+      "license": {
+        "url": "https://open.umn.edu/opentextbooks/textbooks/a-cool-brisk-walkthrough-discrete-mathematics-davis",
+        "name": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "shareAlike": true,
+        "attribution": "Stephen Davies. A Cool Brisk Walk Through Discrete Mathematics - version 2.2. Licensed CC BY-SA 4.0.",
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/a-cool-brisk-walkthrough-discrete-mathematics-davis",
+        "evidenceType": "PDF front matter",
+        "licenseVersion": "4.0",
+        "rightsEvidence": "Downloaded PDF front matter and exact OTL edition record.",
+        "licenseVersionUnspecified": false,
+        "commercialRedistributionPermitted": true
+      },
+      "language": "en",
+      "subjects": [
+        "Mathematics - Pure"
+      ],
+      "subtitle": null,
+      "publisher": "University of Mary Washington",
+      "sourceUrl": "https://open.umn.edu/opentextbooks/textbooks/a-cool-brisk-walkthrough-discrete-mathematics-davis",
+      "editionIds": [
+        "otl-843-a-cool-brisk-walkthrough-discrete-mathematics-davis-pdf"
+      ],
+      "description": null,
+      "publishedAt": "2023",
+      "coverAssetId": null,
+      "academicLevel": "undergraduate",
+      "publicationType": "textbook",
+      "externalIdentifiers": [
+        {
+          "value": "843",
+          "scheme": "open-textbook-library"
+        }
+      ]
+    },
+    {
+      "id": "otl-794-bad-ideas-about-writing",
+      "isbn": null,
+      "tags": [
+        "writing",
+        "rhetoric",
+        "open textbook"
+      ],
+      "title": "Bad Ideas About Writing",
+      "status": "published",
+      "authors": [
+        "Cheryl E Ball",
+        "Drew M Loewe"
+      ],
+      "editors": [],
+      "license": {
+        "url": "https://open.umn.edu/opentextbooks/textbooks/bad-ideas-about-writing",
+        "name": "CC BY 4.0",
+        "identifier": "CC-BY-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "shareAlike": false,
+        "attribution": "Cheryl E Ball, Drew M Loewe. Bad Ideas About Writing. Licensed CC BY 4.0.",
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/bad-ideas-about-writing",
+        "evidenceType": "PDF front matter and exact OTL edition record",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true
+      },
+      "language": "en",
+      "subjects": [
+        "Education - Higher Education"
+      ],
+      "subtitle": null,
+      "publisher": "West Virginia University",
+      "sourceUrl": "https://open.umn.edu/opentextbooks/textbooks/bad-ideas-about-writing",
+      "editionIds": [
+        "otl-794-bad-ideas-about-writing-pdf"
+      ],
+      "description": null,
+      "publishedAt": "2017",
+      "coverAssetId": "cover-otl-794-bad-ideas-r1",
+      "academicLevel": null,
+      "publicationType": "textbook",
+      "externalIdentifiers": [
+        {
+          "value": "794",
+          "scheme": "open-textbook-library"
+        }
+      ]
+    },
+    {
+      "id": "otl-820-biotechnology-foundations-2nd-edition",
+      "isbn": null,
+      "tags": [
+        "biotechnology",
+        "biology",
+        "open textbook"
+      ],
+      "title": "Biotechnology Foundations - 2nd Edition",
+      "status": "published",
+      "authors": [
+        "Jack O'Grady"
+      ],
+      "editors": [],
+      "license": {
+        "url": "https://open.umn.edu/opentextbooks/textbooks/biotechnology-foundations",
+        "name": "CC BY 4.0",
+        "identifier": "CC-BY-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "shareAlike": false,
+        "attribution": "Jack O'Grady. Biotechnology Foundations - 2nd Edition. Licensed CC BY 4.0.",
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/biotechnology-foundations",
+        "evidenceType": "PDF front matter and exact OTL edition record",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true
+      },
+      "language": "en",
+      "subjects": [
+        "Natural Sciences - Biology"
+      ],
+      "subtitle": null,
+      "publisher": "OpenStax CNX",
+      "sourceUrl": "https://open.umn.edu/opentextbooks/textbooks/biotechnology-foundations",
+      "editionIds": [
+        "otl-820-biotechnology-foundations-2nd-edition-pdf"
+      ],
+      "description": null,
+      "publishedAt": "2013",
+      "coverAssetId": null,
+      "academicLevel": null,
+      "publicationType": "textbook",
+      "externalIdentifiers": [
+        {
+          "value": "820",
+          "scheme": "open-textbook-library"
+        }
+      ]
+    },
+    {
+      "id": "otl-842-blueprints-creating-describing-and-implementing-designs-for-larger-scale-software-projects-davis",
+      "isbn": "9798331222161",
+      "tags": [
+        "open textbook",
+        "open textbook library",
+        "computer science"
+      ],
+      "title": "Blueprints: Creating, Describing, and Implementing Designs for Larger-scale Software Projects - version 2.5",
+      "status": "published",
+      "authors": [
+        "Stephen Davies"
+      ],
+      "editors": [],
+      "license": {
+        "url": "https://open.umn.edu/opentextbooks/textbooks/blueprints-creating-describing-and-implementing-designs-for-larger-scale-software-projects-davis",
+        "name": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "shareAlike": true,
+        "attribution": "Stephen Davies. Blueprints: Creating, Describing, and Implementing Designs for Larger-scale Software Projects - version 2.5. Licensed CC BY-SA 4.0.",
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/blueprints-creating-describing-and-implementing-designs-for-larger-scale-software-projects-davis",
+        "evidenceType": "PDF front matter",
+        "licenseVersion": "4.0",
+        "rightsEvidence": "Downloaded PDF front matter and exact OTL edition record.",
+        "licenseVersionUnspecified": false,
+        "commercialRedistributionPermitted": true
+      },
+      "language": "en",
+      "subjects": [
+        "Computer Science"
+      ],
+      "subtitle": null,
+      "publisher": "University of Mary Washington",
+      "sourceUrl": "https://open.umn.edu/opentextbooks/textbooks/blueprints-creating-describing-and-implementing-designs-for-larger-scale-software-projects-davis",
+      "editionIds": [
+        "otl-842-blueprints-creating-describing-and-implementing-designs-for-larger-scale-software-projects-davis-pdf"
+      ],
+      "description": null,
+      "publishedAt": "2024",
+      "coverAssetId": null,
+      "academicLevel": "undergraduate",
+      "publicationType": "textbook",
+      "externalIdentifiers": [
+        {
+          "value": "842",
+          "scheme": "open-textbook-library"
+        },
+        {
+          "value": "9798331222161",
+          "scheme": "isbn13"
+        }
+      ]
+    },
+    {
+      "id": "otl-639-british-literature-i-anthology-from-the-middle-ages-to-neoclassicism-and-the-eighteenth-century",
+      "isbn": "9781940771281",
+      "tags": [
+        "open textbook",
+        "open textbook library",
+        "humanities - literature, rhetoric, and poetry"
+      ],
+      "title": "British Literature I Anthology: From the Middle Ages to Neoclassicism and the Eighteenth Century",
+      "status": "published",
+      "authors": [
+        "Bonnie J. Robinson",
+        "Laura J. Getty"
+      ],
+      "editors": [],
+      "license": {
+        "url": "https://open.umn.edu/opentextbooks/textbooks/british-literature-i-anthology-from-the-middle-ages-to-neoclassicism-and-the-eighteenth-century",
+        "name": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "shareAlike": true,
+        "attribution": "Bonnie J. Robinson, Laura J. Getty. British Literature I Anthology: From the Middle Ages to Neoclassicism and the Eighteenth Century. Licensed CC BY-SA 4.0.",
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/british-literature-i-anthology-from-the-middle-ages-to-neoclassicism-and-the-eighteenth-century",
+        "evidenceType": "PDF front matter",
+        "licenseVersion": "4.0",
+        "rightsEvidence": "Downloaded PDF front matter and exact OTL edition record.",
+        "licenseVersionUnspecified": false,
+        "commercialRedistributionPermitted": true
+      },
+      "language": "en",
+      "subjects": [
+        "Humanities - Literature, Rhetoric, and Poetry"
+      ],
+      "subtitle": null,
+      "publisher": "University of North Georgia Press",
+      "sourceUrl": "https://open.umn.edu/opentextbooks/textbooks/british-literature-i-anthology-from-the-middle-ages-to-neoclassicism-and-the-eighteenth-century",
+      "editionIds": [
+        "otl-639-british-literature-i-anthology-from-the-middle-ages-to-neoclassicism-and-the-eighteenth-century-pdf"
+      ],
+      "description": null,
+      "publishedAt": "2018",
+      "coverAssetId": null,
+      "academicLevel": "undergraduate",
+      "publicationType": "textbook",
+      "externalIdentifiers": [
+        {
+          "value": "639",
+          "scheme": "open-textbook-library"
+        },
+        {
+          "value": "9781940771281",
+          "scheme": "isbn13"
+        }
+      ]
+    },
+    {
+      "id": "otl-614-chemical-process-dynamics-and-controls",
+      "isbn": null,
+      "tags": [
+        "open textbook",
+        "open textbook library",
+        "natural sciences - chemistry",
+        "engineering & technology"
+      ],
+      "title": "Chemical Process Dynamics and Controls",
+      "status": "published",
+      "authors": [
+        "Peter J. Woolf"
+      ],
+      "editors": [],
+      "license": {
+        "url": "https://open.umn.edu/opentextbooks/textbooks/chemical-process-dynamics-and-controls",
+        "name": "CC BY 3.0",
+        "identifier": "CC-BY-3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "shareAlike": false,
+        "attribution": "Peter J. Woolf. Chemical Process Dynamics and Controls. Licensed CC BY 3.0.",
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/chemical-process-dynamics-and-controls",
+        "evidenceType": "PDF front matter",
+        "licenseVersion": "3.0",
+        "rightsEvidence": "Downloaded PDF front matter and exact OTL edition record.",
+        "licenseVersionUnspecified": false,
+        "commercialRedistributionPermitted": true
+      },
+      "language": "en",
+      "subjects": [
+        "Natural Sciences - Chemistry",
+        "Engineering & Technology"
+      ],
+      "subtitle": null,
+      "publisher": "openmichigan",
+      "sourceUrl": "https://open.umn.edu/opentextbooks/textbooks/chemical-process-dynamics-and-controls",
+      "editionIds": [
+        "otl-614-chemical-process-dynamics-and-controls-pdf"
+      ],
+      "description": null,
+      "publishedAt": "2009",
+      "coverAssetId": null,
+      "academicLevel": "undergraduate",
+      "publicationType": "textbook",
+      "externalIdentifiers": [
+        {
+          "value": "614",
+          "scheme": "open-textbook-library"
+        }
+      ]
+    },
+    {
+      "id": "openstax-chemistry-2015",
+      "isbn": "9781938168390",
+      "tags": [
+        "general chemistry",
+        "open textbook",
+        "atoms first"
+      ],
+      "title": "Chemistry (OpenStax)",
+      "status": "published",
+      "authors": [
+        "Paul Flowers",
+        "Klaus Theopold",
+        "Richard Langley",
+        "William R. Robinson"
+      ],
+      "editors": [],
+      "license": {
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "name": "Creative Commons Attribution 4.0 International",
+        "exceptions": [
+          {
+            "note": "These marks are expressly excluded from the book's CC BY 4.0 license; the original artifact is reproduced with its existing marks and without implying endorsement.",
+            "scope": "OpenStax names, logos, and marks"
+          }
+        ],
+        "identifier": "CC-BY-4.0",
+        "attribution": "Chemistry by Paul Flowers, Klaus Theopold, Richard Langley, and William R. Robinson. Copyright © 2015 OpenStax College. Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0). Required source attribution in the original PDF: ‘Download for free at http://cnx.org/content/col11760/latest/.’ Original PDF provenance: https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/236. OpenStax names, logos, and marks are not covered by the CC license."
+      },
+      "language": "en",
+      "subjects": [
+        "Chemistry"
+      ],
+      "subtitle": "Atoms First",
+      "publisher": "OpenStax College",
+      "sourceUrl": "https://openstax.org/details/books/chemistry",
+      "editionIds": [
+        "openstax-chemistry-2015-a2637ddf9f3a89f568bfc0af9b9b1f99a02e2ecd811009148145c9fc81bd730f-r1"
+      ],
+      "description": "Complete original 2015 OpenStax Chemistry textbook PDF. The original publication is the primary reading experience; page text and table-of-contents metadata are supplementary search and navigation aids.",
+      "publishedAt": "2015",
+      "coverAssetId": null,
+      "academicLevel": "College and dual enrollment",
+      "publicationType": "textbook",
+      "externalIdentifiers": [
+        {
+          "value": "9781938168390",
+          "scheme": "ISBN-13"
+        }
+      ]
+    },
+    {
+      "id": "obp-0177-conservation-biology-sub-saharan-africa",
+      "isbn": "978-1-78374-752-8",
+      "tags": [
+        "textbook",
+        "conservation biology",
+        "biodiversity",
+        "ecology",
+        "open access"
+      ],
+      "title": "Conservation Biology in Sub-Saharan Africa",
+      "status": "published",
+      "authors": [
+        "John W. Wilson",
+        "Richard B. Primack"
+      ],
+      "editors": [],
+      "license": {
+        "url": "https://openbookpublishers.com/books/10.11647/obp.0177",
+        "name": "CC BY 4.0",
+        "identifier": "CC-BY-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "John W. Wilson and Richard B. Primack, Conservation Biology in Sub-Saharan Africa. Cambridge, UK: Open Book Publishers, 2019. https://doi.org/10.11647/OBP.0177. Licensed CC BY 4.0.",
+        "evidenceUrl": "https://openbookpublishers.com/books/10.11647/obp.0177",
+        "evidenceType": "Publisher catalog and PDF front matter",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true
+      },
+      "language": "en",
+      "subjects": [
+        "Environmental Studies",
+        "Biology",
+        "Conservation Biology",
+        "Ecology"
+      ],
+      "subtitle": "2nd Edition",
+      "publisher": "Open Book Publishers",
+      "sourceUrl": "https://openbookpublishers.com/books/10.11647/obp.0177",
+      "editionIds": [
+        "obp-0177-conservation-biology-sub-saharan-africa-pdf-2019"
+      ],
+      "description": "An open-access textbook covering conservation biology, biodiversity threats, environmental law, protected-area management, sustainability, and conservation practice in Sub-Saharan African contexts.",
+      "publishedAt": "2019",
+      "coverAssetId": null,
+      "academicLevel": "undergraduate",
+      "publicationType": "textbook",
+      "externalIdentifiers": [
+        {
+          "value": "10.11647/OBP.0177",
+          "scheme": "doi"
+        },
+        {
+          "value": "978-1-78374-752-8",
+          "scheme": "isbn13"
+        },
+        {
+          "value": "1193076125",
+          "scheme": "oclc"
+        }
+      ]
+    },
+    {
+      "id": "otl-172-contract-doctrine-theory-practice-volume-3",
+      "isbn": null,
+      "tags": [
+        "open textbook",
+        "open textbook library",
+        "law - contract law"
+      ],
+      "title": "Contract Doctrine, Theory & Practice Volume 3",
+      "status": "published",
+      "authors": [
+        "J.H. Verkerke"
+      ],
+      "editors": [],
+      "license": {
+        "url": "https://open.umn.edu/opentextbooks/textbooks/contract-doctrine-theory-practice-volume-3",
+        "name": "CC BY-SA 3.0",
+        "identifier": "CC-BY-SA-3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "shareAlike": true,
+        "attribution": "J.H. Verkerke. Contract Doctrine, Theory & Practice Volume 3. Licensed CC BY-SA 3.0.",
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/contract-doctrine-theory-practice-volume-3",
+        "evidenceType": "PDF front matter",
+        "licenseVersion": "3.0",
+        "rightsEvidence": "Downloaded PDF front matter and exact OTL edition record.",
+        "licenseVersionUnspecified": false,
+        "commercialRedistributionPermitted": true
+      },
+      "language": "en",
+      "subjects": [
+        "Law - Contract Law"
+      ],
+      "subtitle": null,
+      "publisher": "CALI's eLangdell® Press",
+      "sourceUrl": "https://open.umn.edu/opentextbooks/textbooks/contract-doctrine-theory-practice-volume-3",
+      "editionIds": [
+        "otl-172-contract-doctrine-theory-practice-volume-3-pdf"
+      ],
+      "description": null,
+      "publishedAt": "2012",
+      "coverAssetId": null,
+      "academicLevel": "undergraduate",
+      "publicationType": "textbook",
+      "externalIdentifiers": [
+        {
+          "value": "172",
+          "scheme": "open-textbook-library"
+        }
+      ]
+    },
+    {
+      "id": "otl-315-deep-into-pharo",
+      "isbn": "9783952334164",
+      "tags": [
+        "open textbook",
+        "open textbook library",
+        "computer science"
+      ],
+      "title": "Deep into Pharo",
+      "status": "published",
+      "authors": [
+        "Alexandre Bergel",
+        "Damien Cassou",
+        "Stéphane Ducasse",
+        "Jannik Laval"
+      ],
+      "editors": [],
+      "license": {
+        "url": "https://open.umn.edu/opentextbooks/textbooks/deep-into-pharo",
+        "name": "CC BY-SA 3.0",
+        "identifier": "CC-BY-SA-3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "shareAlike": true,
+        "attribution": "Alexandre Bergel, Damien Cassou, Stéphane Ducasse, Jannik Laval. Deep into Pharo. Licensed CC BY-SA 3.0.",
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/deep-into-pharo",
+        "evidenceType": "PDF front matter",
+        "licenseVersion": "3.0",
+        "rightsEvidence": "Downloaded PDF front matter and exact OTL edition record.",
+        "licenseVersionUnspecified": false,
+        "commercialRedistributionPermitted": true
+      },
+      "language": "en",
+      "subjects": [
+        "Computer Science"
+      ],
+      "subtitle": null,
+      "publisher": "Square Bracket Associates",
+      "sourceUrl": "https://open.umn.edu/opentextbooks/textbooks/deep-into-pharo",
+      "editionIds": [
+        "otl-315-deep-into-pharo-pdf"
+      ],
+      "description": null,
+      "publishedAt": "2013",
+      "coverAssetId": null,
+      "academicLevel": "undergraduate",
+      "publicationType": "textbook",
+      "externalIdentifiers": [
+        {
+          "value": "315",
+          "scheme": "open-textbook-library"
+        },
+        {
+          "value": "9783952334164",
+          "scheme": "isbn13"
+        }
+      ]
+    },
+    {
+      "id": "otl-153-educational-psychology",
+      "isbn": null,
+      "tags": [
+        "open textbook",
+        "open textbook library",
+        "education",
+        "social sciences - psychology"
+      ],
+      "title": "Educational Psychology - Second Edition",
+      "status": "published",
+      "authors": [
+        "Kelvin Seifert",
+        "Rosemary Sutton"
+      ],
+      "editors": [],
+      "license": {
+        "url": "https://open.umn.edu/opentextbooks/textbooks/educational-psychology",
+        "name": "CC BY 3.0",
+        "identifier": "CC-BY-3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "shareAlike": false,
+        "attribution": "Kelvin Seifert, Rosemary Sutton. Educational Psychology - Second Edition. Licensed CC BY 3.0.",
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/educational-psychology",
+        "evidenceType": "PDF front matter",
+        "licenseVersion": "3.0",
+        "rightsEvidence": "Downloaded PDF front matter and exact OTL edition record.",
+        "licenseVersionUnspecified": false,
+        "commercialRedistributionPermitted": true
+      },
+      "language": "en",
+      "subjects": [
+        "Education",
+        "Social Sciences - Psychology"
+      ],
+      "subtitle": null,
+      "publisher": "University of Manitoba",
+      "sourceUrl": "https://open.umn.edu/opentextbooks/textbooks/educational-psychology",
+      "editionIds": [
+        "otl-153-educational-psychology-pdf"
+      ],
+      "description": null,
+      "publishedAt": "2009",
+      "coverAssetId": null,
+      "academicLevel": "undergraduate",
+      "publicationType": "textbook",
+      "externalIdentifiers": [
+        {
+          "value": "153",
+          "scheme": "open-textbook-library"
+        }
+      ]
+    },
+    {
+      "id": "obp-0125-ethics-for-a-level",
+      "isbn": "978-1-78374-390-2",
+      "tags": [
+        "textbook",
+        "A-Level",
+        "moral theory",
+        "normative ethics",
+        "metaethics",
+        "applied ethics",
+        "philosophy"
+      ],
+      "title": "Ethics for A-Level",
+      "status": "published",
+      "authors": [
+        "Mark Dimmock",
+        "Andrew Fisher"
+      ],
+      "editors": [],
+      "license": {
+        "name": "CC BY 4.0",
+        "identifier": "CC-BY-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Mark Dimmock and Andrew Fisher, Ethics for A-Level. Cambridge, UK: Open Book Publishers, 2017. https://doi.org/10.11647/OBP.0125. Licensed CC BY 4.0.",
+        "evidenceUrl": "https://www.openbookpublishers.com/books/10.11647/obp.0125",
+        "evidenceType": "Publisher catalog and Library of Congress rights advisory",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true
+      },
+      "language": "en",
+      "subjects": [
+        "Humanities",
+        "Philosophy",
+        "Ethics",
+        "Religious Studies"
+      ],
+      "subtitle": "For AQA Philosophy and OCR Religious Studies",
+      "publisher": "Open Book Publishers",
+      "sourceUrl": "https://www.openbookpublishers.com/books/10.11647/obp.0125",
+      "editionIds": [
+        "obp-0125-ethics-for-a-level-pdf-2017"
+      ],
+      "description": "A rigorous, accessible textbook introducing normative ethics, metaethics, and applied ethics, with chapters applying ethical theories to business, sexual ethics, and animal ethics. Includes summaries, key terms, examples, and common mistakes.",
+      "publishedAt": "2017-07-31",
+      "coverAssetId": null,
+      "academicLevel": "secondary",
+      "publicationType": "textbook",
+      "externalIdentifiers": [
+        {
+          "value": "10.11647/OBP.0125",
+          "scheme": "doi"
+        },
+        {
+          "value": "978-1-78374-390-2",
+          "scheme": "isbn13"
+        },
+        {
+          "value": "1166300757",
+          "scheme": "oclc"
+        },
+        {
+          "value": "2019452598",
+          "scheme": "lccn"
+        }
+      ]
+    },
+    {
+      "id": "otl-972-foundations-of-learning-and-instructional-design-technology",
+      "isbn": null,
+      "tags": [
+        "open textbook",
+        "open textbook library",
+        "education - curriculum & instruction"
+      ],
+      "title": "Foundations of Learning and Instructional Design Technology",
+      "status": "published",
+      "authors": [
+        "Richard E> West"
+      ],
+      "editors": [],
+      "license": {
+        "url": "https://open.umn.edu/opentextbooks/textbooks/foundations-of-learning-and-instructional-design-technology",
+        "name": "CC BY (version unspecified)",
+        "identifier": "CC-BY",
+        "shareAlike": false,
+        "attribution": "Richard E> West. Foundations of Learning and Instructional Design Technology. Licensed CC BY (version unspecified).",
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/foundations-of-learning-and-instructional-design-technology",
+        "evidenceType": "PDF front matter",
+        "licenseVersion": null,
+        "rightsEvidence": "PDF front matter and OTL record; preserve any separately stated content exceptions.",
+        "licenseVersionUnspecified": true,
+        "commercialRedistributionPermitted": true
+      },
+      "language": "en",
+      "subjects": [
+        "Education - Curriculum & Instruction"
+      ],
+      "subtitle": null,
+      "publisher": "EdTech Books",
+      "sourceUrl": "https://open.umn.edu/opentextbooks/textbooks/foundations-of-learning-and-instructional-design-technology",
+      "editionIds": [
+        "otl-972-foundations-of-learning-and-instructional-design-technology-pdf"
+      ],
+      "description": null,
+      "publishedAt": "2018",
+      "coverAssetId": null,
+      "academicLevel": "undergraduate",
+      "publicationType": "textbook",
+      "externalIdentifiers": [
+        {
+          "value": "972",
+          "scheme": "open-textbook-library"
+        }
+      ]
+    },
+    {
+      "id": "otl-248-francais-interactif",
+      "isbn": "9781937963040",
+      "tags": [
+        "open textbook",
+        "open textbook library",
+        "humanities - languages"
+      ],
+      "title": "Français interactif",
+      "status": "published",
+      "authors": [
+        "Karen Kelton",
+        "Nancy Guilloteau",
+        "Carl Blyth"
+      ],
+      "editors": [],
+      "license": {
+        "url": "https://open.umn.edu/opentextbooks/textbooks/francais-interactif",
+        "name": "CC BY 4.0",
+        "identifier": "CC-BY-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "shareAlike": false,
+        "attribution": "Karen Kelton, Nancy Guilloteau, Carl Blyth. Français interactif. Licensed CC BY 4.0.",
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/francais-interactif",
+        "evidenceType": "PDF front matter",
+        "licenseVersion": "4.0",
+        "rightsEvidence": "Downloaded PDF front matter and exact OTL edition record.",
+        "licenseVersionUnspecified": false,
+        "commercialRedistributionPermitted": true
+      },
+      "language": "en",
+      "subjects": [
+        "Humanities - Languages"
+      ],
+      "subtitle": null,
+      "publisher": "COERLL",
+      "sourceUrl": "https://open.umn.edu/opentextbooks/textbooks/francais-interactif",
+      "editionIds": [
+        "otl-248-francais-interactif-pdf"
+      ],
+      "description": null,
+      "publishedAt": "2019",
+      "coverAssetId": null,
+      "academicLevel": "undergraduate",
+      "publicationType": "textbook",
+      "externalIdentifiers": [
+        {
+          "value": "248",
+          "scheme": "open-textbook-library"
+        },
+        {
+          "value": "9781937963040",
+          "scheme": "isbn13"
+        }
+      ]
+    },
+    {
+      "id": "otl-337-fundamentals-of-electrical-engineering-1",
+      "isbn": "9781300160137",
+      "tags": [
+        "open textbook",
+        "open textbook library",
+        "engineering & technology - electrical engineering"
+      ],
+      "title": "Fundamentals of Electrical Engineering I",
+      "status": "published",
+      "authors": [
+        "Don Johnson"
+      ],
+      "editors": [],
+      "license": {
+        "url": "https://open.umn.edu/opentextbooks/textbooks/fundamentals-of-electrical-engineering-1",
+        "name": "CC BY 1.0",
+        "identifier": "CC-BY-1.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/1.0/",
+        "shareAlike": false,
+        "attribution": "Don Johnson. Fundamentals of Electrical Engineering I. Licensed CC BY 1.0.",
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/fundamentals-of-electrical-engineering-1",
+        "evidenceType": "PDF front matter",
+        "licenseVersion": "1.0",
+        "rightsEvidence": "Downloaded PDF front matter and exact OTL edition record.",
+        "licenseVersionUnspecified": false,
+        "commercialRedistributionPermitted": true
+      },
+      "language": "en",
+      "subjects": [
+        "Engineering & Technology - Electrical Engineering"
+      ],
+      "subtitle": null,
+      "publisher": "OpenStax CNX",
+      "sourceUrl": "https://open.umn.edu/opentextbooks/textbooks/fundamentals-of-electrical-engineering-1",
+      "editionIds": [
+        "otl-337-fundamentals-of-electrical-engineering-1-pdf"
+      ],
+      "description": null,
+      "publishedAt": "2014",
+      "coverAssetId": null,
+      "academicLevel": "undergraduate",
+      "publicationType": "textbook",
+      "externalIdentifiers": [
+        {
+          "value": "337",
+          "scheme": "open-textbook-library"
+        },
+        {
+          "value": "9781300160137",
+          "scheme": "isbn13"
+        }
+      ]
+    },
+    {
+      "id": "ia-cnx-org-col10615",
+      "isbn": null,
+      "tags": [
+        "open textbook",
+        "internet archive",
+        "mathematics"
+      ],
+      "title": "Fundamentals of Mathematics",
+      "status": "published",
+      "authors": [
+        "Denny Burzynski",
+        "Wade Ellis"
+      ],
+      "editors": [],
+      "license": {
+        "url": "https://archive.org/metadata/cnx-org-col10615",
+        "name": "CC BY 2.0",
+        "identifier": "CC-BY-2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "shareAlike": false,
+        "attribution": "Denny Burzynski, Wade Ellis. Fundamentals of Mathematics. Licensed CC BY 2.0.",
+        "evidenceUrl": "https://archive.org/metadata/cnx-org-col10615",
+        "evidenceType": "Internet Archive item metadata and acquired PDF",
+        "licenseVersion": "2.0",
+        "rightsEvidence": "Rights stated in acquired publication and source record.",
+        "licenseVersionUnspecified": false,
+        "commercialRedistributionPermitted": true
+      },
+      "language": "en",
+      "subjects": [
+        "Mathematics"
+      ],
+      "subtitle": null,
+      "publisher": "Internet Archive / source publisher",
+      "sourceUrl": "https://archive.org/metadata/cnx-org-col10615",
+      "editionIds": [
+        "ia-cnx-org-col10615-pdf"
+      ],
+      "description": null,
+      "publishedAt": null,
+      "coverAssetId": null,
+      "academicLevel": "undergraduate",
+      "publicationType": "textbook",
+      "externalIdentifiers": [
+        {
+          "value": "cnx-org-col10615",
+          "scheme": "internet-archive"
+        }
+      ]
+    },
+    {
+      "id": "louis-general-chemistry-science-majors",
+      "isbn": null,
+      "tags": [
+        "general chemistry",
+        "atoms",
+        "molecules",
+        "stoichiometry",
+        "open textbook"
+      ],
+      "title": "General Chemistry",
+      "status": "published",
+      "authors": [
+        "Allison Soult",
+        "Andrew Eklund",
+        "Carol Martinez",
+        "Don Frantz",
+        "Donald Carpenetti",
+        "Edward J. Neth",
+        "Emad El-Giar",
+        "George Kaminski",
+        "Jason Powell",
+        "Jennifer Look",
+        "Klaus Theopold",
+        "Mark Blaser",
+        "Paul Flowers",
+        "Paul Hooker",
+        "Richard Langley",
+        "Simon Bott",
+        "Thomas Sorensen",
+        "Troy Milliken",
+        "Vicki Moravec",
+        "William R. Robinson"
+      ],
+      "editors": [
+        "Conrad Jones",
+        "David Dunaway",
+        "John B. Hopkins",
+        "Soma Mukherjee",
+        "Yu Wang"
+      ],
+      "license": {
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "name": "Creative Commons Attribution 4.0 International",
+        "exceptions": [
+          {
+            "note": "Blocks and assets explicitly marked CC BY-NC-SA are omitted unless separate Lycium redistribution permission is verified. Other embedded assets are omitted unless their individual reuse license is verified.",
+            "scope": "Individually marked figures, tables, captions, text, and other embedded assets",
+            "license": "Varies by asset; some are CC BY-NC-SA 4.0"
+          }
+        ],
+        "identifier": "CC-BY-4.0",
+        "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+      },
+      "language": "en",
+      "subjects": [
+        "Chemistry"
+      ],
+      "subtitle": "For Science Majors",
+      "publisher": "LOUIS: The Louisiana Library Network",
+      "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+      "editionIds": [
+        "louis-general-chemistry-2022-7522fe2bf68a59bc338c834f6cd27d5a5f68584e69e54d81673d9288cc222605-r4",
+        "louis-general-chemistry-2022",
+        "louis-general-chemistry-2022-7522fe2bf68a59bc338c834f6cd27d5a5f68584e69e54d81673d9288cc222605-r2",
+        "louis-general-chemistry-2022-7522fe2bf68a59bc338c834f6cd27d5a5f68584e69e54d81673d9288cc222605-r3"
+      ],
+      "description": null,
+      "publishedAt": "2022",
+      "coverAssetId": null,
+      "academicLevel": "College and dual enrollment",
+      "publicationType": "textbook",
+      "externalIdentifiers": []
+    },
+    {
+      "id": "otl-368-history-in-the-making-a-history-of-the-people-of-the-united-states-of-america-to-1877",
+      "isbn": null,
+      "tags": [
+        "history",
+        "united states",
+        "open textbook"
+      ],
+      "title": "History in the Making: A History of the People of the United States of America to 1877 - 1",
+      "status": "published",
+      "authors": [
+        "Catherine Locks",
+        "Sarah K. Mergel",
+        "Pamela Thomas Roseman",
+        "Tamara Spike"
+      ],
+      "editors": [],
+      "license": {
+        "url": "https://open.umn.edu/opentextbooks/textbooks/history-in-the-making-a-history-of-the-people-of-the-united-states-of-america-to-1877",
+        "name": "CC BY-SA 3.0",
+        "identifier": "CC-BY-SA-3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "shareAlike": true,
+        "attribution": "Catherine Locks, Sarah K. Mergel, Pamela Thomas Roseman, Tamara Spike. History in the Making: A History of the People of the United States of America to 1877 - 1. Licensed CC BY-SA 3.0.",
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/history-in-the-making-a-history-of-the-people-of-the-united-states-of-america-to-1877",
+        "evidenceType": "PDF front matter and exact OTL edition record",
+        "licenseVersion": "3.0",
+        "commercialRedistributionPermitted": true
+      },
+      "language": "en",
+      "subjects": [
+        "Humanities - History"
+      ],
+      "subtitle": null,
+      "publisher": "The University Press of North Georgia",
+      "sourceUrl": "https://open.umn.edu/opentextbooks/textbooks/history-in-the-making-a-history-of-the-people-of-the-united-states-of-america-to-1877",
+      "editionIds": [
+        "otl-368-history-in-the-making-a-history-of-the-people-of-the-united-states-of-america-to-1877-pdf"
+      ],
+      "description": null,
+      "publishedAt": "2013",
+      "coverAssetId": null,
+      "academicLevel": null,
+      "publicationType": "textbook",
+      "externalIdentifiers": [
+        {
+          "value": "368",
+          "scheme": "open-textbook-library"
+        },
+        {
+          "value": "9780988223738",
+          "scheme": "isbn13"
+        }
+      ]
+    },
+    {
+      "id": "obp-0074-history-international-relations",
+      "isbn": "978-1-78374-024-6",
+      "tags": [
+        "textbook",
+        "international relations",
+        "world history",
+        "open access"
+      ],
+      "title": "History of International Relations",
+      "status": "published",
+      "authors": [
+        "Erik Ringmar"
+      ],
+      "editors": [],
+      "license": {
+        "url": "https://www.openbookpublishers.com/books/10.11647/obp.0074",
+        "name": "CC BY 4.0",
+        "identifier": "CC-BY-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Erik Ringmar, History of International Relations: A Non-European Perspective. Cambridge, UK: Open Book Publishers, 2019. https://doi.org/10.11647/OBP.0074. Licensed CC BY 4.0.",
+        "evidenceUrl": "https://www.openbookpublishers.com/books/10.11647/obp.0074",
+        "evidenceType": "Publisher catalog and PDF front matter",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true
+      },
+      "language": "en",
+      "subjects": [
+        "History",
+        "International Relations",
+        "Political Science",
+        "Global History"
+      ],
+      "subtitle": "A Non-European Perspective",
+      "publisher": "Open Book Publishers",
+      "sourceUrl": "https://www.openbookpublishers.com/books/10.11647/obp.0074",
+      "editionIds": [
+        "obp-0074-history-international-relations-pdf-2019"
+      ],
+      "description": "An introductory textbook that historicizes international relations through non-European cases and systems, spanning East Asia, pre-Columbian Americas, Africa, Polynesia, colonial expansion, decolonization, and globalization.",
+      "publishedAt": "2019-07-31",
+      "coverAssetId": null,
+      "academicLevel": "undergraduate",
+      "publicationType": "textbook",
+      "externalIdentifiers": [
+        {
+          "value": "10.11647/OBP.0074",
+          "scheme": "doi"
+        },
+        {
+          "value": "978-1-78374-024-6",
+          "scheme": "isbn13"
+        },
+        {
+          "value": "1135530383",
+          "scheme": "oclc"
+        },
+        {
+          "value": "2019452864",
+          "scheme": "lccn"
+        }
+      ]
+    },
+    {
+      "id": "otl-80-how-to-think-like-a-computer-scientist-learning-with-python",
+      "isbn": null,
+      "tags": [
+        "open textbook",
+        "open textbook library",
+        "computer science - programming languages"
+      ],
+      "title": "How to Think Like a Computer Scientist: Learning with Python",
+      "status": "published",
+      "authors": [
+        "Allen Downey",
+        "Jeff Elkner",
+        "Chris Meyers"
+      ],
+      "editors": [],
+      "license": {
+        "url": "https://open.umn.edu/opentextbooks/textbooks/how-to-think-like-a-computer-scientist-learning-with-python",
+        "name": "GNU FDL 1.1 or later",
+        "identifier": "GFDL-1.1-or-later",
+        "licenseUrl": "https://open.umn.edu/opentextbooks/textbooks/how-to-think-like-a-computer-scientist-learning-with-python",
+        "shareAlike": false,
+        "attribution": "Allen Downey, Jeff Elkner, Chris Meyers. How to Think Like a Computer Scientist: Learning with Python. Licensed GNU FDL 1.1 or later.",
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/how-to-think-like-a-computer-scientist-learning-with-python",
+        "evidenceType": "PDF front matter",
+        "licenseVersion": "1.1",
+        "rightsEvidence": "PDF front matter states GNU FDL; OTL broad license label differs.",
+        "licenseVersionUnspecified": false,
+        "commercialRedistributionPermitted": true
+      },
+      "language": "en",
+      "subjects": [
+        "Computer Science - Programming Languages"
+      ],
+      "subtitle": null,
+      "publisher": "Green Tea Press",
+      "sourceUrl": "https://open.umn.edu/opentextbooks/textbooks/how-to-think-like-a-computer-scientist-learning-with-python",
+      "editionIds": [
+        "otl-80-how-to-think-like-a-computer-scientist-learning-with-python-pdf"
+      ],
+      "description": null,
+      "publishedAt": "2008",
+      "coverAssetId": null,
+      "academicLevel": "undergraduate",
+      "publicationType": "textbook",
+      "externalIdentifiers": [
+        {
+          "value": "80",
+          "scheme": "open-textbook-library"
+        }
+      ]
+    },
+    {
+      "id": "otl-99-introduction-to-basic-legal-citation",
+      "isbn": null,
+      "tags": [
+        "open textbook",
+        "open textbook library",
+        "law"
+      ],
+      "title": "Introduction to Basic Legal Citation",
+      "status": "published",
+      "authors": [
+        "Peter W. Martin"
+      ],
+      "editors": [],
+      "license": {
+        "url": "https://open.umn.edu/opentextbooks/textbooks/introduction-to-basic-legal-citation",
+        "name": "CC BY-SA (version unspecified)",
+        "identifier": "CC-BY-SA",
+        "shareAlike": true,
+        "attribution": "Peter W. Martin. Introduction to Basic Legal Citation. Licensed CC BY-SA (version unspecified).",
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/introduction-to-basic-legal-citation",
+        "evidenceType": "official Open Textbook Library record",
+        "licenseVersion": null,
+        "rightsEvidence": "Official OTL title record states CC BY-SA; edition title/year match downloaded PDF.",
+        "licenseVersionUnspecified": true,
+        "commercialRedistributionPermitted": true
+      },
+      "language": "en",
+      "subjects": [
+        "Law"
+      ],
+      "subtitle": null,
+      "publisher": "CALI's eLangdell® Press",
+      "sourceUrl": "https://open.umn.edu/opentextbooks/textbooks/introduction-to-basic-legal-citation",
+      "editionIds": [
+        "otl-99-introduction-to-basic-legal-citation-pdf"
+      ],
+      "description": null,
+      "publishedAt": "2013",
+      "coverAssetId": null,
+      "academicLevel": "undergraduate",
+      "publicationType": "textbook",
+      "externalIdentifiers": [
+        {
+          "value": "99",
+          "scheme": "open-textbook-library"
+        }
+      ]
+    },
+    {
+      "id": "openstax-intro-business",
+      "isbn": null,
+      "tags": [
+        "business",
+        "management",
+        "open textbook"
+      ],
+      "title": "Introduction to Business",
+      "status": "published",
+      "authors": [],
+      "editors": [],
+      "license": {
+        "url": "https://openstax.org/details/books/introduction-business",
+        "name": "CC BY 4.0",
+        "identifier": "CC-BY-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "OpenStax, Rice University. Introduction to Business. Attribute the credited authors and retain the notices in the PDF.",
+        "evidenceUrl": "https://assets.openstax.org/oscms-prodcms/media/documents/IntroductionToBusiness-OP_8D04gAa.pdf",
+        "evidenceType": "Acquired official OpenStax PDF front matter",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true,
+        "thirdPartyMaterialExclusionsNoted": true
+      },
+      "language": "en",
+      "subjects": [
+        "Business",
+        "Business fundamentals"
+      ],
+      "subtitle": null,
+      "publisher": "OpenStax, Rice University",
+      "sourceUrl": "https://openstax.org/details/books/introduction-business",
+      "editionIds": [
+        "openstax-intro-business-pdf"
+      ],
+      "description": null,
+      "publishedAt": null,
+      "coverAssetId": null,
+      "academicLevel": null,
+      "publicationType": "textbook",
+      "externalIdentifiers": [
+        {
+          "value": "openstax-intro-business",
+          "scheme": "openstax"
+        }
+      ]
+    },
+    {
+      "id": "otl-1414-introduction-to-college-research",
+      "isbn": null,
+      "tags": [
+        "open textbook",
+        "open textbook library",
+        "humanities - literature, rhetoric, and poetry"
+      ],
+      "title": "Introduction to College Research",
+      "status": "published",
+      "authors": [
+        "Walter D Butler",
+        "Aloha Sargent",
+        "Kelsey Smith"
+      ],
+      "editors": [],
+      "license": {
+        "url": "https://open.umn.edu/opentextbooks/textbooks/introduction-to-college-research",
+        "name": "CC BY 4.0",
+        "identifier": "CC-BY-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "shareAlike": false,
+        "attribution": "Walter D Butler, Aloha Sargent, Kelsey Smith. Introduction to College Research. Licensed CC BY 4.0.",
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/introduction-to-college-research",
+        "evidenceType": "PDF front matter",
+        "licenseVersion": "4.0",
+        "rightsEvidence": "Downloaded PDF front matter and exact OTL edition record.",
+        "licenseVersionUnspecified": false,
+        "commercialRedistributionPermitted": true
+      },
+      "language": "en",
+      "subjects": [
+        "Humanities - Literature, Rhetoric, and Poetry"
+      ],
+      "subtitle": null,
+      "publisher": "Academic Senate for California Community Colleges",
+      "sourceUrl": "https://open.umn.edu/opentextbooks/textbooks/introduction-to-college-research",
+      "editionIds": [
+        "otl-1414-introduction-to-college-research-pdf"
+      ],
+      "description": null,
+      "publishedAt": "2021",
+      "coverAssetId": null,
+      "academicLevel": "undergraduate",
+      "publicationType": "textbook",
+      "externalIdentifiers": [
+        {
+          "value": "1414",
+          "scheme": "open-textbook-library"
+        }
+      ]
+    },
+    {
+      "id": "otl-802-introduction-to-game-theory-a-discovery-approach-2nd-edition",
+      "isbn": null,
+      "tags": [
+        "mathematics-applied",
+        "open textbook"
+      ],
+      "title": "Introduction to Game Theory: a Discovery Approach - 2nd Edition",
+      "status": "published",
+      "authors": [
+        "Jennifer Firkins Nordstrom"
+      ],
+      "editors": [],
+      "license": {
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "name": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4-0",
+        "attribution": "Jennifer Firkins Nordstrom. Introduction to Game Theory: a Discovery Approach - 2nd Edition. Copyright 2025. Licensed under CC BY-SA 4.0, as evidenced in the acquired edition's front matter and Open Textbook Library record.",
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/introduction-to-game-theory-a-discovery-approach",
+        "evidenceType": "PDF front matter",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true
+      },
+      "language": "en",
+      "subjects": [
+        "Mathematics - Applied"
+      ],
+      "subtitle": null,
+      "publisher": "Jennifer Firkins Nordstrom",
+      "sourceUrl": "https://open.umn.edu/opentextbooks/textbooks/introduction-to-game-theory-a-discovery-approach",
+      "editionIds": [
+        "otl-802-introduction-to-game-theory-a-discovery-approach-2nd-edition-pdf"
+      ],
+      "description": "Introduction to Game Theory: a Discovery Approach - 2nd Edition, an open academic textbook in Mathematics - Applied.",
+      "publishedAt": "2025",
+      "coverAssetId": null,
+      "academicLevel": "Undergraduate",
+      "publicationType": "textbook",
+      "externalIdentifiers": [
+        {
+          "value": "802",
+          "scheme": "open-textbook-library"
+        }
+      ]
+    },
+    {
+      "id": "otl-557-gnu-octave",
+      "isbn": null,
+      "tags": [
+        "GNU Octave",
+        "linear algebra",
+        "calculus",
+        "scientific computing"
+      ],
+      "title": "Introduction to GNU Octave: A Brief Tutorial for Linear Algebra and Calculus",
+      "status": "published",
+      "authors": [
+        "Jason Lachniet"
+      ],
+      "editors": [],
+      "license": {
+        "url": "https://open.umn.edu/opentextbooks/textbooks/557",
+        "name": "CC BY-SA (version not specified in OTL catalog record)",
+        "identifier": "CC-BY-SA",
+        "attribution": "Jason Lachniet, Introduction to GNU Octave. Open Textbook Library lists CC BY-SA; the catalog entry does not specify the license version.",
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/557",
+        "evidenceType": "Open Textbook Library edition record",
+        "licenseVersion": null,
+        "commercialRedistributionPermitted": true
+      },
+      "language": "en",
+      "subjects": [
+        "Mathematics",
+        "Computer Science"
+      ],
+      "subtitle": null,
+      "publisher": "Virginia Community Colleges",
+      "sourceUrl": "https://open.umn.edu/opentextbooks/textbooks/557",
+      "editionIds": [
+        "otl-557-gnu-octave-pdf"
+      ],
+      "description": "A practical introduction to GNU Octave for mathematical computing.",
+      "publishedAt": "2017",
+      "coverAssetId": null,
+      "academicLevel": "Undergraduate",
+      "publicationType": "textbook",
+      "externalIdentifiers": [
+        {
+          "value": "557",
+          "scheme": "open-textbook-library"
+        }
+      ]
+    },
+    {
+      "id": "otl-1044-statistical-thinking",
+      "isbn": null,
+      "tags": [
+        "statistics",
+        "data analysis",
+        "inference"
+      ],
+      "title": "Introduction to Statistical Thinking",
+      "status": "published",
+      "authors": [
+        "Benjamin Yakir"
+      ],
+      "editors": [],
+      "license": {
+        "url": "https://open.umn.edu/opentextbooks/textbooks/1044",
+        "name": "CC BY (version not specified in OTL catalog record)",
+        "identifier": "CC-BY",
+        "attribution": "Benjamin Yakir, Introduction to Statistical Thinking. Open Textbook Library lists CC BY; the catalog entry does not specify the license version.",
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/1044",
+        "evidenceType": "Open Textbook Library edition record",
+        "licenseVersion": null,
+        "commercialRedistributionPermitted": true
+      },
+      "language": "en",
+      "subjects": [
+        "Statistics",
+        "Mathematics"
+      ],
+      "subtitle": null,
+      "publisher": "Open Textbook Library",
+      "sourceUrl": "https://open.umn.edu/opentextbooks/textbooks/1044",
+      "editionIds": [
+        "otl-1044-statistical-thinking-pdf"
+      ],
+      "description": "An introduction to statistical reasoning and inference.",
+      "publishedAt": "2010",
+      "coverAssetId": null,
+      "academicLevel": "Undergraduate",
+      "publicationType": "textbook",
+      "externalIdentifiers": [
+        {
+          "value": "1044",
+          "scheme": "open-textbook-library"
+        }
+      ]
+    },
+    {
+      "id": "otl-218-java-java-java",
+      "isbn": null,
+      "tags": [
+        "Java",
+        "object-oriented programming",
+        "software development"
+      ],
+      "title": "Java, Java, Java: Object-Oriented Problem Solving",
+      "status": "published",
+      "authors": [
+        "Ralph Morelli",
+        "Ralph Walde"
+      ],
+      "editors": [],
+      "license": {
+        "url": "https://open.umn.edu/opentextbooks/textbooks/218",
+        "name": "CC BY (version not specified in OTL catalog record)",
+        "identifier": "CC-BY",
+        "attribution": "Ralph Morelli and Ralph Walde, Java, Java, Java: Object-Oriented Problem Solving, Third Edition. Open Textbook Library lists CC BY; the catalog entry does not specify the license version.",
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/218",
+        "evidenceType": "Open Textbook Library edition record",
+        "licenseVersion": null,
+        "commercialRedistributionPermitted": true
+      },
+      "language": "en",
+      "subjects": [
+        "Computer Science",
+        "Programming"
+      ],
+      "subtitle": "Third Edition",
+      "publisher": "Open Textbook Library",
+      "sourceUrl": "https://open.umn.edu/opentextbooks/textbooks/218",
+      "editionIds": [
+        "otl-218-java-java-java-pdf"
+      ],
+      "description": "An introduction to object-oriented programming and problem solving using Java.",
+      "publishedAt": "2016",
+      "coverAssetId": null,
+      "academicLevel": "Undergraduate",
+      "publicationType": "textbook",
+      "externalIdentifiers": [
+        {
+          "value": "218",
+          "scheme": "open-textbook-library"
+        }
+      ]
+    },
+    {
+      "id": "otl-506-laboratory-manual-for-introductory-geology",
+      "isbn": "9781940771366",
+      "tags": [
+        "open textbook",
+        "open textbook library",
+        "natural sciences - earth sciences"
+      ],
+      "title": "Laboratory Manual for Introductory Geology",
+      "status": "published",
+      "authors": [
+        "Bradley Deline",
+        "Randa Harris",
+        "Karen Tefend"
+      ],
+      "editors": [],
+      "license": {
+        "url": "https://open.umn.edu/opentextbooks/textbooks/laboratory-manual-for-introductory-geology",
+        "name": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "shareAlike": true,
+        "attribution": "Bradley Deline, Randa Harris, Karen Tefend. Laboratory Manual for Introductory Geology. Licensed CC BY-SA 4.0.",
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/laboratory-manual-for-introductory-geology",
+        "evidenceType": "PDF front matter",
+        "licenseVersion": "4.0",
+        "rightsEvidence": "Downloaded PDF front matter and exact OTL edition record.",
+        "licenseVersionUnspecified": false,
+        "commercialRedistributionPermitted": true
+      },
+      "language": "en",
+      "subjects": [
+        "Natural Sciences - Earth Sciences"
+      ],
+      "subtitle": null,
+      "publisher": "University of North Georgia Press",
+      "sourceUrl": "https://open.umn.edu/opentextbooks/textbooks/laboratory-manual-for-introductory-geology",
+      "editionIds": [
+        "otl-506-laboratory-manual-for-introductory-geology-pdf"
+      ],
+      "description": null,
+      "publishedAt": "2015",
+      "coverAssetId": null,
+      "academicLevel": "undergraduate",
+      "publicationType": "textbook",
+      "externalIdentifiers": [
+        {
+          "value": "506",
+          "scheme": "open-textbook-library"
+        },
+        {
+          "value": "9781940771366",
+          "scheme": "isbn13"
+        }
+      ]
+    },
+    {
+      "id": "otl-262-le-litteraire-dans-le-quotidien",
+      "isbn": "9781937963064",
+      "tags": [
+        "open textbook",
+        "open textbook library",
+        "humanities - languages"
+      ],
+      "title": "Le Littéraire dans le quotidien",
+      "status": "published",
+      "authors": [
+        "Joanna Gay Luks"
+      ],
+      "editors": [],
+      "license": {
+        "url": "https://open.umn.edu/opentextbooks/textbooks/le-litteraire-dans-le-quotidien",
+        "name": "CC BY 3.0 US",
+        "identifier": "CC-BY-3.0-US",
+        "licenseUrl": "https://creativecommons.org/licenses/by/US/",
+        "shareAlike": false,
+        "attribution": "Joanna Gay Luks. Le Littéraire dans le quotidien. Licensed CC BY 3.0 US.",
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/le-litteraire-dans-le-quotidien",
+        "evidenceType": "PDF front matter",
+        "licenseVersion": "3.0",
+        "rightsEvidence": "Downloaded PDF front matter and exact OTL edition record.",
+        "licenseVersionUnspecified": false,
+        "commercialRedistributionPermitted": true
+      },
+      "language": "en",
+      "subjects": [
+        "Humanities - Languages"
+      ],
+      "subtitle": null,
+      "publisher": "COERLL",
+      "sourceUrl": "https://open.umn.edu/opentextbooks/textbooks/le-litteraire-dans-le-quotidien",
+      "editionIds": [
+        "otl-262-le-litteraire-dans-le-quotidien-pdf"
+      ],
+      "description": null,
+      "publishedAt": "2015",
+      "coverAssetId": null,
+      "academicLevel": "undergraduate",
+      "publicationType": "textbook",
+      "externalIdentifiers": [
+        {
+          "value": "262",
+          "scheme": "open-textbook-library"
+        },
+        {
+          "value": "9781937963064",
+          "scheme": "isbn13"
+        }
+      ]
+    },
+    {
+      "id": "otl-559-learning-statistics-with-r-a-tutorial-for-psychology-students-and-other-beginners",
+      "isbn": null,
+      "tags": [
+        "mathematics-applied",
+        "open textbook"
+      ],
+      "title": "Learning Statistics with R: A tutorial for psychology students and other beginners",
+      "status": "published",
+      "authors": [
+        "Danielle Navarro"
+      ],
+      "editors": [],
+      "license": {
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "name": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4-0",
+        "attribution": "Danielle Navarro. Learning Statistics with R: A tutorial for psychology students and other beginners. Copyright 2018. Licensed under CC BY-SA 4.0, as evidenced in the acquired edition's front matter and Open Textbook Library record.",
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/learning-statistics-with-r-a-tutorial-for-psychology-students-and-other-beginners",
+        "evidenceType": "PDF front matter",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true
+      },
+      "language": "en",
+      "subjects": [
+        "Mathematics - Applied",
+        "Mathematics"
+      ],
+      "subtitle": null,
+      "publisher": "Danielle Navarro",
+      "sourceUrl": "https://open.umn.edu/opentextbooks/textbooks/learning-statistics-with-r-a-tutorial-for-psychology-students-and-other-beginners",
+      "editionIds": [
+        "otl-559-learning-statistics-with-r-a-tutorial-for-psychology-students-and-other-beginners-pdf"
+      ],
+      "description": "Learning Statistics with R: A tutorial for psychology students and other beginners, an open academic textbook in Mathematics - Applied.",
+      "publishedAt": "2018",
+      "coverAssetId": null,
+      "academicLevel": "Undergraduate",
+      "publicationType": "textbook",
+      "externalIdentifiers": [
+        {
+          "value": "559",
+          "scheme": "open-textbook-library"
+        }
+      ]
+    },
+    {
+      "id": "ia-lm_20220102",
+      "isbn": null,
+      "tags": [
+        "open textbook",
+        "internet archive",
+        "physics"
+      ],
+      "title": "Light and Matter",
+      "status": "published",
+      "authors": [
+        "Benjamin Crowell"
+      ],
+      "editors": [],
+      "license": {
+        "url": "https://archive.org/metadata/lm_20220102",
+        "name": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "shareAlike": true,
+        "attribution": "Benjamin Crowell. Light and Matter. Licensed CC BY-SA 4.0.",
+        "evidenceUrl": "https://archive.org/metadata/lm_20220102",
+        "evidenceType": "Internet Archive item metadata and acquired PDF",
+        "licenseVersion": "4.0",
+        "rightsEvidence": "Rights stated in acquired publication and source record.",
+        "licenseVersionUnspecified": false,
+        "commercialRedistributionPermitted": true
+      },
+      "language": "en",
+      "subjects": [
+        "Physics"
+      ],
+      "subtitle": null,
+      "publisher": "Internet Archive / source publisher",
+      "sourceUrl": "https://archive.org/metadata/lm_20220102",
+      "editionIds": [
+        "ia-lm_20220102-pdf"
+      ],
+      "description": null,
+      "publishedAt": null,
+      "coverAssetId": null,
+      "academicLevel": "undergraduate",
+      "publicationType": "textbook",
+      "externalIdentifiers": [
+        {
+          "value": "lm_20220102",
+          "scheme": "internet-archive"
+        }
+      ]
+    },
+    {
+      "id": "hefferon-linear-algebra-4e",
+      "isbn": null,
+      "tags": [
+        "linear algebra",
+        "textbook",
+        "external-http"
+      ],
+      "title": "Linear Algebra",
+      "status": "published",
+      "authors": [
+        "Jim Hefferon"
+      ],
+      "editors": [],
+      "license": {
+        "url": "https://creativecommons.org/licenses/by/3.0/us/",
+        "name": "CC BY 3.0 US",
+        "identifier": "CC-BY-3.0-US",
+        "attribution": "Jim Hefferon, Linear Algebra (4th Edition), CC BY 3.0 US. The Wikimedia Commons source file also records GFDL 1.2 or later."
+      },
+      "language": "en",
+      "subjects": [
+        "Mathematics",
+        "Linear Algebra"
+      ],
+      "subtitle": "Fourth Edition",
+      "publisher": "Orthogonal Publishing L3C",
+      "sourceUrl": "https://hefferon.net/linearalgebra/",
+      "editionIds": [
+        "hefferon-linear-algebra-4e-pdf"
+      ],
+      "description": null,
+      "publishedAt": "2020",
+      "coverAssetId": null,
+      "academicLevel": null,
+      "publicationType": "textbook",
+      "externalIdentifiers": []
+    },
+    {
+      "id": "siefken-ibl-linear-algebra",
+      "isbn": null,
+      "tags": [
+        "linear algebra",
+        "inquiry-based",
+        "external-http"
+      ],
+      "title": "Linear Algebra for Inquiry-Based Learning",
+      "status": "published",
+      "authors": [
+        "Jason Siefken"
+      ],
+      "editors": [],
+      "license": {
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "name": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4.0",
+        "attribution": "Jason Siefken, Linear Algebra, copyright 2024, CC BY-SA 4.0 unless otherwise noted. Incorporated content retains its original copyright and licensing."
+      },
+      "language": "en",
+      "subjects": [
+        "Mathematics",
+        "Linear Algebra"
+      ],
+      "subtitle": "IBL Linear Algebra",
+      "publisher": "Jason Siefken",
+      "sourceUrl": "https://siefkenj.github.io/IBLLinearAlgebra/",
+      "editionIds": [
+        "siefken-ibl-linear-algebra-pdf"
+      ],
+      "description": null,
+      "publishedAt": "2024",
+      "coverAssetId": null,
+      "academicLevel": null,
+      "publicationType": "textbook",
+      "externalIdentifiers": []
+    },
+    {
+      "id": "macewan-open-textbook-authoring-guide",
+      "isbn": null,
+      "tags": [
+        "open textbooks",
+        "Pressbooks",
+        "educational publishing"
+      ],
+      "title": "MacEwan Open Textbook Authoring Guide",
+      "status": "published",
+      "authors": [
+        "MacEwan University Library"
+      ],
+      "editors": [],
+      "license": {
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "name": "Creative Commons Attribution 4.0 International",
+        "exceptions": [
+          {
+            "note": "Images are omitted unless asset-level redistribution terms are individually verified.",
+            "scope": "Embedded images and other assets",
+            "license": "Varies by asset; some have separate terms"
+          }
+        ],
+        "identifier": "CC-BY-4.0",
+        "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
+      },
+      "language": "en",
+      "subjects": [
+        "Education",
+        "Library Science"
+      ],
+      "subtitle": "A Guide to Authoring & Adapting Open Textbooks Using Pressbooks",
+      "publisher": "MacEwan Open Books",
+      "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
+      "editionIds": [
+        "macewan-open-textbook-authoring-guide-b4a138c890b1965e92738fb136301cedffb974deb515e6d2cabe234b3227e9bb-r2",
+        "macewan-open-textbook-authoring-guide-b4a138c890b1",
+        "macewan-open-textbook-authoring-guide-b4a138c890b1965e92738fb136301cedffb974deb515e6d2cabe234b3227e9bb"
+      ],
+      "description": null,
+      "publishedAt": "2019",
+      "coverAssetId": null,
+      "academicLevel": "Higher education",
+      "publicationType": "textbook",
+      "externalIdentifiers": [
+        {
+          "value": "10.31542/b.gm.1",
+          "scheme": "EPUB identifier"
+        }
+      ]
+    },
+    {
+      "id": "openstax-macroeconomics-2e",
+      "isbn": null,
+      "tags": [
+        "economics",
+        "macroeconomics",
+        "open textbook"
+      ],
+      "title": "Macroeconomics 2e",
+      "status": "published",
+      "authors": [],
+      "editors": [],
+      "license": {
+        "url": "https://openstax.org/details/books/principles-macroeconomics-2e",
+        "name": "CC BY 4.0",
+        "identifier": "CC-BY-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "OpenStax, Rice University. Macroeconomics 2e. Attribute the credited authors and retain the notices in the PDF.",
+        "evidenceUrl": "https://assets.openstax.org/oscms-prodcms/media/documents/Macroeconomics2e-OP_WRQqkIv.pdf",
+        "evidenceType": "Acquired official OpenStax PDF front matter",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true,
+        "thirdPartyMaterialExclusionsNoted": true
+      },
+      "language": "en",
+      "subjects": [
+        "Economics",
+        "Macroeconomics"
+      ],
+      "subtitle": null,
+      "publisher": "OpenStax, Rice University",
+      "sourceUrl": "https://openstax.org/details/books/principles-macroeconomics-2e",
+      "editionIds": [
+        "openstax-macroeconomics-2e-pdf"
+      ],
+      "description": null,
+      "publishedAt": null,
+      "coverAssetId": null,
+      "academicLevel": null,
+      "publicationType": "textbook",
+      "externalIdentifiers": [
+        {
+          "value": "openstax-macroeconomics-2e",
+          "scheme": "openstax"
+        }
+      ]
+    },
+    {
+      "id": "otl-1011-marine-ecology-notes",
+      "isbn": null,
+      "tags": [
+        "open textbook",
+        "open textbook library",
+        "natural sciences"
+      ],
+      "title": "Marine Ecology Notes - 2nd Edition",
+      "status": "published",
+      "authors": [
+        "Carsten F. Dormann",
+        "Arne Schroeder"
+      ],
+      "editors": [],
+      "license": {
+        "url": "https://open.umn.edu/opentextbooks/textbooks/marine-ecology-notes",
+        "name": "CC BY-SA (version unspecified)",
+        "identifier": "CC-BY-SA",
+        "shareAlike": true,
+        "attribution": "Carsten F. Dormann, Arne Schroeder. Marine Ecology Notes - 2nd Edition. Licensed CC BY-SA (version unspecified).",
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/marine-ecology-notes",
+        "evidenceType": "official Open Textbook Library record",
+        "licenseVersion": null,
+        "rightsEvidence": "PDF front matter and OTL record; preserve any separately stated content exceptions.",
+        "licenseVersionUnspecified": true,
+        "commercialRedistributionPermitted": true
+      },
+      "language": "en",
+      "subjects": [
+        "Natural Sciences"
+      ],
+      "subtitle": null,
+      "publisher": "Carsten Dormann and Arne Schroeder",
+      "sourceUrl": "https://open.umn.edu/opentextbooks/textbooks/marine-ecology-notes",
+      "editionIds": [
+        "otl-1011-marine-ecology-notes-pdf"
+      ],
+      "description": null,
+      "publishedAt": "2021",
+      "coverAssetId": null,
+      "academicLevel": "undergraduate",
+      "publicationType": "textbook",
+      "externalIdentifiers": [
+        {
+          "value": "1011",
+          "scheme": "open-textbook-library"
+        }
+      ]
+    },
+    {
+      "id": "otl-98-math-in-society",
+      "isbn": null,
+      "tags": [
+        "open textbook",
+        "open textbook library",
+        "mathematics"
+      ],
+      "title": "Math in Society - Edition 2.5",
+      "status": "published",
+      "authors": [
+        "David Lippman"
+      ],
+      "editors": [],
+      "license": {
+        "url": "https://open.umn.edu/opentextbooks/textbooks/math-in-society",
+        "name": "CC BY-SA 3.0 US",
+        "identifier": "CC-BY-SA-3.0-US",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/US/",
+        "shareAlike": true,
+        "attribution": "David Lippman. Math in Society - Edition 2.5. Licensed CC BY-SA 3.0 US.",
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/math-in-society",
+        "evidenceType": "PDF front matter",
+        "licenseVersion": "3.0",
+        "rightsEvidence": "Downloaded PDF front matter and exact OTL edition record.",
+        "licenseVersionUnspecified": false,
+        "commercialRedistributionPermitted": true
+      },
+      "language": "en",
+      "subjects": [
+        "Mathematics"
+      ],
+      "subtitle": null,
+      "publisher": "David Lippman",
+      "sourceUrl": "https://open.umn.edu/opentextbooks/textbooks/math-in-society",
+      "editionIds": [
+        "otl-98-math-in-society-pdf"
+      ],
+      "description": null,
+      "publishedAt": "2017",
+      "coverAssetId": null,
+      "academicLevel": "undergraduate",
+      "publicationType": "textbook",
+      "externalIdentifiers": [
+        {
+          "value": "98",
+          "scheme": "open-textbook-library"
+        }
+      ]
+    },
+    {
+      "id": "openstax-microeconomics-2e",
+      "isbn": null,
+      "tags": [
+        "economics",
+        "microeconomics",
+        "open textbook"
+      ],
+      "title": "Microeconomics 2e",
+      "status": "published",
+      "authors": [],
+      "editors": [],
+      "license": {
+        "url": "https://openstax.org/details/books/principles-microeconomics-2e",
+        "name": "CC BY 4.0",
+        "identifier": "CC-BY-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "OpenStax, Rice University. Microeconomics 2e. Attribute the credited authors and retain the notices in the PDF.",
+        "evidenceUrl": "https://assets.openstax.org/oscms-prodcms/media/documents/Microeconomics2e-OP.pdf",
+        "evidenceType": "Acquired official OpenStax PDF front matter",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true,
+        "thirdPartyMaterialExclusionsNoted": true
+      },
+      "language": "en",
+      "subjects": [
+        "Economics",
+        "Microeconomics"
+      ],
+      "subtitle": null,
+      "publisher": "OpenStax, Rice University",
+      "sourceUrl": "https://openstax.org/details/books/principles-microeconomics-2e",
+      "editionIds": [
+        "openstax-microeconomics-2e-pdf"
+      ],
+      "description": null,
+      "publishedAt": null,
+      "coverAssetId": null,
+      "academicLevel": null,
+      "publicationType": "textbook",
+      "externalIdentifiers": [
+        {
+          "value": "openstax-microeconomics-2e",
+          "scheme": "openstax"
+        }
+      ]
+    },
+    {
+      "id": "otl-583-music-fundamentals-2-rhythm-and-meter",
+      "isbn": null,
+      "tags": [
+        "open textbook",
+        "open textbook library",
+        "humanities - arts",
+        "humanities"
+      ],
+      "title": "Music Fundamentals 2: Rhythm and Meter",
+      "status": "published",
+      "authors": [
+        "Terry B. Ewell",
+        "Catherine Schmidt-Jones"
+      ],
+      "editors": [],
+      "license": {
+        "url": "https://open.umn.edu/opentextbooks/textbooks/music-fundamentals-2-rhythm-and-meter",
+        "name": "CC BY 3.0",
+        "identifier": "CC-BY-3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "shareAlike": false,
+        "attribution": "Terry B. Ewell, Catherine Schmidt-Jones. Music Fundamentals 2: Rhythm and Meter. Licensed CC BY 3.0.",
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/music-fundamentals-2-rhythm-and-meter",
+        "evidenceType": "PDF front matter",
+        "licenseVersion": "3.0",
+        "rightsEvidence": "OTL record; CNX collection/module attribution metadata.",
+        "licenseVersionUnspecified": false,
+        "commercialRedistributionPermitted": true
+      },
+      "language": "en",
+      "subjects": [
+        "Humanities - Arts",
+        "Humanities"
+      ],
+      "subtitle": null,
+      "publisher": "OpenStax CNX",
+      "sourceUrl": "https://open.umn.edu/opentextbooks/textbooks/music-fundamentals-2-rhythm-and-meter",
+      "editionIds": [
+        "otl-583-music-fundamentals-2-rhythm-and-meter-pdf"
+      ],
+      "description": null,
+      "publishedAt": "2013",
+      "coverAssetId": null,
+      "academicLevel": "undergraduate",
+      "publicationType": "textbook",
+      "externalIdentifiers": [
+        {
+          "value": "583",
+          "scheme": "open-textbook-library"
+        }
+      ]
+    },
+    {
+      "id": "otl-618-object-oriented-reengineering-patterns",
+      "isbn": null,
+      "tags": [
+        "computer-science",
+        "open textbook"
+      ],
+      "title": "Object-Oriented Reengineering Patterns",
+      "status": "published",
+      "authors": [
+        "Serge Demeyer",
+        "Stéphane Ducasse",
+        "Oscar Nierstrasz"
+      ],
+      "editors": [],
+      "license": {
+        "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "name": "CC BY-SA 3.0",
+        "identifier": "CC-BY-SA-3-0",
+        "attribution": "Serge Demeyer, Stéphane Ducasse, Oscar Nierstrasz. Object-Oriented Reengineering Patterns. Copyright 2008. Licensed under CC BY-SA 3.0, as evidenced in the acquired edition's front matter and Open Textbook Library record.",
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/object-oriented-reengineering-patterns",
+        "evidenceType": "PDF front matter",
+        "licenseVersion": "3.0",
+        "commercialRedistributionPermitted": true
+      },
+      "language": "en",
+      "subjects": [
+        "Computer Science"
+      ],
+      "subtitle": null,
+      "publisher": "Stéphane Ducasse",
+      "sourceUrl": "https://open.umn.edu/opentextbooks/textbooks/object-oriented-reengineering-patterns",
+      "editionIds": [
+        "otl-618-object-oriented-reengineering-patterns-pdf"
+      ],
+      "description": "Object-Oriented Reengineering Patterns, an open academic textbook in Computer Science.",
+      "publishedAt": "2008",
+      "coverAssetId": null,
+      "academicLevel": "Undergraduate",
+      "publicationType": "textbook",
+      "externalIdentifiers": [
+        {
+          "value": "618",
+          "scheme": "open-textbook-library"
+        }
+      ]
+    },
+    {
+      "id": "otl-451-open-research",
+      "isbn": null,
+      "tags": [
+        "open textbook",
+        "open textbook library",
+        "education - higher education"
+      ],
+      "title": "Open Research",
+      "status": "published",
+      "authors": [
+        "Rebecca Pitt",
+        "Beatriz de los Arcos",
+        "Rob Farrow"
+      ],
+      "editors": [],
+      "license": {
+        "url": "https://open.umn.edu/opentextbooks/textbooks/open-research",
+        "name": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "shareAlike": true,
+        "attribution": "Rebecca Pitt, Beatriz de los Arcos, Rob Farrow. Open Research. Licensed CC BY-SA 4.0.",
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/open-research",
+        "evidenceType": "PDF front matter",
+        "licenseVersion": "4.0",
+        "rightsEvidence": "Downloaded PDF front matter and exact OTL edition record.",
+        "licenseVersionUnspecified": false,
+        "commercialRedistributionPermitted": true
+      },
+      "language": "en",
+      "subjects": [
+        "Education - Higher Education"
+      ],
+      "subtitle": null,
+      "publisher": "OER Hub",
+      "sourceUrl": "https://open.umn.edu/opentextbooks/textbooks/open-research",
+      "editionIds": [
+        "otl-451-open-research-pdf"
+      ],
+      "description": null,
+      "publishedAt": "2016",
+      "coverAssetId": null,
+      "academicLevel": "undergraduate",
+      "publicationType": "textbook",
+      "externalIdentifiers": [
+        {
+          "value": "451",
+          "scheme": "open-textbook-library"
+        }
+      ]
+    },
+    {
+      "id": "otl-1239-overview-of-healthcare-compliance",
+      "isbn": null,
+      "tags": [
+        "healthcare",
+        "compliance",
+        "open textbook"
+      ],
+      "title": "Overview of: Healthcare Compliance",
+      "status": "published",
+      "authors": [
+        "Sarah Godwin Brinson",
+        "Lesley Clack",
+        "Larecia Money Gill",
+        "Laura Kim Gosa"
+      ],
+      "editors": [],
+      "license": {
+        "url": "https://open.umn.edu/opentextbooks/textbooks/overview-of-healthcare-compliance",
+        "name": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "shareAlike": true,
+        "attribution": "Sarah Godwin Brinson, Lesley Clack, Larecia Money Gill, Laura Kim Gosa. Overview of: Healthcare Compliance. Licensed CC BY-SA 4.0.",
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/overview-of-healthcare-compliance",
+        "evidenceType": "PDF front matter and exact OTL edition record",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true
+      },
+      "language": "en",
+      "subjects": [
+        "Medicine - Public Health"
+      ],
+      "subtitle": null,
+      "publisher": "University of North Georgia Press",
+      "sourceUrl": "https://open.umn.edu/opentextbooks/textbooks/overview-of-healthcare-compliance",
+      "editionIds": [
+        "otl-1239-overview-of-healthcare-compliance-pdf"
+      ],
+      "description": null,
+      "publishedAt": "2021",
+      "coverAssetId": null,
+      "academicLevel": null,
+      "publicationType": "textbook",
+      "externalIdentifiers": [
+        {
+          "value": "1239",
+          "scheme": "open-textbook-library"
+        },
+        {
+          "value": "9781940771854",
+          "scheme": "isbn13"
+        }
+      ]
+    },
+    {
+      "id": "otl-927-philosophical-ethics",
+      "isbn": null,
+      "tags": [
+        "humanities-philosophy",
+        "open textbook"
+      ],
+      "title": "Philosophical Ethics",
+      "status": "published",
+      "authors": [
+        "George W. Matthews"
+      ],
+      "editors": [],
+      "license": {
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "name": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4-0",
+        "attribution": "George W. Matthews. Philosophical Ethics. Copyright 2020. Licensed under CC BY-SA 4.0, as evidenced in the acquired edition's front matter and Open Textbook Library record.",
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/philosophical-ethics",
+        "evidenceType": "PDF front matter",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true
+      },
+      "language": "en",
+      "subjects": [
+        "Humanities - Philosophy"
+      ],
+      "subtitle": null,
+      "publisher": "George W. Matthews",
+      "sourceUrl": "https://open.umn.edu/opentextbooks/textbooks/philosophical-ethics",
+      "editionIds": [
+        "otl-927-philosophical-ethics-pdf"
+      ],
+      "description": "Philosophical Ethics, an open academic textbook in Humanities - Philosophy.",
+      "publishedAt": "2020",
+      "coverAssetId": null,
+      "academicLevel": "Undergraduate",
+      "publicationType": "textbook",
+      "externalIdentifiers": [
+        {
+          "value": "927",
+          "scheme": "open-textbook-library"
+        }
+      ]
+    },
+    {
+      "id": "otl-691-phylogenetic-comparative-methods",
+      "isbn": "9781719584463",
+      "tags": [
+        "natural-sciences-biology",
+        "open textbook"
+      ],
+      "title": "Phylogenetic Comparative Methods",
+      "status": "published",
+      "authors": [
+        "Luke J. Harmon"
+      ],
+      "editors": [],
+      "license": {
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "name": "CC BY 4.0",
+        "identifier": "CC-BY-4-0",
+        "attribution": "Luke J. Harmon. Phylogenetic Comparative Methods. Copyright 2019. Licensed under CC BY 4.0, as evidenced in the acquired edition's front matter and Open Textbook Library record.",
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/phylogenetic-comparative-methods",
+        "evidenceType": "PDF front matter",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true
+      },
+      "language": "en",
+      "subjects": [
+        "Natural Sciences - Biology"
+      ],
+      "subtitle": null,
+      "publisher": "Luke J. Harmon",
+      "sourceUrl": "https://open.umn.edu/opentextbooks/textbooks/phylogenetic-comparative-methods",
+      "editionIds": [
+        "otl-691-phylogenetic-comparative-methods-pdf"
+      ],
+      "description": "Phylogenetic Comparative Methods, an open academic textbook in Natural Sciences - Biology.",
+      "publishedAt": "2019",
+      "coverAssetId": null,
+      "academicLevel": "Undergraduate",
+      "publicationType": "textbook",
+      "externalIdentifiers": [
+        {
+          "value": "691",
+          "scheme": "open-textbook-library"
+        }
+      ]
+    },
+    {
+      "id": "obp-0229-platos-republic-introduction",
+      "isbn": "978-1-80064-055-9",
+      "tags": [
+        "textbook",
+        "open access",
+        "Plato",
+        "Republic",
+        "philosophy"
+      ],
+      "title": "Plato's 'Republic': An Introduction",
+      "status": "published",
+      "authors": [
+        "Sean McAleer"
+      ],
+      "editors": [],
+      "license": {
+        "name": "CC BY 4.0",
+        "identifier": "CC-BY-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Sean McAleer, Plato's 'Republic': An Introduction. Cambridge, UK: Open Book Publishers, 2020. https://doi.org/10.11647/OBP.0229. Licensed CC BY 4.0.",
+        "evidenceUrl": "https://www.openbookpublishers.com/books/10.11647/obp.0229",
+        "evidenceType": "Open Book Publishers edition record and PDF metadata",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true
+      },
+      "language": "en",
+      "subjects": [
+        "Philosophy",
+        "Ancient Greek Philosophy",
+        "Political Philosophy",
+        "Classics"
+      ],
+      "subtitle": null,
+      "publisher": "Open Book Publishers",
+      "sourceUrl": "https://www.openbookpublishers.com/books/10.11647/obp.0229",
+      "editionIds": [
+        "obp-0229-platos-republic-introduction-pdf-2020"
+      ],
+      "description": "A rigorous and accessible companion to Plato's Republic, examining its arguments, themes, literary structure, justice, political theory, and philosophical ideas. Published as a textbook and learning guide for philosophy students and teachers.",
+      "publishedAt": "2020-11-06",
+      "coverAssetId": null,
+      "academicLevel": "Undergraduate",
+      "publicationType": "textbook",
+      "externalIdentifiers": [
+        {
+          "value": "10.11647/OBP.0229",
+          "scheme": "doi"
+        },
+        {
+          "value": "978-1-80064-055-9",
+          "scheme": "isbn13"
+        },
+        {
+          "value": "1224954874",
+          "scheme": "oclc"
+        },
+        {
+          "value": "2019394571",
+          "scheme": "lccn"
+        }
+      ]
+    },
+    {
+      "id": "openstax-precalculus",
+      "isbn": null,
+      "tags": [
+        "mathematics",
+        "precalculus",
+        "open textbook"
+      ],
+      "title": "Precalculus",
+      "status": "published",
+      "authors": [],
+      "editors": [],
+      "license": {
+        "url": "https://openstax.org/subjects/math",
+        "name": "CC BY 4.0",
+        "identifier": "CC-BY-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "OpenStax, Rice University. Precalculus. Attribute the credited authors and retain the notices in the PDF.",
+        "evidenceUrl": "https://assets.openstax.org/oscms-prodcms/media/documents/Precalculus-OP_9wwF7YT.pdf",
+        "evidenceType": "Acquired official OpenStax PDF front matter",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true,
+        "thirdPartyMaterialExclusionsNoted": true
+      },
+      "language": "en",
+      "subjects": [
+        "Mathematics",
+        "Precalculus"
+      ],
+      "subtitle": null,
+      "publisher": "OpenStax, Rice University",
+      "sourceUrl": "https://openstax.org/subjects/math",
+      "editionIds": [
+        "openstax-precalculus-pdf"
+      ],
+      "description": null,
+      "publishedAt": null,
+      "coverAssetId": null,
+      "academicLevel": null,
+      "publicationType": "textbook",
+      "externalIdentifiers": [
+        {
+          "value": "openstax-precalculus",
+          "scheme": "openstax"
+        }
+      ]
+    },
+    {
+      "id": "otl-640-principles-of-financial-accounting",
+      "isbn": null,
+      "tags": [
+        "accounting",
+        "finance",
+        "open textbook"
+      ],
+      "title": "Principles of Financial Accounting",
+      "status": "published",
+      "authors": [
+        "Christine Jonick"
+      ],
+      "editors": [],
+      "license": {
+        "url": "https://open.umn.edu/opentextbooks/textbooks/principles-of-financial-accounting",
+        "name": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "shareAlike": true,
+        "attribution": "Christine Jonick. Principles of Financial Accounting. Licensed CC BY-SA 4.0.",
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/principles-of-financial-accounting",
+        "evidenceType": "PDF front matter and exact OTL edition record",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true
+      },
+      "language": "en",
+      "subjects": [
+        "Business",
+        "Business - Accounting"
+      ],
+      "subtitle": null,
+      "publisher": "University of North Georgia Press",
+      "sourceUrl": "https://open.umn.edu/opentextbooks/textbooks/principles-of-financial-accounting",
+      "editionIds": [
+        "otl-640-principles-of-financial-accounting-pdf"
+      ],
+      "description": null,
+      "publishedAt": "2017",
+      "coverAssetId": null,
+      "academicLevel": null,
+      "publicationType": "textbook",
+      "externalIdentifiers": [
+        {
+          "value": "640",
+          "scheme": "open-textbook-library"
+        }
+      ]
+    },
+    {
+      "id": "otl-1240-principles-of-managerial-accounting",
+      "isbn": null,
+      "tags": [
+        "accounting",
+        "management",
+        "open textbook"
+      ],
+      "title": "Principles of Managerial Accounting",
+      "status": "published",
+      "authors": [
+        "Christine Jonick"
+      ],
+      "editors": [],
+      "license": {
+        "url": "https://open.umn.edu/opentextbooks/textbooks/principles-fo-managerial-accounting",
+        "name": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "shareAlike": true,
+        "attribution": "Christine Jonick. Principles of Managerial Accounting. Licensed CC BY-SA 4.0.",
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/principles-fo-managerial-accounting",
+        "evidenceType": "PDF front matter and exact OTL edition record",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true
+      },
+      "language": "en",
+      "subjects": [
+        "Business - Accounting"
+      ],
+      "subtitle": null,
+      "publisher": "University of North Georgia Press",
+      "sourceUrl": "https://open.umn.edu/opentextbooks/textbooks/principles-fo-managerial-accounting",
+      "editionIds": [
+        "otl-1240-principles-of-managerial-accounting-pdf"
+      ],
+      "description": null,
+      "publishedAt": "2017",
+      "coverAssetId": null,
+      "academicLevel": null,
+      "publicationType": "textbook",
+      "externalIdentifiers": [
+        {
+          "value": "1240",
+          "scheme": "open-textbook-library"
+        },
+        {
+          "value": "9781940771458",
+          "scheme": "isbn13"
+        }
+      ]
+    },
+    {
+      "id": "otl-1381-producing-open-source-software",
+      "isbn": null,
+      "tags": [
+        "open source",
+        "software project management",
+        "collaboration"
+      ],
+      "title": "Producing Open Source Software: How to Run a Successful Free Software Project",
+      "status": "published",
+      "authors": [
+        "Karl Fogel"
+      ],
+      "editors": [],
+      "license": {
+        "url": "https://open.umn.edu/opentextbooks/textbooks/1381",
+        "name": "CC BY-SA (version not specified in OTL catalog record)",
+        "identifier": "CC-BY-SA",
+        "attribution": "Karl Fogel, Producing Open Source Software, Second Edition. Open Textbook Library lists CC BY-SA; the catalog entry does not specify the license version.",
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/1381",
+        "evidenceType": "Open Textbook Library edition record",
+        "licenseVersion": null,
+        "commercialRedistributionPermitted": true
+      },
+      "language": "en",
+      "subjects": [
+        "Computer Science",
+        "Software Engineering"
+      ],
+      "subtitle": "Second Edition",
+      "publisher": "Open Textbook Library",
+      "sourceUrl": "https://open.umn.edu/opentextbooks/textbooks/1381",
+      "editionIds": [
+        "otl-1381-producing-open-source-software-pdf"
+      ],
+      "description": "A practical guide to the social, organizational, and technical dimensions of open-source software projects.",
+      "publishedAt": "2005",
+      "coverAssetId": null,
+      "academicLevel": "Undergraduate",
+      "publicationType": "textbook",
+      "externalIdentifiers": [
+        {
+          "value": "1381",
+          "scheme": "open-textbook-library"
+        }
+      ]
+    },
+    {
+      "id": "ia-cnx-org-col10621",
+      "isbn": null,
+      "tags": [
+        "open textbook",
+        "internet archive",
+        "computer science"
+      ],
+      "title": "Programming Fundamentals: A Modular Structured Approach using C++",
+      "status": "published",
+      "authors": [
+        "Kenneth Leroy Busbee"
+      ],
+      "editors": [],
+      "license": {
+        "url": "https://archive.org/metadata/cnx-org-col10621",
+        "name": "CC BY 3.0",
+        "identifier": "CC-BY-3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "shareAlike": false,
+        "attribution": "Kenneth Leroy Busbee. Programming Fundamentals: A Modular Structured Approach using C++. Licensed CC BY 3.0.",
+        "evidenceUrl": "https://archive.org/metadata/cnx-org-col10621",
+        "evidenceType": "Internet Archive item metadata and acquired PDF",
+        "licenseVersion": "3.0",
+        "rightsEvidence": "Rights stated in acquired publication and source record.",
+        "licenseVersionUnspecified": false,
+        "commercialRedistributionPermitted": true
+      },
+      "language": "en",
+      "subjects": [
+        "Computer Science"
+      ],
+      "subtitle": null,
+      "publisher": "Internet Archive / source publisher",
+      "sourceUrl": "https://archive.org/metadata/cnx-org-col10621",
+      "editionIds": [
+        "ia-cnx-org-col10621-pdf"
+      ],
+      "description": null,
+      "publishedAt": null,
+      "coverAssetId": null,
+      "academicLevel": "undergraduate",
+      "publicationType": "textbook",
+      "externalIdentifiers": [
+        {
+          "value": "cnx-org-col10621",
+          "scheme": "internet-archive"
+        }
+      ]
+    },
+    {
+      "id": "obp-0187-prose-fiction",
+      "isbn": "978-1-78374-811-2",
+      "tags": [
+        "textbook",
+        "narrative theory",
+        "literature",
+        "open access"
+      ],
+      "title": "Prose Fiction",
+      "status": "published",
+      "authors": [
+        "Ignasi Ribó"
+      ],
+      "editors": [],
+      "license": {
+        "url": "https://www.openbookpublishers.com/books/10.11647/obp.0187",
+        "name": "CC BY 4.0",
+        "identifier": "CC-BY-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Ignasi Ribó, Prose Fiction: An Introduction to the Semiotics of Narrative. Cambridge, UK: Open Book Publishers, 2019. https://doi.org/10.11647/OBP.0187. Licensed CC BY 4.0.",
+        "evidenceUrl": "https://www.openbookpublishers.com/books/10.11647/obp.0187",
+        "evidenceType": "Publisher catalog and PDF front matter",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true
+      },
+      "language": "en",
+      "subjects": [
+        "Literature",
+        "Literary Theory",
+        "Narratology",
+        "Creative Writing"
+      ],
+      "subtitle": "An Introduction to the Semiotics of Narrative",
+      "publisher": "Open Book Publishers",
+      "sourceUrl": "https://www.openbookpublishers.com/books/10.11647/obp.0187",
+      "editionIds": [
+        "obp-0187-prose-fiction-pdf-2019"
+      ],
+      "description": "A college-level introduction to narratology, covering plot, setting, characterisation, narration, language, and theme. Intended as a main or supplementary textbook for literature and creative-writing courses.",
+      "publishedAt": "2019-12-12",
+      "coverAssetId": null,
+      "academicLevel": "undergraduate",
+      "publicationType": "textbook",
+      "externalIdentifiers": [
+        {
+          "value": "10.11647/OBP.0187",
+          "scheme": "doi"
+        },
+        {
+          "value": "978-1-78374-811-2",
+          "scheme": "isbn13"
+        },
+        {
+          "value": "1133285419",
+          "scheme": "oclc"
+        },
+        {
+          "value": "2019452962",
+          "scheme": "lccn"
+        }
+      ]
+    },
+    {
+      "id": "otl-1241-public-policy-origins-practice-and-analysis",
+      "isbn": null,
+      "tags": [
+        "public policy",
+        "political science",
+        "open textbook"
+      ],
+      "title": "Public Policy: Origins, Practice, and Analysis",
+      "status": "published",
+      "authors": [
+        "Kimberly Martin",
+        "Keith E. Lee Jr.",
+        "John Powell Hall"
+      ],
+      "editors": [],
+      "license": {
+        "url": "https://open.umn.edu/opentextbooks/textbooks/public-policy-origins-practice-and-analysis",
+        "name": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "shareAlike": true,
+        "attribution": "Kimberly Martin, Keith E. Lee Jr., John Powell Hall. Public Policy: Origins, Practice, and Analysis. Licensed CC BY-SA 4.0.",
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/public-policy-origins-practice-and-analysis",
+        "evidenceType": "PDF front matter and exact OTL edition record",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true
+      },
+      "language": "en",
+      "subjects": [
+        "Social Sciences - Political Science"
+      ],
+      "subtitle": null,
+      "publisher": "University of North Georgia Press",
+      "sourceUrl": "https://open.umn.edu/opentextbooks/textbooks/public-policy-origins-practice-and-analysis",
+      "editionIds": [
+        "otl-1241-public-policy-origins-practice-and-analysis-pdf"
+      ],
+      "description": null,
+      "publishedAt": null,
+      "coverAssetId": null,
+      "academicLevel": null,
+      "publicationType": "textbook",
+      "externalIdentifiers": [
+        {
+          "value": "1241",
+          "scheme": "open-textbook-library"
+        },
+        {
+          "value": "9781940771830",
+          "scheme": "isbn13"
+        }
+      ]
+    },
+    {
+      "id": "otl-447-statistical-inference-everyone",
+      "isbn": null,
+      "tags": [
+        "statistics",
+        "inference",
+        "probability"
+      ],
+      "title": "Statistical Inference for Everyone",
+      "status": "published",
+      "authors": [
+        "Brian Blais"
+      ],
+      "editors": [],
+      "license": {
+        "url": "https://open.umn.edu/opentextbooks/textbooks/447",
+        "name": "CC BY-SA (version not specified in OTL catalog record)",
+        "identifier": "CC-BY-SA",
+        "attribution": "Brian Blais, Statistical Inference for Everyone. Open Textbook Library lists CC BY-SA; the catalog entry does not specify the license version.",
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/447",
+        "evidenceType": "Open Textbook Library edition record",
+        "licenseVersion": null,
+        "commercialRedistributionPermitted": true
+      },
+      "language": "en",
+      "subjects": [
+        "Statistics",
+        "Mathematics"
+      ],
+      "subtitle": null,
+      "publisher": "Open Textbook Library",
+      "sourceUrl": "https://open.umn.edu/opentextbooks/textbooks/447",
+      "editionIds": [
+        "otl-447-statistical-inference-everyone-pdf"
+      ],
+      "description": "An accessible introduction to statistical inference.",
+      "publishedAt": "2017",
+      "coverAssetId": null,
+      "academicLevel": "Undergraduate",
+      "publicationType": "textbook",
+      "externalIdentifiers": [
+        {
+          "value": "447",
+          "scheme": "open-textbook-library"
+        }
+      ]
+    },
+    {
+      "id": "ia-cnx-org-col11325",
+      "isbn": null,
+      "tags": [
+        "open textbook",
+        "internet archive",
+        "environmental studies"
+      ],
+      "title": "Sustainability: A Comprehensive Foundation",
+      "status": "published",
+      "authors": [
+        "Tom Theis",
+        "Jonathan Tomkin"
+      ],
+      "editors": [],
+      "license": {
+        "url": "https://archive.org/metadata/cnx-org-col11325",
+        "name": "CC BY 4.0",
+        "identifier": "CC-BY-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "shareAlike": false,
+        "attribution": "Tom Theis, Jonathan Tomkin. Sustainability: A Comprehensive Foundation. Licensed CC BY 4.0.",
+        "evidenceUrl": "https://archive.org/metadata/cnx-org-col11325",
+        "evidenceType": "Internet Archive item metadata and acquired PDF",
+        "licenseVersion": "4.0",
+        "rightsEvidence": "Rights stated in acquired publication and source record.",
+        "licenseVersionUnspecified": false,
+        "commercialRedistributionPermitted": true
+      },
+      "language": "en",
+      "subjects": [
+        "Environmental Studies"
+      ],
+      "subtitle": null,
+      "publisher": "Internet Archive / source publisher",
+      "sourceUrl": "https://archive.org/metadata/cnx-org-col11325",
+      "editionIds": [
+        "ia-cnx-org-col11325-pdf"
+      ],
+      "description": null,
+      "publishedAt": null,
+      "coverAssetId": null,
+      "academicLevel": "undergraduate",
+      "publicationType": "textbook",
+      "externalIdentifiers": [
+        {
+          "value": "cnx-org-col11325",
+          "scheme": "internet-archive"
+        }
+      ]
+    },
+    {
+      "id": "otl-1224-tea-time-linear-algebra-explorations-in-mathematics-2nd-edition",
+      "isbn": null,
+      "tags": [
+        "mathematics-algebra",
+        "open textbook"
+      ],
+      "title": "Tea Time Linear Algebra Explorations in Mathematics - 2nd Edition",
+      "status": "published",
+      "authors": [
+        "Leon Q. Brin"
+      ],
+      "editors": [],
+      "license": {
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "name": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4-0",
+        "attribution": "Leon Q. Brin. Tea Time Linear Algebra Explorations in Mathematics - 2nd Edition. Copyright 2022. Licensed under CC BY-SA 4.0, as evidenced in the acquired edition's front matter and Open Textbook Library record.",
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/tea-time-linear-algebra-explorations-in-mathematics",
+        "evidenceType": "PDF front matter",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true
+      },
+      "language": "en",
+      "subjects": [
+        "Mathematics - Algebra",
+        "Mathematics - Pure"
+      ],
+      "subtitle": null,
+      "publisher": "Leon Q. Brin",
+      "sourceUrl": "https://open.umn.edu/opentextbooks/textbooks/tea-time-linear-algebra-explorations-in-mathematics",
+      "editionIds": [
+        "otl-1224-tea-time-linear-algebra-explorations-in-mathematics-2nd-edition-pdf"
+      ],
+      "description": "Tea Time Linear Algebra Explorations in Mathematics - 2nd Edition, an open academic textbook in Mathematics - Algebra.",
+      "publishedAt": "2022",
+      "coverAssetId": null,
+      "academicLevel": "Undergraduate",
+      "publicationType": "textbook",
+      "externalIdentifiers": [
+        {
+          "value": "1224",
+          "scheme": "open-textbook-library"
+        }
+      ]
+    },
+    {
+      "id": "otl-915-the-crystal-ball-instruction-manual-volume-one-introduction-to-data-science",
+      "isbn": "9781715320041",
+      "tags": [
+        "open textbook",
+        "open textbook library",
+        "computer science - artificial intelligence",
+        "computer science"
+      ],
+      "title": "The Crystal Ball Instruction Manual - version 1.1 Volume One: Introduction to Data Science",
+      "status": "published",
+      "authors": [
+        "Stephen Davies"
+      ],
+      "editors": [],
+      "license": {
+        "url": "https://open.umn.edu/opentextbooks/textbooks/the-crystal-ball-instruction-manual-volume-one-introduction-to-data-science",
+        "name": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "shareAlike": true,
+        "attribution": "Stephen Davies. The Crystal Ball Instruction Manual - version 1.1 Volume One: Introduction to Data Science. Licensed CC BY-SA 4.0.",
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/the-crystal-ball-instruction-manual-volume-one-introduction-to-data-science",
+        "evidenceType": "PDF front matter",
+        "licenseVersion": "4.0",
+        "rightsEvidence": "Downloaded PDF front matter and exact OTL edition record.",
+        "licenseVersionUnspecified": false,
+        "commercialRedistributionPermitted": true
+      },
+      "language": "en",
+      "subjects": [
+        "Computer Science - Artificial Intelligence",
+        "Computer Science"
+      ],
+      "subtitle": null,
+      "publisher": "University of Mary Washington",
+      "sourceUrl": "https://open.umn.edu/opentextbooks/textbooks/the-crystal-ball-instruction-manual-volume-one-introduction-to-data-science",
+      "editionIds": [
+        "otl-915-the-crystal-ball-instruction-manual-volume-one-introduction-to-data-science-pdf"
+      ],
+      "description": null,
+      "publishedAt": "2020",
+      "coverAssetId": null,
+      "academicLevel": "undergraduate",
+      "publicationType": "textbook",
+      "externalIdentifiers": [
+        {
+          "value": "915",
+          "scheme": "open-textbook-library"
+        },
+        {
+          "value": "9781715320041",
+          "scheme": "isbn13"
+        }
+      ]
+    },
+    {
+      "id": "otl-1706-the-crystal-ball-instruction-manual-volume-two-foundations-for-data-science",
+      "isbn": null,
+      "tags": [
+        "open textbook",
+        "open textbook library",
+        "computer science",
+        "mathematics"
+      ],
+      "title": "The Crystal Ball Instruction Manual Volume Two: Foundations For Data Science",
+      "status": "published",
+      "authors": [
+        "Stephen Davies"
+      ],
+      "editors": [],
+      "license": {
+        "url": "https://open.umn.edu/opentextbooks/textbooks/the-crystal-ball-instruction-manual-volume-two-foundations-for-data-science",
+        "name": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "shareAlike": true,
+        "attribution": "Stephen Davies. The Crystal Ball Instruction Manual Volume Two: Foundations For Data Science. Licensed CC BY-SA 4.0.",
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/the-crystal-ball-instruction-manual-volume-two-foundations-for-data-science",
+        "evidenceType": "PDF front matter",
+        "licenseVersion": "4.0",
+        "rightsEvidence": "Downloaded PDF front matter and exact OTL edition record.",
+        "licenseVersionUnspecified": false,
+        "commercialRedistributionPermitted": true
+      },
+      "language": "en",
+      "subjects": [
+        "Computer Science",
+        "Mathematics"
+      ],
+      "subtitle": null,
+      "publisher": "University of Mary Washington",
+      "sourceUrl": "https://open.umn.edu/opentextbooks/textbooks/the-crystal-ball-instruction-manual-volume-two-foundations-for-data-science",
+      "editionIds": [
+        "otl-1706-the-crystal-ball-instruction-manual-volume-two-foundations-for-data-science-pdf"
+      ],
+      "description": null,
+      "publishedAt": "2020",
+      "coverAssetId": null,
+      "academicLevel": "undergraduate",
+      "publicationType": "textbook",
+      "externalIdentifiers": [
+        {
+          "value": "1706",
+          "scheme": "open-textbook-library"
+        }
+      ]
+    },
+    {
+      "id": "otl-1237-the-fundamentals-of-healthcare-administration-navigating-challenges-and-coordinating-care",
+      "isbn": null,
+      "tags": [
+        "healthcare",
+        "administration",
+        "open textbook"
+      ],
+      "title": "The Fundamentals of Healthcare Administration: Navigating Challenges and Coordinating Care",
+      "status": "published",
+      "authors": [
+        "Whitney N. Hamilton",
+        "Dorothy J. Howell",
+        "Melissa Jordan"
+      ],
+      "editors": [],
+      "license": {
+        "url": "https://open.umn.edu/opentextbooks/textbooks/the-fundamentals-of-healthcare-administration-navigating-challenges-and-coordinating-care",
+        "name": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "shareAlike": true,
+        "attribution": "Whitney N. Hamilton, Dorothy J. Howell, Melissa Jordan. The Fundamentals of Healthcare Administration: Navigating Challenges and Coordinating Care. Licensed CC BY-SA 4.0.",
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/the-fundamentals-of-healthcare-administration-navigating-challenges-and-coordinating-care",
+        "evidenceType": "PDF front matter and exact OTL edition record",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true
+      },
+      "language": "en",
+      "subjects": [
+        "Business - Management",
+        "Medicine - Public Health"
+      ],
+      "subtitle": null,
+      "publisher": "University of North Georgia Press",
+      "sourceUrl": "https://open.umn.edu/opentextbooks/textbooks/the-fundamentals-of-healthcare-administration-navigating-challenges-and-coordinating-care",
+      "editionIds": [
+        "otl-1237-the-fundamentals-of-healthcare-administration-navigating-challenges-and-coordinating-care-pdf"
+      ],
+      "description": null,
+      "publishedAt": "2021",
+      "coverAssetId": null,
+      "academicLevel": null,
+      "publicationType": "textbook",
+      "externalIdentifiers": [
+        {
+          "value": "1237",
+          "scheme": "open-textbook-library"
+        },
+        {
+          "value": "9781940771885",
+          "scheme": "isbn13"
+        }
+      ]
+    },
+    {
+      "id": "otl-331-torts-cases-and-contexts-volume-1",
+      "isbn": null,
+      "tags": [
+        "open textbook",
+        "open textbook library",
+        "law - civil law"
+      ],
+      "title": "Torts: Cases and Contexts Volume 1",
+      "status": "published",
+      "authors": [
+        "Eric E. Johnson"
+      ],
+      "editors": [],
+      "license": {
+        "url": "https://open.umn.edu/opentextbooks/textbooks/torts-cases-and-contexts-volume-1",
+        "name": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "shareAlike": true,
+        "attribution": "Eric E. Johnson. Torts: Cases and Contexts Volume 1. Licensed CC BY-SA 4.0.",
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/torts-cases-and-contexts-volume-1",
+        "evidenceType": "PDF front matter",
+        "licenseVersion": "4.0",
+        "rightsEvidence": "Downloaded PDF front matter and exact OTL edition record.",
+        "licenseVersionUnspecified": false,
+        "commercialRedistributionPermitted": true
+      },
+      "language": "en",
+      "subjects": [
+        "Law - Civil Law"
+      ],
+      "subtitle": null,
+      "publisher": "CALI's eLangdell® Press",
+      "sourceUrl": "https://open.umn.edu/opentextbooks/textbooks/torts-cases-and-contexts-volume-1",
+      "editionIds": [
+        "otl-331-torts-cases-and-contexts-volume-1-pdf"
+      ],
+      "description": null,
+      "publishedAt": "2016",
+      "coverAssetId": null,
+      "academicLevel": "undergraduate",
+      "publicationType": "textbook",
+      "externalIdentifiers": [
+        {
+          "value": "331",
+          "scheme": "open-textbook-library"
+        }
+      ]
+    },
+    {
+      "id": "otl-407-understanding-music-past-and-present",
+      "isbn": "9781940771335",
+      "tags": [
+        "open textbook",
+        "open textbook library",
+        "humanities - arts"
+      ],
+      "title": "Understanding Music: Past and Present",
+      "status": "published",
+      "authors": [
+        "Alan Clark",
+        "Thomas Heflin",
+        "Jeffery Kluball",
+        "Elizabeth Kramer"
+      ],
+      "editors": [],
+      "license": {
+        "url": "https://open.umn.edu/opentextbooks/textbooks/understanding-music-past-and-present",
+        "name": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "shareAlike": true,
+        "attribution": "Alan Clark, Thomas Heflin, Jeffery Kluball, Elizabeth Kramer. Understanding Music: Past and Present. Licensed CC BY-SA 4.0.",
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/understanding-music-past-and-present",
+        "evidenceType": "PDF front matter",
+        "licenseVersion": "4.0",
+        "rightsEvidence": "Downloaded PDF front matter and exact OTL edition record.",
+        "licenseVersionUnspecified": false,
+        "commercialRedistributionPermitted": true
+      },
+      "language": "en",
+      "subjects": [
+        "Humanities - Arts"
+      ],
+      "subtitle": null,
+      "publisher": "University of North Georgia Press",
+      "sourceUrl": "https://open.umn.edu/opentextbooks/textbooks/understanding-music-past-and-present",
+      "editionIds": [
+        "otl-407-understanding-music-past-and-present-pdf"
+      ],
+      "description": null,
+      "publishedAt": "2015",
+      "coverAssetId": null,
+      "academicLevel": "undergraduate",
+      "publicationType": "textbook",
+      "externalIdentifiers": [
+        {
+          "value": "407",
+          "scheme": "open-textbook-library"
+        },
+        {
+          "value": "9781940771335",
+          "scheme": "isbn13"
+        }
+      ]
+    },
+    {
+      "id": "otl-375-world-history-cultures-states-and-societies-to-1500",
+      "isbn": "9781940771106",
+      "tags": [
+        "open textbook",
+        "open textbook library",
+        "humanities - history"
+      ],
+      "title": "World History: Cultures, States, and Societies to 1500",
+      "status": "published",
+      "authors": [
+        "Eugene Berger",
+        "George L. Israel",
+        "Charolette Miller"
+      ],
+      "editors": [],
+      "license": {
+        "url": "https://open.umn.edu/opentextbooks/textbooks/world-history-cultures-states-and-societies-to-1500",
+        "name": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "shareAlike": true,
+        "attribution": "Eugene Berger, George L. Israel, Charolette Miller. World History: Cultures, States, and Societies to 1500. Licensed CC BY-SA 4.0.",
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/world-history-cultures-states-and-societies-to-1500",
+        "evidenceType": "PDF front matter",
+        "licenseVersion": "4.0",
+        "rightsEvidence": "Downloaded PDF front matter and exact OTL edition record.",
+        "licenseVersionUnspecified": false,
+        "commercialRedistributionPermitted": true
+      },
+      "language": "en",
+      "subjects": [
+        "Humanities - History"
+      ],
+      "subtitle": null,
+      "publisher": "University of North Georgia Press",
+      "sourceUrl": "https://open.umn.edu/opentextbooks/textbooks/world-history-cultures-states-and-societies-to-1500",
+      "editionIds": [
+        "otl-375-world-history-cultures-states-and-societies-to-1500-pdf"
+      ],
+      "description": null,
+      "publishedAt": "2016",
+      "coverAssetId": null,
+      "academicLevel": "undergraduate",
+      "publicationType": "textbook",
+      "externalIdentifiers": [
+        {
+          "value": "375",
+          "scheme": "open-textbook-library"
+        },
+        {
+          "value": "9781940771106",
+          "scheme": "isbn13"
+        }
+      ]
+    },
+    {
+      "id": "otl-408-writing-the-nation-a-concise-introduction-to-american-literature-1865-to-present",
+      "isbn": null,
+      "tags": [
+        "literature",
+        "american literature",
+        "open textbook"
+      ],
+      "title": "Writing the Nation: A Concise Introduction to American Literature 1865 to Present",
+      "status": "published",
+      "authors": [
+        "Amy Berke",
+        "Robert Bleil",
+        "Jordan Cofer"
+      ],
+      "editors": [],
+      "license": {
+        "url": "https://open.umn.edu/opentextbooks/textbooks/writing-the-nation-a-concise-introduction-to-american-literature-1865-to-present",
+        "name": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "shareAlike": true,
+        "attribution": "Amy Berke, Robert Bleil, Jordan Cofer. Writing the Nation: A Concise Introduction to American Literature 1865 to Present. Licensed CC BY-SA 4.0.",
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/writing-the-nation-a-concise-introduction-to-american-literature-1865-to-present",
+        "evidenceType": "PDF front matter and exact OTL edition record",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true
+      },
+      "language": "en",
+      "subjects": [
+        "Humanities - Literature, Rhetoric, and Poetry"
+      ],
+      "subtitle": null,
+      "publisher": "University of North Georgia Press",
+      "sourceUrl": "https://open.umn.edu/opentextbooks/textbooks/writing-the-nation-a-concise-introduction-to-american-literature-1865-to-present",
+      "editionIds": [
+        "otl-408-writing-the-nation-a-concise-introduction-to-american-literature-1865-to-present-pdf"
+      ],
+      "description": null,
+      "publishedAt": "2015",
+      "coverAssetId": null,
+      "academicLevel": null,
+      "publicationType": "textbook",
+      "externalIdentifiers": [
+        {
+          "value": "408",
+          "scheme": "open-textbook-library"
+        },
+        {
+          "value": "9781940771342",
+          "scheme": "isbn13"
+        }
+      ]
+    },
+    {
+      "id": "otl-673-yet-another-introductory-number-theory-textbook-cryptology-emphasis-version",
+      "isbn": null,
+      "tags": [
+        "open textbook",
+        "open textbook library",
+        "computer science - cryptography",
+        "mathematics - applied"
+      ],
+      "title": "Yet Another Introductory Number Theory Textbook (Cryptology Emphasis Version)",
+      "status": "published",
+      "authors": [
+        "Jonathan A. Poritz"
+      ],
+      "editors": [],
+      "license": {
+        "url": "https://open.umn.edu/opentextbooks/textbooks/yet-another-introductory-number-theory-textbook-cryptology-emphasis-version",
+        "name": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "shareAlike": true,
+        "attribution": "Jonathan A. Poritz. Yet Another Introductory Number Theory Textbook (Cryptology Emphasis Version). Licensed CC BY-SA 4.0.",
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/yet-another-introductory-number-theory-textbook-cryptology-emphasis-version",
+        "evidenceType": "PDF front matter",
+        "licenseVersion": "4.0",
+        "rightsEvidence": "Downloaded PDF front matter and exact OTL edition record.",
+        "licenseVersionUnspecified": false,
+        "commercialRedistributionPermitted": true
+      },
+      "language": "en",
+      "subjects": [
+        "Computer Science - Cryptography",
+        "Mathematics - Applied"
+      ],
+      "subtitle": null,
+      "publisher": "Jonathan Poritz",
+      "sourceUrl": "https://open.umn.edu/opentextbooks/textbooks/yet-another-introductory-number-theory-textbook-cryptology-emphasis-version",
+      "editionIds": [
+        "otl-673-yet-another-introductory-number-theory-textbook-cryptology-emphasis-version-pdf"
+      ],
+      "description": null,
+      "publishedAt": "2014",
+      "coverAssetId": "cover-otl-673-yaintt-r1",
+      "academicLevel": "undergraduate",
+      "publicationType": "textbook",
+      "externalIdentifiers": [
+        {
+          "value": "673",
+          "scheme": "open-textbook-library"
+        }
+      ]
+    }
+  ],
+  "contractVersion": "library-v1"
+}

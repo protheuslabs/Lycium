@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0.0",
+  "toolId": "responsive-preview",
+  "tier": "simple-utility",
+  "referenceDoc": "docs/tools/metadata/responsive-preview.md",
+  "status": "unevaluated",
+  "current": null,
+  "findings": [
+    {
+      "id": "compact-pass-20261216",
+      "title": "Commits addresses with Go rather than navigating on each keystroke. Adds address errors and a bounded viewport rotation action.",
+      "severity": "medium",
+      "effort": "s",
+      "affectedDimensions": [
+        "functionality",
+        "usability",
+        "responsiveness"
+      ],
+      "status": "resolved",
+      "evidence": [
+        "docs/tools/metadata/responsive-preview.md#2026-12-16-compact-utility-refinement"
+      ],
+      "createdAt": "2026-12-16",
+      "updatedAt": "2026-12-16",
+      "resolvedInCommit": null
+    }
+  ],
+  "history": []
+}

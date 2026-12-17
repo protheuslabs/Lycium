@@ -1,58 +1,39 @@
 "use client";
 
-import React, { useState } from "react";
+import { useState } from "react";
+import { calculatePricing } from "./pricingSimulatorModel";
+import "./studentUtilities.css";
 
 export function PricingSimulatorUtility() {
-  const [price, setPrice] = useState(19);
-  const [costPerUser, setCostPerUser] = useState(3);
-  const [customers, setCustomers] = useState(250);
-  const [monthlyChurnPct, setMonthlyChurnPct] = useState(4);
-
-  const mrr = price * customers;
-  const totalCost = costPerUser * customers;
-  const grossProfit = mrr - totalCost;
-  const marginPct = mrr > 0 ? Math.round((grossProfit / mrr) * 100) : 0;
-  const ltv = monthlyChurnPct > 0 ? Math.round(price / (monthlyChurnPct / 100)) : price * 24;
-
-  return (
-    <div className="space-y-6">
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <label className="rounded-xl border border-slate-200 bg-white p-4 text-xs dark:border-slate-800 dark:bg-slate-900">
-          <span className="block text-slate-500">Monthly Price ($)</span>
-          <input type="number" min={0} value={price} onChange={(e) => setPrice(Number(e.target.value) || 0)} className="mt-1 w-full rounded border border-slate-300 bg-slate-50 px-2 py-1.5 text-sm font-semibold dark:border-slate-700 dark:bg-slate-800" />
-        </label>
-        <label className="rounded-xl border border-slate-200 bg-white p-4 text-xs dark:border-slate-800 dark:bg-slate-900">
-          <span className="block text-slate-500">Cost / User ($)</span>
-          <input type="number" min={0} value={costPerUser} onChange={(e) => setCostPerUser(Number(e.target.value) || 0)} className="mt-1 w-full rounded border border-slate-300 bg-slate-50 px-2 py-1.5 text-sm font-semibold dark:border-slate-700 dark:bg-slate-800" />
-        </label>
-        <label className="rounded-xl border border-slate-200 bg-white p-4 text-xs dark:border-slate-800 dark:bg-slate-900">
-          <span className="block text-slate-500">Active Customers</span>
-          <input type="number" min={0} value={customers} onChange={(e) => setCustomers(Number(e.target.value) || 0)} className="mt-1 w-full rounded border border-slate-300 bg-slate-50 px-2 py-1.5 text-sm font-semibold dark:border-slate-700 dark:bg-slate-800" />
-        </label>
-        <label className="rounded-xl border border-slate-200 bg-white p-4 text-xs dark:border-slate-800 dark:bg-slate-900">
-          <span className="block text-slate-500">Monthly Churn (%)</span>
-          <input type="number" min={0} max={100} step={0.5} value={monthlyChurnPct} onChange={(e) => setMonthlyChurnPct(Number(e.target.value) || 0)} className="mt-1 w-full rounded border border-slate-300 bg-slate-50 px-2 py-1.5 text-sm font-semibold dark:border-slate-700 dark:bg-slate-800" />
-        </label>
-      </div>
-
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-          <div className="text-xs text-slate-500">Projected MRR</div>
-          <div className="mt-1 text-2xl font-bold">${mrr.toLocaleString()}</div>
-        </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-          <div className="text-xs text-slate-500">Gross Profit / mo</div>
-          <div className="mt-1 text-2xl font-bold">${grossProfit.toLocaleString()}</div>
-        </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-          <div className="text-xs text-slate-500">Gross Margin</div>
-          <div className="mt-1 text-2xl font-bold">{marginPct}%</div>
-        </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-          <div className="text-xs text-slate-500">Estimated LTV</div>
-          <div className="mt-1 text-2xl font-bold">${ltv.toLocaleString()}</div>
-        </div>
-      </div>
+  const [price, setPrice] = useState("19");
+  const [cost, setCost] = useState("3");
+  const [customers, setCustomers] = useState("250");
+  const [churn, setChurn] = useState("4");
+  const fields = [
+    { label: "Monthly price ($)", value: price, set: setPrice, max: undefined },
+    { label: "Monthly cost per customer ($)", value: cost, set: setCost, max: undefined },
+    { label: "Active customers", value: customers, set: setCustomers, max: undefined },
+    { label: "Monthly churn (%)", value: churn, set: setChurn, max: 100 },
+  ];
+  const result = calculatePricing(price, cost, customers, churn);
+  const currency = (value: number) => value.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 2 });
+  return <div className="grid gap-4">
+    <div className="grid gap-3 sm:grid-cols-2">
+      {fields.map(({ label, value, set, max }) => <label key={label} className="utility-chem-field"><span>{label}</span>
+        <input type="number" min={0} max={max} step={label === "Active customers" ? 1 : "any"} value={value} onChange={event => set(event.target.value)}/>
+      </label>)}
     </div>
-  );
+    {!result ? <p role="alert">Enter finite nonnegative values, a whole customer count and churn from 0 to 100%.</p> :
+      <div className="grid gap-3 sm:grid-cols-2" aria-live="polite">
+        {[
+          ["Monthly recurring revenue", currency(result.mrr)],
+          ["Monthly gross profit", currency(result.profit)],
+          ["Gross margin", result.margin === null ? "Unavailable" : `${result.margin.toFixed(1)}%`],
+          ["Gross profit per customer lifetime", result.ltv === null ? "Unavailable at zero churn" : currency(result.ltv)],
+          ["Customers retained next month", result.retained.toFixed(1)],
+          ["Next month revenue after churn", currency(result.nextRevenue)],
+        ].map(([label, value]) => <div key={label} className="grid gap-1 rounded-xl border p-3"><small>{label}</small><strong className="text-lg">{value}</strong></div>)}
+      </div>}
+    <small>Assumes constant monthly churn and price, with no new customers. Lifetime gross profit uses monthly gross profit per customer divided by churn.</small>
+  </div>;
 }

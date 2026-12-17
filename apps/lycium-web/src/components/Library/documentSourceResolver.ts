@@ -103,7 +103,7 @@ export function resolveEditionDocumentSource(
     return {
       kind: isExternalUrl ? "external_http" : "managed",
       url: isExternalUrl ? edition.originalDocumentPath : libraryAssetUrl(edition.originalDocumentPath),
-      format: "pdf",
+      format: /\.epub(?:[?#]|$)/i.test(edition.originalDocumentPath) ? "epub" : "pdf",
       provider: isExternalUrl ? "External Host" : "Lycium",
     };
   }
@@ -115,4 +115,14 @@ export function hasNormalizedContent(edition: LibraryEdition): boolean {
   return (edition.content ?? []).some(
     (node) => Boolean(node.contentPath || node.blocks?.length || node.children?.some((c) => c.contentPath || c.blocks?.length)),
   );
+}
+
+export function publicationReadingAvailability(editions: LibraryEdition[]): "Read in Lycium" | "Read at source" | "Details only" {
+  let external = false;
+  for (const edition of editions) {
+    const source = resolveEditionDocumentSource(edition);
+    if (hasNormalizedContent(edition) || (source && source.kind !== "federated")) return "Read in Lycium";
+    if (source?.kind === "federated") external = true;
+  }
+  return external ? "Read at source" : "Details only";
 }

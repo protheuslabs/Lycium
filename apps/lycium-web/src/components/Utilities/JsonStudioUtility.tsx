@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type CSSProperties } from "react";
+import { useMemo, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { Check, Copy, Download, FileUp, Minimize2, Search, Sparkles } from "lucide-react";
 import { findJsonEntries } from "./jsonStudioModel";
 import "./studentUtilities.css";
@@ -14,12 +14,17 @@ const SAMPLE_JSON = `{
   "localOnly": true
 }`;
 
+const subscribeToHydration = () => () => {};
+const clientReady = () => true;
+const serverReady = () => false;
+
 export function JsonStudioUtility() {
   const [input, setInput] = useState(SAMPLE_JSON);
   const [copied, setCopied] = useState(false);
   const [query, setQuery] = useState("");
-  const [copiedPointer, setCopiedPointer] = useState("");
+  const [copiedPointer, setCopiedPointer] = useState<string | null>(null);
   const [importMessage, setImportMessage] = useState("");
+  const ready = useSyncExternalStore(subscribeToHydration, clientReady, serverReady);
 
   const parsed = useMemo(() => {
     try {
@@ -56,11 +61,11 @@ export function JsonStudioUtility() {
     a.href = url;
     a.download = "data.json";
     a.click();
-    URL.revokeObjectURL(url);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
   const copyPointer = async (pointer: string) => {
-    try { await navigator.clipboard.writeText(pointer); setCopiedPointer(pointer); window.setTimeout(() => setCopiedPointer(""), 1300); } catch { setCopiedPointer(""); }
+    try { await navigator.clipboard.writeText(pointer); setCopiedPointer(pointer); window.setTimeout(() => setCopiedPointer(null), 1300); } catch { setCopiedPointer(null); }
   };
 
   const importJsonFile = async (file: File | undefined) => {
@@ -90,10 +95,11 @@ export function JsonStudioUtility() {
       </div>
 
       <div className="json-studio-grid">
-        <label className="json-studio-editor"><span>JSON document</span><textarea aria-label="JSON editor" rows={18} value={input} onChange={(e) => setInput(e.target.value)} spellCheck={false}/></label>
+        <label className="json-studio-editor"><span>JSON document</span><textarea aria-label="JSON editor" rows={18} value={input} onChange={(e) => setInput(e.target.value)} spellCheck={false} disabled={!ready}/></label>
         <section className="json-studio-inspector" aria-label="JSON structure inspector">
-          <div className="json-studio-inspector-heading"><div><strong>Structure</strong><small>{parsed.ok ? `${entries.length} matching values` : "Waiting for valid JSON"}</small></div><label className="json-studio-search"><Search size={14}/><input type="search" aria-label="Search JSON structure" placeholder="Find key, value, or path" value={query} onChange={event => setQuery(event.target.value)} disabled={!parsed.ok}/></label></div>
-          {parsed.ok ? <ul role="list" className="json-studio-tree">{entries.map((entry,index) => <li key={`${entry.pointer}-${index}`} style={{ "--json-depth": Math.min(entry.depth, 8) } as CSSProperties}><button type="button" onClick={() => void copyPointer(entry.pointer)} title="Copy JSON Pointer"><code>{entry.key}</code><span>{entry.kind}</span><small>{entry.preview}</small><small className="json-studio-pointer">{entry.pointer}</small><Copy size={12}/></button><output aria-live="polite">{copiedPointer === entry.pointer ? "Copied pointer" : ""}</output></li>)}{entries.length === 0 && <li className="json-studio-empty">No matching values.</li>}</ul> : <p className="json-studio-empty">Format the document after fixing the syntax error to inspect its structure.</p>}
+          <div className="json-studio-inspector-heading"><div><strong>Structure</strong><small>{parsed.ok ? `${entries.length === 300 ? "300 shown (limit)" : `${entries.length} values`}` : "Waiting for valid JSON"}</small></div><label className="json-studio-search"><Search size={14}/><input type="search" aria-label="Search JSON structure" placeholder="Find key, value, or path" value={query} onChange={event => setQuery(event.target.value)} disabled={!ready || !parsed.ok}/></label></div>
+          {parsed.ok ? <ul role="list" className="json-studio-tree">{entries.map((entry,index) => <li key={`${entry.pointer}-${index}`} style={{ "--json-depth": Math.min(entry.depth, 8) } as CSSProperties}><button type="button" onClick={() => void copyPointer(entry.pointer)} aria-label={`Copy JSON Pointer for ${entry.pointer || "root"}`} title="Copy JSON Pointer"><span className="json-studio-entry-heading"><code>{entry.key}</code><small className="json-studio-kind">{entry.kind}</small>{copiedPointer === entry.pointer ? <Check size={13}/> : <Copy size={13}/>}</span><small className="json-studio-entry-preview">{entry.preview}</small><small className="json-studio-pointer">{entry.pointer || "(root)"}</small></button></li>)}{entries.length === 0 && <li className="json-studio-empty">No matching values.</li>}</ul> : <p className="json-studio-empty">Fix the syntax error to inspect its structure.</p>}
+          <span className="json-studio-copy-status" role="status">{copiedPointer !== null ? "Copied JSON Pointer" : ""}</span>
         </section>
       </div>
 

@@ -5,6 +5,24 @@
   "referenceDoc": "docs/tools/metadata/time-tracker.md",
   "status": "unevaluated",
   "current": null,
-  "findings": [],
+  "findings": [
+    {
+      "id": "study-tracker-refinement-20261216",
+      "title": "Added correction of session activity, project and duration. Daily totals now allocate sessions crossing midnight to the correct local days.",
+      "severity": "medium",
+      "effort": "s",
+      "affectedDimensions": [
+        "functionality",
+        "usability"
+      ],
+      "status": "resolved",
+      "evidence": [
+        "docs/tools/metadata/time-tracker.md#2026-12-16-study-tracker-refinement"
+      ],
+      "createdAt": "2026-12-16",
+      "updatedAt": "2026-12-16",
+      "resolvedInCommit": null
+    }
+  ],
   "history": []
 }

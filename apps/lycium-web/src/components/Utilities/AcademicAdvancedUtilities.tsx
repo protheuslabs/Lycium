@@ -5,6 +5,7 @@ import { AlarmClock, BarChart3, Check, ChevronRight, ListTodo, Pause, Play, Rota
 import MathField from "../Math/MathField";
 import { normalizeSymbolSearch, parsePickerEntries, pickRandomIndexFromPool, pomodoroSeconds, validateCitationInput } from "./AcademicAdvancedUtilityModel";
 import type { CitationSourceType, CitationStyle } from "./AcademicAdvancedUtilityModel";
+import { groupEntries, shuffleEntries } from "./randomPickerModel";
 import "./utilityVisuals.css";
 
 function Field({ label, value, onChange, multiline = false }: { label: string; value: string; onChange: (value: string) => void; multiline?: boolean }) { return <label className="utility-chem-field"><span>{label}</span>{multiline ? <textarea value={value} rows={3} onChange={event => onChange(event.target.value)}/> : <input value={value} onChange={event => onChange(event.target.value)}/>}</label>; }
@@ -77,11 +78,12 @@ export function PomodoroTimerUtility() {
   const [durations, setDurations] = useState<Record<Mode,string>>({focus:"25",short:"5",long:"15"});
   const [mode,setMode]=useState<Mode>("focus"),[remaining,setRemaining]=useState(1500),[running,setRunning]=useState(false),[finished,setFinished]=useState(false),[settingsOpen,setSettingsOpen]=useState(false),[timerError,setTimerError]=useState(""),[cycles,setCycles]=useState(0),[tasks,setTasks]=useState<Task[]>([{id:1,title:"Study session",done:false,estimate:2,completed:0}]),[taskDraft,setTaskDraft]=useState("");
   const [theme,setTheme]=useState<"Oxford"|"Forest"|"Plum">("Oxford");
+  const [finishAt,setFinishAt]=useState<number | null>(null);
   const cyclePosition=cycles%4;
   useEffect(()=>{if(!running)return;const timer=window.setInterval(()=>setRemaining(value=>Math.max(0,value-1)),1000);return()=>window.clearInterval(timer);},[running]);
   useEffect(()=>{if(!running||remaining!==0)return;setRunning(false);setFinished(true);if(mode==="focus")setCycles(count=>count+1);},[mode,remaining,running]);
   const selectMode=(next:Mode)=>{setRunning(false);setFinished(false);setMode(next);try{setRemaining(pomodoroSeconds(Number(durations[next])));setTimerError("");}catch(error){setTimerError(error instanceof Error?error.message:"Check interval values.");}};
-  const startPause=()=>{if(running){setRunning(false);return;}try{pomodoroSeconds(Number(durations[mode]));setTimerError("");setFinished(false);setRunning(true);}catch(error){setTimerError(error instanceof Error?error.message:"Check interval values.");}};
+  const startPause=()=>{if(running){setRunning(false);return;}try{pomodoroSeconds(Number(durations[mode]));setTimerError("");setFinished(false);setFinishAt(Date.now()+remaining*1000);setRunning(true);}catch(error){setTimerError(error instanceof Error?error.message:"Check interval values.");}};
   const reset=()=>{setRunning(false);setFinished(false);try{setRemaining(pomodoroSeconds(Number(durations[mode])));setTimerError("");}catch(error){setTimerError(error instanceof Error?error.message:"Check interval values.");}};
   const skip=()=>{if(mode==="focus"){const next=cycles%4===3?"long":"short";selectMode(next);}else selectMode("focus");};
   const addTask=()=>{const title=taskDraft.trim();if(!title)return;setTasks(items=>[...items,{id:Date.now(),title,done:false,estimate:1,completed:0}]);setTaskDraft("");};
@@ -102,7 +104,7 @@ export function PomodoroTimerUtility() {
       <div className="pomodoro-task-list">{tasks.map(task=><div className="pomodoro-task" key={task.id}><button type="button" className={task.done?"is-done":""} onClick={()=>setTasks(items=>items.map(item=>item.id===task.id?{...item,done:!item.done}:item))} aria-label={`${task.done?"Reopen":"Complete"} ${task.title}`}>{task.done?<Check size={15}/>:<span/>}</button><span className={task.done?"is-done":""}>{task.title}</span><div><button type="button" aria-label={`Reduce estimate for ${task.title}`} onClick={()=>setTasks(items=>items.map(item=>item.id===task.id?{...item,estimate:Math.max(1,item.estimate-1)}:item))}>−</button><small>{task.completed} / {task.estimate}</small><button type="button" aria-label={`Increase estimate for ${task.title}`} onClick={()=>setTasks(items=>items.map(item=>item.id===task.id?{...item,estimate:item.estimate+1}:item))}>+</button><button type="button" aria-label={`Remove ${task.title}`} onClick={()=>setTasks(items=>items.filter(item=>item.id!==task.id))}><X size={13}/></button></div></div>)}
         <form className="pomodoro-add-task" onSubmit={event=>{event.preventDefault();addTask();}}><input aria-label="New task" placeholder="Add a task for this focus session" value={taskDraft} onChange={event=>setTaskDraft(event.target.value)}/><button type="submit"><ChevronRight size={16}/> Add task</button></form>
       </div>
-      <div className="pomodoro-stats"><div><span>Focused today</span><strong>{totalFocusMinutes} min</strong></div><div><span>Sessions</span><strong>{cycles} / 4</strong></div><div><span><AlarmClock size={13}/> Estimated finish</span><strong>{running?new Date(Date.now()+remaining*1000).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}):"—"}</strong></div></div>
+      <div className="pomodoro-stats"><div><span>Focused today</span><strong>{totalFocusMinutes} min</strong></div><div><span>Sessions</span><strong>{cycles} / 4</strong></div><div><span><AlarmClock size={13}/> Estimated finish</span><strong>{running&&finishAt!==null?new Date(finishAt).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}):"—"}</strong></div></div>
       {timerError&&<Alert>{timerError}</Alert>}
     </div><p className="pomodoro-disclaimer">Track focus sessions alongside your Lycium study plan. Session and task data stay on this device.</p>
   </section>;
@@ -129,6 +131,9 @@ export function RandomPickerUtility() {
   const [picked, setPicked] = useState("");
   const [wheelDeg, setWheelDeg] = useState(0);
   const [error, setError] = useState("");
+  const [groupSize, setGroupSize] = useState("2");
+  const [balanced, setBalanced] = useState(true);
+  const [groups, setGroups] = useState<string[][]>([]);
 
   const entries = useMemo(() => parsePickerEntries(input), [input]);
   const usedSet = useMemo(() => new Set(drawnIndices), [drawnIndices]);
@@ -140,6 +145,7 @@ export function RandomPickerUtility() {
   const sliceAngle = wheelEntries.length > 0 ? 360 / wheelEntries.length : 360;
 
   const spinAndPick = () => {
+    setGroups([]);
     try {
       if (!entries.length) throw new Error("Enter at least one item to choose from.");
       const pool = withoutReplacement ? remainingIndices : entries.map((_, idx) => idx);
@@ -162,7 +168,7 @@ export function RandomPickerUtility() {
   };
 
   return <div className="utility-chemistry">
-    <Field label="Entries (one per line, or separated by commas/semicolons)" value={input} onChange={value => { setInput(value); setDrawnIndices([]); setPicked(""); setWheelDeg(0); setError(""); }} multiline/>
+    <Field label="Entries (one per line, or separated by commas/semicolons)" value={input} onChange={value => { setInput(value); setDrawnIndices([]); setPicked(""); setGroups([]); setWheelDeg(0); setError(""); }} multiline/>
     <div className="utility-picker-options">
       <label className="utility-inline-check">
         <input type="checkbox" checked={withoutReplacement} onChange={event => { setWithoutReplacement(event.target.checked); setDrawnIndices([]); setError(""); }}/>
@@ -192,6 +198,17 @@ export function RandomPickerUtility() {
       {withoutReplacement && drawnIndices.length > 0 && <button type="button" className="utility-chem-action" onClick={() => { setDrawnIndices([]); setPicked(""); setWheelDeg(0); setError(""); }}>Reset pool</button>}
     </div>
     {picked && <Output>{picked}</Output>}
+    <section className="utility-list-card" aria-label="Random groups">
+      <strong>Make random groups</strong>
+      <div className="utility-row-actions" style={{ flexWrap: "wrap" }}>
+        <label className="utility-chem-field"><span>Maximum group size</span><input type="number" min={2} max={12} step={1} value={groupSize} onChange={event => { setGroupSize(event.target.value); setGroups([]); }}/></label>
+        <label className="utility-inline-check"><input type="checkbox" checked={balanced} onChange={event => { setBalanced(event.target.checked); setGroups([]); }}/> Balance sizes</label>
+        <button type="button" className="utility-chip" disabled={entries.length < 2 || !Number.isInteger(Number(groupSize)) || Number(groupSize) < 2 || Number(groupSize) > 12}
+          onClick={() => { setPicked(""); setError(""); setGroups(groupEntries(shuffleEntries(entries), Number(groupSize), balanced)); }}>Split into groups</button>
+      </div>
+      {groups.length > 0 && <div className="grid gap-2 sm:grid-cols-2" aria-live="polite">{groups.map((group, index) => <div key={index} className="utility-list-card"><strong>Group {index + 1} · {group.length}</strong><ul>{group.map((entry, i) => <li key={i}>{entry}</li>)}</ul></div>)}</div>}
+      <small>Groups use the full entry list, independently of the draw pool.</small>
+    </section>
     {withoutReplacement && drawnIndices.length > 0 && <details><summary>Draw history ({drawnIndices.length})</summary><ol>{drawnIndices.map(index => <li key={index}>{entries[index]}</li>)}</ol></details>}
     <Alert>{error}</Alert>
     <small>{withoutReplacement ? "Without-replacement mode draws each entry once until reset." : "Each nonempty entry is an equally likely choice. Repeated entries count as separate choices."}</small>

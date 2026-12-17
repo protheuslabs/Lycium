@@ -24,6 +24,12 @@ export function removeHabit(data: HabitData, id: string): HabitData {
   return { habits: data.habits.filter(habit => habit.id !== id) };
 }
 
+export function renameHabit(data: HabitData, id: string, title: string): HabitData {
+  const name = title.trim();
+  if (!name || name.length > 80) return data;
+  return { habits: data.habits.map(habit => habit.id === id ? { ...habit, title: name } : habit) };
+}
+
 export function getHabitStreak(habit: Habit, today: string) {
   const completed = new Set(habit.completedDates.filter(date => date <= today));
   const cursor = new Date(`${completed.has(today) ? today : addLocalDays(today, -1)}T12:00:00`);

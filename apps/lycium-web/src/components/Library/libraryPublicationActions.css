@@ -1,0 +1,8 @@
+.library-publication-menu { position: relative; }
+.library-publication-menu > summary { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 6px; color: var(--lycium-color-text-muted); cursor: pointer; list-style: none; }
+.library-publication-menu > summary::-webkit-details-marker { display: none; }
+.library-publication-menu > summary:hover, .library-publication-menu[open] > summary { background: var(--lycium-color-surface-raised); color: var(--lycium-color-text); }
+.library-publication-menu-items { position: absolute; z-index: 5; inset-inline-end: 0; top: 100%; display: grid; min-width: 175px; padding: 5px; border: 1px solid var(--lycium-color-border); border-radius: 8px; background: var(--lycium-color-surface); box-shadow: 0 5px 16px rgb(0 0 0 / 14%); }
+.library-publication-menu-items :is(a, button) { display: flex; align-items: center; gap: 8px; padding: 7px; border: 0; border-radius: 4px; color: var(--lycium-color-text); background: transparent; font: inherit; font-size: 13px; text-decoration: none; text-align: start; cursor: pointer; }
+.library-publication-menu-items :is(a, button):hover { background: var(--lycium-color-surface-raised); }
+.library-publication-menu-items [role="status"]:not(:empty) { padding: 5px 7px; font-size: 12px; color: var(--lycium-color-text-muted); }

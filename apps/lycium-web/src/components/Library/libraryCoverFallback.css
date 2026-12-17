@@ -1,0 +1,124 @@
+.library-book-cover.is-fallback,
+.library-book-cover.tone-chemistry,
+.library-book-cover.tone-education,
+.library-book-cover.tone-library-science,
+.library-book-cover.tone-mathematics,
+.library-book-cover.tone-reference,
+.library-discover-cover.is-typographic {
+  background: #f2efe8;
+  border: 1px solid #d8d3c9;
+  color: #25313b;
+}
+
+.library-book-cover.is-fallback {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: .5rem;
+  padding: clamp(1rem, 2vw, 1.4rem);
+  background-image:
+    linear-gradient(180deg, rgb(255 255 255 / 52%), transparent 34%),
+    linear-gradient(145deg, #f5f2eb, #e8e3d8 72%, #dcd6ca);
+}
+
+.library-book-grid .library-book-cover.is-fallback .library-cover-title {
+  position: static;
+  display: -webkit-box;
+  max-width: 100%;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  transform: none;
+  font-size: clamp(1rem, 1.5vw, 1.3rem);
+  overflow-wrap: normal;
+}
+
+.library-book-grid .library-book-cover.is-fallback > small {
+  margin-top: 0;
+  overflow-wrap: anywhere;
+}
+
+.library-book-list .library-book-cover.is-fallback {
+  box-sizing: border-box;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0;
+  padding: 8px 6px 8px 9px;
+  text-align: left;
+}
+
+.library-book-list .library-cover-subject,
+.library-book-list .library-book-cover.is-fallback > small {
+  display: none;
+}
+
+.library-book-list .library-cover-title,
+.library-book-list .library-book-cover.is-fallback > strong {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 6;
+  font-size: 8px;
+  line-height: 1.08;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.library-book-cover.is-fallback::before {
+  border-right-color: #d1ccc2;
+  background: linear-gradient(90deg, rgb(20 30 38 / 10%), rgb(255 255 255 / 55%) 45%, rgb(20 30 38 / 4%));
+}
+
+.library-cover-subject,
+.library-book-cover.is-fallback > small,
+.library-discover-cover.is-typographic > small,
+.library-discover-cover.is-typographic > span,
+.library-book-cover.is-fallback .library-cover-title,
+.library-discover-cover.is-typographic > strong,
+.library-book-cover.is-fallback > strong {
+  color: #354756;
+}
+
+.library-book-cover.is-fallback .library-cover-title,
+.library-book-cover.is-fallback > strong,
+.library-discover-cover.is-typographic > strong {
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.16;
+}
+
+.library-book-cover.is-fallback .library-cover-subject {
+  color: #354756;
+}
+
+.library-cover-rings {
+  display: none;
+}
+
+:is(html[data-theme="dark"], body[data-theme="dark"], body.dark, body.dark-mode) .library-book-cover.is-fallback,
+:is(html[data-theme="dark"], body[data-theme="dark"], body.dark, body.dark-mode) .library-book-cover.tone-chemistry,
+:is(html[data-theme="dark"], body[data-theme="dark"], body.dark, body.dark-mode) .library-book-cover.tone-education,
+:is(html[data-theme="dark"], body[data-theme="dark"], body.dark, body.dark-mode) .library-book-cover.tone-library-science,
+:is(html[data-theme="dark"], body[data-theme="dark"], body.dark, body.dark-mode) .library-book-cover.tone-mathematics,
+:is(html[data-theme="dark"], body[data-theme="dark"], body.dark, body.dark-mode) .library-book-cover.tone-reference,
+:is(html[data-theme="dark"], body[data-theme="dark"], body.dark, body.dark-mode) .library-discover-cover.is-typographic {
+    border-color: #4a4d51;
+    color: #f3f1eb;
+    background-color: #292c30;
+    background-image:
+      linear-gradient(180deg, rgb(255 255 255 / 7%), transparent 38%),
+      linear-gradient(145deg, #32363b, #25292d 72%, #1e2226);
+  }
+
+:is(html[data-theme="dark"], body[data-theme="dark"], body.dark, body.dark-mode) .library-cover-subject,
+:is(html[data-theme="dark"], body[data-theme="dark"], body.dark, body.dark-mode) .library-book-cover.is-fallback > small,
+:is(html[data-theme="dark"], body[data-theme="dark"], body.dark, body.dark-mode) .library-discover-cover.is-typographic > small,
+:is(html[data-theme="dark"], body[data-theme="dark"], body.dark, body.dark-mode) .library-discover-cover.is-typographic > span,
+:is(html[data-theme="dark"], body[data-theme="dark"], body.dark, body.dark-mode) .library-book-cover.is-fallback .library-cover-title,
+:is(html[data-theme="dark"], body[data-theme="dark"], body.dark, body.dark-mode) .library-discover-cover.is-typographic > strong,
+:is(html[data-theme="dark"], body[data-theme="dark"], body.dark-mode) .library-book-cover.is-fallback > strong,
+:is(html[data-theme="dark"], body[data-theme="dark"], body.dark-mode) .library-book-cover.is-fallback .library-cover-subject {
+    color: #e4e1d9;
+}

@@ -1,76 +1,82 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
+import { Copy, Download, FileUp } from "lucide-react";
 
-function optimizeSvg(raw: string): string {
-  return raw
-    .replace(/<!--[\s\S]*?-->/g, "")
-    .replace(/<\?xml[\s\S]*?\?>/gi, "")
-    .replace(/<!DOCTYPE[\s\S]*?>/gi, "")
-    .replace(/<metadata[\s\S]*?<\/metadata>/gi, "")
-    .replace(/\s+/g, " ")
-    .replace(/>\s+</g, "><")
-    .trim();
-}
+const SAMPLE = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+  <!-- Sample icon -->
+  <circle cx="12" cy="12" r="10" fill="#2563eb" />
+</svg>`;
 
 export function SvgOptimizerUtility() {
-  const [input, setInput] = useState(
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">\n  <!-- Sample icon -->\n  <circle cx="12" cy="12" r="10" fill="#2563eb" />\n</svg>`
-  );
+  const [input, setInput] = useState(SAMPLE);
+  const [output, setOutput] = useState("");
+  const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
 
-  const output = useMemo(() => optimizeSvg(input), [input]);
-  const origBytes = new Blob([input]).size;
-  const optBytes = new Blob([output]).size;
-  const savedPct = origBytes > 0 ? Math.max(0, Math.round(((origBytes - optBytes) / origBytes) * 100)) : 0;
+  useEffect(() => {
+    try {
+      const doc = new DOMParser().parseFromString(input, "image/svg+xml");
+      if (doc.querySelector("parsererror") || doc.documentElement.localName !== "svg" ||
+        doc.documentElement.namespaceURI !== "http://www.w3.org/2000/svg") throw new Error("Enter a valid SVG with the SVG namespace.");
+      const walker = doc.createTreeWalker(doc, NodeFilter.SHOW_COMMENT);
+      const comments: Node[] = [];
+      while (walker.nextNode()) comments.push(walker.currentNode);
+      comments.filter(node => !/license|copyright|@preserve/i.test(node.textContent ?? "")).forEach(node => node.parentNode?.removeChild(node));
+      setOutput(new XMLSerializer().serializeToString(doc.documentElement));
+      setError("");
+    } catch (cause) {
+      setOutput(""); setError(cause instanceof Error ? cause.message : "Invalid SVG.");
+    }
+  }, [input]);
 
-  const copyOutput = async () => {
-    await navigator.clipboard.writeText(output);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1500);
+  const download = () => {
+    const url = URL.createObjectURL(new Blob([output], { type: "image/svg+xml" }));
+    const link = document.createElement("a"); link.href = url; link.download = "optimized.svg"; link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
-
-  const downloadSvg = () => {
-    const blob = new Blob([output], { type: "image/svg+xml" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "optimized.svg";
-    a.click();
-    URL.revokeObjectURL(url);
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(output); setCopied(true); window.setTimeout(() => setCopied(false), 1200); }
+    catch { setError("Clipboard access is unavailable."); }
   };
-
-  return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 text-sm dark:border-slate-800 dark:bg-slate-900">
-        <span>
-          Original: <strong>{origBytes} B</strong> → Optimized: <strong>{optBytes} B</strong> ({savedPct}% saved)
-        </span>
-        <div className="flex gap-2">
-          <button type="button" onClick={copyOutput} className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium dark:border-slate-700">
-            {copied ? "Copied!" : "Copy SVG"}
-          </button>
-          <button type="button" onClick={downloadSvg} className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-700">
-            Download
-          </button>
-        </div>
-      </div>
-
-      <div className="grid gap-4 md:grid-cols-2">
-        <textarea
-          rows={10}
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          placeholder="Paste SVG markup..."
-          className="w-full rounded-xl border border-slate-300 bg-white p-3 font-mono text-xs dark:border-slate-700 dark:bg-slate-900"
-        />
-        <textarea
-          rows={10}
-          readOnly
-          value={output}
-          className="w-full rounded-xl border border-slate-300 bg-slate-50 p-3 font-mono text-xs dark:border-slate-700 dark:bg-slate-950"
-        />
+  const downloadFavicon = async () => {
+    const source = URL.createObjectURL(new Blob([output], { type: "image/svg+xml" }));
+    try {
+      const image = new Image(); image.src = source; await image.decode();
+      const canvas = document.createElement("canvas"); canvas.width = 64; canvas.height = 64;
+      const context = canvas.getContext("2d");
+      if (!context) throw new Error("Canvas is unavailable.");
+      context.drawImage(image, 0, 0, 64, 64);
+      const png = await new Promise<Blob>((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("PNG export failed.")), "image/png"));
+      const url = URL.createObjectURL(png);
+      const link = document.createElement("a"); link.href = url; link.download = "favicon-64.png"; link.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "PNG export failed."); }
+    finally { URL.revokeObjectURL(source); }
+  };
+  const originalSize = new Blob([input]).size, outputSize = new Blob([output]).size;
+  return <div className="grid gap-3">
+    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border p-3 text-sm">
+      <span>{originalSize} B → {outputSize} B</span>
+      <div className="flex flex-wrap gap-2">
+        <label className="inline-flex cursor-pointer items-center gap-1"><FileUp size={15}/> Import
+          <input hidden type="file" accept=".svg,image/svg+xml" onChange={event => {
+            const file = event.target.files?.[0]; event.currentTarget.value = "";
+            if (!file) return;
+            if (file.size > 1024 * 1024) { setError("Choose an SVG under 1 MiB."); return; }
+            void file.text().then(setInput).catch(() => setError("Could not read the SVG."));
+          }}/>
+        </label>
+        <button type="button" disabled={!output} onClick={() => void copy()} className="inline-flex items-center gap-1"><Copy size={15}/> {copied ? "Copied" : "Copy"}</button>
+        <button type="button" disabled={!output} onClick={download} className="inline-flex items-center gap-1"><Download size={15}/> Download</button>
+        <button type="button" disabled={!output} onClick={() => void downloadFavicon()} className="inline-flex items-center gap-1"><Download size={15}/> 64px PNG</button>
       </div>
     </div>
-  );
+    {error && <p role="alert">{error}</p>}
+    <div className="grid gap-3 md:grid-cols-2">
+      <label className="grid min-w-0 gap-1 text-sm">Original SVG<textarea rows={12} value={input} onChange={event => setInput(event.target.value)} className="w-full rounded-lg border bg-transparent p-3 font-mono text-xs"/></label>
+      <label className="grid min-w-0 gap-1 text-sm">Optimized SVG<textarea rows={12} readOnly value={output} className="w-full rounded-lg border bg-transparent p-3 font-mono text-xs"/></label>
+    </div>
+    <small>Removes comments and the XML declaration while preserving text, metadata, and license comments.</small>
+  </div>;
 }

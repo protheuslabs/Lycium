@@ -1,82 +1,83 @@
 "use client";
 
-import React, { useState } from "react";
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { decodeSubRip, formatSubtitleTime, makeSubtitleCue, writeSubRip, type SubtitleCue } from "./subtitleEditorModel";
 import "./subtitleEditorRefinements.css";
 
-interface Cue {
-  id: string;
-  start: string;
-  end: string;
-  text: string;
-}
-
-function timestampMs(value: string): number | null {
-  const match = value.trim().match(/^(\d{2,}):(\d{2}):(\d{2}),(\d{3})$/);
-  if (!match) return null;
-  const [, hours, minutes, seconds, millis] = match;
-  if (Number(minutes) > 59 || Number(seconds) > 59) return null;
-  return Number(hours) * 3_600_000 + Number(minutes) * 60_000 + Number(seconds) * 1_000 + Number(millis);
-}
+type Entry = SubtitleCue & { id: string };
+const empty = { start: "00:00:00,000", end: "00:00:03,000", text: "" };
 
 export function SubtitleEditorUtility() {
-  const [cues, setCues] = useState<Cue[]>([
-    { id: "1", start: "00:00:01,000", end: "00:00:04,000", text: "Welcome to this lecture." },
-    { id: "2", start: "00:00:04,500", end: "00:00:08,000", text: "Today we cover the fundamentals." },
-  ]);
-  const [start, setStart] = useState("00:00:08,500");
-  const [end, setEnd] = useState("00:00:12,000");
-  const [text, setText] = useState("");
+  const [cues, setCues] = useState<Entry[]>([]);
+  const [draft, setDraft] = useState(empty);
+  const [editing, setEditing] = useState<string | null>(null);
   const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+  const input = useRef<HTMLTextAreaElement>(null);
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
 
-  const addCue = (e: React.FormEvent) => {
-    e.preventDefault();
-    const startMs = timestampMs(start);
-    const endMs = timestampMs(end);
-    if (!text.trim()) { setError("Enter subtitle text before adding a cue."); return; }
-    if (startMs === null || endMs === null) { setError("Use timestamps in HH:MM:SS,mmm format."); return; }
-    if (endMs <= startMs) { setError("The end time must be later than the start time."); return; }
-    setCues((prev) => [...prev, { id: crypto.randomUUID(), start, end, text: text.trim() }]);
-    setError("");
-    setText("");
-  };
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    try {
+      const cue = makeSubtitleCue(draft.start, draft.end, draft.text);
+      const id = editing ?? crypto.randomUUID();
+      setCues(current => editing ? current.map(item => item.id === id ? { ...cue, id } : item) : [...current, { ...cue, id }]);
+      setMessage(editing ? "Cue updated." : "Cue added.");
+      setDraft(empty); setEditing(null); setError("");
+    } catch (e) { setMessage(""); setError((e as Error).message); }
+  }
 
-  const orderedCues = [...cues].sort((a, b) => (timestampMs(a.start) ?? 0) - (timestampMs(b.start) ?? 0));
-  const downloadSrt = () => {
-    const srt = orderedCues.map((c, i) => `${i + 1}\n${c.start} --> ${c.end}\n${c.text}\n`).join("\n");
-    const blob = new Blob([srt], { type: "text/plain" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "subtitles.srt";
-    a.click();
-    URL.revokeObjectURL(url);
-  };
+  async function openFile(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.currentTarget.files?.[0];
+    event.currentTarget.value = "";
+    if (!file) return;
+    setMessage(""); setError("");
+    try {
+      if (file.size > 2_000_000) throw new Error("Choose an SRT file smaller than 2 MB.");
+      const imported = decodeSubRip(await file.arrayBuffer()).map(cue => ({ ...cue, id: crypto.randomUUID() }));
+      setCues(current => [...current, ...imported]);
+      setMessage(`Imported ${imported.length} ${imported.length === 1 ? "cue" : "cues"}.`);
+    } catch (e) { setError((e as Error).message); }
+  }
 
-  return (
-    <div className="subtitle-editor">
-      <form onSubmit={addCue} className="subtitle-editor-form">
-        <input aria-label="Cue start time" type="text" value={start} onChange={(e) => setStart(e.target.value)} placeholder="00:00:00,000" />
-        <input aria-label="Cue end time" type="text" value={end} onChange={(e) => setEnd(e.target.value)} placeholder="00:00:03,000" />
-        <input aria-label="Subtitle text" type="text" value={text} onChange={(e) => setText(e.target.value)} placeholder="Subtitle text..." />
-        <button type="submit">Add cue</button>
-      </form>
-      {error && <p className="subtitle-editor-error" role="alert">{error}</p>}
+  function download() {
+    const url = URL.createObjectURL(new Blob([writeSubRip(cues)], { type: "application/x-subrip;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url; link.download = "subtitles.srt"; link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 3000);
+  }
 
-      <div className="subtitle-editor-list">
-        {orderedCues.map((c, idx) => (
-          <article key={c.id} className="subtitle-editor-cue">
-            <div>
-              <div className="font-mono text-xs text-slate-500">#{idx + 1} · {c.start} → {c.end}</div>
-              <div className="mt-0.5">{c.text}</div>
-            </div>
-            <button type="button" onClick={() => setCues((prev) => prev.filter((x) => x.id !== c.id))} className="text-xs text-slate-400 hover:text-rose-500">×</button>
-          </article>
-        ))}
-      </div>
-
-      <button type="button" onClick={downloadSrt} disabled={!orderedCues.length} className="subtitle-editor-export">
-        Download .SRT
-      </button>
+  return <section aria-label="Subtitle Editor workspace" className="subtitle-workspace">
+    <p>Write or revise SubRip subtitles. Files are processed in this browser. Import UTF-8 SRT files. Download your work before leaving.</p>
+    <div className="subtitle-grid">
+      <label className="subtitle-field"><span>Import .SRT (adds cues)</span><input type="file" accept=".srt,application/x-subrip" disabled={!ready} onChange={openFile} /></label>
+      <button type="button" className="subtitle-primary" onClick={download} disabled={!cues.length || Boolean(editing)}>Download .SRT</button>
     </div>
-  );
+    <form aria-label={editing ? "Edit subtitle cue" : "Add subtitle cue"} onSubmit={submit} className="subtitle-form">
+      <h2>{editing ? "Edit cue" : "Add a cue"}</h2>
+      <div className="subtitle-grid">
+        <label className="subtitle-field"><span>Start time</span><input value={draft.start} onChange={e => setDraft({ ...draft, start: e.target.value })} /></label>
+        <label className="subtitle-field"><span>End time</span><input value={draft.end} onChange={e => setDraft({ ...draft, end: e.target.value })} /></label>
+      </div>
+      <label className="subtitle-field"><span>Subtitle text</span><textarea ref={input} rows={3} value={draft.text} onChange={e => setDraft({ ...draft, text: e.target.value })} /></label>
+      <div className="subtitle-actions">
+        <button type="submit" disabled={!ready} className="subtitle-primary">{editing ? "Save cue" : "Add cue"}</button>
+        {editing && <button type="button" className="subtitle-chip" onClick={() => { setEditing(null); setDraft(empty); setError(""); }}>Cancel edit</button>}
+      </div>
+    </form>
+    {error && <div role="alert" className="subtitle-error">{error}</div>}
+    {message && <p role="status">{message}</p>}
+    <h2>{cues.length} {cues.length === 1 ? "cue" : "cues"}</h2>
+    {!cues.length && <p>No cues yet. Import an SRT file or add your first cue.</p>}
+    <ol className="subtitle-list" aria-label="Subtitle cues">
+      {[...cues].sort((a, b) => a.start - b.start).map((cue, i) => <li key={cue.id} className="subtitle-row" style={{ flexWrap: "wrap" }}>
+        <div style={{ minWidth: 0, overflowWrap: "anywhere" }}><strong>{formatSubtitleTime(cue.start)} → {formatSubtitleTime(cue.end)}</strong><p style={{ whiteSpace: "pre-wrap" }}>{cue.text}</p></div>
+        <div className="subtitle-actions">
+          <button type="button" className="subtitle-chip" aria-label={`Edit cue ${i + 1}`} onClick={() => { setEditing(cue.id); setError(""); setMessage(""); setDraft({ start: formatSubtitleTime(cue.start), end: formatSubtitleTime(cue.end), text: cue.text }); input.current?.focus(); }}>Edit</button>
+          <button type="button" className="subtitle-chip" aria-label={`Remove cue ${i + 1}`} onClick={() => { setCues(current => current.filter(item => item.id !== cue.id)); if (editing === cue.id) { setEditing(null); setDraft(empty); } setMessage("Cue removed."); setError(""); }}>Remove</button>
+        </div>
+      </li>)}
+    </ol>
+  </section>;
 }

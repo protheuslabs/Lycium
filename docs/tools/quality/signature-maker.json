@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0.0",
+  "toolId": "signature-maker",
+  "tier": "simple-utility",
+  "referenceDoc": "docs/tools/metadata/signature-maker.md",
+  "status": "unevaluated",
+  "current": null,
+  "findings": [
+    {
+      "id": "compact-pass-20261216",
+      "title": "Adds responsive ink controls, stroke undo, clear and transparent PNG export. Pointer capture supports mouse, pen and touch.",
+      "severity": "medium",
+      "effort": "s",
+      "affectedDimensions": [
+        "functionality",
+        "usability",
+        "responsiveness"
+      ],
+      "status": "resolved",
+      "evidence": [
+        "docs/tools/metadata/signature-maker.md#2026-12-16-compact-utility-refinement"
+      ],
+      "createdAt": "2026-12-16",
+      "updatedAt": "2026-12-16",
+      "resolvedInCommit": null
+    }
+  ],
+  "history": []
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addStudyGoal, DEFAULT_STUDY_GOALS, isStudyGoalComplete, removeStudyGoal, setStudyGoalProgress, studyGoalProgress } from "./goalModel";
+import { addGoalMilestone, addStudyGoal, DEFAULT_STUDY_GOALS, editStudyGoal, isStudyGoalComplete, removeGoalMilestone, removeStudyGoal, setStudyGoalProgress, studyGoalProgress } from "./goalModel";
 
 const goal = { id: "g1", title: " Finish chemistry ", current: 1, target: 5, unit: "chapters", dueDate: "2027-01-20", createdAt: 1 };
 
@@ -25,5 +25,19 @@ describe("study goal model", () => {
 
   it("removes a goal", () => {
     expect(removeStudyGoal(addStudyGoal(DEFAULT_STUDY_GOALS, goal), "g1")).toEqual(DEFAULT_STUDY_GOALS);
+  });
+
+  it("edits a goal without losing milestones and clamps progress to the new target", () => {
+    const data = addGoalMilestone(addStudyGoal(DEFAULT_STUDY_GOALS, goal), "g1", "Read");
+    const fields = { title: " Revised ", target: 0.5, unit: " pages ", dueDate: "" };
+    const updated = editStudyGoal(data, "g1", fields);
+    expect(updated.goals[0]).toMatchObject({ title: "Revised", unit: "pages", current: 0.5, target: 0.5, milestones: [{ title: "Read" }] });
+    expect(editStudyGoal(data, "g1", { ...fields, target: 0 })).toBe(data);
+  });
+
+  it("does not reuse a surviving milestone identifier after removal", () => {
+    const data = addGoalMilestone(addGoalMilestone(addStudyGoal(DEFAULT_STUDY_GOALS, goal), "g1", "A"), "g1", "B");
+    const next = addGoalMilestone(removeGoalMilestone(data, "g1", "g1-0"), "g1", "C");
+    expect(new Set(next.goals[0].milestones?.map(item => item.id)).size).toBe(2);
   });
 });

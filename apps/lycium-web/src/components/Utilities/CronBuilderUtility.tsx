@@ -16,9 +16,10 @@ const PRESETS = [
 export function CronBuilderUtility() {
   const [fields, setFields] = useState(["0", "9", "*", "*", "1-5"]);
   const [copied, setCopied] = useState(false);
+  const [count, setCount] = useState(3);
 
   const expr = fields.join(" ");
-  const schedule = useMemo(() => { try { return { times: nextCronOccurrences(expr), error: "" }; } catch (cause) { return { times: [], error: cause instanceof Error ? cause.message : "Invalid cron expression." }; } }, [expr]);
+  const schedule = useMemo(() => { try { return { times: nextCronOccurrences(expr, new Date(), count), error: "" }; } catch (cause) { return { times: [], error: cause instanceof Error ? cause.message : "Invalid cron expression." }; } }, [expr, count]);
   const updateField = (index: number, value: string) => setFields(current => current.map((field, i) => i === index ? value : field));
 
   return (
@@ -61,7 +62,11 @@ export function CronBuilderUtility() {
           {copied ? <Check size={13} /> : <Copy size={13} />} {copied ? "Copied" : "Copy"}
         </button>
       </div>
-      {schedule.error ? <p className="utility-verdict is-fail" role="alert">{schedule.error}</p> : <section className="cron-next-runs" aria-label="Next scheduled runs"><strong>Next runs</strong>{schedule.times.length ? <ol>{schedule.times.map((time, index) => <li key={index}><time dateTime={time.toISOString()}>{time.toLocaleString()}</time></li>)}</ol> : <p>No matching run time found in the next five years.</p>}<small>Times use this device’s local timezone. Daylight-saving transitions follow local calendar behavior. Standard cron day-of-month and day-of-week rules match either field when both are restricted.</small></section>}
+      {schedule.error ? <p className="utility-verdict is-fail" role="alert">{schedule.error}</p> : <section className="cron-next-runs" aria-label="Next scheduled runs">
+        <div className="utility-row-actions"><strong>Next runs</strong><label>Show <select value={count} onChange={event => setCount(Number(event.target.value))}>{[1, 2, 3, 4, 5].map(n => <option key={n} value={n}>{n}</option>)}</select></label></div>
+        {schedule.times.length ? <ol>{schedule.times.map((time, index) => <li key={index}><time dateTime={time.toISOString()}>{time.toLocaleString()}</time></li>)}</ol> : <p>No matching run time found in the next five years.</p>}
+        <small>Timezone: {Intl.DateTimeFormat().resolvedOptions().timeZone}. Daylight-saving transitions follow local calendar behavior. Standard cron day-of-month and day-of-week rules match either field when both are restricted.</small>
+      </section>}
       <small>Supports numeric values, comma lists, ascending ranges, *, and /step across the standard five fields. Month and weekday names, macros, and seconds are not supported.</small>
     </div>
   );

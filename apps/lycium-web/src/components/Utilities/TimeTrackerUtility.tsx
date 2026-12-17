@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Download, Play, Square, Trash2 } from "lucide-react";
+import { Download, Pencil, Play, Square, Trash2 } from "lucide-react";
 import "./studentUtilities.css";
+import "./studyTrackerRefinements.css";
+import { editTimeEntry, secondsOnLocalDay, type TimeEntry } from "./timeTrackerModel";
 
-type TimeEntry = { id: string; activity: string; project: string; seconds: number; endedAt: string };
 const STORAGE_KEY = "lycium-time-tracker-v1";
 const ACTIVE_KEY = "lycium-time-tracker-active-v1";
 type ActiveTimer = { id: string; startedAt: number; activity: string; project: string };
@@ -44,6 +45,8 @@ export function TimeTrackerUtility() {
   const [todayTimerSeconds, setTodayTimerSeconds] = useState(0);
   const [todayKey, setTodayKey] = useState(() => localDay(new Date()));
   const [entries, setEntries] = useState<TimeEntry[]>([]);
+  const [editing, setEditing] = useState<TimeEntry | null>(null);
+  const [editSeconds, setEditSeconds] = useState("");
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -126,7 +129,7 @@ export function TimeTrackerUtility() {
   };
 
   const totalSec = entries.reduce((sum, e) => sum + e.seconds, 0);
-  const todaySec = entries.reduce((sum, entry) => sum + (localDay(new Date(entry.endedAt)) === todayKey ? entry.seconds : 0), 0) + todayTimerSeconds;
+  const todaySec = entries.reduce((sum, entry) => sum + secondsOnLocalDay(entry, new Date(`${todayKey}T12:00:00`)), 0) + todayTimerSeconds;
 
   const downloadCsv = () => {
     const rows = [
@@ -175,9 +178,20 @@ export function TimeTrackerUtility() {
             <div key={e.id} className="time-tracker-entry">
               <div><strong>{e.activity}</strong><span>{e.project} · {formatEndedAt(e.endedAt)}</span></div>
               <strong className="time-tracker-entry-duration">{fmtDuration(e.seconds)}</strong>
-              <button type="button" className="utility-chip" aria-label={`Delete ${e.activity}`} onClick={() => saveEntries(entries.filter(item => item.id !== e.id))}>
+              <div className="time-entry-actions"><button type="button" className="utility-chip" aria-label={`Edit ${e.activity}`} onClick={() => { setEditing({ ...e }); setEditSeconds(String(e.seconds)); }}><Pencil size={12}/></button>
+              <button type="button" className="utility-chip" aria-label={`Delete ${e.activity}`} onClick={() => { saveEntries(entries.filter(item => item.id !== e.id)); if (editing?.id === e.id) setEditing(null); }}>
                   <Trash2 size={12} />
-              </button>
+              </button></div>
+              {editing?.id === e.id && <form className="study-tracker-edit" onSubmit={event => {
+                event.preventDefault();
+                const next = editTimeEntry(entries, e.id, { activity: editing.activity, project: editing.project, seconds: Number(editSeconds) });
+                if (next !== entries) { saveEntries(next); setEditing(null); }
+              }}>
+                <label>Activity<input value={editing.activity} onChange={event => setEditing({ ...editing, activity: event.target.value })} required maxLength={100}/></label>
+                <label>Project<input value={editing.project} onChange={event => setEditing({ ...editing, project: event.target.value })} required maxLength={100}/></label>
+                <label>Duration in seconds<input type="number" min="1" max="31536000" step="1" value={editSeconds} onChange={event => setEditSeconds(event.target.value)} required/></label>
+                <div><button type="submit">Save session</button><button type="button" onClick={() => setEditing(null)}>Cancel</button></div>
+              </form>}
             </div>
           ))}
         </section>

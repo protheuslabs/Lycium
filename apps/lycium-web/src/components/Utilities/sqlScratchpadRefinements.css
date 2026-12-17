@@ -1,0 +1,13 @@
+.utility-sql-ide{container-type:inline-size;min-width:0}
+.utility-sql-ide .utility-ide-tabbar{gap:8px;flex-wrap:wrap}
+.sql-scratchpad-history{min-width:0;max-width:180px;min-height:30px;padding:4px 7px;border:1px solid var(--lycium-color-border);border-radius:6px;background:var(--lycium-color-surface);color:var(--lycium-color-text);font:400 .72rem var(--lycium-font-mono,monospace)}
+.sql-scratchpad-history:disabled{opacity:.55}
+.sql-scratchpad-executed{padding:8px 12px;color:var(--lycium-color-text-muted);font-size:.72rem}
+.sql-scratchpad-executed summary{cursor:pointer}
+.sql-scratchpad-executed pre{max-height:120px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 0;padding:8px;border-radius:6px;background:var(--lycium-color-surface-raised);color:var(--lycium-color-text);font:400 .72rem/1.5 var(--lycium-font-mono,monospace)}
+@container (max-width:700px){
+  .utility-sql-ide .utility-ide-body{grid-template-columns:minmax(0,1fr)}
+  .utility-sql-ide .utility-ide-explorer{max-height:150px;overflow:auto;border-right:0;border-bottom:1px solid var(--lycium-color-border)}
+  .utility-sql-ide .utility-ide-topbar{gap:8px;flex-wrap:wrap}
+  .utility-sql-ide .utility-ide-brand{flex-wrap:wrap}
+}

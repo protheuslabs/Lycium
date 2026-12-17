@@ -45,6 +45,13 @@ function requireString(value, label) {
   return value.trim();
 }
 function statusOf(value, fallback = "draft") { return ["draft", "published", "restricted"].includes(value) ? value : fallback; }
+function hasReviewRequiredStatus(value) {
+  if (Array.isArray(value)) return value.some(hasReviewRequiredStatus);
+  if (!value || typeof value !== "object") return false;
+  return Object.entries(value).some(([key, child]) =>
+    (key === "status" && child === "review-required") || hasReviewRequiredStatus(child)
+  );
+}
 function isRedistributable(identifier) {
   const normalized = String(identifier ?? "").toUpperCase().replaceAll("_", "-").replaceAll(" ", "-");
   return normalized === "CC0" || normalized === "PUBLIC-DOMAIN" || /^CC-BY-(SA-)?\d/.test(normalized);
@@ -115,6 +122,11 @@ async function validateAndBuild() {
       const editionId = requireString(edition.id, `${editionLabel} id`);
       if (!selectedIds.has(edition.publicationId)) continue;
       const editionStatus = statusOf(edition.status, publicationStatus);
+      if (editionStatus === "published" && hasReviewRequiredStatus(edition)) {
+        const message = `${editionLabel}: extracted content has review-required quality evidence and cannot be applied as published.`;
+        if (apply) fail(message);
+        else warnings.push(`${message} Review the extraction before production import.`);
+      }
       if (edition.status !== undefined && edition.status !== editionStatus) fail(`${editionLabel}: status must be draft, published, or restricted.`);
       if (editionStatus === "published" && publicationStatus !== "published") fail(`${editionLabel}: cannot be published while its publication is not published.`);
       const editionSourceUrl = requireString(edition.sourceUrl, `${editionLabel} source URL`);

@@ -139,3 +139,21 @@
     padding: 0.65rem;
   }
 }
+
+.sleep-duration-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  color: var(--lycium-color-text-muted);
+  font-size: .8rem;
+}
+.sleep-duration-filter select {
+  min-height: 2rem;
+  padding: .3rem .55rem;
+  border: 1px solid var(--lycium-color-border);
+  border-radius: .45rem;
+  color: var(--lycium-color-text);
+  background: var(--lycium-color-surface);
+}

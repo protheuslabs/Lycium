@@ -32,3 +32,9 @@ Helps CS/data students and writers test regular expressions locally with live hi
 ## Next review
 
 Verify responsive desktop/mobile rendering and live browser interaction.
+
+## 2026-12-16 scoped refinement
+
+- Run regular expression evaluation in a cancellable worker with input bounds and a timeout.
+- Show evaluation status and actionable timeout feedback.
+- TypeScript and targeted ESLint checked. Browser worker execution remains unverified.

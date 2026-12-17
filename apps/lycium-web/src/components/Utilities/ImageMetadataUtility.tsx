@@ -14,6 +14,7 @@ export function ImageMetadataUtility() {
   const [copied, setCopied] = useState(false);
   const [exportFormat, setExportFormat] = useState<"png" | "jpeg" | "webp">("png");
   const [exportError, setExportError] = useState("");
+  const [dragging, setDragging] = useState(false);
   useEffect(() => () => { if (info?.cleanUrl) URL.revokeObjectURL(info.cleanUrl); }, [info?.cleanUrl]);
 
   const handleFile = async (file: File | undefined) => {
@@ -62,16 +63,30 @@ export function ImageMetadataUtility() {
 
   return (
     <div className="utility-chemistry image-metadata-workspace">
-      <label className="utility-chem-action" style={{ display: "inline-flex", alignItems: "center", gap: 6, cursor: "pointer" }}>
-        <Upload size={15} /> Select Image
-        <input type="file" accept="image/*" aria-label="Select image" hidden disabled={busy} onChange={(e) => { void handleFile(e.target.files?.[0]); e.currentTarget.value = ""; }} />
+      <label
+        className={`image-metadata-dropzone${dragging ? " is-dragging" : ""}`}
+        onDragOver={(event) => { event.preventDefault(); if (!busy) setDragging(true); }}
+        onDragLeave={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false); }}
+        onDrop={(event) => { event.preventDefault(); setDragging(false); if (!busy) void handleFile(event.dataTransfer.files[0]); }}
+      >
+        <span className="image-metadata-dropzone-icon"><Upload size={18} /></span>
+        <span className="image-metadata-dropzone-copy"><strong>{info ? "Replace image" : "Drop an image here or choose a file"}</strong><small>JPEG, PNG, or WebP · processed locally · up to 20 MiB</small></span>
+        <span className="utility-chem-action image-metadata-select">Select image</span>
+        <input type="file" accept="image/png,image/jpeg,image/webp" aria-label="Select image" hidden disabled={busy} onChange={(e) => { void handleFile(e.target.files?.[0]); e.currentTarget.value = ""; }} />
       </label>
       {busy && <p role="status">Inspecting locally…</p>}
       {error && <p role="alert">{error}</p>}
 
       {info && (
         <>
-          <div className="image-metadata-preview"><img src={info.cleanUrl} alt="Metadata-free preview"/><div className="utility-data-results"><div><span>Dimensions</span><strong>{info.width} × {info.height} px</strong></div><div><span>Aspect ratio</span><strong>{aspectRatioLabel(info.width, info.height)}</strong></div><div><span>Original size / type</span><strong>{(info.size / 1024).toFixed(1)} KB · {info.type}</strong></div></div></div>
+          <section className="image-metadata-preview" aria-label="Image details">
+            <div className="image-metadata-artwork"><img src={info.cleanUrl} alt="Metadata-free preview" /></div>
+            <div className="image-metadata-details">
+              <div className="image-metadata-file-title"><span>Selected image</span><strong title={info.name}>{info.name}</strong></div>
+              <div className="utility-data-results"><div><span>Dimensions</span><strong>{info.width} × {info.height} px</strong></div><div><span>Aspect ratio</span><strong>{aspectRatioLabel(info.width, info.height)}</strong></div><div><span>Original file</span><strong>{(info.size / 1024).toFixed(1)} KB · {info.type}</strong></div></div>
+              <p className="image-metadata-local-note">The preview is re-encoded in your browser. The selected export contains no source-file metadata.</p>
+            </div>
+          </section>
           <button type="button" className="utility-chip" onClick={() => void copyMetadata()}>{copied ? <Check size={14}/> : <Copy size={14}/>} {copied ? "Metadata copied" : "Copy metadata JSON"}</button>
           <div className="image-metadata-export"><label>Clean export format<select value={exportFormat} onChange={(event) => setExportFormat(event.target.value as typeof exportFormat)}><option value="png">PNG</option><option value="jpeg">JPEG</option><option value="webp">WebP</option></select></label><button type="button" className="utility-primary-button" onClick={() => void downloadCleanImage()}><Download size={14} /> Download cleaned image</button></div>
           {exportError && <p role="alert">{exportError}</p>}

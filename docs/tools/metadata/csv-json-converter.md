@@ -5,8 +5,8 @@ classification: utility
 subject: "Data & Analysis"
 route: /utilities/csv-json-converter
 priority: standard
-review_status: cataloged-implementation-review-pending
-last_substantive_review: not-recorded
+review_status: reviewed
+last_substantive_review: 2026-12-16
 ---
 
 # CSV and JSON Converter
@@ -61,3 +61,9 @@ Inspect the actual desktop and mobile tool, light and dark themes, primary inter
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
 - [x] Add drag-and-drop file import, a tabular preview and direct download of the converted file. Verified 2026-12-08 with sample CSV; tabular preview and JSON conversion confirmed.
+
+## 2026-12-16 scoped refinement
+
+- File import detects CSV or JSON and checks the 1 MB limit before reading. Reversing direction uses the current converted result as the new input when valid.
+- Added responsive input/output panels, a clear drop target, and a live table preview derived from the current data. CSV cells convert to strings; nested JSON values are serialized into CSV cells.
+- TypeScript and targeted ESLint passed with one pre-existing `DataUtilities` hook warning. The local layout was inspected; no automated tests were run for this checkpoint.

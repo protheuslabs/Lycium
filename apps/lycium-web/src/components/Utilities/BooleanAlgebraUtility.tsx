@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { Download, RotateCcw } from "lucide-react";
 import { analyzeBooleanExpression, evaluateBoolAst } from "./booleanAlgebraModel";
 import "./studentUtilities.css";
 
@@ -27,6 +28,15 @@ export function BooleanAlgebraUtility() {
     if (!analysis) return false;
     return evaluateBoolAst(analysis.ast, liveInputs);
   }, [analysis, liveInputs]);
+
+  const exportTable = () => {
+    if (!analysis) return;
+    const csv = [["Index", ...analysis.variables, "Output"], ...analysis.rows.map(row =>
+      [String(row.mintermIndex), ...analysis!.variables.map(name => row.inputs[name] ? "1" : "0"), row.output ? "1" : "0"])].map(row => row.join(",")).join("\n");
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const link = document.createElement("a"); link.href = url; link.download = "truth-table.csv"; link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
 
   return (
     <div className="utility-chemistry">
@@ -76,7 +86,14 @@ export function BooleanAlgebraUtility() {
             <div><span>Canonical POS</span><strong>{analysis.canonicalPos}</strong></div>
           </div>
 
-          <div className="utility-table-scroll">
+          <div className="utility-row-actions" style={{ flexWrap: "wrap", justifyContent: "space-between" }}>
+            <strong>Truth table · {analysis.rows.length} rows</strong>
+            <div className="utility-chip-row">
+              <button type="button" className="utility-chip" onClick={() => setLiveInputs({})}><RotateCcw size={14}/> Reset switches</button>
+              <button type="button" className="utility-chip" onClick={exportTable}><Download size={14}/> Export CSV</button>
+            </div>
+          </div>
+          <div className="utility-table-scroll" role="region" aria-label="Scrollable truth table" tabIndex={0}>
             <table className="utility-table-compact" aria-label="Truth table">
               <thead>
                 <tr>

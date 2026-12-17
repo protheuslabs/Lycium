@@ -5,6 +5,25 @@
   "referenceDoc": "docs/tools/metadata/boolean-algebra.md",
   "status": "unevaluated",
   "current": null,
-  "findings": [],
+  "findings": [
+    {
+      "id": "compact-followup-20261216",
+      "title": "Added truth-table CSV export, switch reset and a keyboard-accessible scroll region.",
+      "severity": "medium",
+      "effort": "s",
+      "affectedDimensions": [
+        "functionality",
+        "usability",
+        "responsiveness"
+      ],
+      "status": "resolved",
+      "evidence": [
+        "docs/tools/metadata/boolean-algebra.md#2026-12-16-compact-workflow-follow-up"
+      ],
+      "createdAt": "2026-12-16",
+      "updatedAt": "2026-12-16",
+      "resolvedInCommit": null
+    }
+  ],
   "history": []
 }

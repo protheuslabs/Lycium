@@ -44,3 +44,9 @@ Verification: standalone and Quick Tools on desktop Chromium/light and Pixel 7 C
 ## 2026-12-15 scoped refinement
 
 All valid IANA time-zone IDs can now be entered, with common zones suggested; invalid text is rejected rather than silently calculated as UTC. Participant controls have a responsive card layout with explicit local-availability labels. Targeted ESLint and whitespace checks pass; typecheck and rendered review remain pending because the local Next compile stalled and browser transport closed.
+
+## 2026-12-16 utility follow-up
+
+A compact preset sets all participants to 9–5 while retaining their time zones.
+
+Verification: targeted desktop/mobile browser workflow and TypeScript checks.

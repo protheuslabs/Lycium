@@ -25,12 +25,12 @@ const asJson = async <T,>(response: Response, resource: string): Promise<T> => {
   return response.json() as Promise<T>;
 };
 
-export function createStaticLibraryRepository(fetcher: Fetcher = fetch): LibraryRepository {
+export function createStaticLibraryRepository(fetcher: Fetcher = fetch, manifestFile = "manifest.json"): LibraryRepository {
   let manifestPromise: Promise<Manifest> | null = null;
   const searchPromises = new Map<string, Promise<SearchIndex>>();
   const sectionPromises = new Map<string, Promise<SectionShard>>();
   const editionPromises = new Map<string, Promise<LibraryEdition>>();
-  const getManifest = () => manifestPromise ??= fetcher(`${dataRoot}/manifest.json`).then(response => asJson<Manifest>(response, "catalog manifest"));
+  const getManifest = () => manifestPromise ??= fetcher(`${dataRoot}/${manifestFile}`).then(response => asJson<Manifest>(response, "catalog manifest"));
   const getEdition = async (editionId: string): Promise<LibraryEdition | null> => {
     const manifest = await getManifest();
     const record = manifest.editions.find(item => item.id === editionId);
@@ -87,8 +87,24 @@ export function createStaticLibraryRepository(fetcher: Fetcher = fetch): Library
       return (await Promise.all(ids.map(getEdition))).filter((item): item is LibraryEdition => item !== null);
     },
     async listEditionsForPublications(publicationIds) {
-      const groups = await Promise.all(publicationIds.map(async id => [id, await this.listEditions(id)] as const));
-      return Object.fromEntries(groups);
+      const manifest = await getManifest();
+      const requested = new Set(publicationIds);
+      const byPublication = new Map<string, string[]>();
+      for (const edition of manifest.editions) {
+        if (!requested.has(edition.publicationId)) continue;
+        const ids = byPublication.get(edition.publicationId) ?? [];
+        ids.push(edition.id);
+        byPublication.set(edition.publicationId, ids);
+      }
+      const publications = new Map(manifest.publications.map(item => [item.id, item]));
+      const entries = await Promise.all(publicationIds.map(async id => {
+        const available = byPublication.get(id) ?? [];
+        const allowed = new Set(available);
+        const ordered = [...new Set([...(publications.get(id)?.editionIds ?? []), ...available])].filter(key => allowed.has(key));
+        const editions = await Promise.all(ordered.map(getEdition));
+        return [id, editions.filter((item): item is LibraryEdition => item !== null)] as const;
+      }));
+      return Object.fromEntries(entries);
     },
     async getTableOfContents(editionId) { return (await getEdition(editionId))?.content ?? []; },
     async getSection(sectionId) {
@@ -168,9 +184,10 @@ export function createStaticLibraryRepository(fetcher: Fetcher = fetch): Library
 const librarySource = process.env.NEXT_PUBLIC_LYCIUM_LIBRARY_SOURCE ?? "static";
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
 const supabasePublishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "";
+const libraryCatalogPreview = process.env.NEXT_PUBLIC_LYCIUM_LIBRARY_PREVIEW === "true";
 export const libraryRepository: LibraryRepository = librarySource === "supabase"
   ? createSupabaseLibraryRepository({ url: supabaseUrl, publishableKey: supabasePublishableKey })
-  : createStaticLibraryRepository();
+  : createStaticLibraryRepository(fetch, libraryCatalogPreview ? "catalog-preview.json" : "manifest.json");
 
 if (librarySource !== "static" && librarySource !== "supabase") throw new Error(`Unsupported Library data source: ${librarySource}`);
 

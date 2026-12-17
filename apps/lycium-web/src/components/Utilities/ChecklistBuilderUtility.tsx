@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, Pencil, Plus, RotateCcw, Save, Trash2, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, Pencil, Plus, RotateCcw, Save, Trash2, X } from "lucide-react";
 import "./studentUtilities.css";
 import "./studyUtilityRefinements.css";
 
@@ -21,6 +21,8 @@ export function ChecklistBuilderUtility() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editDraft, setEditDraft] = useState("");
   const [loaded, setLoaded] = useState(false);
+  const [filter, setFilter] = useState<"all" | "open" | "done">("all");
+  const [removed, setRemoved] = useState<{ item: CheckItem; index: number } | null>(null);
 
   useEffect(() => {
     try {
@@ -42,6 +44,11 @@ export function ChecklistBuilderUtility() {
 
   const doneCount = items.filter((i) => i.done).length;
   const completion = items.length ? Math.round(doneCount / items.length * 100) : 0;
+  const move = (id: string, delta: number) => setItems(current => {
+    const from = current.findIndex(item => item.id === id), to = from + delta;
+    if (from < 0 || to < 0 || to >= current.length) return current;
+    const next = [...current]; [next[from], next[to]] = [next[to]!, next[from]!]; return next;
+  });
 
   return (
     <div className="utility-chemistry">
@@ -86,8 +93,11 @@ export function ChecklistBuilderUtility() {
               <RotateCcw size={12} /> Uncheck all
             </button>
           </section>
+          <div className="utility-chip-row" aria-label="Filter checklist">
+            {(["all", "open", "done"] as const).map(value => <button key={value} type="button" className="utility-chip" aria-pressed={filter === value} onClick={() => setFilter(value)}>{value === "all" ? "All" : value === "open" ? "Remaining" : "Completed"}</button>)}
+          </div>
           <div className="checklist-items" aria-label="Checklist items">
-            {items.map((item) => (
+            {items.filter(item => filter === "all" || (filter === "done" ? item.done : !item.done)).map((item) => (
               <div key={item.id} className={`checklist-item${item.done ? " is-done" : ""}${editingId === item.id ? " is-editing" : ""}`}>
                 <button
                   type="button"
@@ -107,17 +117,21 @@ export function ChecklistBuilderUtility() {
                 ) : (
                   <>
                     <span className="checklist-item-text">{item.text}</span>
+                    <button type="button" className="checklist-row-action" aria-label={`Move ${item.text} up`} disabled={items[0]?.id === item.id} onClick={() => move(item.id, -1)}><ArrowUp size={14}/></button>
+                    <button type="button" className="checklist-row-action" aria-label={`Move ${item.text} down`} disabled={items.at(-1)?.id === item.id} onClick={() => move(item.id, 1)}><ArrowDown size={14}/></button>
                     <button type="button" className="checklist-row-action" aria-label={`Edit ${item.text}`} onClick={() => { setEditingId(item.id); setEditDraft(item.text); }}><Pencil size={14} /></button>
                   </>
                 )}
-                <button type="button" className="checklist-row-action is-delete" aria-label={`Remove ${item.text}`} onClick={() => setItems((curr) => curr.filter((i) => i.id !== item.id))}>
+                <button type="button" className="checklist-row-action is-delete" aria-label={`Remove ${item.text}`} onClick={() => { setRemoved({ item, index: items.findIndex(entry => entry.id === item.id) }); setItems(curr => curr.filter(i => i.id !== item.id)); }}>
                   <Trash2 size={12} />
                 </button>
               </div>
             ))}
           </div>
+          {items.filter(item => filter === "all" || (filter === "done" ? item.done : !item.done)).length === 0 && <p role="status">No items match this filter.</p>}
         </>
       )}
+      {removed && <button type="button" className="utility-chip justify-self-start" onClick={() => { setItems(current => { const next = [...current]; next.splice(removed.index, 0, removed.item); return next; }); setRemoved(null); }}><RotateCcw size={14}/> Undo removal</button>}
     </div>
   );
 }

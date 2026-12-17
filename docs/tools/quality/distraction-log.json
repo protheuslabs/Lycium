@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0.0",
+  "toolId": "distraction-log",
+  "tier": "simple-utility",
+  "referenceDoc": "docs/tools/metadata/distraction-log.md",
+  "status": "unevaluated",
+  "current": null,
+  "findings": [
+    {
+      "id": "distraction-log-cleanup-20261216",
+      "title": "Added inline note and category corrections with compact controls. Category summaries recalculate after saving.",
+      "severity": "medium",
+      "effort": "s",
+      "affectedDimensions": [
+        "functionality",
+        "usability"
+      ],
+      "status": "resolved",
+      "evidence": [
+        "docs/tools/metadata/distraction-log.md#2026-12-16-cleanup-follow-up"
+      ],
+      "createdAt": "2026-12-16",
+      "updatedAt": "2026-12-16",
+      "resolvedInCommit": null
+    }
+  ],
+  "history": []
+}

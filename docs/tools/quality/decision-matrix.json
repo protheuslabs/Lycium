@@ -5,6 +5,25 @@
   "referenceDoc": "docs/tools/metadata/decision-matrix.md",
   "status": "unevaluated",
   "current": null,
-  "findings": [],
+  "findings": [
+    {
+      "id": "compact-followup-20261216",
+      "title": "Added CSV export of criteria, weighted scores and rankings, with spreadsheet formula escaping.",
+      "severity": "medium",
+      "effort": "s",
+      "affectedDimensions": [
+        "functionality",
+        "usability",
+        "responsiveness"
+      ],
+      "status": "resolved",
+      "evidence": [
+        "docs/tools/metadata/decision-matrix.md#2026-12-16-compact-workflow-follow-up"
+      ],
+      "createdAt": "2026-12-16",
+      "updatedAt": "2026-12-16",
+      "resolvedInCommit": null
+    }
+  ],
   "history": []
 }

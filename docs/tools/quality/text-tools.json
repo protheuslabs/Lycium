@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0.0",
+  "toolId": "text-tools",
+  "tier": "standard-utility",
+  "referenceDoc": "docs/tools/metadata/text-tools.md",
+  "status": "unevaluated",
+  "current": null,
+  "findings": [
+    {
+      "id": "scoped-refinement-20261216",
+      "title": "Added downloadable transformed text and cleared stale output when inputs change.",
+      "severity": "medium",
+      "effort": "s",
+      "affectedDimensions": [
+        "functionality",
+        "usability",
+        "responsiveness"
+      ],
+      "status": "resolved",
+      "evidence": [
+        "docs/tools/metadata/text-tools.md#2026-12-16-scoped-refinement"
+      ],
+      "createdAt": "2026-12-16",
+      "updatedAt": "2026-12-16",
+      "resolvedInCommit": "5ff58c7c"
+    }
+  ],
+  "history": []
+}

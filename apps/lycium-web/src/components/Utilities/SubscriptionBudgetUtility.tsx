@@ -7,6 +7,7 @@ import "./studentUtilities.css";
 import "./subscriptionBudgetRefinements.css";
 
 const STORAGE_KEY = "lycium-subscription-budget-v1";
+const numberOrNull = (value: string) => value.trim() && Number.isFinite(Number(value)) && Number(value) >= 0 ? Number(value) : null;
 
 function csvCell(value: string): string {
   const safe = /^\s*[=+\-@]/.test(value) ? `'${value}` : value;
@@ -36,22 +37,27 @@ export function SubscriptionBudgetUtility() {
         items?: SubscriptionItem[];
         hourlyWage?: string;
         returnPct?: string;
+        impulsePrice?: string;
       } | null;
       if (Array.isArray(saved?.items)) setItems(saved.items);
       if (typeof saved?.hourlyWage === "string") setHourlyWage(saved.hourlyWage);
       if (typeof saved?.returnPct === "string") setReturnPct(saved.returnPct);
+      if (typeof saved?.impulsePrice === "string") setImpulsePrice(saved.impulsePrice);
     } catch { /* Optional saved state */ }
     setHydrated(true);
   }, []);
 
   useEffect(() => {
     if (!hydrated) return;
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ items, hourlyWage, returnPct })); } catch { /* Ignore */ }
-  }, [items, hourlyWage, returnPct, hydrated]);
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ items, hourlyWage, returnPct, impulsePrice })); } catch { /* Ignore */ }
+  }, [items, hourlyWage, returnPct, impulsePrice, hydrated]);
+
+  const validReturn = numberOrNull(returnPct);
+  const validImpulse = numberOrNull(impulsePrice);
 
   const audit = useMemo(
-    () => auditSubscriptions(items, { hourlyWage: Number(hourlyWage), annualReturnPercent: Number(returnPct), impulsePrice: Number(impulsePrice) }),
-    [items, hourlyWage, returnPct, impulsePrice],
+    () => auditSubscriptions(items, { hourlyWage: numberOrNull(hourlyWage), annualReturnPercent: validReturn ?? 0, impulsePrice: validImpulse }),
+    [items, hourlyWage, validReturn, validImpulse],
   );
 
   const clearDraft = () => { setNewName(""); setNewCost(""); setNewCadence("monthly"); setEditingId(null); };
@@ -131,7 +137,7 @@ export function SubscriptionBudgetUtility() {
       <div className="subscription-summary">
         <div><span>All subscriptions (monthly / annual)</span><strong><output aria-live="polite">${audit.totalMonthly.toFixed(2)}/mo · ${audit.totalAnnual.toFixed(2)}/yr</output></strong></div>
         <div><span>Yearly savings from Cut items</span><strong>${audit.cutAnnualSavings.toFixed(2)}/yr (${audit.cutMonthlySavings.toFixed(2)}/mo)</strong></div>
-        <div><span>5-yr compounded value if Cut saved ({returnPct}%/yr)</span><strong>${audit.fiveYearInvestedCutSavings.toFixed(2)}</strong></div>
+        <div><span>5-yr compounded value if Cut saved ({returnPct}%/yr)</span><strong>{validReturn === null ? "Enter a valid return" : `$${audit.fiveYearInvestedCutSavings.toFixed(2)}`}</strong></div>
         {audit.workHoursPerYearTotal !== null && (
           <div><span>Hours of work to pay all subscriptions</span><strong>{audit.workHoursPerYearTotal.toFixed(1)} hrs/yr</strong></div>
         )}

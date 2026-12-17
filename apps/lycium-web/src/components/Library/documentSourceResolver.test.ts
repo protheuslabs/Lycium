@@ -24,6 +24,11 @@ function makeEdition(overrides: Partial<LibraryEdition> = {}): LibraryEdition {
 }
 
 describe("documentSourceResolver", () => {
+  it("recognizes managed EPUB originals", () => {
+    process.env.NEXT_PUBLIC_SUPABASE_URL = "https://example.supabase.co";
+    const resolved = resolveEditionDocumentSource(makeEdition({ originalDocumentPath: "supabase:library-public/pub-1/ed-1/book.epub" }));
+    expect(resolved).toMatchObject({ kind: "managed", format: "epub" });
+  });
   it("resolves managed supabase paths", () => {
     process.env.NEXT_PUBLIC_SUPABASE_URL = "https://example.supabase.co";
     const edition = makeEdition({ originalDocumentPath: "supabase:library-public/pub-1/ed-1/book.pdf" });
