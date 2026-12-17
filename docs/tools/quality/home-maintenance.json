@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0.0",
+  "toolId": "home-maintenance",
+  "tier": "simple-utility",
+  "referenceDoc": "docs/tools/metadata/home-maintenance.md",
+  "status": "unevaluated",
+  "current": null,
+  "findings": [
+    {
+      "id": "home-maintenance-cleanup-20261216",
+      "title": "Added inline schedule editing for task names, intervals and completion dates. The next due date recalculates after saving.",
+      "severity": "medium",
+      "effort": "s",
+      "affectedDimensions": [
+        "functionality",
+        "usability"
+      ],
+      "status": "resolved",
+      "evidence": [
+        "docs/tools/metadata/home-maintenance.md#2026-12-16-cleanup-follow-up"
+      ],
+      "createdAt": "2026-12-16",
+      "updatedAt": "2026-12-16",
+      "resolvedInCommit": null
+    }
+  ],
+  "history": []
+}
