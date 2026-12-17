@@ -68,6 +68,7 @@ export function SvgOptimizerUtility() {
           }}/>
         </label>
         <button type="button" disabled={!output} onClick={() => void copy()} className="inline-flex items-center gap-1"><Copy size={15}/> {copied ? "Copied" : "Copy"}</button>
+        <button type="button" className="utility-chip" disabled={!output || input === output} onClick={() => setInput(output)}>Use optimized as input</button>
         <button type="button" disabled={!output} onClick={download} className="inline-flex items-center gap-1"><Download size={15}/> Download</button>
         <button type="button" disabled={!output} onClick={() => void downloadFavicon()} className="inline-flex items-center gap-1"><Download size={15}/> 64px PNG</button>
       </div>

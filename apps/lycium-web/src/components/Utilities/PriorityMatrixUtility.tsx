@@ -66,6 +66,7 @@ export function PriorityMatrixUtility() {
       <div className="priority-matrix-summary" aria-label="Task summary">
         <span><strong>{tasks.length - completedCount}</strong> open</span>
         <span><strong>{completedCount}</strong> completed</span>
+        {QUADRANTS.map(q => <span key={q.id}>{q.title} · {tasks.filter(t => t.quadrant === q.id && !t.done).length} open</span>)}
         <label className="utility-inline-check"><input type="checkbox" checked={showCompleted} onChange={event => setShowCompleted(event.target.checked)}/> Show completed</label>
         <button type="button" className="utility-chip" disabled={!completedCount} onClick={() => { setRemoved(tasks.filter(task => task.done)); setTasks(current => current.filter(task => !task.done)); }}>Clear completed</button>
         {removed.length > 0 && <button type="button" className="utility-chip" onClick={() => { setTasks(current => [...current, ...removed.filter(task => !current.some(item => item.id === task.id))]); setRemoved([]); }}>Undo clear</button>}

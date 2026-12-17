@@ -10,6 +10,7 @@ import "./dataTransformUtilities.css";
 export function BatchRenamerUtility() {
   const [files, setFiles] = useState<File[]>([]);
   const [prefix, setPrefix] = useState("study-");
+  const [start, setStart] = useState("1");
   const [find, setFind] = useState(" ");
   const [replaceWith, setReplaceWith] = useState("-");
   const [casing, setCasing] = useState<"original" | "lower" | "upper">("original");
@@ -18,7 +19,7 @@ export function BatchRenamerUtility() {
 
   let renamed: ReturnType<typeof buildRenamePlan> = [];
   let planError = "";
-  try { renamed = buildRenamePlan(files.map(file => file.name), prefix, find, replaceWith, casing); } catch (cause) { planError = cause instanceof Error ? cause.message : "Check rename rules."; }
+  try { renamed = buildRenamePlan(files.map(file => file.name), prefix, find, replaceWith, casing, start.trim() ? Number(start) : NaN); } catch (cause) { planError = cause instanceof Error ? cause.message : "Check rename rules."; }
   const visibleError = error || planError;
 
   const downloadZip = async () => {
@@ -50,6 +51,7 @@ export function BatchRenamerUtility() {
       </label>
 
       <div className="utility-subgrid">
+        <label className="utility-chem-field"><span>Start number</span><input type="number" min={0} step={1} value={start} onChange={e => setStart(e.target.value)}/></label>
         <label className="utility-chem-field"><span>Prefix</span><input value={prefix} onChange={(e) => { setPrefix(e.target.value); setError(""); }} /></label>
         <label className="utility-chem-field"><span>Find</span><input value={find} onChange={(e) => { setFind(e.target.value); setError(""); }} /></label>
         <label className="utility-chem-field"><span>Replace with</span><input value={replaceWith} onChange={(e) => { setReplaceWith(e.target.value); setError(""); }} /></label>

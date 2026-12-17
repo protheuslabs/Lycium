@@ -33,6 +33,7 @@ export function DecisionMatrixUtility() {
       <div className="utility-list-card">
         <div className="utility-row-actions" style={{ justifyContent: "space-between" }}>
           <strong style={{ fontSize: "0.85rem" }}>Criteria (Weight 1–10)</strong>
+          <button type="button" className="utility-chip" disabled={!criteria.length} onClick={() => setCriteria(current => current.map(c => ({ ...c, weight: 1 })))}>Equal weights</button>
           <button
             type="button"
             className="utility-chip"

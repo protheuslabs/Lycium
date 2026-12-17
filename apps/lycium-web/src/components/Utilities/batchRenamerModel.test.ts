@@ -8,3 +8,9 @@ describe("batch rename plan", () => {
     expect(() => buildRenamePlan(Array.from({ length: 501 }, (_, i) => `${i}.txt`), "", "", "")).toThrow(/500/);
   });
 });
+
+it("starts at a requested sequence number and rejects invalid starts", () => {
+  expect(buildRenamePlan(["a.txt", "b.txt"], "", "", "", "original", 0).map(row => row.nextName)).toEqual(["a-0.txt", "b-1.txt"]);
+  expect(() => buildRenamePlan(["a.txt"], "", "", "", "original", -1)).toThrow(/starting number/);
+  expect(() => buildRenamePlan(["a.txt"], "", "", "", "original", 1.5)).toThrow(/starting number/);
+});

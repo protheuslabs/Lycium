@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ArrowLeftRight } from "lucide-react";
+import { parseCsv, writeCsv } from "./csvJsonModel";
 import "./studentUtilities.css";
 
 export function CsvJsonUtility() {
@@ -11,14 +12,13 @@ export function CsvJsonUtility() {
 
   const toJson = () => {
     setError("");
-    const lines = csv.trim().split(/\r?\n/).filter(Boolean);
-    if (lines.length < 2) { setError("Need header + at least 1 row."); return; }
-    const headers = lines[0]!.split(",").map((h) => h.trim());
-    const rows = lines.slice(1).map((line) => {
-      const vals = line.split(",");
-      return Object.fromEntries(headers.map((h, i) => [h, (vals[i] ?? "").trim()]));
-    });
-    setJson(JSON.stringify(rows, null, 2));
+    try {
+      const [headers, ...records] = parseCsv(csv);
+      if (!headers?.length || !records.length) throw new Error("Need header + at least 1 row.");
+      if (new Set(headers).size !== headers.length || headers.some(h => !h)) throw new Error("Headers must be unique and nonempty.");
+      if (records.some(row => row.length !== headers.length)) throw new Error("Every row must match the header column count.");
+      setJson(JSON.stringify(records.map(row => Object.fromEntries(headers.map((h, i) => [h, row[i]]))), null, 2));
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Invalid CSV."); }
   };
 
   const toCsv = () => {
@@ -26,11 +26,11 @@ export function CsvJsonUtility() {
     try {
       const arr = JSON.parse(json) as Array<Record<string, unknown>>;
       if (!Array.isArray(arr) || !arr.length) { setError("JSON must be a non-empty array of objects."); return; }
-      const headers = Object.keys(arr[0]!);
-      const lines = [headers.join(","), ...arr.map((row) => headers.map((h) => String(row[h] ?? "")).join(","))];
-      setCsv(lines.join("\n"));
-    } catch {
-      setError("Invalid JSON array.");
+      if (arr.some(row => !row || typeof row !== "object" || Array.isArray(row))) throw new Error("Expected objects.");
+      const headers = [...new Set(arr.flatMap(row => Object.keys(row)))];
+      setCsv(writeCsv([headers, ...arr.map(row => headers.map(h => typeof row[h] === "object" && row[h] !== null ? JSON.stringify(row[h]) : String(row[h] ?? "")))]));
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Invalid JSON array.");
     }
   };
 

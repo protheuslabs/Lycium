@@ -19,6 +19,7 @@ export function RegexTesterUtility() {
   const [flags, setFlags] = useState<RegexFlag[]>(REGEX_PRESETS[0]!.flags);
   const [sampleText, setSampleText] = useState(REGEX_PRESETS[0]!.sample);
   const [copiedMatch, setCopiedMatch] = useState(false);
+  const [copiedGroups, setCopiedGroups] = useState(false);
 
   const [result, setResult] = useState<{ pattern: string; flags: string; text: string; analysis: RegexAnalysis } | null>(null);
   const flagKey = flags.join("");
@@ -50,6 +51,11 @@ export function RegexTesterUtility() {
     setFlags(current => (current.includes(flag) ? current.filter(item => item !== flag) : [...current, flag]));
   };
 
+  const copyGroups = async () => {
+    if (!analysis?.valid) return;
+    try { await navigator.clipboard.writeText(JSON.stringify(analysis.matches.map(({ text, groups, namedGroups }) => ({ text, groups, namedGroups })), null, 2)); setCopiedGroups(true); window.setTimeout(() => setCopiedGroups(false), 1200); }
+    catch { setCopiedGroups(false); }
+  };
   const copyMatches = async () => {
     if (!analysis?.valid) return;
     try { await navigator.clipboard.writeText(analysis.matches.map(match => match.text).join("\n")); setCopiedMatch(true); window.setTimeout(() => setCopiedMatch(false), 1200); }
@@ -103,6 +109,7 @@ export function RegexTesterUtility() {
               <span>Matches {analysis.truncated ? "(first 250)" : "found"}</span>
               <strong><output aria-live="polite">{analysis.matches.length}{analysis.truncated ? "+" : ""}</output></strong>
             </div>
+            <button type="button" className="utility-chip" disabled={!analysis.matches.length} onClick={() => void copyGroups()}>{copiedGroups ? "Copied captures" : "Copy captures JSON"}</button>
             <button type="button" className="utility-chip" onClick={() => void copyMatches()} disabled={!analysis.matches.length}><Copy size={13}/>{copiedMatch ? "Copied" : "Copy matches"}</button>
           </div>
 

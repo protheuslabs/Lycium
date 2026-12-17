@@ -35,6 +35,7 @@ export function ExpenseSplitterUtility() {
   const [copied, setCopied] = useState("");
   const [hydrated, setHydrated] = useState(false);
   const [expenseError, setExpenseError] = useState("");
+  const [reverseLedger, setReverseLedger] = useState(false);
 
   useEffect(() => {
     try {
@@ -173,7 +174,8 @@ export function ExpenseSplitterUtility() {
       {expenses.length > 0 && (
         <section className="expense-ledger">
           <header><h3>Expense ledger <span>{expenses.length}</span></h3><button type="button" className="expense-export" onClick={exportLedger}><Download size={14} /> Export CSV</button></header>
-          {expenses.map(exp => {
+          <button type="button" className="utility-chip" aria-pressed={reverseLedger} onClick={() => setReverseLedger(v => !v)}>Reverse order</button>
+          {(reverseLedger ? [...expenses].reverse() : expenses).map(exp => {
             const payer = participants.find(p => p.id === exp.payerId)?.name ?? "Unknown";
             return (
               <div key={exp.id} className="utility-list-row">
