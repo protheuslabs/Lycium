@@ -1,5 +1,6 @@
 "use client";
 
+import { SSF } from "xlsx";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { readWorkbookSheets, writeWorkbookSheets } from "./spreadsheetInterchange";
 import "./spreadsheetStudio.css";
@@ -9,7 +10,12 @@ const COLS = Array.from({ length: 26 }, (_, index) => String.fromCharCode(65 + i
 const ROWS = 40;
 const STORAGE_KEY = "lycium_spreadsheet_studio_v1";
 type SheetData = Record<string, string>;
-interface Sheet { id: string; name: string; data: SheetData }
+interface Sheet { id: string; name: string; data: SheetData; numberFormats?: Record<string, string> }
+const NUMBER_FORMATS = ["General", "0", "0.00", "#,##0.00", "0.00%", "$#,##0.00", "0.00E+00"];
+function formattedCell(value: string, format?: string): string {
+  if (!format || !value || value.startsWith("#") || !Number.isFinite(Number(value))) return value;
+  try { return SSF.format(format, Number(value)); } catch { return value; }
+}
 
 function parseCellRef(ref: string): { col: number; row: number } | null {
   const match = ref.trim().toUpperCase().match(/^([A-Z]+)(\d+)$/);
@@ -98,7 +104,7 @@ export function SpreadsheetStudioUtility() {
     try {
       if (!/\.(csv|xlsx)$/i.test(file.name) || file.size > 10 * 1024 * 1024) throw new Error("Choose a CSV or XLSX file under 10 MiB.");
       const xlsx = await import("xlsx");
-      const book = xlsx.read(await file.arrayBuffer(), { type: "array", cellFormula: true, raw: true });
+      const book = xlsx.read(await file.arrayBuffer(), { type: "array", cellFormula: true, cellNF: true, raw: true });
       const imported = readWorkbookSheets(book, xlsx.utils.decode_cell);
       if (!window.confirm("Replace the current workbook with the imported file?")) return;
       setSheets(imported); setActiveSheetId(imported[0].id); setSelectedCell("A1");
@@ -189,6 +195,14 @@ export function SpreadsheetStudioUtility() {
         <span aria-hidden="true">fx</span>
         <input aria-label={`Formula or value for ${selectedCell}`} value={formula} onChange={(event) => setCell(selectedCell, event.target.value)} placeholder="Enter a value or formula, e.g. =SUM(B2:B4)" />
       </div>
+      <label className="spreadsheet-number-format">Number format
+        <select aria-label="Cell number format" value={activeSheet.numberFormats?.[selectedCell] ?? "General"} onChange={event => {
+          const format = event.target.value;
+          setSheets(current => current.map(sheet => sheet.id === activeSheet.id ? { ...sheet, numberFormats: { ...sheet.numberFormats, [selectedCell]: format } } : sheet));
+        }}>
+          {Array.from(new Set([...NUMBER_FORMATS, activeSheet.numberFormats?.[selectedCell] ?? "General"])).map(format => <option key={format}>{format}</option>)}
+        </select>
+      </label>
       <div className="spreadsheet-grid-scroll">
         <table className="spreadsheet-grid" aria-label={`${activeSheet.name} cells`}>
           <thead><tr><th aria-label="Row numbers" />{COLS.map((col) => <th key={col}>{col}</th>)}</tr></thead>
@@ -198,7 +212,7 @@ export function SpreadsheetStudioUtility() {
               const address = `${col}${row}`; const selected = address === selectedCell;
               const value = evaluatedCells.get(spreadsheetCellKey(activeSheet.id, address)) ?? activeSheet.data[address] ?? "";
               return <td key={address} className={selected ? "is-selected" : ""}>
-                <input aria-label={`${address}${selected ? ", selected" : ""}${value.startsWith("#") ? `, error ${value}` : ""}`} className={value.startsWith("#") ? "is-error" : undefined} title={value.startsWith("#") ? value : undefined} value={selected ? formula : value} onFocus={() => setSelectedCell(address)} onChange={(event) => setCell(address, event.target.value)} onPaste={pasteCells} onKeyDown={(event) => {
+                <input aria-label={`${address}${selected ? ", selected" : ""}${value.startsWith("#") ? `, error ${value}` : ""}`} className={value.startsWith("#") ? "is-error" : undefined} title={value.startsWith("#") ? value : undefined} value={selected ? formula : formattedCell(value, activeSheet.numberFormats?.[address])} onFocus={() => setSelectedCell(address)} onChange={(event) => setCell(address, event.target.value)} onPaste={pasteCells} onKeyDown={(event) => {
                   if (event.key === "Enter") { event.preventDefault(); moveSelection(1, 0); }
                   if (event.key === "Tab") { event.preventDefault(); moveSelection(0, event.shiftKey ? -1 : 1); }
                   if (event.key === "Escape") event.currentTarget.blur();

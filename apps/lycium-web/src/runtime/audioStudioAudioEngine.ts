@@ -1,3 +1,4 @@
+import { reduceStationaryNoise } from "./audioNoiseReduction";
 import { buildAudioWaveformEnvelope } from "./audioWaveform";
 import { audioTimeUsFromFrames, audioClipDurationUs, type AudioAsset, type AudioClip, type AudioProject, type AudioTrack } from "./audioStudioModel";
 import type { DecodedAudioSamples } from "./audioStudioRender";
@@ -110,7 +111,7 @@ export class AudioStudioAudioEngine {
   private rightAnalyser: AnalyserNode | null = null;
   private sources = new Set<AudioBufferSourceNode>();
   private decoded = new Map<string, DecodedAudioAsset>();
-  private reversedBuffers = new Map<string, AudioBuffer>();
+  private processedBuffer: { key: string; buffer: AudioBuffer } | null = null;
   private isRunning = false;
   private projectStartUs = 0;
   private contextStartSeconds = 0;
@@ -149,19 +150,21 @@ export class AudioStudioAudioEngine {
   getAssetBlobs(): ReadonlyMap<string, Blob> { return new Map([...this.decoded].map(([id, value]) => [id, value.blob])); }
   getDecodedMemoryBytes(): number { return [...this.decoded.values()].reduce((total, value) => total + value.buffer.length * value.buffer.numberOfChannels * 4, 0); }
 
-  private reversedAssetBuffer(assetId: string): AudioBuffer | undefined {
+  private sourceBuffer(assetId: string, strength: number | undefined, reverse: boolean): AudioBuffer | undefined {
     const asset = this.decoded.get(assetId);
     if (!asset || !this.context) return undefined;
-    const cached = this.reversedBuffers.get(assetId);
-    if (cached) return cached;
-    const reversed = this.context.createBuffer(asset.buffer.numberOfChannels, asset.buffer.length, asset.buffer.sampleRate);
-    for (let channel = 0; channel < asset.buffer.numberOfChannels; channel += 1) {
-      const source = asset.buffer.getChannelData(channel);
-      const target = reversed.getChannelData(channel);
-      for (let index = 0; index < source.length; index += 1) target[index] = source[source.length - index - 1] ?? 0;
-    }
-    this.reversedBuffers.set(assetId, reversed);
-    return reversed;
+    const key = JSON.stringify([assetId, strength ?? null, reverse]);
+    if (this.processedBuffer?.key === key) return this.processedBuffer.buffer;
+    if (strength === undefined && !reverse) return asset.buffer;
+    const samples = strength === undefined ? asset.samples : reduceStationaryNoise(asset.samples, strength);
+    const buffer = this.context.createBuffer(samples.channels.length, asset.buffer.length, asset.buffer.sampleRate);
+    samples.channels.forEach((source, channel) => {
+      const target = buffer.getChannelData(channel);
+      if (reverse) for (let index = 0; index < source.length; index++) target[index] = source[source.length - index - 1] ?? 0;
+      else target.set(source);
+    });
+    this.processedBuffer = { key, buffer };
+    return buffer;
   }
 
   private stopSources(): void {
@@ -221,7 +224,8 @@ export class AudioStudioAudioEngine {
       const sourceEndSec = clip.sourceEndUs / 1_000_000;
       const sourceElapsedSec = elapsedTimelineUs * clip.playbackRate / 1_000_000;
       const reverse = clip.effects.some(effect => effect.kind === "reverse" && effect.enabled);
-      const sourceBuffer = reverse ? this.reversedAssetBuffer(clip.assetId) : decoded.buffer;
+      const denoise = clip.effects.find(effect => effect.enabled && effect.kind === "noise-reduction");
+      const sourceBuffer = this.sourceBuffer(clip.assetId, denoise?.kind === "noise-reduction" ? denoise.strength : undefined, reverse);
       if (!sourceBuffer) continue;
       const bufferSource = context.createBufferSource();
       bufferSource.buffer = sourceBuffer;
@@ -239,7 +243,7 @@ export class AudioStudioAudioEngine {
       const initialRemaining = Math.max(0, clipDurationUs - initialElapsed);
       const initialFadeOut = clip.fadeOutUs ? Math.min(1, initialRemaining / clip.fadeOutUs) : 1;
       const normalizer = clip.effects.find(effect => effect.enabled && effect.kind === "normalize");
-      const sourcePeak = waveformPeak(decoded.asset);
+      const sourcePeak = denoise ? Array.from({ length: sourceBuffer.numberOfChannels }, (_, channel) => sourceBuffer.getChannelData(channel).reduce((peak, sample) => Math.max(peak, Math.abs(sample)), 0)).reduce((a, b) => Math.max(a, b), 0) : waveformPeak(decoded.asset);
       const normalizationGain = normalizer?.kind === "normalize" && sourcePeak > 0 ? normalizer.targetPeak / sourcePeak : 1;
       const baseGain = clip.gain * initialFadeIn * initialFadeOut * normalizationGain;
       clipGain.gain.setValueAtTime(baseGain, scheduledAt);
@@ -316,13 +320,13 @@ export class AudioStudioAudioEngine {
   }
 
   releaseUnusedAssets(assetIds: ReadonlySet<string>): void {
-    for (const id of this.decoded.keys()) if (!assetIds.has(id)) { this.decoded.delete(id); this.reversedBuffers.delete(id); }
+    for (const id of this.decoded.keys()) if (!assetIds.has(id)) { this.decoded.delete(id); this.processedBuffer = null; }
   }
 
   async dispose(): Promise<void> {
     this.stop();
     this.decoded.clear();
-    this.reversedBuffers.clear();
+    this.processedBuffer = null;
     const context = this.context;
     this.context = null; this.master = null; this.analyser = null; this.leftAnalyser = null; this.rightAnalyser = null;
     if (context && context.state !== "closed") await context.close();

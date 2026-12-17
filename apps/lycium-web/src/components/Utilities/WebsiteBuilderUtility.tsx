@@ -9,6 +9,7 @@ import {
   createStarterProject,
   createUniquePageSlug,
   makeNode,
+  moveWebsiteNode,
   parseWebsiteProject,
   serializeWebsiteProject,
   type NodeKind,
@@ -272,19 +273,18 @@ export function WebsiteBuilderUtility() {
           e.stopPropagation();
           setDragNodeId(node.id);
         }}
-        onDragOver={(e) => e.preventDefault()}
+        onDragEnd={() => setDragNodeId(null)}
+        onDragOver={(e) => { e.preventDefault(); e.stopPropagation(); }}
         onDrop={(e) => {
           e.stopPropagation();
           if (!dragNodeId || dragNodeId === node.id) return;
-          const dragged = findNode(activePage.nodes, dragNodeId);
-          if (!dragged) return;
-          const without = removeNodeInTree(activePage.nodes, dragNodeId);
-          const idx = without.findIndex((n) => n.id === node.id);
-          if (idx >= 0) {
-            const next = [...without];
-            next.splice(idx, 0, dragged);
-            commitProject({ ...project, pages: project.pages.map((p) => (p.id === activePage.id ? { ...p, nodes: next } : p)) });
-          }
+          e.preventDefault();
+          const rect = e.currentTarget.getBoundingClientRect();
+          const fraction = (e.clientY - rect.top) / Math.max(rect.height, 1);
+          const container = ["section", "container", "grid"].includes(node.kind);
+          const position = container && fraction > 0.25 && fraction < 0.75 ? "inside" : fraction < 0.5 ? "before" : "after";
+          const next = moveWebsiteNode(activePage.nodes, dragNodeId, node.id, position);
+          if (next !== activePage.nodes) commitProject({ ...project, pages: project.pages.map(p => p.id === activePage.id ? { ...p, nodes: next } : p) });
           setDragNodeId(null);
         }}
         onClick={(e) => {

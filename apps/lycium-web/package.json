@@ -58,6 +58,7 @@
     "esbuild-wasm": "0.28.2",
     "fabric": "7.4.0",
     "fflate": "0.8.3",
+    "fft.js": "4.0.4",
     "function-plot": "^1.26.0",
     "katex": "^0.19.1",
     "kokoro-js": "1.2.1",
