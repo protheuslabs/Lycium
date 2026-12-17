@@ -1,0 +1,8 @@
+.library-epub-reader { display: flex; flex-direction: column; min-height: 0; height: 100%; flex: 1; }
+.library-epub-controls { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; padding: .5rem; }
+.library-epub-controls button, .library-epub-controls select { font: inherit; color: inherit; background: transparent; border: 1px solid var(--border, #8886); border-radius: .35rem; padding: .35rem .55rem; }
+.library-epub-document { flex: 1; min-height: 24rem; height: 65vh; background: white; }
+.library-epub-controls form { display: flex; gap: .35rem; }
+.library-epub-controls input { min-width: 0; font: inherit; color: inherit; background: transparent; border: 1px solid var(--border, #8886); border-radius: .35rem; padding: .35rem .55rem; }
+.library-epub-results { max-height: 12rem; overflow: auto; padding: .5rem; }
+.library-epub-results button { display: block; text-align: left; color: inherit; padding: .35rem; }

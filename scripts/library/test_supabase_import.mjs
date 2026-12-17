@@ -54,6 +54,18 @@ try {
   assert.equal(multiEdition.status, 0, multiEdition.stderr || multiEdition.stdout);
   assert.match(multiEdition.stdout, /Validation passed: 1 publication\(s\), 2 edition\(s\), 2 node\(s\), 2 searchable passage\(s\)/);
   assert.equal(run(["--manifest", multiEditionPath, "--data-root", tempRoot]).stdout, multiEdition.stdout);
+
+  const reviewRequiredManifest = structuredClone(fixtureManifest);
+  reviewRequiredManifest.editions[0].extractionQualityReport = { status: "review-required" };
+  const reviewRequiredPath = path.join(tempRoot, "review-required.json");
+  await writeFile(reviewRequiredPath, JSON.stringify(reviewRequiredManifest));
+  const reviewRequiredDryRun = run(["--manifest", reviewRequiredPath, "--data-root", tempRoot, "--content-only", "--publication", "fixture-book"]);
+  assert.equal(reviewRequiredDryRun.status, 0, reviewRequiredDryRun.stderr || reviewRequiredDryRun.stdout);
+  assert.match(reviewRequiredDryRun.stdout, /review-required quality evidence/);
+  const reviewRequiredApply = run(["--manifest", reviewRequiredPath, "--data-root", tempRoot, "--content-only", "--publication", "fixture-book", "--apply"]);
+  assert.equal(reviewRequiredApply.status, 1);
+  assert.match(reviewRequiredApply.stderr, /review-required quality evidence and cannot be applied as published/);
+  assert.doesNotMatch(reviewRequiredApply.stderr, /Set SUPABASE_URL/);
 } finally {
   await rm(tempRoot, { recursive: true, force: true });
 }

@@ -5,6 +5,7 @@ export type LibraryBookmark = {
   mode: "normalized" | "original";
   sectionId: string;
   pageNumber?: number;
+  epubCfi?: string;
   title: string;
   sectionTitle?: string;
   createdAt: string;
@@ -98,7 +99,9 @@ export function isLocationBookmarked(
   mode: "normalized" | "original",
   sectionId: string,
   pageNumber?: number,
+  epubCfi?: string,
 ): LibraryBookmark | undefined {
+  if (mode === "original" && epubCfi) return bookmarks.find(bm => bm.mode === "original" && bm.epubCfi === epubCfi);
   if (mode === "original" && typeof pageNumber === "number" && Number.isFinite(pageNumber)) {
     return bookmarks.find((bm) => bm.mode === "original" && bm.pageNumber === pageNumber);
   }
@@ -112,11 +115,12 @@ export function toggleLocationBookmark(
     mode: "normalized" | "original";
     sectionId: string;
     pageNumber?: number;
+    epubCfi?: string;
     sectionTitle?: string;
   },
 ): { bookmarks: LibraryBookmark[]; added: boolean } {
   const current = listEditionBookmarks(publicationId, editionId);
-  const existing = isLocationBookmarked(current, input.mode, input.sectionId, input.pageNumber);
+  const existing = isLocationBookmarked(current, input.mode, input.sectionId, input.pageNumber, input.epubCfi);
   if (existing) {
     const next = current.filter((bm) => bm.id !== existing.id);
     saveEditionBookmarks(publicationId, editionId, next);
@@ -124,7 +128,7 @@ export function toggleLocationBookmark(
   }
 
   const defaultTitle =
-    input.mode === "original" && typeof input.pageNumber === "number"
+    input.epubCfi ? input.sectionTitle || "EPUB location" : input.mode === "original" && typeof input.pageNumber === "number"
       ? `Page ${input.pageNumber}${input.sectionTitle ? ` — ${input.sectionTitle}` : ""}`
       : input.sectionTitle || input.sectionId;
 
@@ -135,6 +139,7 @@ export function toggleLocationBookmark(
     mode: input.mode,
     sectionId: input.sectionId,
     ...(input.mode === "original" && typeof input.pageNumber === "number" ? { pageNumber: input.pageNumber } : {}),
+    ...(input.epubCfi ? { epubCfi: input.epubCfi } : {}),
     title: defaultTitle,
     ...(input.sectionTitle ? { sectionTitle: input.sectionTitle } : {}),
     createdAt: new Date().toISOString(),

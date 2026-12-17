@@ -1,0 +1,38 @@
+.library-pdf-find {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--lycium-color-border);
+  background: var(--lycium-color-surface-raised);
+  color: var(--lycium-color-text);
+}
+.library-pdf-find form { display: flex; flex: 1 1 220px; gap: 6px; min-width: 0; }
+.library-pdf-find input { flex: 1; min-width: 0; }
+.library-pdf-find input, .library-pdf-find button {
+  min-height: 34px;
+  border: 1px solid var(--lycium-color-border);
+  border-radius: 6px;
+  padding: 0 9px;
+  background: var(--lycium-color-canvas);
+  color: inherit;
+  font: inherit;
+}
+.library-pdf-find button { cursor: pointer; }
+.library-pdf-find button:disabled { opacity: .55; cursor: default; }
+.library-pdf-find [role="status"] { font-size: 13px; color: var(--lycium-color-text-muted); }
+.library-pdf-find-results { display: grid; gap: 4px; flex: 1 0 100%; max-height: 180px; overflow: auto; }
+.library-pdf-find-results button { text-align: left; padding: 7px 10px; font-size: 13px; }
+.library-pdf-find-results button[aria-current="true"] { border-color: var(--lycium-color-accent); }
+.library-pdf-find :focus-visible { outline: 2px solid var(--lycium-color-focus); outline-offset: 2px; }
+::highlight(library-pdf-find) { background-color: rgb(255 195 45 / 55%); color: transparent; }
+::highlight(library-pdf-find-active) { background-color: rgb(255 120 30 / 75%); color: transparent; }
+::highlight(library-annotation-yellow) { background-color: rgb(255 211 48 / 48%); color: transparent; }
+::highlight(library-annotation-green) { background-color: rgb(63 197 111 / 40%); color: transparent; }
+::highlight(library-annotation-blue) { background-color: rgb(67 149 255 / 40%); color: transparent; }
+::highlight(library-annotation-pink) { background-color: rgb(245 96 159 / 40%); color: transparent; }
+::highlight(library-narration) { background-color: rgb(87 151 255 / 38%); }
+.library-pdf-text-layer ::highlight(library-narration) { color: transparent; }
+.library-pdf-frame:focus-visible { outline: 2px solid var(--lycium-color-focus); outline-offset: -2px; }
+.library-pdf-viewer:fullscreen { width: 100%; height: 100%; background: var(--lycium-color-canvas); }
