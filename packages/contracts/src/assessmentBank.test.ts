@@ -49,10 +49,10 @@ describe("assessment bank batch pipeline", () => {
   it("reports candidate drafts separately from the public inventory", () => {
     const result = JSON.parse(execFileSync(process.execPath, [script.pathname, "report"], { encoding: "utf8" }));
     expect(result).toMatchObject({
-      publishedFixedQuestions: 242,
+      publishedFixedQuestions: 278,
       availableFullLengthForms: { sat: 1, actCore: 1 },
-      estimatedFreshFormCapacity: { sat: 1, actCore: 1, actWithScience: 0 },
-      candidateBatches: 16,
+      estimatedFreshFormCapacity: { sat: 1, actCore: 1, actWithScience: 1 },
+      candidateBatches: 17,
       candidateDraftQuestions: 26,
       candidateActWritingPrompts: 20,
       candidateProceduralFamilyBatches: 3,
