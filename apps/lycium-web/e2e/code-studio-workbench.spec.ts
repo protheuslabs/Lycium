@@ -97,3 +97,17 @@ test("Code Studio runs a conventional multi-file React project in its browser WA
     return api?.getConsole().find((entry) => entry.text.includes("source-map-runtime-marker"));
   })).toMatchObject({ fileName: "src/components/App.tsx", line: 1 });
 });
+
+test("stopping Code Studio removes the running preview and restarting creates a fresh one", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: /Interactive Counter/ }).click();
+  const frame = page.frameLocator(".cp-iframe");
+  await expect(frame.getByRole("heading", { name: "Counter" })).toBeVisible({ timeout: 60_000 });
+  await frame.getByRole("button", { name: "+", exact: true }).click();
+  await expect(frame.getByText("1", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Stop Preview", exact: true }).click();
+  await expect(page.locator(".cp-iframe")).toHaveCount(0);
+  await page.getByRole("button", { name: "Run preview", exact: true }).click();
+  await expect(frame.getByText("0", { exact: true })).toBeVisible({ timeout: 60_000 });
+});
