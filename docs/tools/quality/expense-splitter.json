@@ -5,6 +5,24 @@
   "referenceDoc": "docs/tools/metadata/expense-splitter.md",
   "status": "unevaluated",
   "current": null,
-  "findings": [],
+  "findings": [
+    {
+      "id": "expense-splitter-followup-20261216",
+      "title": "Compact selection controls select or clear all participants for an expense.",
+      "severity": "medium",
+      "effort": "s",
+      "affectedDimensions": [
+        "functionality",
+        "usability"
+      ],
+      "status": "resolved",
+      "evidence": [
+        "docs/tools/metadata/expense-splitter.md#2026-12-16-utility-follow-up"
+      ],
+      "createdAt": "2026-12-16",
+      "updatedAt": "2026-12-16",
+      "resolvedInCommit": null
+    }
+  ],
   "history": []
 }

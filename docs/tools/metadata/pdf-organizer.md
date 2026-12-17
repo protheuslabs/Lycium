@@ -6,7 +6,7 @@ subject: "Study & Teaching"
 route: /utilities/pdf-organizer
 priority: standard
 review_status: implementation-audited-partial-browser-review-pending
-last_substantive_review: 2026-12-09
+last_substantive_review: 2026-12-16
 ---
 
 # PDF Merger and Splitter
@@ -29,6 +29,13 @@ Lets students merge multi-file lab packets, reorder or rotate pages, filter rang
 ## Existing test coverage
 
 - `apps/lycium-web/src/runtime/pdfMutation.test.ts`
+- `apps/lycium-web/e2e/pdf-organizer-refinement.spec.ts` verifies that splitting respects the visible arranged order and skipped pages, and inspects the downloaded archive's PDF page dimensions on desktop and mobile Chromium.
+
+## 2026-12-16 scoped refinement
+
+- Split output now uses the current page arrangement and excludes skipped pages; the optional range acts as a filter over the kept pages. This aligns the split command with the organizer state the user just edited.
+- Page cards have responsive sizing, clear included/skipped states, a contained preview region, and more legible action spacing. Range behavior is explained directly beneath the fields.
+- Verification: PDF mutation tests (4 passed), TypeScript typecheck, targeted ESLint, and desktop/mobile Chromium E2E (2 passed). The E2E test opens the downloaded ZIP and confirms that page dimensions show the included page order is preserved.
 
 ## Next review
 

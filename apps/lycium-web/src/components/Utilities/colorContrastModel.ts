@@ -1,5 +1,6 @@
 export type RgbColor = { r: number; g: number; b: number };
 export type HarmonyMode = "complementary" | "analogous" | "triadic" | "split-complementary";
+export type ColorVisionMode = "normal" | "protanopia" | "deuteranopia" | "tritanopia" | "grayscale";
 
 export type ContrastReport = {
   ratio: number;
@@ -33,6 +34,41 @@ export function hexToRgb(hex: string): RgbColor {
 export function rgbToHex({ r, g, b }: RgbColor): string {
   const clamp = (n: number) => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, "0");
   return `#${clamp(r)}${clamp(g)}${clamp(b)}`;
+}
+
+const MACHADO_2009_DICHROMACY: Record<Exclude<ColorVisionMode, "normal" | "grayscale">, readonly number[]> = {
+  protanopia: [0.152286, 1.052583, -0.204868, 0.114503, 0.786281, 0.099216, -0.003882, -0.048116, 1.051998],
+  deuteranopia: [0.367322, 0.860646, -0.227968, 0.280085, 0.672501, 0.047413, -0.011820, 0.042940, 0.968881],
+  tritanopia: [1.255528, -0.076749, -0.178779, -0.078411, 0.930809, 0.147602, 0.004733, 0.691367, 0.303900],
+};
+
+function srgbToLinear(channel: number): number {
+  const value = channel / 255;
+  return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+}
+
+function linearToSrgb(channel: number): number {
+  const value = Math.max(0, Math.min(1, channel));
+  return 255 * (value <= 0.0031308 ? value * 12.92 : 1.055 * value ** (1 / 2.4) - 0.055);
+}
+
+/** Approximate display preview based on the Machado et al. (2009) severity-1 matrices. */
+export function simulateColorVision(hex: string, mode: ColorVisionMode): string {
+  const normalized = normalizeHex(hex);
+  if (!normalized) throw new Error("Enter a valid 3- or 6-digit hex color.");
+  const rgb = hexToRgb(normalized);
+  if (mode === "normal") return normalized;
+  const linear = [srgbToLinear(rgb.r), srgbToLinear(rgb.g), srgbToLinear(rgb.b)];
+  if (mode === "grayscale") {
+    const luminance = 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+    const channel = linearToSrgb(luminance);
+    return rgbToHex({ r: channel, g: channel, b: channel });
+  }
+  const matrix = MACHADO_2009_DICHROMACY[mode];
+  const [r, g, b] = [0, 1, 2].map((row) => linearToSrgb(
+    matrix[row * 3] * linear[0] + matrix[row * 3 + 1] * linear[1] + matrix[row * 3 + 2] * linear[2],
+  ));
+  return rgbToHex({ r, g, b });
 }
 
 export function rgbToHsl({ r, g, b }: RgbColor): { h: number; s: number; l: number } {

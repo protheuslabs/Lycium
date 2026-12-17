@@ -5,6 +5,24 @@
   "referenceDoc": "docs/tools/metadata/goal-tracker.md",
   "status": "unevaluated",
   "current": null,
-  "findings": [],
+  "findings": [
+    {
+      "id": "study-tracker-refinement-20261216",
+      "title": "Added goal editing for title, target, unit and due date while preserving milestones and clamping progress. Fixed milestone ID collisions after deletion.",
+      "severity": "medium",
+      "effort": "s",
+      "affectedDimensions": [
+        "functionality",
+        "usability"
+      ],
+      "status": "resolved",
+      "evidence": [
+        "docs/tools/metadata/goal-tracker.md#2026-12-16-study-tracker-refinement"
+      ],
+      "createdAt": "2026-12-16",
+      "updatedAt": "2026-12-16",
+      "resolvedInCommit": null
+    }
+  ],
   "history": []
 }

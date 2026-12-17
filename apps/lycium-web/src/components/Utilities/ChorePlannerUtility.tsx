@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, Plus, Trash2 } from "lucide-react";
+import { Check, Pencil, Plus, Trash2 } from "lucide-react";
+import { editChore, type Chore } from "./plannerEdits";
 import "./studentUtilities.css";
 import "./chorePlannerRefinements.css";
+import "./plannerEditing.css";
 
-type Chore = { id: string; title: string; frequency: "Daily" | "Weekly" | "Monthly"; done: boolean };
 const STORAGE_KEY = "lycium-chore-planner-v1";
 
 export function ChorePlannerUtility() {
@@ -17,6 +18,7 @@ export function ChorePlannerUtility() {
   const [frequency, setFrequency] = useState<Chore["frequency"]>("Weekly");
   const [filter, setFilter] = useState<Chore["frequency"] | "All">("All");
   const [hydrated, setHydrated] = useState(false);
+  const [editing, setEditing] = useState<Chore | null>(null);
 
   useEffect(() => {
     try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) setChores(JSON.parse(raw) as Chore[]); } catch { /* Optional */ }
@@ -32,7 +34,7 @@ export function ChorePlannerUtility() {
   const visibleChores = filter === "All" ? chores : chores.filter((chore) => chore.frequency === filter);
 
   return (
-    <div className="utility-chemistry">
+    <div className="utility-chemistry" inert={!hydrated} aria-busy={!hydrated}>
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -63,9 +65,21 @@ export function ChorePlannerUtility() {
             </button>
             <span style={{ flex: 1, textDecoration: c.done ? "line-through" : undefined, opacity: c.done ? 0.6 : 1 }}>{c.title}</span>
             <small>{c.frequency}</small>
+            <button type="button" className="utility-chip" aria-label={`Edit ${c.title}`} onClick={() => setEditing({ ...c })}><Pencil size={12}/></button>
             <button type="button" className="utility-chip" aria-label={`Remove ${c.title}`} onClick={() => setChores((curr) => curr.filter((i) => i.id !== c.id))}>
               <Trash2 size={12} />
             </button>
+            {editing?.id === c.id && <form className="planner-inline-edit" onSubmit={event => {
+              event.preventDefault();
+              const next = editChore(chores, c.id, editing.title, editing.frequency);
+              if (next !== chores) { setChores(next); setEditing(null); }
+            }}>
+              <label>Chore name<input value={editing.title} onChange={event => setEditing({ ...editing, title: event.target.value })} required maxLength={100}/></label>
+              <label>Frequency<select value={editing.frequency} onChange={event => setEditing({ ...editing, frequency: event.target.value as Chore["frequency"] })}>
+                <option>Daily</option><option>Weekly</option><option>Monthly</option>
+              </select></label>
+              <button type="submit">Save chore</button><button type="button" onClick={() => setEditing(null)}>Cancel</button>
+            </form>}
           </div>
         ))}
       </section>

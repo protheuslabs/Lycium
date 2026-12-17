@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Download, Plus, Trash2 } from "lucide-react";
+import { Download, Pencil, Plus, Trash2 } from "lucide-react";
 import "./studentUtilities.css";
 import "./distractionLogRefinements.css";
+import "./plannerEditing.css";
 
 type Distraction = { id: string; note: string; category: "Phone" | "Social" | "Noise" | "Fatigue" | "Other"; loggedAt: string };
 const STORAGE_KEY = "lycium-distraction-log-v1";
@@ -18,6 +19,7 @@ export function DistractionLogUtility() {
   const [category, setCategory] = useState<Distraction["category"]>("Phone");
   const [range, setRange] = useState<"7" | "all">("7");
   const [hydrated, setHydrated] = useState(false);
+  const [editing, setEditing] = useState<Distraction | null>(null);
 
   useEffect(() => {
     try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) setItems(JSON.parse(raw) as Distraction[]); } catch { /* Optional */ }
@@ -53,7 +55,7 @@ export function DistractionLogUtility() {
   };
 
   return (
-    <div className="utility-chemistry">
+    <div className="utility-chemistry" inert={!hydrated}>
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -71,7 +73,7 @@ export function DistractionLogUtility() {
           <option value="Fatigue">Fatigue</option>
           <option value="Other">Other</option>
         </select>
-        <input aria-label="Distraction note" placeholder="What pulled your focus?" value={note} onChange={(e) => setNote(e.target.value)} style={{ flex: 1 }} />
+        <input disabled={!hydrated} aria-label="Distraction note" placeholder="What pulled your focus?" value={note} onChange={(e) => setNote(e.target.value)} style={{ flex: 1 }} />
         <button type="submit" className="utility-primary-button"><Plus size={14} /> Log</button>
       </form>
 
@@ -85,9 +87,17 @@ export function DistractionLogUtility() {
           {filteredItems.map((d) => (
             <div key={d.id} className="utility-list-row">
               <span><strong>[{d.category}]</strong> {d.note}</span>
-              <button type="button" className="utility-chip" aria-label="Remove entry" onClick={() => setItems((curr) => curr.filter((i) => i.id !== d.id))}>
+              <button type="button" className="utility-chip" aria-label={`Edit ${d.note}`} onClick={() => setEditing({ ...d })}><Pencil size={12}/></button>
+              <button type="button" className="utility-chip" aria-label={`Remove ${d.note}`} onClick={() => setItems((curr) => curr.filter((i) => i.id !== d.id))}>
                 <Trash2 size={12} />
               </button>
+              {editing?.id === d.id && <form className="planner-inline-edit" onSubmit={event => {
+                event.preventDefault(); if (!editing.note.trim()) return;
+                setItems(current => current.map(item => item.id === editing.id ? { ...editing, note: editing.note.trim() } : item)); setEditing(null);
+              }}><label>Note<input required maxLength={200} value={editing.note} onChange={event => setEditing({ ...editing, note: event.target.value })}/></label>
+                <label>Category<select value={editing.category} onChange={event => setEditing({ ...editing, category: event.target.value as Distraction["category"] })}>{["Phone", "Social", "Noise", "Fatigue", "Other"].map(category => <option key={category}>{category}</option>)}</select></label>
+                <button type="submit">Save entry</button><button type="button" onClick={() => setEditing(null)}>Cancel</button>
+              </form>}
             </div>
           ))}
         </section>

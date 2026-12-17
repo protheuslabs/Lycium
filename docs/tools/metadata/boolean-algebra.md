@@ -31,3 +31,9 @@ Helps CS and digital-logic students parse boolean expressions into truth tables,
 ## Next review
 
 Inspect responsive truth table layout at 375px width and light/dark themes.
+
+## 2026-12-16 compact workflow follow-up
+
+Added truth-table CSV export, switch reset and a keyboard-accessible scroll region.
+
+TypeScript and targeted tests checked. Picker grouping and checklist filtering were verified in the local browser; other browser interactions remain pending.

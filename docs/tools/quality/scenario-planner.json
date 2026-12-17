@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0.0",
+  "toolId": "scenario-planner",
+  "tier": "simple-utility",
+  "referenceDoc": "docs/tools/metadata/scenario-planner.md",
+  "status": "unevaluated",
+  "current": null,
+  "findings": [
+    {
+      "id": "compact-followup-20261216",
+      "title": "Added scenario creation and removal, explicit normalized weighting, responsive cards and copyable summaries.",
+      "severity": "medium",
+      "effort": "s",
+      "affectedDimensions": [
+        "functionality",
+        "usability",
+        "responsiveness"
+      ],
+      "status": "resolved",
+      "evidence": [
+        "docs/tools/metadata/scenario-planner.md#2026-12-16-compact-workflow-follow-up"
+      ],
+      "createdAt": "2026-12-16",
+      "updatedAt": "2026-12-16",
+      "resolvedInCommit": null
+    }
+  ],
+  "history": []
+}

@@ -1,0 +1,48 @@
+.teleprompter-stage {
+  position: relative;
+  height: clamp(280px, 52vh, 620px);
+  min-height: 280px;
+  overflow: hidden;
+  border: 1px solid var(--lycium-color-border);
+  border-radius: 0.85rem;
+  background: #090d14;
+  color: #f8fafc;
+  isolation: isolate;
+}
+
+.teleprompter-scroll-area {
+  position: relative;
+  z-index: 0;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  padding: 40% clamp(1.25rem, 9vw, 7rem);
+  line-height: 1.55;
+  white-space: pre-wrap;
+  scrollbar-color: #64748b transparent;
+}
+
+.teleprompter-reading-guide {
+  position: absolute;
+  z-index: 1;
+  inset: 41% 0 auto;
+  height: 18%;
+  border-block: 1px solid color-mix(in srgb, #93c5fd 48%, transparent);
+  background: linear-gradient(90deg, transparent, rgb(59 130 246 / 8%) 18%, rgb(59 130 246 / 8%) 82%, transparent);
+  pointer-events: none;
+}
+
+.teleprompter-keyboard-hint {
+  color: var(--lycium-color-text-muted);
+}
+
+@media (max-width: 520px) {
+  .teleprompter-stage {
+    height: clamp(300px, 56svh, 520px);
+  }
+
+  .teleprompter-scroll-area {
+    padding-inline: 1rem;
+  }
+}

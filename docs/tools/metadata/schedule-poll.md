@@ -20,3 +20,11 @@ Compare candidate meeting times through locally stored participant votes.
 Added formula-safe CSV export of candidate times, vote counts, and voter names. Voter matching is now case-insensitive to prevent duplicate votes caused by capitalization. Candidate results have proportional vote bars, a clearer best-match state, and responsive Lycium styling. Persistence waits until the poll is hydrated.
 
 Verification: targeted ESLint exited 0 with the existing storage-hydration `setState` warning; whitespace check passed. Typecheck and rendered review remain pending; no tests were run.
+
+## 2026-12-16 utility follow-up
+
+Inline time-option editing preserves votes.
+
+[Polly](https://github.com/manfredsteger/polly/tree/77613683a1240a9ede126d97fa5f8be87c27544b) (MIT) is a reference for scheduling polls. Reference only, with no upstream code copied.
+
+Verification: targeted desktop/mobile browser workflow and TypeScript checks.

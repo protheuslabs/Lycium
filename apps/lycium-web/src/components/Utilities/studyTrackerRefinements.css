@@ -1,0 +1,39 @@
+.study-tracker-edit {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(120px, 100%), 1fr));
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--lycium-color-border);
+  border-radius: 8px;
+  background: var(--lycium-color-surface);
+  color: var(--lycium-color-text);
+}
+.study-tracker-edit label { display: grid; gap: 4px; min-width: 0; font-size: .75rem; color: var(--lycium-color-text-muted); }
+.study-tracker-edit input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--lycium-color-border);
+  border-radius: 6px;
+  background: var(--lycium-color-surface-raised);
+  color: var(--lycium-color-text);
+  font: inherit;
+}
+.study-tracker-edit > div { display: flex; flex-wrap: wrap; gap: 6px; grid-column: 1 / -1; }
+.study-tracker-edit button, .habit-edit-name {
+  padding: 5px 9px;
+  border: 1px solid var(--lycium-color-border);
+  border-radius: 6px;
+  background: var(--lycium-color-surface-raised);
+  color: var(--lycium-color-text);
+  cursor: pointer;
+}
+.study-tracker-edit button[type="submit"] { background: var(--lycium-color-accent); color: var(--lycium-color-on-accent, #fff); }
+.habit-edit-name { display: flex; align-items: center; gap: 4px; min-width: 0; padding: 3px; text-align: left; }
+.habit-edit-name strong { overflow-wrap: anywhere; }
+.habit-edit-name svg { flex-shrink: 0; }
+.habit-edit-form { grid-column: 1 / -1; }
+.time-tracker-entry .time-entry-actions { display: flex; gap: 4px; }
+.time-tracker-entry > .study-tracker-edit { grid-column: 1 / -1; }
+.time-tracker-entry:has(.time-entry-actions) { grid-template-columns: minmax(0, 1fr) auto auto; }

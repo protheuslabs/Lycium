@@ -30,3 +30,9 @@ Evaluate a portable checklist format after the core workflow review. No competit
 ### Quality dimensions and limits
 
 Reliability, accessibility, and usability. Checklist items remain in browser storage; this pass adds no network request. Export, independent screen-reader review and load performance remain unverified. No competitive parity assigned.
+
+## 2026-12-16 compact workflow follow-up
+
+Added completion filters, accessible item reordering and undo for the most recent removal.
+
+TypeScript and targeted tests checked. Picker grouping and checklist filtering were verified in the local browser; other browser interactions remain pending.

@@ -2,7 +2,7 @@ export const MAX_IMAGE_METADATA_FILE_BYTES = 20 * 1024 * 1024;
 export const MAX_IMAGE_METADATA_PIXELS = 24_000_000;
 
 export function validateImageSelection(type: string, size: number): void {
-  if (!type.startsWith("image/")) throw new Error("Choose an image file.");
+  if (!["image/png", "image/jpeg", "image/webp"].includes(type.toLowerCase())) throw new Error("Choose a JPEG, PNG, or WebP image.");
   if (!Number.isFinite(size) || size < 0 || size > MAX_IMAGE_METADATA_FILE_BYTES) throw new Error("Choose an image no larger than 20 MiB.");
 }
 

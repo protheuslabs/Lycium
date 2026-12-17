@@ -5,19 +5,21 @@ test("withholds misleading contrast results until both hex colors are valid", as
   const foreground = page.getByRole("textbox", { name: "Foreground hex" });
   const background = page.getByRole("textbox", { name: "Background hex" });
   const copy = page.getByRole("button", { name: "Copy CSS variables" });
-  await expect(page.getByText("WCAG Contrast Ratio")).toBeVisible();
+  const results = page.getByRole("region", { name: "WCAG contrast results" });
+  await expect(results).toBeVisible();
   await foreground.fill("#zzzzzz");
   await expect(foreground).toHaveAttribute("aria-invalid", "true");
   await expect(foreground).toHaveAccessibleDescription("Enter a valid 3- or 6-digit hex color for the foreground.");
-  await expect(page.getByText("WCAG Contrast Ratio")).toHaveCount(0);
+  await expect(results).toHaveCount(0);
   await expect(copy).toBeDisabled();
   await expect(page.getByRole("button", { name: "Swap fg/bg" })).toBeDisabled();
 
   await foreground.fill("#666");
   await background.fill("#fff");
-  await expect(page.getByText("WCAG Contrast Ratio")).toBeVisible();
-  await expect(page.locator("output")).toHaveText("5.74:1");
-  await expect(page.getByText("AAA Normal (≥ 7.0:1) / AAA Large (≥ 4.5:1)").locator("..")).toContainText("Fail / Pass");
+  await expect(results).toBeVisible();
+  await expect(page.locator(".contrast-preview output")).toHaveText("5.74:1 actual");
+  await expect(results.getByText("AAA · normal text", { exact: true }).locator("..")).toContainText("Fail");
+  await expect(results.getByText("AAA · large text", { exact: true }).locator("..")).toContainText("Pass");
   await expect(copy).toBeEnabled();
 });
 
@@ -43,9 +45,25 @@ test("Quick Tools withholds misleading contrast results for an invalid backgroun
   await background.fill("");
   await expect(background).toHaveAccessibleDescription("Enter a valid 3- or 6-digit hex color for the background.");
   await expect(dialog.getByRole("button", { name: "Copy CSS variables" })).toBeDisabled();
-  await expect(dialog.getByText("WCAG Contrast Ratio")).toHaveCount(0);
+  const results = dialog.getByRole("region", { name: "WCAG contrast results" });
+  await expect(results).toHaveCount(0);
   await background.fill("fff");
-  await expect(dialog.getByText("WCAG Contrast Ratio")).toBeVisible();
+  await expect(results).toBeVisible();
   await expect(dialog.getByRole("button", { name: "Copy CSS variables" })).toBeEnabled();
   await expect(page).toHaveURL(/\/utilities\/color-contrast-studio\/?$/);
+});
+
+test("color vision preview changes sample and palette while keeping WCAG results tied to source colors", async ({ page }) => {
+  await page.goto("/Lycium/utilities/color-contrast-studio");
+  const preview = page.locator(".contrast-preview");
+  const originalRatio = await preview.locator("output").innerText();
+  await page.getByRole("button", { name: "Deutan", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Deutan", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(preview).toHaveAttribute("data-vision-mode", "deuteranopia");
+  await expect(preview).toContainText("Preview only. WCAG status cards below use the original selected colors.");
+  await expect(preview.locator("output")).toHaveText(originalRatio);
+  await expect(page.locator(".contrast-swatch-pair > span")).toHaveCount(8);
+  await page.getByRole("button", { name: "Grayscale", exact: true }).click();
+  await expect(preview).toHaveAttribute("data-vision-mode", "grayscale");
+  await expect(page.getByRole("region", { name: "WCAG contrast results" })).toBeVisible();
 });

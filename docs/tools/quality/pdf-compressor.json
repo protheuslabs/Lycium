@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0.0",
+  "toolId": "pdf-compressor",
+  "tier": "standard-utility",
+  "referenceDoc": "docs/tools/metadata/pdf-compressor.md",
+  "status": "unevaluated",
+  "current": null,
+  "findings": [
+    {
+      "id": "scoped-refinement-20261216",
+      "title": "Preserved the loaded PDF document during object-stream optimization and reported actual size change.",
+      "severity": "medium",
+      "effort": "s",
+      "affectedDimensions": [
+        "functionality",
+        "usability",
+        "responsiveness"
+      ],
+      "status": "resolved",
+      "evidence": [
+        "docs/tools/metadata/pdf-compressor.md#2026-12-16-scoped-refinement"
+      ],
+      "createdAt": "2026-12-16",
+      "updatedAt": "2026-12-16",
+      "resolvedInCommit": "4e0a8950"
+    }
+  ],
+  "history": []
+}

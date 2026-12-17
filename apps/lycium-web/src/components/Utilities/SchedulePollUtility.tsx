@@ -1,9 +1,10 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Download, Trash2 } from "lucide-react";
+import { Download, Pencil, Trash2 } from "lucide-react";
 import "./studentUtilities.css";
 import "./schedulePollRefinements.css";
+import "./plannerEditing.css";
 
 interface TimeSlot {
   id: string;
@@ -22,6 +23,7 @@ export function SchedulePollUtility() {
   const [newSlot, setNewSlot] = useState("");
   const [voterName, setVoterName] = useState("");
   const [hydrated, setHydrated] = useState(false);
+  const [editing, setEditing] = useState<TimeSlot | null>(null);
 
   useEffect(() => {
     try {
@@ -78,12 +80,12 @@ export function SchedulePollUtility() {
   };
 
   return (
-    <div className="utility-chemistry schedule-poll">
+    <div className="utility-chemistry schedule-poll" inert={!hydrated}>
       <div className="poll-settings">
         <label className="utility-chem-field"><span>Poll title</span>
           <input
             type="text"
-            aria-label="Poll title"
+            disabled={!hydrated} aria-label="Poll title"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
           />
@@ -119,7 +121,7 @@ export function SchedulePollUtility() {
           return (
             <article key={s.id} className={`poll-option${isBest ? " is-best" : ""}`}>
               <div className="poll-option-main"><div><strong>{s.label}</strong>{isBest && <span className="poll-best-badge">Best match</span>}</div><span>{s.voters.length} vote{s.voters.length === 1 ? "" : "s"}{s.voters.length ? ` · ${s.voters.join(", ")}` : ""}</span><div className="poll-vote-track" aria-hidden="true"><span style={{ width: `${maxVotes ? (s.voters.length / maxVotes) * 100 : 0}%` }} /></div></div>
-              <div className="poll-option-actions">
+              <div className="poll-option-actions"><button type="button" className="poll-remove" aria-label={`Edit ${s.label}`} onClick={() => setEditing({ ...s })}><Pencil size={13}/></button>
                 <button
                   type="button"
                   onClick={() => toggleVote(s.id)}
@@ -137,6 +139,12 @@ export function SchedulePollUtility() {
                   <Trash2 size={14} />
                 </button>
               </div>
+              {editing?.id === s.id && <form className="planner-inline-edit" onSubmit={event => {
+                event.preventDefault(); if (!editing.label.trim()) return;
+                setSlots(current => current.map(slot => slot.id === editing.id ? { ...slot, label: editing.label.trim() } : slot)); setEditing(null);
+              }}><label>Time option<input required value={editing.label} onChange={event => setEditing({ ...editing, label: event.target.value })}/></label>
+                <button type="submit">Save time</button><button type="button" onClick={() => setEditing(null)}>Cancel</button>
+              </form>}
             </article>
           );
         })}

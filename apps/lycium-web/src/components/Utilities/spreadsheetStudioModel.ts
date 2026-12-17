@@ -343,3 +343,135 @@ export function evaluateSpreadsheetWorkbook(sheets: readonly SpreadsheetSheet[])
 export function spreadsheetCellKey(sheetId: string, address: string): string {
   return cellKey(sheetId, address);
 }
+
+export type SpreadsheetColumnType = "Empty" | "Number" | "Boolean" | "Text" | "Mixed";
+
+export interface SpreadsheetColumnProfile {
+  address: string;
+  label: string;
+  type: SpreadsheetColumnType;
+  populated: number;
+  missing: number;
+  unique: number;
+  duplicates: number;
+  numeric?: { min: number; max: number; mean: number };
+}
+
+export interface SpreadsheetDataProfile {
+  records: number;
+  blankRows: number;
+  columns: SpreadsheetColumnProfile[];
+}
+
+function columnIndexFromAddress(address: string): number | null {
+  const match = address.trim().toUpperCase().match(/^([A-Z]+)\d+$/);
+  if (!match) return null;
+  return [...match[1]].reduce((total, character) => total * 26 + character.charCodeAt(0) - 64, 0) - 1;
+}
+
+function spreadsheetColumnName(index: number): string {
+  let value = index + 1;
+  let result = "";
+  while (value > 0) {
+    value -= 1;
+    result = String.fromCharCode(65 + value % 26) + result;
+    value = Math.floor(value / 26);
+  }
+  return result;
+}
+
+/** Profiles evaluated values in the active sheet without mutating its source data. */
+export function profileSpreadsheetSheet(
+  sheet: SpreadsheetSheet,
+  evaluatedCells: ReadonlyMap<string, string>,
+  firstRowIsHeader = true,
+): SpreadsheetDataProfile {
+  let lastRow = 1;
+  let lastColumn = 0;
+  for (const [address, source] of Object.entries(sheet.data)) {
+    if (!source.trim()) continue;
+    const match = address.toUpperCase().match(/^([A-Z]+)(\d+)$/);
+    if (!match) continue;
+    const column = columnIndexFromAddress(address);
+    const row = Number(match[2]);
+    if (column !== null && row > 0) {
+      lastColumn = Math.max(lastColumn, column);
+      lastRow = Math.max(lastRow, row);
+    }
+  }
+
+  const firstRecordRow = firstRowIsHeader ? 2 : 1;
+  const records = Math.max(0, lastRow - firstRecordRow + 1);
+  const valueAt = (column: number, row: number) => {
+    const address = `${spreadsheetColumnName(column)}${row}`;
+    return evaluatedCells.get(cellKey(sheet.id, address)) ?? sheet.data[address] ?? "";
+  };
+  const columns = Array.from({ length: lastColumn + 1 }, (_, column): SpreadsheetColumnProfile => {
+    const address = spreadsheetColumnName(column);
+    const label = firstRowIsHeader ? valueAt(column, 1).trim() || address : address;
+    const values = Array.from({ length: records }, (_, index) => valueAt(column, firstRecordRow + index).trim());
+    const populatedValues = values.filter(Boolean);
+    const uniqueValues = new Set(populatedValues);
+    const kinds = new Set(populatedValues.map((value) => {
+      if (/^(true|false)$/i.test(value)) return "Boolean";
+      if (Number.isFinite(Number(value))) return "Number";
+      return "Text";
+    }));
+    const numericValues = populatedValues.filter((value) => Number.isFinite(Number(value))).map(Number);
+    const type: SpreadsheetColumnType = kinds.size === 0 ? "Empty" : kinds.size === 1 ? [...kinds][0] as SpreadsheetColumnType : "Mixed";
+    return {
+      address,
+      label,
+      type,
+      populated: populatedValues.length,
+      missing: records - populatedValues.length,
+      unique: uniqueValues.size,
+      duplicates: populatedValues.length - uniqueValues.size,
+      ...(numericValues.length ? {
+        numeric: {
+          min: Math.min(...numericValues),
+          max: Math.max(...numericValues),
+          mean: numericValues.reduce((sum, value) => sum + value, 0) / numericValues.length,
+        },
+      } : {}),
+    };
+  });
+  let blankRows = 0;
+  for (let row = firstRecordRow; row <= lastRow; row += 1) {
+    if (columns.every((column) => !valueAt(column.address.charCodeAt(0) - 65, row).trim())) blankRows += 1;
+  }
+  return { records, blankRows, columns };
+}
+
+export interface SpreadsheetCleanOptions {
+  firstRowIsHeader: boolean;
+  trimText: boolean;
+  removeBlankRows: boolean;
+}
+
+/** Builds a non-destructive CSV export from the evaluated values in a sheet. */
+export function buildCleanSpreadsheetCsv(
+  sheet: SpreadsheetSheet,
+  evaluatedCells: ReadonlyMap<string, string>,
+  options: SpreadsheetCleanOptions,
+): string {
+  let lastRow = 1;
+  let lastColumn = 0;
+  for (const address of Object.keys(sheet.data)) {
+    const match = address.toUpperCase().match(/^([A-Z]+)(\d+)$/);
+    if (!match) continue;
+    const column = columnIndexFromAddress(address);
+    if (column !== null) {
+      lastColumn = Math.max(lastColumn, column);
+      lastRow = Math.max(lastRow, Number(match[2]));
+    }
+  }
+  const rows = Array.from({ length: lastRow }, (_, rowIndex) => Array.from({ length: lastColumn + 1 }, (_, column) => {
+    const address = `${spreadsheetColumnName(column)}${rowIndex + 1}`;
+    const value = evaluatedCells.get(cellKey(sheet.id, address)) ?? sheet.data[address] ?? "";
+    return options.trimText ? value.trim() : value;
+  }));
+  const headerIndex = options.firstRowIsHeader ? 0 : -1;
+  const cleanedRows = rows.filter((row, index) => index === headerIndex || !options.removeBlankRows || row.some((value) => value !== ""));
+  return cleanedRows.map((row) => row.map((value) => `"${value.replace(/"/g, '""')}"`).join(",")).join("\r\n");
+}

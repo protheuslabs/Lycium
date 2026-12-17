@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0.0",
+  "toolId": "personal-inventory",
+  "tier": "simple-utility",
+  "referenceDoc": "docs/tools/metadata/personal-inventory.md",
+  "status": "unevaluated",
+  "current": null,
+  "findings": [
+    {
+      "id": "personal-inventory-followup-20261216",
+      "title": "Inline item editing updates value and warranty information. New items use unique IDs.",
+      "severity": "medium",
+      "effort": "s",
+      "affectedDimensions": [
+        "functionality",
+        "usability"
+      ],
+      "status": "resolved",
+      "evidence": [
+        "docs/tools/metadata/personal-inventory.md#2026-12-16-utility-follow-up"
+      ],
+      "createdAt": "2026-12-16",
+      "updatedAt": "2026-12-16",
+      "resolvedInCommit": null
+    }
+  ],
+  "history": []
+}

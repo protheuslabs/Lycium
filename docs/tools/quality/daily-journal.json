@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0.0",
+  "toolId": "daily-journal",
+  "tier": "simple-utility",
+  "referenceDoc": "docs/tools/metadata/daily-journal.md",
+  "status": "unevaluated",
+  "current": null,
+  "findings": [
+    {
+      "id": "daily-journal-followup-20261216",
+      "title": "A recorded-entry selector jumps directly to a saved date.",
+      "severity": "medium",
+      "effort": "s",
+      "affectedDimensions": [
+        "functionality",
+        "usability"
+      ],
+      "status": "resolved",
+      "evidence": [
+        "docs/tools/metadata/daily-journal.md#2026-12-16-utility-follow-up"
+      ],
+      "createdAt": "2026-12-16",
+      "updatedAt": "2026-12-16",
+      "resolvedInCommit": null
+    }
+  ],
+  "history": []
+}

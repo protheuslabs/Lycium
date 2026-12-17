@@ -5,6 +5,24 @@
   "referenceDoc": "docs/tools/metadata/timezone-overlap.md",
   "status": "unevaluated",
   "current": null,
-  "findings": [],
+  "findings": [
+    {
+      "id": "timezone-overlap-followup-20261216",
+      "title": "A compact preset sets all participants to 9\u20135 while retaining their time zones.",
+      "severity": "medium",
+      "effort": "s",
+      "affectedDimensions": [
+        "functionality",
+        "usability"
+      ],
+      "status": "resolved",
+      "evidence": [
+        "docs/tools/metadata/timezone-overlap.md#2026-12-16-utility-follow-up"
+      ],
+      "createdAt": "2026-12-16",
+      "updatedAt": "2026-12-16",
+      "resolvedInCommit": null
+    }
+  ],
   "history": []
 }

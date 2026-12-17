@@ -5,6 +5,25 @@
   "referenceDoc": "docs/tools/metadata/dice-simulator.md",
   "status": "unevaluated",
   "current": null,
-  "findings": [],
+  "findings": [
+    {
+      "id": "compact-pass-20261216",
+      "title": "Adds the exact probability of reaching the target for the selected dice and modifier, calculated from the discrete distribution.",
+      "severity": "medium",
+      "effort": "s",
+      "affectedDimensions": [
+        "functionality",
+        "usability",
+        "responsiveness"
+      ],
+      "status": "resolved",
+      "evidence": [
+        "docs/tools/metadata/dice-simulator.md#2026-12-16-compact-utility-refinement"
+      ],
+      "createdAt": "2026-12-16",
+      "updatedAt": "2026-12-16",
+      "resolvedInCommit": null
+    }
+  ],
   "history": []
 }

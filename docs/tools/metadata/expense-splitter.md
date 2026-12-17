@@ -46,3 +46,9 @@ Verification: standalone and Quick Tools on desktop Chromium/light and Pixel 7 C
 Added a formula-safe CSV export of the current expense ledger, including payer, base and tax/tip-adjusted totals, and split participants. The existing exact-cent settlement model remains authoritative. Reworked the ledger, group total, per-person credit/debit balances, and settlement summary into responsive, visually distinct panels; the add-person control now supports Enter and clearer group-member labeling.
 
 Verification: targeted ESLint exited 0 with the existing local-storage hydration `setState` warning; `git diff --check` passed. Full typecheck and rendered browser review remain pending because local Next compilation stalled and the browser transport closed; no tests were run.
+
+## 2026-12-16 utility follow-up
+
+Compact selection controls select or clear all participants for an expense.
+
+Verification: targeted desktop/mobile browser workflow and TypeScript checks.

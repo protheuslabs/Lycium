@@ -46,3 +46,9 @@ Verification: standalone and Quick Tools on desktop Chromium/light and Pixel 7 C
 Added a CSV export for all recurring items with cadence, billing amount, model-derived annualized cost, and keep/cut choice. Export text is quoted and spreadsheet formula prefixes are neutralized. Reorganized the recurring list and financial output into a labeled ledger and responsive summary cards.
 
 Verification: targeted ESLint exits 0 with the existing local-storage hydration warning; `git diff --check` passes. Typecheck and rendered browser review remain pending because the local Next compile stalled and the browser transport closed; no tests were run.
+
+## 2026-12-16 compact workflow follow-up
+
+Persisted the impulse-cost input alongside the audit and handled missing or invalid return and work-hour inputs.
+
+TypeScript and targeted tests checked. Picker grouping and checklist filtering were verified in the local browser; other browser interactions remain pending.

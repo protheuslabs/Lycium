@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0.0",
+  "toolId": "screen-recorder",
+  "tier": "simple-utility",
+  "referenceDoc": "docs/tools/metadata/screen-recorder.md",
+  "status": "unevaluated",
+  "current": null,
+  "findings": [
+    {
+      "id": "recording-state-and-resource-cleanup",
+      "title": "Expose capture duration and microphone failures; release media resources and previews",
+      "severity": "high",
+      "effort": "s",
+      "affectedDimensions": ["functionality", "usability", "reliability"],
+      "status": "resolved",
+      "evidence": ["apps/lycium-web/e2e/screen-recorder-refinement.spec.ts", "docs/tools/metadata/screen-recorder.md#2026-12-16-scoped-refinement"],
+      "createdAt": "2026-12-16",
+      "updatedAt": "2026-12-16",
+      "resolvedInCommit": "5ca83277"
+    }
+  ],
+  "history": []
+}

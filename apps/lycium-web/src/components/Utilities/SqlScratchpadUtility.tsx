@@ -8,6 +8,7 @@ import type { DatabaseResultSet, DatabaseRuntimeSession, DatabaseSchemaSnapshot 
 import { buildTableLoadSql, rowsToCsv, sanitizeSqlTableName } from "./sqlScratchpadModel";
 import { buildSqlCompletionSchema, buildTableSelectSql } from "./databaseStudioModel";
 import "./studentUtilities.css";
+import "./sqlScratchpadRefinements.css";
 
 const SqlEditor = dynamic(
   () => import("./DatabaseStudioSqlEditor").then((module) => module.DatabaseStudioSqlEditor),
@@ -24,7 +25,7 @@ function downloadCsv(result: DatabaseResultSet): void {
   link.href = url;
   link.download = "query-result.csv";
   link.click();
-  URL.revokeObjectURL(url);
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 export function SqlScratchpadUtility() {
@@ -37,6 +38,8 @@ export function SqlScratchpadUtility() {
   const [opening, setOpening] = useState(true);
   const [error, setError] = useState("");
   const [status, setStatus] = useState("Starting DuckDB-WASM…");
+  const [history, setHistory] = useState<string[]>([]);
+  const [executedSql, setExecutedSql] = useState("");
   const completionSchema = useMemo(() => buildSqlCompletionSchema(schema), [schema]);
 
   useEffect(() => {
@@ -70,9 +73,13 @@ export function SqlScratchpadUtility() {
   }, [projectId]);
 
   const runQuery = useCallback(async (query = sql) => {
-    if (!session || !query.trim()) return;
+    if (!session || busy || !query.trim()) return;
     setBusy(true);
     setError("");
+    setResult(null);
+    setExecutedSql(query);
+    setHistory((current) => [query, ...current.filter((item) => item !== query)].slice(0, 20));
+    setStatus("Running query…");
     try {
       const execution = await session.execute(query, { maxRows: 500 });
       const lastResult = execution.results.at(-1) ?? null;
@@ -80,17 +87,21 @@ export function SqlScratchpadUtility() {
       setStatus(`${lastResult?.totalRows ?? 0} row(s) returned in ${execution.durationMs} ms.`);
       setSchema(await session.inspectSchema());
     } catch (reason) {
+      setResult(null);
       setError(reason instanceof Error ? reason.message : "The DuckDB query failed.");
       setStatus("Query failed. The error came from DuckDB-WASM.");
     } finally {
       setBusy(false);
     }
-  }, [session, sql]);
+  }, [busy, session, sql]);
 
   const importFile = async (file: File | undefined) => {
     if (!file || !session) return;
     setBusy(true);
     setError("");
+    setResult(null);
+    setExecutedSql("");
+    setStatus("Importing dataset…");
     try {
       const tableName = sanitizeSqlTableName(file.name);
       const registeredName = await registerDuckDbProjectFile(projectId, file.name, new Uint8Array(await file.arrayBuffer()));
@@ -98,11 +109,14 @@ export function SqlScratchpadUtility() {
       const snapshot = await session.inspectSchema();
       setSchema(snapshot);
       setSql(buildTableSelectSql(snapshot.tables.find((table) => table.name === tableName)?.schema ?? "main", tableName));
-      const readBack = await session.execute(buildTableSelectSql(snapshot.tables.find((table) => table.name === tableName)?.schema ?? "main", tableName), { maxRows: 500 });
+      const readQuery = buildTableSelectSql(snapshot.tables.find((table) => table.name === tableName)?.schema ?? "main", tableName);
+      const readBack = await session.execute(readQuery, { maxRows: 500 });
       setResult(readBack.results.at(-1) ?? null);
+      setExecutedSql(readQuery);
       setStatus(`Imported ${file.name} as ${tableName}; DuckDB inferred and stored the table schema.`);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "The dataset could not be imported.");
+      setStatus("Dataset import failed.");
     } finally {
       setBusy(false);
     }
@@ -134,6 +148,10 @@ export function SqlScratchpadUtility() {
         <div className="utility-ide-main">
           <div className="utility-ide-tabbar">
             <span>&lt;/&gt; Query.sql</span>
+            <select className="sql-scratchpad-history" aria-label="Recent queries" value="" disabled={!history.length || busy} onChange={(event) => { if (event.target.value) setSql(event.target.value); }}>
+              <option value="">Recent queries</option>
+              {history.map((query) => <option key={query} value={query}>{query.replace(/\s+/g, " ").slice(0, 80)}</option>)}
+            </select>
             <button type="button" className="utility-primary-button" disabled={!session || busy} onClick={() => void runQuery()}>
               {busy ? <LoaderCircle size={13} className="is-spinning"/> : <Play size={13}/>} {busy ? "Running…" : "Run query"}
             </button>
@@ -158,6 +176,7 @@ export function SqlScratchpadUtility() {
               </table>
             </div>}
             {result && result.columns.length === 0 && <p className="utility-sql-empty"><Check size={14}/>{result.command} completed{result.affectedRows ? ` · ${result.affectedRows} row(s) affected` : ""}.</p>}
+            {executedSql && <details className="sql-scratchpad-executed"><summary>Executed SQL</summary><pre>{executedSql}</pre></details>}
           </div>
         </div>
       </div>

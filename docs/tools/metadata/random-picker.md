@@ -67,3 +67,9 @@ These user-supplied proposals are candidates, not verified gaps. Audit the curre
 Large lists use a truthful list-only draw instead of attributing an off-wheel result to a truncated wheel. Without-replacement draws now expose an ordered history until reset. Inputs and results remain transient and local. Next: keyboard and assistive-technology evaluation of the full draw sequence; parity unassessed.
 
 Verification: standalone and Quick Tools on desktop Chromium/light and Pixel 7 Chromium/dark; TypeScript and static export passed. This is scoped workflow evidence, not an independent maturity evaluation.
+
+## 2026-12-16 compact workflow follow-up
+
+Added balanced random groups alongside the existing selection wheel. Fisher–Yates shuffling preserves duplicate entries; group generation does not consume the draw pool.
+
+TypeScript and targeted tests checked. Picker grouping and checklist filtering were verified in the local browser; other browser interactions remain pending.

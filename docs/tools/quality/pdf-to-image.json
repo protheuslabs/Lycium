@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0.0",
+  "toolId": "pdf-to-image",
+  "tier": "standard-utility",
+  "referenceDoc": "docs/tools/metadata/pdf-to-image.md",
+  "status": "unevaluated",
+  "current": null,
+  "findings": [
+    {
+      "id": "select-pdf-image-pages",
+      "title": "Select pages and resolution for local PNG export",
+      "severity": "medium",
+      "effort": "s",
+      "affectedDimensions": [
+        "functionality",
+        "usability",
+        "responsiveness"
+      ],
+      "status": "resolved",
+      "evidence": [
+        "docs/tools/metadata/pdf-to-image.md#2026-12-16-scoped-refinement"
+      ],
+      "createdAt": "2026-12-16",
+      "updatedAt": "2026-12-16",
+      "resolvedInCommit": "bb403111"
+    }
+  ],
+  "history": []
+}

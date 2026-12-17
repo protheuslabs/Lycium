@@ -25,3 +25,11 @@ Create reusable browser-local packing checklists for trips and campus days.
 Template selection now merges missing template items into the active checklist rather than replacing user-entered items. Local-storage hydration is guarded to avoid an initial empty render overwriting a saved checklist. The checklist has a labeled progress indicator, accessible packed toggle state, and more legible responsive rows.
 
 Verification: targeted ESLint exited 0 with the existing hydration `setState` warning; whitespace check passed. Rendered browser review and full typecheck have not been performed.
+
+## 2026-12-16 planner follow-up
+
+Added inline item renaming that preserves packed status. Compact edit controls keep the checklist usable in narrow layouts.
+
+Reference-only comparison with [Vikunja](https://github.com/go-vikunja/vikunja/tree/daedde34a64eed55ca6a398bfd4bf0d7a34decbb), AGPL-3.0. Its editable task workflow informs the inline edit choice. No code reused.
+
+Verification: targeted desktop/mobile browser checks cover the updated workflow.

@@ -34,3 +34,9 @@ Capture a task, classify it into one of four urgency/importance quadrants, move 
 
 - Tasks have no due dates, collaboration, recurring rules, or cross-tool synchronization.
 - Inspect the populated standalone and Quick Tools views in light/dark themes and keyboard-only use before updating the review status or maturity.
+
+## 2026-12-16 scoped refinement
+
+- Added completed-task filtering and reversible clearing of completed tasks.
+- Grouped compact filter and recovery controls with the task summary.
+- Targeted ESLint checked; full TypeScript check was stopped under resource contention. Browser interaction remains unverified.

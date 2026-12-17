@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, Plus, RotateCcw, Trash2 } from "lucide-react";
+import { Check, Pencil, Plus, RotateCcw, Trash2 } from "lucide-react";
 import "./studentUtilities.css";
 import "./packingListRefinements.css";
+import "./plannerEditing.css";
 
 type PackItem = { id: string; name: string; packed: boolean };
 const TEMPLATES: Record<string, string[]> = {
@@ -16,6 +17,7 @@ export function PackingListUtility() {
   const [items, setItems] = useState<PackItem[]>([]);
   const [draft, setDraft] = useState("");
   const [hydrated, setHydrated] = useState(false);
+  const [editing, setEditing] = useState<{ id: string; name: string } | null>(null);
 
   useEffect(() => {
     try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) setItems(JSON.parse(raw) as PackItem[]); } catch { /* Optional */ }
@@ -37,7 +39,7 @@ export function PackingListUtility() {
   const packedCount = items.filter((item) => item.packed).length;
 
   return (
-    <div className="utility-chemistry">
+    <div className="utility-chemistry" inert={!hydrated}>
       <div className="utility-chip-row">
         {Object.entries(TEMPLATES).map(([name, list]) => (
           <button key={name} type="button" className="utility-chip" onClick={() => addTemplate(list)}>
@@ -55,8 +57,8 @@ export function PackingListUtility() {
         }}
         className="utility-row-actions"
       >
-        <input aria-label="Packing item" placeholder="Add item to pack…" value={draft} onChange={(e) => setDraft(e.target.value)} style={{ flex: 1 }} />
-        <button type="submit" className="utility-primary-button"><Plus size={14} /> Add</button>
+        <input disabled={!hydrated} aria-label="Packing item" placeholder="Add item to pack…" value={draft} onChange={(e) => setDraft(e.target.value)} style={{ flex: 1 }} />
+        <button disabled={!hydrated} type="submit" className="utility-primary-button"><Plus size={14} /> Add</button>
       </form>
 
       {items.length > 0 && (
@@ -73,9 +75,11 @@ export function PackingListUtility() {
                 <Check size={14} />
               </button>
               <span>{item.name}</span>
+              <button type="button" className="packing-remove" aria-label={`Edit ${item.name}`} onClick={() => setEditing({ id: item.id, name: item.name })}><Pencil size={12}/></button>
               <button type="button" className="packing-remove" aria-label={`Remove ${item.name}`} onClick={() => setItems((curr) => curr.filter((i) => i.id !== item.id))}>
                 <Trash2 size={12} />
               </button>
+              {editing?.id === item.id && <form className="planner-inline-edit" onSubmit={event => { event.preventDefault(); const name = editing.name.trim(); if (!name) return; setItems(current => current.map(entry => entry.id === item.id ? { ...entry, name } : entry)); setEditing(null); }}><label>Item name<input required maxLength={100} value={editing.name} onChange={event => setEditing({ ...editing, name: event.target.value })}/></label><button type="submit">Save item</button><button type="button" onClick={() => setEditing(null)}>Cancel</button></form>}
             </div>
           ))}
         </section>

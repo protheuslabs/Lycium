@@ -20,3 +20,11 @@ Build a timed sequence of routine steps, mark progress, and reset the checklist 
 Routine steps can be moved up or down, preserving user-selected execution order. Local-state loading now completes before writing to the saved routine. Added duration/completion summary, progress indicator, accessible complete/reorder actions, and responsive step cards.
 
 Verification: targeted ESLint exited 0 with the existing hydration `setState` warning; whitespace check passed. Typecheck and rendered review remain pending; no tests were run.
+
+## 2026-12-16 utility follow-up
+
+Inline step editing updates duration while retaining completion and order.
+
+[Vikunja](https://github.com/go-vikunja/vikunja/tree/daedde34a64eed55ca6a398bfd4bf0d7a34decbb) (AGPL-3.0) is a reference for task editing. Reference only, with no upstream code copied.
+
+Verification: targeted desktop/mobile browser workflow and TypeScript checks.
