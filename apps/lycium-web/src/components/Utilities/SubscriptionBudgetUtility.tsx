@@ -19,6 +19,11 @@ function csvCell(value: string): string {
   return `"${safe.replace(/"/g, '""')}"`;
 }
 
+function csvCell(value: string): string {
+  const safe = /^\s*[=+\-@]/.test(value) ? `'${value}` : value;
+  return `"${safe.replace(/"/g, '""')}"`;
+}
+
 const DEFAULT_SUBS: SubscriptionItem[] = [
   { id: "s1", name: "Streaming Video", cost: 15.99, cadence: "monthly", keep: true },
   { id: "s2", name: "Music Student Plan", cost: 5.99, cadence: "monthly", keep: true },
