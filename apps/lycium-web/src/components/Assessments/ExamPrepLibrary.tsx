@@ -8,6 +8,7 @@ import { createSectionForm, getStimulus, gradeExamResponse, getCorrectExamOption
 import { examSectionCatalog, type ExamFramework, type ExamPrepManifest, type ExamSectionId } from "./examPrepCatalog";
 import { loadExamPrepManifest, loadExamSection } from "./assessmentBankRepository";
 import FullLengthExamPlayer from "./FullLengthExamPlayer";
+import ActWritingPractice from "./ActWritingPractice";
 import { createFullLengthExamForm, examModulePlans, startFullLengthExam, type FullLengthExamRun } from "./fullLengthExam";
 import type { ExamQuestion, ExamStimulus } from "./examPrepBank";
 import { createProceduralPractice, proceduralFamilies } from "./proceduralPractice";
@@ -18,8 +19,6 @@ type PracticeHistoryAnswer = { questionId: string; questionRevision: number; res
 type PracticeHistoryRecord = Pick<SavedPractice, "form" | "responses" | "startedAt" | "submittedAt"> & { submittedAt: string; score?: number; maxScore?: number; historyAnswers?: PracticeHistoryAnswer[] };
 const userScopedKey = (userId: string | undefined, key: string) => `${key}:${userId ?? "anonymous"}`;
 const seenKey = (userId: string | undefined, framework: ExamFramework, section: ExamSectionId) => userScopedKey(userId, `lycium-exam-prep-seen:${framework}:${section}`);
-const writingPrompt = "Some communities are considering using vacant public spaces for shared gardens. Write an essay in which you explain your position on whether a community garden is a worthwhile use of public space. Support your position with reasons and examples, and address a different perspective.";
-const writingRubric = ["Ideas and analysis: states a clear position and develops relevant reasons", "Development and support: uses specific examples and explains how they support the position", "Organization: presents a purposeful progression of ideas and clear relationships", "Language use: uses precise wording and follows standard written English conventions"];
 
 export default function ExamPrepLibrary() {
   const auth = useSupabaseCourseAuth();
@@ -31,10 +30,9 @@ export default function ExamPrepLibrary() {
   const [historyCount, setHistoryCount] = useState(0);
   const [history, setHistory] = useState<PracticeHistoryRecord[]>([]);
   const [bankManifest, setBankManifest] = useState<ExamPrepManifest | null>(null);
+  const [includeScience, setIncludeScience] = useState(false);
   const [loadingSection, setLoadingSection] = useState(false);
   const [writingMode, setWritingMode] = useState(false);
-  const [writing, setWriting] = useState("");
-  const [writingSaved, setWritingSaved] = useState(false);
   const userId = auth.session?.userId;
   const currentActiveKey = userScopedKey(userId, "lycium-exam-prep-active-v1");
   const currentHistoryKey = userScopedKey(userId, "lycium-exam-prep-history-v1");
@@ -46,6 +44,8 @@ export default function ExamPrepLibrary() {
   const reviewedFullLengthForms = bankManifest?.reviewedFullLengthForms ?? { sat: 0, actCore: 0 };
   const reviewedQuestionCount = bankManifest?.editorialApprovedQuestions ?? 0;
   const independentlyCheckedQuestionCount = bankManifest?.independentlyCheckedQuestions ?? 0;
+  const independentAgentReviewedQuestionCount = bankManifest?.independentAgentReviewedQuestions ?? independentlyCheckedQuestionCount;
+  const automatedSolvedQuestionCount = bankManifest?.automatedSolvedQuestions ?? 0;
   const aiEditorialReviewedQuestionCount = bankManifest?.aiEditorialReviewedQuestions ?? 0;
   const unverifiedQuestionCount = bankManifest?.legacyUnverifiedQuestions ?? 0;
   const reviewPendingCount = bankManifest?.awaitingEditorialReview ?? 0;
@@ -89,8 +89,6 @@ export default function ExamPrepLibrary() {
         const savedHistory = JSON.parse(localStorage.getItem(currentHistoryKey) ?? "[]") as PracticeHistoryRecord[];
         setHistory(savedHistory);
         setHistoryCount(savedHistory.length);
-        const savedWriting = JSON.parse(localStorage.getItem(currentWritingKey) ?? "null") as { response?: string; submitted?: boolean } | null;
-        setWriting(savedWriting?.response ?? ""); setWritingSaved(savedWriting?.submitted === true);
         const savedExam = JSON.parse(localStorage.getItem(currentFullExamKey) ?? "null") as FullLengthExamRun | null;
         if (savedExam?.form?.modules?.length) { setActiveExam(savedExam); setShowFullExam(true); }
       } catch { /* An invalid local practice snapshot can be safely discarded. */ }
@@ -176,13 +174,13 @@ export default function ExamPrepLibrary() {
   const startFullExam = async (framework: ExamFramework) => {
     setLoadingSection(true);
     try {
-      const modules = examModulePlans(framework);
+      const modules = examModulePlans(framework, framework === "act" && includeScience);
       const sections = [...new Set(modules.map(module => module.section))];
       const loaded = await Promise.all(sections.map(section => loadExamSection(framework, section)));
       const banks: Partial<Record<ExamSectionId, { questions: ExamQuestion[]; stimuli: ExamStimulus[] }>> = {};
       sections.forEach((section, index) => { banks[section] = loaded[index]!; });
       const seed = crypto.getRandomValues(new Uint32Array(1))[0]!;
-      const form = createFullLengthExamForm(framework, seed, banks);
+      const form = createFullLengthExamForm(framework, seed, banks, framework === "act" && includeScience);
       const attempt = startFullLengthExam(form);
       localStorage.setItem(currentFullExamKey, JSON.stringify(attempt));
       localStorage.setItem(currentFullExamHistoryKey, JSON.stringify([attempt, ...JSON.parse(localStorage.getItem(currentFullExamHistoryKey) ?? "[]")].slice(0, 10)));
@@ -280,11 +278,11 @@ export default function ExamPrepLibrary() {
 
   return <section className="exam-prep-library" aria-labelledby="exam-prep-title">
     <header className="exam-prep-heading"><div><p className="exam-prep-eyebrow">Public assessment library</p><h2 id="exam-prep-title">SAT and ACT preparation</h2><p>Original Lycium practice questions with skill tags, worked explanations, and device or account history.</p></div><span className="exam-prep-count">{questionCount === null ? "Loading inventory…" : `${questionCount} original questions`}</span></header>
-      {bankManifest && (unverifiedQuestionCount > 0 || independentlyCheckedQuestionCount > 0 || reviewPendingCount > 0) && <aside className="exam-prep-review-notice" role="note"><strong>Early-release question bank</strong><span>{unverifiedQuestionCount} published questions have not had independent review; {independentlyCheckedQuestionCount} have independent agent checks, including {aiEditorialReviewedQuestionCount} AI editorial reviews, and do not have human editorial approval; {reviewPendingCount} more await review. Use results as practice feedback, not as validated score evidence.</span></aside>}
+      {bankManifest && (unverifiedQuestionCount > 0 || independentlyCheckedQuestionCount > 0 || reviewPendingCount > 0) && <aside className="exam-prep-review-notice" role="note"><strong>Early-release question bank</strong><span>{unverifiedQuestionCount} published questions have not had independent review; {independentAgentReviewedQuestionCount} have independent agent checks; {automatedSolvedQuestionCount} have automated solution checks; {aiEditorialReviewedQuestionCount} have AI editorial reviews; {reviewPendingCount} more await review. Use results as practice feedback, not as validated score evidence.</span></aside>}
       {!active && !writingMode && activeExam && <div className="full-exam-resume"><span><strong>{activeExam.stage === "complete" ? "Completed full-length practice" : "Full-length practice in progress"}</strong><small>{activeExam.form.title} · {activeExam.form.questionCount} questions</small></span><button type="button" onClick={() => setShowFullExam(true)}>{activeExam.stage === "complete" ? "Review results" : "Resume exam"} <ArrowRight size={16}/></button></div>}
       {!active && !writingMode && <section className="full-exam-launchers" aria-label="Full-length practice tests">
         <article><div><span className="exam-prep-mark">SAT</span><h3>Digital SAT · Full Length</h3><p>98 questions · 134 minutes · two Reading and Writing modules, then two Math modules.</p><small>{fullLengthForms.sat} complete form{fullLengthForms.sat === 1 ? "" : "s"} available · {reviewedFullLengthForms.sat} reviewed · {reviewedQuestionCount} editorial-approved questions in the public bank.</small></div><button type="button" disabled={loadingSection || fullLengthForms.sat < 1} onClick={() => void startFullExam("sat")}>{loadingSection ? "Preparing exam…" : "Start full SAT preview"} <ArrowRight size={16}/></button></article>
-        <article><div><span className="exam-prep-mark act-mark">ACT</span><h3>Enhanced ACT · Core</h3><p>131 questions · 125 minutes · English, Mathematics, and Reading. Optional Science and Writing are not included.</p><small>{fullLengthForms.actCore} complete form{fullLengthForms.actCore === 1 ? "" : "s"} available · {reviewedFullLengthForms.actCore} reviewed · {reviewedQuestionCount} editorial-approved questions in the public bank.</small></div><button type="button" disabled={loadingSection || fullLengthForms.actCore < 1} onClick={() => void startFullExam("act")}>{loadingSection ? "Preparing exam…" : "Start full ACT preview"} <ArrowRight size={16}/></button></article>
+        <article><div><span className="exam-prep-mark act-mark">ACT</span><h3>Enhanced ACT</h3><p>131 questions · 125 minutes · English, Mathematics, and Reading. Optional Science adds 40 questions and 40 minutes. Writing is available separately.</p><label><input type="checkbox" checked={includeScience} onChange={event => setIncludeScience(event.target.checked)}/> Include optional Science</label><small>{fullLengthForms.actCore} complete form{fullLengthForms.actCore === 1 ? "" : "s"} available · {reviewedFullLengthForms.actCore} reviewed · {reviewedQuestionCount} editorial-approved questions in the public bank.</small></div><button type="button" disabled={loadingSection || fullLengthForms.actCore < 1} onClick={() => void startFullExam("act")}>{loadingSection ? "Preparing exam…" : "Start full ACT preview"} <ArrowRight size={16}/></button></article>
       </section>}
       {!active && !writingMode ? <>
       <div className="exam-prep-products">
@@ -302,11 +300,8 @@ export default function ExamPrepLibrary() {
       {history.length > 0 && <section className="exam-prep-history" aria-labelledby="exam-prep-history-title"><h3 id="exam-prep-history-title">Recent practice</h3>{history.slice(0, 5).map((item, index) => { const correct = item.score ?? item.form.questions.filter(question => gradeExamResponse(question, item.responses[question.id] ?? "", item.form.displayedOptionIdsByQuestionId?.[question.id])).length; const maximum = item.maxScore ?? item.form.questions.length; return <button type="button" key={`${item.form.id}:${item.submittedAt}:${index}`} disabled={loadingSection} onClick={() => void openHistory(item)}><span><strong>{item.form.title}</strong><small>{new Date(item.submittedAt).toLocaleString()}</small></span><b>{correct}/{maximum}</b><ArrowRight size={16}/></button>; })}</section>}
       {skillProgress.length > 0 && <section className="exam-prep-history" aria-labelledby="exam-prep-skill-review-title"><h3 id="exam-prep-skill-review-title">Skill review</h3><p className="exam-prep-feedback">Accuracy from your saved sampler answers. Small samples are descriptive, not an ability estimate.</p>{skillProgress.slice(0, 8).map(item => { const sectionTitle = examSectionCatalog.find(section => section.framework === item.framework && section.section === item.section)?.title ?? item.section; return <div className="exam-prep-skill-row" key={`${item.framework}:${item.section}:${item.skill}`}><span><strong>{item.skill}</strong><small>{item.framework.toUpperCase()} {sectionTitle} · {item.correct}/{item.attempted} correct</small></span><button type="button" disabled={loadingSection} onClick={() => { const family = generatedFamilyFor(item.framework, item.section, item.skill); if (family) startGenerated(family); else void start(item.framework, item.section, item.skill); }}>Practice skill</button></div>; })}</section>}
       <p className="exam-prep-limit"><BookOpenCheck size={16}/> Full-length nonadaptive SAT and ACT core previews are available. The 500/750 fixed-question inventory goals are later expansion targets. Lycium reports raw practice results, not official score estimates. {historyCount ? `${historyCount} sampler result${historyCount === 1 ? "" : "s"} saved on this device.` : "Results remain private."}</p>
-    </> : writingMode ? <div className="exam-prep-session">
-      <div className="exam-prep-session-toolbar"><button type="button" onClick={() => { setWritingMode(false); setWritingSaved(false); }}><ArrowLeft size={16}/> Assessment Library</button><span>ACT Writing · Optional · Untimed</span></div>
-      <h3>Essay practice</h3><p className="exam-prep-session-description">Draft your response, then use the rubric to review it. Lycium does not assign an automated essay score.</p>
-      <article className="exam-prep-question"><strong>Prompt</strong><p className="exam-prep-prompt">{writingPrompt}</p><label className="exam-prep-numeric"><span>Your essay</span><textarea rows={14} disabled={writingSaved} value={writing} onChange={event => setWriting(event.target.value)} placeholder="Develop your position with reasons and examples…"/></label>{!writingSaved ? <button className="exam-prep-submit" type="button" disabled={!writing.trim()} onClick={() => { localStorage.setItem(currentWritingKey, JSON.stringify({ response: writing, submitted: true, submittedAt: new Date().toISOString() })); setWritingSaved(true); }}>Save essay and review rubric</button> : <div className="exam-prep-explanation"><strong>Self-review rubric</strong><ul>{writingRubric.map(item => <li key={item}>{item}</li>)}</ul><p>This rubric is for practice reflection; it is not an ACT score or a validated prediction.</p></div>}</article>
-    </div> : active ? <div className="exam-prep-session">
+    </> : writingMode ? <ActWritingPractice storageKey={userScopedKey(userId, "lycium-act-writing-v1")} legacyStorageKey={currentWritingKey} onBack={() => setWritingMode(false)}/>
+    : active ? <div className="exam-prep-session">
       <div className="exam-prep-session-toolbar"><button type="button" onClick={close}><ArrowLeft size={16}/> Assessment Library</button><span>{active.form.title} · Untimed sampler</span></div>
       <h3>{active.form.title}</h3><p className="exam-prep-session-description">{active.form.questions.length} original question{active.form.questions.length === 1 ? "" : "s"} · Save and return on this device · No official score conversion</p>
       {active.form.questions.map((question, index) => {

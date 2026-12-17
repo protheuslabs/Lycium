@@ -63,6 +63,19 @@ describe("full-length examination assembly and timing", () => {
     }
   });
 
+  it("includes a separate timed optional Science section only when requested", () => {
+    const banks = Object.fromEntries(["english", "act-math", "reading", "science"].map(section => [section, {
+      questions: examQuestionBank.filter(question => question.section === section), stimuli: examStimuli,
+    }])) as Partial<Record<ExamSectionId, { questions: ExamQuestion[]; stimuli: typeof examStimuli }>>;
+    const core = createFullLengthExamForm("act", 123, banks);
+    const extended = createFullLengthExamForm("act", 123, banks, true);
+    expect(core.questionCount).toBe(131);
+    expect(extended.questionCount).toBe(171);
+    expect(extended.id).not.toBe(core.id);
+    expect(extended.modules.at(-1)).toMatchObject({ section: "science", questionCount: 40, durationSeconds: 2400 });
+    expect(extended.modules.at(-1)!.stimuli.length).toBeGreaterThan(0);
+  });
+
   it("records per-question and per-module time using wall-clock deadlines", () => {
     const form = lifecycleForm();
     let run = startFullLengthExam(form, 1_000);

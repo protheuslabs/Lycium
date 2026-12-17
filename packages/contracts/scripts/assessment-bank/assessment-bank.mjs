@@ -34,6 +34,20 @@ function validateProceduralBatch(batch, validator) {
   return errors;
 }
 
+async function writingInventory() {
+  const document = await readJson(join(sourceRoot, "writing/act-v1.json"));
+  if (document.format !== "lycium-act-writing-practice" || document.version !== 1 || document.durationSeconds !== 2400 ||
+    !Array.isArray(document.prompts) || !document.prompts.length) throw new Error("Invalid ACT Writing release.");
+  const ids = new Set();
+  for (const item of document.prompts) {
+    if (ids.has(item.id) || !item.id || !item.prompt?.trim() || !Array.isArray(item.rubric) || !item.rubric.length ||
+      item.provenance?.rights !== "lycium-original" || item.provenance?.editorialReview !== "ai-editorial" ||
+      item.provenance?.humanApproved !== false) throw new Error(`Invalid ACT Writing prompt ${item.id}.`);
+    ids.add(item.id);
+  }
+  return { publishedWritingPrompts: ids.size, aiEditorialReviewedWritingPrompts: ids.size, humanApprovedWritingPrompts: 0 };
+}
+
 async function proceduralReleases() {
   const folder = join(sourceRoot, "procedural");
   const names = (await readdir(folder)).filter(name => /^math-v\d+\.json$/.test(name)).sort();
@@ -214,6 +228,8 @@ function inventory(sections) {
     stimulusBasedQuestions: published.filter(question => question.stimulusId).length,
     editorialApprovedQuestions: published.filter(question => question.review.status === "approved").length,
     independentlyCheckedQuestions: published.filter(question => question.review.status === "independently-checked").length,
+    independentAgentReviewedQuestions: published.filter(question => question.review.history.some(item => item.action === "independent-solve" && item.reviewerType === "independent-agent")).length,
+    automatedSolvedQuestions: published.filter(question => question.review.history.some(item => item.action === "independent-solve" && item.reviewerType === "automated")).length,
     aiEditorialReviewedQuestions: published.filter(question => question.review.history.some(item => item.action === "editorial-approval" && item.reviewerType === "ai-editorial")).length,
     automatedValidationQuestions: published.filter(question => question.review.status === "structurally-validated").length,
     legacyUnverifiedQuestions: published.filter(question => question.review.status === "legacy-unverified").length,
@@ -259,7 +275,7 @@ async function fullLengthFormInventory(sections) {
   const satCapacity = capacity(publishedBySection, "SAT", sat.sections);
   const actCoreCapacity = capacity(publishedBySection, "ACT", actCoreSections);
   return {
-    availableFullLengthForms: { sat: satCapacity, actCore: actCoreCapacity },
+    availableFullLengthForms: { sat: satCapacity, actCore: actCoreCapacity, actWithScience: capacity(publishedBySection, "ACT", act.sections.filter(section => ["english", "mathematics", "reading", "science"].includes(section.id))) },
     reviewedFullLengthForms: { sat: capacity(approvedBySection, "SAT", sat.sections), actCore: capacity(approvedBySection, "ACT", actCoreSections) },
     estimatedFreshFormCapacity: {
       sat: satCapacity,
@@ -281,9 +297,9 @@ async function writeJson(path, value) {
   await writeFile(path, `${JSON.stringify(value, null, 2)}\n`);
 }
 
-async function publish(path, validator, { allowUnverified = false, allowAgentReviewed = false } = {}) {
+async function publish(path, validator, { allowUnverified = false, allowAgentReviewed = false, allowAutomatedReviewed = false } = {}) {
   const batch = await check(path, validator);
-  if (batch.questions.some(question => question.publicationStatus !== "draft" || (question.review.status !== "approved" && !(allowAgentReviewed && question.review.status === "independently-checked") && !(allowUnverified && question.review.status === "legacy-unverified")))) {
+  if (batch.questions.some(question => question.publicationStatus !== "draft" || (question.review.status !== "approved" && !((allowAgentReviewed || allowAutomatedReviewed) && question.review.status === "independently-checked") && !(allowUnverified && question.review.status === "legacy-unverified")))) {
     throw new Error("Questions must be drafts with approved review; explicitly authorized early publication may use --allow-agent-reviewed for independently checked content or --allow-unverified for legacy-unverified content.");
   }
   if (batch.questions.some(question => {
@@ -291,9 +307,10 @@ async function publish(path, validator, { allowUnverified = false, allowAgentRev
     const independentSolve = question.review.history.find(item => item.action === "independent-solve");
     const editorialApproval = question.review.history.find(item => item.action === "editorial-approval");
     if (!independentSolve || !editorialApproval || independentSolve.reviewer === editorialApproval.reviewer) return true;
-    if (!["independent-agent", "human-editorial"].includes(independentSolve.reviewerType) || !["ai-editorial", "human-editorial"].includes(editorialApproval.reviewerType)) return true;
+    const automated = allowAutomatedReviewed && question.review.status === "independently-checked" && independentSolve.reviewerType === "automated";
+    if ((!automated && !["independent-agent", "human-editorial"].includes(independentSolve.reviewerType)) || !["ai-editorial", "human-editorial"].includes(editorialApproval.reviewerType)) return true;
     if (question.review.status === "approved") return editorialApproval.reviewerType !== "human-editorial";
-    return question.review.status === "independently-checked" && independentSolve.reviewerType !== "independent-agent";
+    return question.review.status === "independently-checked" && independentSolve.reviewerType !== "independent-agent" && !automated;
   })) throw new Error("Publication requires a distinct independent solver and editorial reviewer. Approved content requires human-editorial approval; agent-reviewed content must remain independently-checked.");
   if (batch.stimuli.some(stimulus => stimulus.publicationStatus !== "draft")) throw new Error("New stimuli must be draft content before publication.");
   const grouped = new Map();
@@ -322,7 +339,7 @@ async function publish(path, validator, { allowUnverified = false, allowAgentRev
   }
   for (const item of writes) await writeJson(item.source, item.document);
   const sections = await sectionFiles(sourceRoot);
-  const manifest = { format: "lycium-assessment-bank-manifest", version: 1, ...inventory(sections), ...await publishedProceduralInventory(), ...await fullLengthFormInventory(sections) };
+  const manifest = { format: "lycium-assessment-bank-manifest", version: 1, ...inventory(sections), ...await publishedProceduralInventory(), ...await writingInventory(), ...await fullLengthFormInventory(sections) };
   await writeJson(join(sourceRoot, "manifests/public-v1.json"), manifest);
   for (const item of sections) {
     const target = join(publicRoot, "questions", relative(join(sourceRoot, "questions"), item.path));
@@ -367,13 +384,15 @@ async function main() {
   const args = process.argv.slice(2);
   const allowAiReviewed = args.includes("--allow-ai-reviewed");
   const allowUnverified = args.includes("--allow-unverified");
+  const allowAutomatedReviewed = args.includes("--allow-automated-reviewed");
   const allowAgentReviewed = args.includes("--allow-agent-reviewed");
-  const [command, suppliedPath] = args.filter(argument => !["--", "--allow-unverified", "--allow-agent-reviewed", "--allow-ai-reviewed"].includes(argument));
+  const [command, suppliedPath] = args.filter(argument => !["--", "--allow-unverified", "--allow-agent-reviewed", "--allow-ai-reviewed", "--allow-automated-reviewed"].includes(argument));
   const path = suppliedPath ?? (command === "check" ? "fixtures/valid-assessment-question-batch.json" : undefined);
   if (!["check", "check-procedural", "check-published-procedural", "publish-procedural", "report", "publish"].includes(command)) throw new Error("Usage: assessment-bank.mjs <check|check-procedural|check-published-procedural|publish-procedural|report|publish> [batch.json] [--allow-agent-reviewed|--allow-unverified|--allow-ai-reviewed]");
   if (!["report", "check-published-procedural"].includes(command) && !path) throw new Error(`${command} requires a candidate batch path.`);
   if (command === "check-published-procedural") {
     await publishedProceduralInventory();
+    await writingInventory();
     console.log("Published procedural releases validated.");
     return;
   }
@@ -394,9 +413,9 @@ async function main() {
     console.log(`Valid structure: ${batch.batchId} (${batch.questions.length} questions, ${batch.stimuli.length} stimuli).`);
   } else if (command === "report") {
     const sections = await sectionFiles(sourceRoot);
-    console.log(JSON.stringify({ ...inventory(sections), ...await publishedProceduralInventory(), ...await fullLengthFormInventory(sections), ...await candidateInventoryReport(sections) }, null, 2));
+    console.log(JSON.stringify({ ...inventory(sections), ...await publishedProceduralInventory(), ...await writingInventory(), ...await fullLengthFormInventory(sections), ...await candidateInventoryReport(sections) }, null, 2));
   }
-  else await publish(path, validator, { allowUnverified, allowAgentReviewed });
+  else await publish(path, validator, { allowUnverified, allowAgentReviewed, allowAutomatedReviewed });
 }
 
 main().catch(error => { console.error(error.message); process.exitCode = 1; });

@@ -125,7 +125,7 @@ test("a learner completes the full Enhanced ACT core preview under its section t
   await page.goto("/Lycium/assessments", { waitUntil: "domcontentloaded" });
   await expect(page.getByRole("heading", { name: "SAT and ACT preparation" })).toBeVisible();
   expect((await manifestResponse).ok()).toBe(true);
-  await expect(page.getByText(/Optional Science and Writing are not included/)).toBeVisible();
+  await expect(page.getByText(/Optional Science adds 40 questions and 40 minutes/)).toBeVisible();
   const launch = page.getByRole("button", { name: "Start full ACT preview" });
   await expect(launch).toBeEnabled();
   await launch.click();
@@ -295,4 +295,28 @@ test("authors can preview and grade a published generated task", async ({ page }
   await page.getByLabel("Numeric answer").fill("0");
   await page.getByRole("button", { name: "Check answer" }).click();
   await expect(page.getByText(/Review your answer|Correct\./)).toBeVisible();
+});
+
+
+test("ACT Science can be included and Writing drafts recover", async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.goto("/Lycium/assessments", { waitUntil: "domcontentloaded" });
+  await page.getByLabel("Include optional Science").check();
+  await page.getByRole("button", { name: "Start full ACT preview" }).click();
+  await expect(page.getByRole("heading", { name: "English" })).toBeVisible();
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("lycium-full-length-exam-active-v1:anonymous")!));
+  expect(saved.form.questionCount).toBe(171);
+  expect(saved.form.modules.at(-1).section).toBe("science");
+  await page.getByRole("button", { name: "Save and leave" }).click();
+  await page.locator(".exam-prep-product").nth(1).getByRole("button", { name: /Writing \(optional\)/ }).click();
+  await page.getByRole("button", { name: "Start timed essay" }).click();
+  await page.getByLabel("Your essay").fill("My position is supported by the following example.");
+  await page.reload({ waitUntil: "domcontentloaded" });
+  // A saved full exam opens on reload, so return to the library first.
+  await expect(page.getByRole("button", { name: "Save and leave" })).toBeVisible();
+  await page.getByRole("button", { name: "Save and leave" }).click();
+  await page.locator(".exam-prep-product").nth(1).getByRole("button", { name: /Writing \(optional\)/ }).click();
+  await expect(page.getByLabel("Your essay")).toHaveValue("My position is supported by the following example.");
+  await page.getByRole("button", { name: "Submit essay and review rubric" }).click();
+  await expect(page.getByText("Self-review rubric")).toBeVisible();
 });

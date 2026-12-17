@@ -4,7 +4,7 @@ import { resolveAssessmentSectionPlan, type AssessmentBlueprint } from "@lycium/
 import type { ExamFramework, ExamQuestion, ExamSectionId, ExamStimulus } from "./examPrepBank";
 import { createSectionForm } from "./examPrepEngine";
 
-type BlueprintSectionId = "reading-writing" | "math" | "english" | "mathematics" | "reading";
+type BlueprintSectionId = "reading-writing" | "math" | "english" | "mathematics" | "reading" | "science";
 
 export type ExamModulePlan = {
   id: string;
@@ -54,12 +54,13 @@ const sectionIdMap: Record<BlueprintSectionId, ExamSectionId> = {
   english: "english",
   mathematics: "act-math",
   reading: "reading",
+  science: "science",
 };
 
-export function examModulePlans(framework: ExamFramework): ExamModulePlan[] {
+export function examModulePlans(framework: ExamFramework, includeScience = false): ExamModulePlan[] {
   const blueprint = framework === "sat" ? sat : act;
   const sections = blueprint.sections.filter(section =>
-    framework === "sat" || ["english", "mathematics", "reading"].includes(section.id),
+    framework === "sat" || ["english", "mathematics", "reading", ...(includeScience ? ["science"] : [])].includes(section.id),
   );
   return sections.flatMap(section => {
     const mappedSection = sectionIdMap[section.id as BlueprintSectionId];
@@ -89,9 +90,10 @@ export function createFullLengthExamForm(
   framework: ExamFramework,
   seed: number,
   banks: Partial<Record<ExamSectionId, { questions: ExamQuestion[]; stimuli: ExamStimulus[] }>>,
+  includeScience = false,
 ): FullLengthExamForm {
   const blueprint = framework === "sat" ? sat : act;
-  const plans = examModulePlans(framework);
+  const plans = examModulePlans(framework, includeScience);
   const questionsBySection = new Map<ExamSectionId, ExamQuestion[]>();
   const stimuliBySection = new Map<ExamSectionId, ExamStimulus[]>();
   const formsBySection = new Map<ExamSectionId, ReturnType<typeof createSectionForm>>();
@@ -112,7 +114,12 @@ export function createFullLengthExamForm(
         blueprint.id,
       );
       formsBySection.set(plan.section, sectionForm);
-      questionsBySection.set(plan.section, sectionForm.questions);
+      const grouped = new Map<string, ExamQuestion[]>();
+      for (const question of sectionForm.questions) {
+        const key = question.stimulusId ?? question.id;
+        grouped.set(key, [...(grouped.get(key) ?? []), question]);
+      }
+      questionsBySection.set(plan.section, [...grouped.values()].flat());
       stimuliBySection.set(plan.section, sectionForm.stimuli);
     }
   }
@@ -133,11 +140,11 @@ export function createFullLengthExamForm(
   });
 
   return {
-    id: `${framework}-full-length-v1-${seed.toString(36)}`,
+    id: `${framework}-full-length-v1-${seed.toString(36)}${framework === "act" && includeScience ? "-science" : ""}`,
     revision: 1,
     framework,
     blueprintId: blueprint.id,
-    title: framework === "sat" ? "Digital SAT · Full-Length Practice" : "Enhanced ACT · Core Practice",
+    title: framework === "sat" ? "Digital SAT · Full-Length Practice" : includeScience ? "Enhanced ACT · Core and Science Practice" : "Enhanced ACT · Core Practice",
     modules,
     questionCount: modules.reduce((sum, module) => sum + module.questions.length, 0),
   };
