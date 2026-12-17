@@ -9,7 +9,11 @@ async function openExplorerIfCollapsed(page: import("@playwright/test").Page) {
 async function setEditor(page: import("@playwright/test").Page, sql: string) {
   const editor = page.locator(".database-studio-sql-editor .cm-content");
   await expect(editor).toBeVisible();
-  await editor.fill(sql);
+  // CodeMirror owns its document. Browser text input generates an editor transaction.
+  await editor.click();
+  await editor.press("ControlOrMeta+a");
+  await page.keyboard.insertText(sql);
+  await expect(editor).toContainText(sql.trim().slice(0, 24));
 }
 
 test("relational databases execute SQL, enforce constraints, support table edits, and persist", async ({ page }) => {
