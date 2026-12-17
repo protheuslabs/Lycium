@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { ArrowDown, ArrowUp, Copy, Ellipsis, Pencil, Search, Star, Trash2 } from "lucide-react";
 import { MAX_CARDS, moveCard, type Flashcard, type FlashcardDeck, type FlashcardReview } from "./flashcardDomain";
 import { cardsFromText, type CardText } from "./flashcardImport";
+import { replaceCardText } from "./flashcardBulkEdit";
 import FlashcardComposer from "./FlashcardComposer";
 
 type Props = {
@@ -16,6 +17,10 @@ type Props = {
 };
 
 export default function FlashcardEditor({ deck, reviews, onUpdate, onImport, onStar, scheduledCardIds, onResetSchedule, announce }: Props) {
+  const [bulkOpen, setBulkOpen] = useState(false);
+  const [bulkSide, setBulkSide] = useState<"front" | "back">("front");
+  const [bulkFind, setBulkFind] = useState("");
+  const [bulkReplace, setBulkReplace] = useState("");
   const [editing, setEditing] = useState<string | null>(null);
   const [vocabulary, setVocabulary] = useState(false);
   const [query, setQuery] = useState(""), [starredOnly, setStarredOnly] = useState(false), [limit, setLimit] = useState(50);
@@ -54,6 +59,19 @@ export default function FlashcardEditor({ deck, reviews, onUpdate, onImport, onS
       <button type="button" className="fc-text-button" aria-pressed={!vocabulary} onClick={() => setVocabulary(false)}>Questions &amp; answers</button>
       <button type="button" className="fc-text-button" aria-pressed={vocabulary} onClick={() => setVocabulary(true)}>Terms &amp; definitions</button>
     </div>
+    <button type="button" className="fc-text-button" aria-expanded={bulkOpen} onClick={() => setBulkOpen(v => !v)}>Bulk edit filtered cards</button>
+    {bulkOpen && <fieldset className="fc-bulk-edit"><legend>Find and replace in {filtered.length} filtered cards</legend>
+      <label>Side <select value={bulkSide} onChange={e => setBulkSide(e.target.value as "front" | "back")}><option value="front">Front</option><option value="back">Back</option></select></label>
+      <label>Find exact text <input value={bulkFind} onChange={e => setBulkFind(e.target.value)}/></label>
+      <label>Replace with <input value={bulkReplace} onChange={e => setBulkReplace(e.target.value)}/></label>
+      <small>Case-sensitive. Card identities and review schedules are retained. Empty sides are skipped.</small>
+      <button type="button" disabled={!bulkFind || bulkFind === bulkReplace} onClick={() => {
+        const now = new Date().toISOString();
+        const result = replaceCardText(deck.cards, new Set(filtered.map(({ card }) => card.id)), bulkSide, bulkFind, bulkReplace, now);
+        if (result.changed) onUpdate({ ...deck, cards: result.cards, updatedAt: now });
+        announce(`Updated ${result.changed} card(s).`); setBulkFind(""); setBulkReplace("");
+      }}>Apply replacement</button>
+    </fieldset>}
     <FlashcardComposer vocabulary={vocabulary} onSave={addCard} onImport={onImport} disabled={deck.cards.length >= MAX_CARDS} />
     {deck.cards.length >= MAX_CARDS && <p className="fc-warning">This deck has reached its 5,000-card limit.</p>}
     <div className="fc-card-list-heading">
