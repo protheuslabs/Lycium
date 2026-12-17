@@ -12,7 +12,13 @@ test("release navigation and landing match the active profile", async ({ page })
     await expect(header.getByRole("navigation", { name: "Primary navigation" })).toHaveCount(0);
     await expect(header.getByRole("button", { name: "Open navigation" })).toHaveCount(0);
   } else {
-    await expect(header.getByRole("button", { name: "Open navigation" })).toBeVisible();
+    const primary = header.getByRole("navigation", { name: "Primary navigation" });
+    if (await primary.isVisible()) {
+      await expect(primary.getByRole("link", { name: "Courses" })).toBeVisible();
+    } else {
+      await header.getByRole("button", { name: "Open navigation" }).click();
+      await expect(page.getByRole("dialog").getByRole("link", { name: "Courses" })).toBeVisible();
+    }
   }
 });
 
