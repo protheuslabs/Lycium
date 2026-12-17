@@ -1,0 +1,45 @@
+import type { WorkBook, WorkSheet, CellObject } from "xlsx";
+
+export type InterchangeSheet = { id: string; name: string; data: Record<string, string> };
+export const WORKBOOK_MAX_ROWS = 40;
+export const WORKBOOK_MAX_COLUMNS = 26;
+const MAX_SHEETS = 20;
+
+export function readWorkbookSheets(book: WorkBook, decode: (address: string) => { r: number; c: number }): InterchangeSheet[] {
+  if (!book.SheetNames.length || book.SheetNames.length > MAX_SHEETS) throw new Error("Import between 1 and 20 sheets.");
+  return book.SheetNames.map((name, index) => {
+    const data: Record<string, string> = {};
+    const sheet = book.Sheets[name];
+    for (const [address, entry] of Object.entries(sheet)) {
+      if (address.startsWith("!") || !/^[A-Z]+[1-9]\d*$/.test(address)) continue;
+      const cell = entry as CellObject;
+      if (cell.v == null && !cell.f) continue;
+      const { r, c } = decode(address);
+      if (r >= WORKBOOK_MAX_ROWS || c >= WORKBOOK_MAX_COLUMNS) throw new Error(`Sheet "${name}" exceeds the 26-column, 40-row workspace limit.`);
+      if (cell.t === "e" && !cell.f) throw new Error(`Sheet "${name}" contains an error cell at ${address}.`);
+      data[address] = cell.f ? `=${cell.f}` : String(cell.v ?? "");
+    }
+    return { id: `import-${index + 1}`, name, data };
+  });
+}
+
+export function writeWorkbookSheets(sheets: InterchangeSheet[]): WorkBook {
+  const book: WorkBook = { SheetNames: [], Sheets: {} };
+  for (const { name, data } of sheets) {
+    if (!name || name.length > 31 || /[\\/?*\[\]:]/.test(name) || book.Sheets[name]) throw new Error("Sheet names must be unique and valid Excel names.");
+    const sheet: WorkSheet = {};
+    let maxRow = 0, maxCol = 0;
+    for (const [address, value] of Object.entries(data)) {
+      const match = /^([A-Z])(\d+)$/.exec(address);
+      if (!match || !value) continue;
+      maxRow = Math.max(maxRow, Number(match[2]) - 1);
+      maxCol = Math.max(maxCol, match[1].charCodeAt(0) - 65);
+      sheet[address] = value.startsWith("=") ? { t: "n", f: value.slice(1) } :
+        /^-?(?:\d+\.?\d*|\.\d+)$/.test(value) && Number.isFinite(Number(value)) && !/^0\d/.test(value)
+          ? { t: "n", v: Number(value) } : { t: "s", v: value };
+    }
+    sheet["!ref"] = `A1:${String.fromCharCode(65 + maxCol)}${maxRow + 1}`;
+    book.SheetNames.push(name); book.Sheets[name] = sheet;
+  }
+  return book;
+}

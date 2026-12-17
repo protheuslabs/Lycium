@@ -42,6 +42,8 @@ export function VectorStudioUtility(props?: UtilityComponentProps & { variant?: 
   const snapshotTimerRef = useRef<number | null>(null);
   const toolRef = useRef<EditorTool>("select");
   const snapRef = useRef(true);
+  const gridRef = useRef(10);
+  const pathEditRef = useRef<{ object: FabricObject; controls: FabricObject["controls"] } | null>(null);
   const scheduleSaveRef = useRef<() => void>(() => {});
   const [project, setProject] = useState<VectorStudioDocument>(initialDocument);
   const [projects, setProjects] = useState<VectorStudioDocument[]>([]);
@@ -53,6 +55,9 @@ export function VectorStudioUtility(props?: UtilityComponentProps & { variant?: 
   const [zoom, setZoom] = useState(1);
   const [notice, setNotice] = useState("");
   const [snapToGrid, setSnapToGrid] = useState(true);
+  const [gridSize, setGridSize] = useState(10);
+  const [editingPath, setEditingPath] = useState(false);
+  gridRef.current = gridSize;
   toolRef.current = tool;
   snapRef.current = snapToGrid;
   const importInput = useRef<HTMLInputElement>(null);
@@ -61,6 +66,10 @@ export function VectorStudioUtility(props?: UtilityComponentProps & { variant?: 
   const refreshSelection = useCallback(() => {
     const canvas = canvasRef.current;
     const active = canvas?.getActiveObject() as FabricSelection | undefined;
+    if (pathEditRef.current && pathEditRef.current.object !== active) {
+      pathEditRef.current.object.controls = pathEditRef.current.controls;
+      pathEditRef.current = null; setEditingPath(false);
+    }
     setSelected(active ?? null);
     setLayers(canvas?.getObjects().filter((object) => object.type !== "image" || (object as FabricSelection).name !== "paper") as FabricSelection[] ?? []);
     setSelectionRevision((revision) => revision + 1);
@@ -150,7 +159,7 @@ export function VectorStudioUtility(props?: UtilityComponentProps & { variant?: 
       });
       canvas.on("object:moving", (options) => {
         if (!snapRef.current || !options.target) return;
-        options.target.set({ left: Math.round((options.target.left ?? 0) / 10) * 10, top: Math.round((options.target.top ?? 0) / 10) * 10 });
+        options.target.set({ left: Math.round((options.target.left ?? 0) / gridRef.current) * gridRef.current, top: Math.round((options.target.top ?? 0) / gridRef.current) * gridRef.current });
       });
       resizeObserver = new ResizeObserver(() => {
         if (!canvas || !canvasHost.current) return;
@@ -402,6 +411,51 @@ export function VectorStudioUtility(props?: UtilityComponentProps & { variant?: 
   const removeSelection = () => { const canvas = canvasRef.current; if (!canvas) return; canvas.remove(...canvas.getActiveObjects()); canvas.discardActiveObject(); canvas.requestRenderAll(); refreshSelection(); };
   const setLayerSelection = (object: FabricSelection) => { const canvas = canvasRef.current; if (!canvas) return; canvas.setActiveObject(object); canvas.requestRenderAll(); refreshSelection(); };
   const reorderLayer = (direction: "up" | "down") => { const canvas = canvasRef.current; if (!canvas || !selected) return; if (direction === "up") canvas.bringObjectForward(selected); else canvas.sendObjectBackwards(selected); canvas.requestRenderAll(); writeHistory(); refreshSelection(); };
+  const togglePathEditing = async () => {
+    const canvas = canvasRef.current;
+    const object = canvas?.getActiveObject();
+    if (!canvas || !object) return;
+    if (pathEditRef.current) {
+      object.controls = pathEditRef.current.controls; pathEditRef.current = null; setEditingPath(false);
+    } else {
+      const fabric = await import("fabric");
+      if (!(object instanceof fabric.Path) || canvas.getActiveObject() !== object) return;
+      pathEditRef.current = { object, controls: object.controls };
+      object.controls = fabric.controlsUtils.createPathControls(object); setEditingPath(true);
+    }
+    object.setCoords(); canvas.requestRenderAll();
+  };
+  const closePath = async () => {
+    const canvas = canvasRef.current, object = canvas?.getActiveObject();
+    const fabric = await import("fabric");
+    if (!canvas || !(object instanceof fabric.Path) || canvas.getActiveObject() !== object) return;
+    const closed = object.path.at(-1)?.[0] === "Z";
+    if (pathEditRef.current) await togglePathEditing();
+    object.set("path", closed ? object.path.slice(0, -1) : [...object.path, ["Z"] as typeof object.path[number]]);
+    object.setCoords(); canvas.requestRenderAll(); writeHistory();
+  };
+  const arrangeFrame = async (direction: "horizontal" | "vertical") => {
+    const canvas = canvasRef.current, object = canvas?.getActiveObject();
+    const fabric = await import("fabric");
+    if (!canvas || !object) return;
+    let group = object;
+    if (object instanceof fabric.ActiveSelection) {
+      const children = object.getObjects();
+      canvas.discardActiveObject(); canvas.remove(...children);
+      group = new fabric.Group(children, { objectCaching: false });
+      (group as FabricSelection).id = crypto.randomUUID(); (group as FabricSelection).name = "Interface frame";
+      canvas.add(group);
+    }
+    if (!(group instanceof fabric.Group)) return;
+    const children = group.getObjects();
+    let offset = 0;
+    for (const child of children) {
+      child.set({ left: direction === "horizontal" ? offset : 0, top: direction === "vertical" ? offset : 0 });
+      offset += (direction === "horizontal" ? child.getScaledWidth() : child.getScaledHeight()) + gridRef.current;
+      child.setCoords();
+    }
+    group.triggerLayout(); group.setCoords(); canvas.setActiveObject(group); canvas.requestRenderAll(); writeHistory(); refreshSelection();
+  };
   const groupSelection = () => { const canvas = canvasRef.current; const active = canvas?.getActiveObject() as (FabricSelection & { toGroup?: () => FabricObject; toActiveSelection?: () => FabricObject }) | undefined; if (!canvas || !active) return; if (active.type === "activeSelection") active.toGroup?.(); else if (active.type === "group") active.toActiveSelection?.(); canvas.requestRenderAll(); writeHistory(); refreshSelection(); };
 
   return (
@@ -412,13 +466,15 @@ export function VectorStudioUtility(props?: UtilityComponentProps & { variant?: 
       </header>
       <div className="vector-toolbar" role="toolbar" aria-label={variant === "ui" ? "UI design components" : "Vector tools"}>
         <div className="vector-tool-group">{variant === "ui" ? <>{(["Desktop", "Tablet", "Mobile"] as const).map((preset) => <button type="button" key={preset} disabled={saveState === "loading"} onClick={() => void addArtboard(preset)}>{preset} frame</button>)}{(["heading", "button", "input", "card", "image"] as const).map((kind) => <button type="button" key={kind} disabled={saveState === "loading"} onClick={() => void addUiComponent(kind)}>+ {kind}</button>)}</> : (["select", "pan", "rect", "ellipse", "triangle", "line", "arrow", "text", "freehand"] as EditorTool[]).map((item) => { const Icon = item === "select" ? MousePointer2 : item === "pan" ? Hand : item === "rect" ? Square : item === "ellipse" ? Circle : item === "triangle" ? BoxSelect : item === "line" || item === "arrow" ? Minus : item === "text" ? Type : WandSparkles; return <button type="button" key={item} disabled={saveState === "loading"} className={tool === item ? "is-active" : ""} aria-pressed={tool === item} title={TOOL_LABELS[item]} aria-label={TOOL_LABELS[item]} onClick={() => { setTool(item); if (!["select", "pan", "freehand"].includes(item)) void addObject(item as Exclude<EditorTool,"select"|"pan"|"freehand">); }}><Icon size={16}/><span>{TOOL_LABELS[item]}</span></button>; })}</div>
-        <div className="vector-tool-group vector-tool-secondary"><button type="button" disabled={historyRef.current.length < 2} aria-label="Undo" title="Undo (Ctrl/Cmd+Z)" onClick={() => void undo()}><Undo2 size={16}/></button><button type="button" disabled={!futureRef.current.length} aria-label="Redo" title="Redo (Ctrl/Cmd+Shift+Z)" onClick={() => void redo()}><Redo2 size={16}/></button><button type="button" aria-label="Duplicate selection" title="Duplicate selection" onClick={() => void duplicateSelection()}><Copy size={16}/></button><button type="button" aria-label="Group or ungroup selection" title="Group or ungroup" onClick={groupSelection}><Group size={16}/></button><button type="button" aria-label="Move forward" title="Move forward" onClick={() => reorderLayer("up")}><ArrowUp size={16}/></button><button type="button" aria-label="Move backward" title="Move backward" onClick={() => reorderLayer("down")}><ArrowDown size={16}/></button><button type="button" className={snapToGrid ? "is-active" : ""} aria-pressed={snapToGrid} onClick={() => setSnapToGrid((value) => !value)}>Snap</button><button type="button" aria-label="Zoom out" onClick={() => { const next = Math.max(.2, zoom - .1); canvasRef.current?.setZoom(next); setZoom(next); }}><Minus size={16}/></button><span className="vector-zoom-label">{Math.round(zoom * 100)}%</span><button type="button" aria-label="Zoom in" onClick={() => { const next = Math.min(4, zoom + .1); canvasRef.current?.setZoom(next); setZoom(next); }}><Plus size={16}/></button><button type="button" aria-label="Delete selected objects" title="Delete" onClick={removeSelection}><Trash2 size={16}/></button></div>
+        <div className="vector-tool-group vector-tool-secondary"><button type="button" disabled={historyRef.current.length < 2} aria-label="Undo" title="Undo (Ctrl/Cmd+Z)" onClick={() => void undo()}><Undo2 size={16}/></button><button type="button" disabled={!futureRef.current.length} aria-label="Redo" title="Redo (Ctrl/Cmd+Shift+Z)" onClick={() => void redo()}><Redo2 size={16}/></button><button type="button" aria-label="Duplicate selection" title="Duplicate selection" onClick={() => void duplicateSelection()}><Copy size={16}/></button><button type="button" aria-label="Group or ungroup selection" title="Group or ungroup" onClick={groupSelection}><Group size={16}/></button><button type="button" aria-label="Move forward" title="Move forward" onClick={() => reorderLayer("up")}><ArrowUp size={16}/></button><button type="button" aria-label="Move backward" title="Move backward" onClick={() => reorderLayer("down")}><ArrowDown size={16}/></button><button type="button" className={snapToGrid ? "is-active" : ""} aria-pressed={snapToGrid} onClick={() => setSnapToGrid((value) => !value)}>Snap</button><input aria-label="Grid spacing" type="number" min={1} max={100} value={gridSize} onChange={event => setGridSize(Math.max(1, Math.min(100, Number(event.target.value) || 1)))}/><button type="button" aria-label="Zoom out" onClick={() => { const next = Math.max(.2, zoom - .1); canvasRef.current?.setZoom(next); setZoom(next); }}><Minus size={16}/></button><span className="vector-zoom-label">{Math.round(zoom * 100)}%</span><button type="button" aria-label="Zoom in" onClick={() => { const next = Math.min(4, zoom + .1); canvasRef.current?.setZoom(next); setZoom(next); }}><Plus size={16}/></button><button type="button" aria-label="Delete selected objects" title="Delete" onClick={removeSelection}><Trash2 size={16}/></button></div>
       </div>
       {notice && <div className="vector-notice" role="status"><span>{notice}</span><button type="button" onClick={() => setNotice("")}>Dismiss</button></div>}
       <div className="vector-workspace">
         <aside className="vector-panel vector-layers-panel" aria-label="Layers"><div className="vector-panel-heading"><strong>Layers</strong><span>{layers.length}</span></div><div className="vector-layer-list">{[...layers].reverse().map((layer) => <button type="button" key={layer.id ?? layer.name} className={selected?.id === layer.id ? "is-selected" : ""} onClick={() => setLayerSelection(layer)}><span className="vector-layer-glyph">◇</span><span>{layer.name ?? layer.type}</span></button>)}{layers.length === 0 && <p>Draw a shape to start your design.</p>}</div></aside>
         <div className="vector-canvas-area"><div className="vector-canvas-host" ref={canvasHost}><canvas ref={canvasElement} aria-label="Vector design canvas"/></div></div>
         <aside className="vector-panel vector-inspector" aria-label="Properties"><div className="vector-panel-heading"><strong>Properties</strong></div>{variant === "ui" && selected?.name?.startsWith("[ui] ") && <div className="vector-inspector-fields"><label>Component text<textarea aria-label="Component text" rows={3} value={uiTextObject?.text ?? ""} onChange={(event) => updateUiText(event.target.value)}/></label>{uiSurfaceObject && <label>Surface color<input aria-label="Surface color" type="color" value={typeof uiSurfaceObject.fill === "string" && /^#[\da-f]{6}$/i.test(uiSurfaceObject.fill) ? uiSurfaceObject.fill : "#ffffff"} onChange={(event) => updateUiSurface(event.target.value)}/></label>}</div>}{selected ? <div className="vector-inspector-fields"><label>Fill<input aria-label="Fill color" type="color" value={typeof selected.fill === "string" && /^#[\da-f]{6}$/i.test(selected.fill) ? selected.fill : "#ffffff"} onChange={(event) => updateSelected("fill", event.target.value)}/></label><label>Stroke<input aria-label="Stroke color" type="color" value={typeof selected.stroke === "string" && /^#[\da-f]{6}$/i.test(selected.stroke) ? selected.stroke : "#263f59"} onChange={(event) => updateSelected("stroke", event.target.value)}/></label><label>Stroke width<input aria-label="Stroke width" type="number" min="0" max="30" value={selected.strokeWidth ?? 0} onChange={(event) => updateSelected("strokeWidth", Number(event.target.value))}/></label><label>Opacity<input aria-label="Opacity" type="range" min="0" max="1" step="0.05" value={selected.opacity ?? 1} onChange={(event) => updateSelected("opacity", Number(event.target.value))}/></label><label>X<input aria-label="Object X" type="number" value={Math.round(selected.left ?? 0)} onChange={(event) => updateSelected("left", Number(event.target.value))}/></label><label>Y<input aria-label="Object Y" type="number" value={Math.round(selected.top ?? 0)} onChange={(event) => updateSelected("top", Number(event.target.value))}/></label></div> : <p className="vector-inspector-empty">Select an object to edit its appearance and position.</p>}
+          {selected?.type === "path" && <div className="vector-layer-controls"><button type="button" onClick={() => void togglePathEditing()}>{editingPath ? "Finish node editing" : "Edit path nodes"}</button><button type="button" onClick={() => void closePath()}>Toggle closed path</button></div>}
+          {variant === "ui" && selected && ["group", "activeSelection"].includes(selected.type) && <div className="vector-layer-controls"><button type="button" onClick={() => void duplicateSelection()}>Duplicate component</button><button type="button" onClick={() => void arrangeFrame("horizontal")}>Horizontal layout</button><button type="button" onClick={() => void arrangeFrame("vertical")}>Vertical layout</button></div>}
           {selected?.type === "activeSelection" && <button type="button" onClick={groupSelection}><Group size={15}/> Group selection</button>}
           {selected?.type === "group" && <button type="button" onClick={groupSelection}><Ungroup size={15}/> Ungroup</button>}
           {selected && <div className="vector-layer-controls"><button type="button" onClick={() => reorderLayer("up")}><ArrowUp size={14}/> Forward</button><button type="button" onClick={() => reorderLayer("down")}><ArrowDown size={14}/> Backward</button><button type="button" onClick={removeSelection}><Trash2 size={14}/> Delete</button></div>}

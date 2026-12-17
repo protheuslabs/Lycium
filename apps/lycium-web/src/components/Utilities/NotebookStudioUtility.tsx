@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BookOpenText, Check, ChevronDown, Clipboard, Copy, Download, FilePlus2, FileText, Folder, FolderOpen, PackagePlus, PanelLeftClose, PanelLeftOpen, Play, Plus, RotateCcw, Save, Scissors, Search, Square, Trash2, Undo2, Upload, X } from "lucide-react";
+import { NotebookVariables } from "./NotebookVariables";
 import { NotebookKernelFrame, type NotebookKernelHandle } from "./NotebookKernelFrame";
 import { NotebookStudioCells } from "./NotebookStudioCells";
 import { useNotebookStudioFiles, type NotebookNotice as Notice, type NotebookStarterKey as StarterKey } from "./useNotebookStudioFiles";
@@ -38,6 +39,7 @@ export function NotebookStudioUtility() {
   const [collapsedCode, setCollapsedCode] = useState<Set<string>>(() => new Set());
   const [collapsedOutput, setCollapsedOutput] = useState<Set<string>>(() => new Set());
   const [activeTabIds, setActiveTabIds] = useState<string[]>([]);
+  const [variablesOpen, setVariablesOpen] = useState(false);
   const [kernelMounted, setKernelMounted] = useState(false);
   const [kernelStatus, setKernelStatus] = useState<NotebookKernelStatus>("idle");
   const [kernelDetail, setKernelDetail] = useState("Python runtime loads on first execution");
@@ -369,6 +371,7 @@ export function NotebookStudioUtility() {
     </header>
 
     <div className="notebook-commandbar" role="toolbar" aria-label="Notebook actions">
+      <button type="button" className="notebook-command-button" aria-pressed={variablesOpen} onClick={() => setVariablesOpen(v => !v)}>Variables</button>
       <div className="notebook-command-group">
         <label className="notebook-starter-select"><span className="sr-only">New notebook template</span><select aria-label="New notebook template" value={starterChoice} onChange={event => setStarterChoice(event.target.value as StarterKey)}>
           <option value="blank">Blank Python notebook</option><option value="python">Python fundamentals</option><option value="numpy">NumPy arrays</option><option value="pandas">Pandas analysis</option><option value="matplotlib">Matplotlib visualization</option><option value="statistics">Introductory statistics</option><option value="sympy">Symbolic math with SymPy</option><option value="numerical">Numerical methods</option>
@@ -403,6 +406,7 @@ export function NotebookStudioUtility() {
 
     {notice && <div className={`notebook-notice is-${notice.tone}`} role={notice.tone === "error" ? "alert" : "status"}><span>{notice.text}</span><button type="button" className="notebook-icon-button" aria-label="Dismiss notice" onClick={() => setNotice(null)}><X size={14}/></button></div>}
 
+    {variablesOpen && <NotebookVariables kernel={kernelRef.current} ready={kernelStatus === "ready" && getNotebookLanguage(notebook) === "python"}/>}
     <div ref={workspaceRef} className={`notebook-workspace-shell ${sidebarOpen ? "" : "is-sidebar-collapsed"}`} style={workspaceStyle}>
       {sidebarOpen && <aside className="notebook-file-browser" aria-label="Notebook file browser">
         <div className="notebook-browser-heading"><strong>Project</strong><button type="button" className="notebook-icon-button" aria-label="Create notebook folder" title="Create folder" onClick={createNewFolder}><FolderOpen size={15}/></button></div>

@@ -238,7 +238,7 @@ export function WebsiteBuilderUtility() {
 
   const renderCanvasNode = (node: SiteNode): React.ReactNode => {
     const isSel = selectedId === node.id;
-    const s = node.style;
+    const s = viewport === "375px" ? { ...node.style, ...node.mobileStyle } : node.style;
     const inlineStyle: React.CSSProperties = {
       fontSize: s.fontSize,
       fontWeight: s.fontWeight as React.CSSProperties["fontWeight"],
@@ -308,7 +308,7 @@ export function WebsiteBuilderUtility() {
     if (node.kind === "section") return wrap(<section style={inlineStyle}>{renderNodeList(node.children ?? [])}</section>);
     if (node.kind === "container") return wrap(<div style={inlineStyle}>{renderNodeList(node.children ?? [])}</div>);
     if (node.kind === "grid") {
-      const cols = viewport === "375px" ? (node.mobileStyle?.columns ?? 1) : (s.columns ?? 2);
+      const cols = viewport === "375px" ? (s.columns === node.style.columns ? 1 : s.columns ?? 1) : (s.columns ?? 2);
       return wrap(<div style={{ display: "grid", gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, gap: "16px", ...inlineStyle }}>{renderNodeList(node.children ?? [])}</div>);
     }
     if (node.kind === "heading") return wrap(editableText("h1"));
@@ -463,6 +463,11 @@ export function WebsiteBuilderUtility() {
               {selectedNode.kind === "button" && (
                 <label>Link Href<input type="text" value={selectedNode.href ?? ""} onChange={(e) => commitProject({ ...project, pages: project.pages.map((p) => (p.id === activePage.id ? { ...p, nodes: updateNodeInTree(p.nodes, selectedNode.id, (n) => ({ ...n, href: e.target.value })) } : p)) })} style={{ width: "100%", marginTop: "4px", background: "#1c1c1c", color: "#fff", border: "1px solid #303030", borderRadius: "4px", padding: "4px 6px" }} /></label>
               )}
+              <details><summary>Mobile overrides</summary>
+                <label>Width<input value={selectedNode.mobileStyle?.width ?? ""} placeholder="Inherit" onChange={e => commitProject({ ...project, pages: project.pages.map(p => p.id === activePage.id ? { ...p, nodes: updateNodeInTree(p.nodes, selectedNode.id, n => ({ ...n, mobileStyle: { ...n.mobileStyle, width: e.target.value } })) } : p) })}/></label>
+                <label>Padding<input value={selectedNode.mobileStyle?.padding ?? ""} placeholder="Inherit" onChange={e => commitProject({ ...project, pages: project.pages.map(p => p.id === activePage.id ? { ...p, nodes: updateNodeInTree(p.nodes, selectedNode.id, n => ({ ...n, mobileStyle: { ...n.mobileStyle, padding: e.target.value } })) } : p) })}/></label>
+                {selectedNode.kind === "grid" && <label>Columns<input type="number" min={1} max={6} value={selectedNode.mobileStyle?.columns ?? 1} onChange={e => commitProject({ ...project, pages: project.pages.map(p => p.id === activePage.id ? { ...p, nodes: updateNodeInTree(p.nodes, selectedNode.id, n => ({ ...n, mobileStyle: { ...n.mobileStyle, columns: Math.max(1, Math.min(6, Number(e.target.value) || 1)) } })) } : p) })}/></label>}
+              </details>
               {selectedNode.kind === "grid" && (
                 <label>Columns<input type="number" min={1} max={6} value={selectedNode.style.columns ?? 2} onChange={(e) => commitProject({ ...project, pages: project.pages.map((p) => (p.id === activePage.id ? { ...p, nodes: updateNodeInTree(p.nodes, selectedNode.id, (n) => ({ ...n, style: { ...n.style, columns: Number(e.target.value) || 2 } })) } : p)) })} style={{ width: "100%", marginTop: "4px", background: "#1c1c1c", color: "#fff", border: "1px solid #303030", borderRadius: "4px", padding: "4px 6px" }} /></label>
               )}

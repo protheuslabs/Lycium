@@ -285,6 +285,19 @@ function sanitizeUrl(url?: string): string {
   return "#";
 }
 
+function nodeClass(id: string) { return "ws-node-" + Array.from(id, c => c.codePointAt(0)!.toString(16)).join("-"); }
+function mobileRule(node: SiteNode): string {
+  const s = node.mobileStyle ?? {};
+  const properties: Array<[string, string | undefined]> = [
+    ["font-size", s.fontSize], ["font-weight", s.fontWeight], ["color", s.color], ["background", s.background],
+    ["padding", s.padding], ["text-align", s.textAlign], ["border-radius", s.borderRadius],
+    ["width", s.width], ["min-height", s.minHeight],
+    ["grid-template-columns", node.kind === "grid" ? `repeat(${s.columns ?? 1},minmax(0,1fr))` : undefined],
+  ];
+  const rules = properties.filter(([,v]) => v && !/[;{}<>\\]/.test(v)).map(([k,v]) => `${k}:${v}!important`).join(";");
+  return (rules ? `.${nodeClass(node.id)}{${rules}}
+` : "") + (node.children ?? []).map(mobileRule).join("");
+}
 function renderNodeHtml(node: SiteNode): string {
   const s = node.style;
   const css = [
@@ -302,15 +315,15 @@ function renderNodeHtml(node: SiteNode): string {
     .join(";");
 
   const kids = (node.children ?? []).map(renderNodeHtml).join("\n");
-  if (node.kind === "section") return `<section style="${css}">${kids}</section>`;
-  if (node.kind === "container") return `<div style="${css}">${kids}</div>`;
+  if (node.kind === "section") return `<section class="${nodeClass(node.id)}" style="${css}">${kids}</section>`;
+  if (node.kind === "container") return `<div class="${nodeClass(node.id)}" style="${css}">${kids}</div>`;
   if (node.kind === "grid") {
-    return `<div class="ws-grid" style="display:grid;grid-template-columns:repeat(${s.columns ?? 2},minmax(0,1fr));gap:16px;${css}">${kids}</div>`;
+    return `<div class="ws-grid ${nodeClass(node.id)}" style="display:grid;grid-template-columns:repeat(${s.columns ?? 2},minmax(0,1fr));gap:16px;${css}">${kids}</div>`;
   }
-  if (node.kind === "heading") return `<h1 style="margin:0 0 12px;${css}">${escapeHtml(node.text ?? "")}</h1>`;
-  if (node.kind === "paragraph") return `<p style="margin:0 0 12px;line-height:1.6;${css}">${escapeHtml(node.text ?? "")}</p>`;
-  if (node.kind === "button") return `<a href="${sanitizeUrl(node.href)}" style="display:inline-block;text-decoration:none;${css}">${escapeHtml(node.text ?? "Button")}</a>`;
-  if (node.kind === "image") return `<img src="${sanitizeUrl(node.src)}" alt="" style="max-width:100%;height:auto;${css}" />`;
+  if (node.kind === "heading") return `<h1 class="${nodeClass(node.id)}" style="margin:0 0 12px;${css}">${escapeHtml(node.text ?? "")}</h1>`;
+  if (node.kind === "paragraph") return `<p class="${nodeClass(node.id)}" style="margin:0 0 12px;line-height:1.6;${css}">${escapeHtml(node.text ?? "")}</p>`;
+  if (node.kind === "button") return `<a class="${nodeClass(node.id)}" href="${sanitizeUrl(node.href)}" style="display:inline-block;text-decoration:none;${css}">${escapeHtml(node.text ?? "Button")}</a>`;
+  if (node.kind === "image") return `<img class="${nodeClass(node.id)}" src="${sanitizeUrl(node.src)}" alt="" style="max-width:100%;height:auto;${css}" />`;
   return `<hr style="border:none;border-top:1px solid #e2e2e5;margin:16px 0" />`;
 }
 
@@ -336,7 +349,7 @@ export function compilePageHtml(project: WebsiteProject, page: SitePage): string
   body { --site-primary: ${project.tokens.primary}; margin: 0; font-family: ${project.tokens.font}; background: ${project.tokens.bg}; color: ${project.tokens.text}; }
   .ws-site-header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px 20px; padding:16px 32px; border-bottom:1px solid #e2e2e5; background:#ffffff; }
   .ws-site-header nav { display:flex; flex-wrap:wrap; gap:8px 16px; }
-  @media (max-width: 768px) { .ws-grid { grid-template-columns: 1fr !important; } }
+  @media (max-width: 768px) { ${page.nodes.map(mobileRule).join("\n")} }
 </style>
 </head>
 <body>

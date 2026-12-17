@@ -1,19 +1,30 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Copy, Download, ScanText } from "lucide-react";
+import type { Worker } from "tesseract.js";
 
-interface TextDetectorLike {
-  detect(source: ImageBitmapSource): Promise<Array<{ rawValue: string }>>;
+function ocrAssetRoot() {
+  const configured = process.env.NEXT_PUBLIC_LYCIUM_BASE_PATH ?? "/Lycium";
+  const base = configured === "/" ? "" : configured.replace(/\/$/, "");
+  return `${window.location.origin}${base}/ocr-runtime`;
 }
 
 export function OcrScannerUtility() {
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState("");
   const [text, setText] = useState("");
+  const [confidence, setConfidence] = useState<number | null>(null);
   const [status, setStatus] = useState("");
+  const [progress, setProgress] = useState(0);
   const [busy, setBusy] = useState(false);
+  const workerRef = useRef<Worker | null>(null);
+  const mounted = useRef(true);
 
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; void workerRef.current?.terminate(); workerRef.current = null; };
+  }, []);
   useEffect(() => {
     if (!file) return;
     const url = URL.createObjectURL(file);
@@ -22,24 +33,34 @@ export function OcrScannerUtility() {
   }, [file]);
 
   const scan = async (next: File | undefined) => {
-    if (!next) return;
+    if (!next || busy) return;
     if (!next.type.startsWith("image/") || next.size > 20 * 1024 * 1024) {
       setStatus("Choose an image smaller than 20 MiB."); return;
     }
-    setFile(next); setText(""); setStatus("");
-    const Detector = (window as unknown as { TextDetector?: new () => TextDetectorLike }).TextDetector;
-    if (!Detector) {
-      setStatus("This browser does not support the TextDetector API. You can transcribe the image manually."); return;
-    }
-    setBusy(true);
-    let bitmap: ImageBitmap | undefined;
+    setFile(next); setText(""); setConfidence(null); setStatus("Preparing local OCR"); setProgress(0); setBusy(true);
+    let worker: Worker | undefined;
     try {
-      bitmap = await createImageBitmap(next);
-      const blocks = await new Detector().detect(bitmap);
-      setText(blocks.map((block) => block.rawValue).join("\n"));
-      if (!blocks.length) setStatus("No text blocks detected.");
-    } catch (cause) { setStatus(cause instanceof Error ? cause.message : "Text detection failed."); }
-    finally { bitmap?.close(); setBusy(false); }
+      const { createWorker } = await import("tesseract.js");
+      const root = ocrAssetRoot();
+      worker = await createWorker("eng", 1, {
+        workerPath: `${root}/worker.min.js`, corePath: root, langPath: root, workerBlobURL: false,
+        logger: message => {
+          if (mounted.current) { setStatus(message.status); setProgress(Math.round(message.progress * 100)); }
+        },
+      });
+      if (!mounted.current) return;
+      workerRef.current = worker;
+      const { data } = await worker.recognize(next);
+      if (!mounted.current) return;
+      setText(data.text); setConfidence(data.confidence);
+      setStatus(data.text.trim() ? "Scan complete. Review and edit the text below." : "No text detected.");
+    } catch (cause) {
+      if (mounted.current) setStatus(cause instanceof Error ? cause.message : "Local OCR could not complete.");
+    } finally {
+      if (worker) await worker.terminate().catch(() => undefined);
+      workerRef.current = null;
+      if (mounted.current) setBusy(false);
+    }
   };
 
   const copy = async () => {
@@ -48,27 +69,28 @@ export function OcrScannerUtility() {
   };
   const download = () => {
     const url = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
-    const link = document.createElement("a");
-    link.href = url; link.download = "scan.txt"; link.click();
+    const link = document.createElement("a"); link.href = url; link.download = "scan.txt"; link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
   return <div className="grid gap-4">
     <label className="flex cursor-pointer flex-col gap-2 rounded-xl border border-dashed p-4">
       <span className="flex items-center gap-2 font-medium"><ScanText size={18}/> Scan an image</span>
-      <small>Local browser detection · up to 20 MiB</small>
-      <input type="file" accept="image/*" disabled={busy} onChange={(event) => { void scan(event.target.files?.[0]); event.currentTarget.value = ""; }}/>
+      <small>Local English OCR · up to 20 MiB</small>
+      <input type="file" accept="image/*" disabled={busy} onChange={event => { const selected = event.currentTarget.files?.[0]; event.currentTarget.value = ""; void scan(selected); }}/>
     </label>
-    {status && <p role="status" className="text-sm">{status}</p>}
+    {status && <p role="status" className="text-sm">{status}{busy && ` · ${progress}%`}</p>}
+    {busy && <progress aria-label="OCR progress" value={progress} max={100}/>}
     <div className="grid min-w-0 gap-4 md:grid-cols-2">
       {file && preview && <div className="rounded-xl border p-3"><p className="mb-2 truncate text-sm">{file.name}</p><img src={preview} alt="Image to transcribe" className="max-h-96 w-full object-contain"/></div>}
       <div className="grid min-w-0 gap-2">
+        {confidence !== null && <p>Recognition confidence · {Math.round(confidence)}%</p>}
         <label className="grid gap-2 text-sm font-medium">Extracted text
-          <textarea rows={12} value={text} onChange={(event) => setText(event.target.value)} placeholder={busy ? "Scanning…" : "Text appears here, or enter a transcription."} className="w-full rounded-xl border bg-transparent p-3 font-mono text-sm"/>
+          <textarea rows={12} value={text} onChange={event => setText(event.target.value)} placeholder="Text appears here after scanning." className="w-full rounded-xl border bg-transparent p-3 font-mono text-sm"/>
         </label>
         <div className="flex flex-wrap gap-3">
-          <button type="button" disabled={!text} onClick={() => void copy()} className="inline-flex items-center gap-1 text-sm disabled:opacity-50"><Copy size={15}/> Copy</button>
-          <button type="button" disabled={!text} onClick={download} className="inline-flex items-center gap-1 text-sm disabled:opacity-50"><Download size={15}/> Download</button>
+          <button type="button" disabled={!text} onClick={() => void copy()}><Copy size={15}/> Copy</button>
+          <button type="button" disabled={!text} onClick={download}><Download size={15}/> Download</button>
         </div>
       </div>
     </div>

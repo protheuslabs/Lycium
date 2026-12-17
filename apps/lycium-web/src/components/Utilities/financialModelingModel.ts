@@ -1,3 +1,4 @@
+import { amortizeLoan, type ModelLoan } from "./loanAmortization";
 import { evaluateSpreadsheetWorkbook, spreadsheetCellKey } from "./spreadsheetStudioModel";
 
 export interface RevenueStream { id: string; name: string; monthOneRevenue: number; growthPct: number; variableCostPct: number }
@@ -17,6 +18,7 @@ export interface FinancialModelDocument {
   personnelExpenses: RecurringExpense[];
   capitalExpenses: CapitalExpense[];
   financing: FinancingEvent[];
+  loans?: ModelLoan[];
   scenarios: FinancialScenario[];
   updatedAt: string;
 }
@@ -41,7 +43,7 @@ export function createFinancialModel(title = "Untitled financial model"): Financ
     operatingExpenses: [{ id: id(), name: "Operating expenses", monthlyAmount: 4_500, monthlyGrowthPct: 1 }],
     personnelExpenses: [{ id: id(), name: "Team payroll", monthlyAmount: 6_000, monthlyGrowthPct: 0 }],
     capitalExpenses: [{ id: id(), name: "Equipment", amount: 2_000, month: 1 }],
-    financing: [],
+    financing: [], loans: [],
     scenarios: [
       { id: id(), name: "Base case", revenueMultiplier: 1, growthAdjustmentPct: 0, expenseMultiplier: 1, capitalMultiplier: 1 },
       { id: id(), name: "Optimistic", revenueMultiplier: 1.2, growthAdjustmentPct: 2, expenseMultiplier: 0.95, capitalMultiplier: 1 },
@@ -58,6 +60,7 @@ export function projectScenario(document: FinancialModelDocument, scenario: Fina
   const data: Record<string, string> = { A1: "Month", B1: "Revenue", C1: "Variable costs", D1: "Operating expenses", E1: "Personnel", F1: "Capital expense", G1: "Financing", H1: "Net operating", I1: "Net cash flow", J1: "Ending cash" };
   const number = (value: number) => Number.isFinite(value) ? String(value) : "0";
   const sum = (terms: string[]) => terms.length ? `SUM(${terms.join(",")})` : "0";
+  const schedules = (document.loans ?? []).map(loan => ({ loan, payments: amortizeLoan(loan) }));
   for (let index = 0; index < document.horizonMonths; index += 1) {
     const month = index + 1;
     const row = month + 1;
@@ -66,7 +69,13 @@ export function projectScenario(document: FinancialModelDocument, scenario: Fina
     const operatingTerms = document.operatingExpenses.map(item => `(${number(item.monthlyAmount)}*${number(scenario.expenseMultiplier)}*(1+${number(Math.max(-99, item.monthlyGrowthPct) / 100)})^${index})`);
     const personnelTerms = document.personnelExpenses.map(item => `(${number(item.monthlyAmount)}*${number(scenario.expenseMultiplier)}*(1+${number(Math.max(-99, item.monthlyGrowthPct) / 100)})^${index})`);
     const capexTerms = document.capitalExpenses.filter(item => item.month === month).map(item => `(${number(item.amount)}*${number(scenario.capitalMultiplier)})`);
-    const financingTerms = document.financing.filter(item => item.month === month).map(item => number(item.amount));
+    const financingTerms = [
+      ...document.financing.filter(item => item.month === month).map(item => number(item.amount)),
+      ...schedules.flatMap(({ loan, payments }) => [
+        ...(loan.startMonth === month ? [number(loan.principal)] : []),
+        ...payments.filter(payment => payment.month === month).map(payment => number(-payment.payment)),
+      ]),
+    ];
     data[`A${row}`] = String(month);
     data[`B${row}`] = `=${sum(revenueTerms)}`;
     data[`C${row}`] = `=${sum(variableTerms)}`;
@@ -117,10 +126,11 @@ export function validateFinancialModel(value: unknown): FinancialModelDocument {
   const doc = value as Partial<FinancialModelDocument>;
   if (doc.schemaVersion !== 1 || typeof doc.id !== "string" || typeof doc.title !== "string" || typeof doc.currency !== "string" || !/^[A-Z]{3}$/.test(doc.currency)) throw new Error("Unsupported financial model document or currency.");
   if (!Number.isInteger(doc.horizonMonths) || doc.horizonMonths! < 1 || doc.horizonMonths! > 36 || !Number.isFinite(doc.initialCash)) throw new Error("Projection horizon must be 1–36 months and starting cash must be finite.");
+  if (doc.loans !== undefined && (!Array.isArray(doc.loans) || doc.loans.length > 10)) throw new Error("Invalid loan collection.");
   const arrays = [doc.revenueStreams, doc.operatingExpenses, doc.personnelExpenses, doc.capitalExpenses, doc.financing, doc.scenarios];
   if (arrays.some(items => !Array.isArray(items) || items.length > 10)) throw new Error("Financial model contains an invalid or oversized collection (10 lines per category maximum).");
   const ids = new Set<string>();
-  const records = [...doc.revenueStreams!, ...doc.operatingExpenses!, ...doc.personnelExpenses!, ...doc.capitalExpenses!, ...doc.financing!, ...doc.scenarios!];
+  const records = [...doc.revenueStreams!, ...doc.operatingExpenses!, ...doc.personnelExpenses!, ...doc.capitalExpenses!, ...doc.financing!, ...doc.scenarios!, ...(doc.loans ?? [])];
   for (const item of records as unknown as Array<Record<string, unknown>>) {
     if (!item || typeof item.id !== "string" || !item.id || ids.has(item.id) || typeof item.name !== "string" || !item.name.trim() || item.name.length > 100) throw new Error("Every financial assumption needs a unique ID and a short name.");
     ids.add(item.id);
@@ -131,6 +141,8 @@ export function validateFinancialModel(value: unknown): FinancialModelDocument {
   if ([...doc.operatingExpenses!, ...doc.personnelExpenses!].some(x => x.monthlyAmount < 0 || !validPercent(x.monthlyGrowthPct))) throw new Error("Recurring expense assumptions are outside supported limits.");
   if (doc.capitalExpenses!.some(x => x.amount < 0 || !Number.isInteger(x.month) || x.month < 1 || x.month > doc.horizonMonths!)) throw new Error("Capital expenses must have nonnegative amounts and a month inside the projection.");
   if (doc.financing!.some(x => !Number.isInteger(x.month) || x.month < 1 || x.month > doc.horizonMonths!)) throw new Error("Financing events must have a month inside the projection.");
+  if ((doc.loans ?? []).some(loan => !Number.isInteger(loan.startMonth) || loan.startMonth < 1 ||
+    loan.startMonth > doc.horizonMonths! || !amortizeLoan(loan).length)) throw new Error("Loan terms are outside supported limits.");
   if (doc.scenarios!.length < 1 || doc.scenarios!.some(x => x.revenueMultiplier < 0 || x.expenseMultiplier < 0 || x.capitalMultiplier < 0 || !validPercent(x.growthAdjustmentPct))) throw new Error("Each scenario requires supported, nonnegative adjustment factors.");
   return doc as FinancialModelDocument;
 }

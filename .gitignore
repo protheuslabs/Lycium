@@ -44,3 +44,6 @@ apps/lycium-web/public/code-studio/typecheck-worker.js
 # Generated build and local package-store artifacts
 .next-ci-verify
 .pnpm-store
+
+# Generated from pinned Tesseract packages during dev/build
+apps/lycium-web/public/ocr-runtime/
