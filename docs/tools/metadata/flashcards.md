@@ -76,3 +76,8 @@ These user-supplied proposals are candidates, not verified gaps. Audit the curre
 - [x] Deck management redesign — Improve deck browsing with a list/grid toggle, card counts, due-review indicators and clearer study actions.
 - [x] Learn mode — Add typed-answer practice followed by targeted repetition of incorrect answers. Reuse the existing study and scheduling models.
 - [x] Neural pronunciation — Integrate the shared speech service as an optional pronunciation source rather than relying entirely on stock browser voices. Generate audio lazily and cache it.
+
+
+## 2026-12-17 portfolio consolidation
+
+Existing import supports CSV/TSV and duplicate detection. Further bulk editing remains to be verified.

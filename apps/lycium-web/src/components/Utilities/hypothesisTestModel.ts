@@ -342,3 +342,29 @@ export function runHypothesisTest(input: HypothesisTestInput): HypothesisTestRes
     curve: { xMin: -xBound, xMax: xBound, yMax: Math.max(...points.map(p => p.y), 1e-6), points },
   };
 }
+
+export function runOneWayAnova(groups: number[][], alpha: number) {
+  if (!(alpha > 0 && alpha < 0.5)) throw new Error("Choose a significance level between 0 and 0.5.");
+  if (groups.length < 2 || groups.length > 20 || groups.some(g => g.length < 2 || g.some(x => !Number.isFinite(x)))) {
+    throw new Error("Enter 2–20 groups with at least two finite observations each.");
+  }
+  const total = groups.reduce((n, g) => n + g.length, 0);
+  const mean = groups.flat().reduce((a, b) => a + b, 0) / total;
+  const summaries = groups.map(g => {
+    const average = g.reduce((a, b) => a + b, 0) / g.length;
+    const ss = g.reduce((a, b) => a + (b - average) ** 2, 0);
+    const margin = inverseStudentT(1 - alpha / 2, g.length - 1) * Math.sqrt(ss / (g.length - 1) / g.length);
+    return { n: g.length, mean: average, ss, low: average - margin, high: average + margin };
+  });
+  const between = summaries.reduce((s, g) => s + g.n * (g.mean - mean) ** 2, 0);
+  const within = summaries.reduce((s, g) => s + g.ss, 0);
+  const df1 = groups.length - 1, df2 = total - groups.length;
+  if (within === 0) throw new Error("Within-group variance must be positive for an F-test.");
+  const statistic = (between / df1) / (within / df2);
+  const upper = (f: number) => regularizedBeta(df2 / (df2 + df1 * f), df2 / 2, df1 / 2);
+  let lo = 0, hi = 1;
+  while (upper(hi) > alpha && hi < 1e12) hi *= 2;
+  for (let i = 0; i < 80; i++) { const mid = (lo + hi) / 2; if (upper(mid) > alpha) lo = mid; else hi = mid; }
+  const critical = (lo + hi) / 2, pValue = upper(statistic);
+  return { statistic, pValue, critical, df1, df2, between, within, summaries, reject: pValue < alpha };
+}

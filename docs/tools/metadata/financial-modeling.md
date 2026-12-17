@@ -62,3 +62,8 @@ No new runtime dependency or service was introduced. The project supports 1–36
 - **Functionality:** Added a multi-scenario monthly CSV export with safe label escaping, in addition to portable editable-model JSON.
 - **UI:** Added a compact base-scenario decision summary for ending cash, operating break-even, and minimum cash, keeping key forecast outcomes visible above the detailed assumptions and projection table.
 - **Verification:** Deterministic CSV tests pass, TypeScript and targeted lint pass, and Playwright reached the summary/export assertions. The local dev server stalled during reload, so reload persistence is not claimed. A direct 412 px mobile browser render was inspected.
+
+
+## 2026-12-17 portfolio consolidation
+
+Added fixed-rate loan amortization and funding/debt service in cash projections.

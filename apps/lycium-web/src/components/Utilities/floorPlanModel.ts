@@ -1,3 +1,4 @@
+import { validPartition, type Partition } from "./floorPlanRooms";
 export type FloorPlanUnit = "m" | "ft";
 export type FurnitureKind = "bed" | "sofa" | "desk" | "table" | "wardrobe" | "chair";
 export type OpeningKind = "door" | "window";
@@ -32,6 +33,7 @@ export interface FloorPlanDocument {
   wallThickness: number;
   grid: number;
   interiorWalls: Array<{ id: string; orientation: "horizontal" | "vertical"; offset: number }>;
+  partitions?: Partition[];
   openings: FloorPlanOpening[];
   furniture: FloorPlanFurniture[];
   updatedAt: string;
@@ -59,7 +61,7 @@ export function createFloorPlan(title = "Untitled floor plan"): FloorPlanDocumen
     roomDepth: 4.5,
     wallThickness: 0.15,
     grid: 0.1,
-    interiorWalls: [],
+    interiorWalls: [], partitions: [],
     openings: [],
     furniture: [
       { id: crypto.randomUUID(), kind: "bed", label: "Bed", x: 0.45, y: 0.45, width: 2.03, depth: 1.52, rotation: 0 },
@@ -138,6 +140,11 @@ export function validateFloorPlan(value: unknown): FloorPlanDocument {
     const sideLength = opening.side === "north" || opening.side === "south" ? doc.roomWidth! : doc.roomDepth!;
     if (opening.offset < 0 || opening.offset + opening.width > sideLength) throw new Error("A door or window extends past its wall.");
     ids.add(opening.id);
+  }
+  if (doc.partitions !== undefined && (!Array.isArray(doc.partitions) || doc.partitions.length > 60)) throw new Error("Invalid partition collection.");
+  for (const wall of doc.partitions ?? []) {
+    if (!wall || typeof wall.id !== "string" || ids.has(wall.id) || !validPartition(wall, doc.roomWidth!, doc.roomDepth!)) throw new Error("Invalid connected wall.");
+    ids.add(wall.id);
   }
   for (const wall of doc.interiorWalls) {
     if (!wall || typeof wall.id !== "string" || ids.has(wall.id) || !["horizontal", "vertical"].includes(wall.orientation) || !Number.isFinite(wall.offset) || wall.offset <= 0 || wall.offset >= (wall.orientation === "vertical" ? doc.roomWidth! : doc.roomDepth!)) throw new Error("Floor plan contains an invalid partition wall.");

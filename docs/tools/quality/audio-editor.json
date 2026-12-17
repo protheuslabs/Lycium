@@ -10,15 +10,37 @@
       "id": "audio-studio-input-monitoring",
       "severity": "medium",
       "effort": "m",
-      "affectedDimensions": ["functionality", "usability"],
+      "affectedDimensions": [
+        "functionality",
+        "usability"
+      ],
       "status": "open"
     },
     {
       "id": "audio-studio-large-session-waveforms",
       "severity": "low",
       "effort": "l",
-      "affectedDimensions": ["performance"],
+      "affectedDimensions": [
+        "performance"
+      ],
       "status": "deferred"
+    },
+    {
+      "id": "portfolio-2026-12-17",
+      "title": "Added measured frequency snapshots and adjustable nondestructive rumble filtering. Broadband denoising and processed-spectrum analysis remain open.",
+      "severity": "medium",
+      "effort": "m",
+      "affectedDimensions": [
+        "functionality",
+        "usability",
+        "interoperability"
+      ],
+      "status": "open",
+      "evidence": [
+        "docs/tools/metadata/audio-editor.md#2026-12-17-portfolio-consolidation"
+      ],
+      "createdAt": "2026-12-17",
+      "updatedAt": "2026-12-17"
     }
   ],
   "history": []

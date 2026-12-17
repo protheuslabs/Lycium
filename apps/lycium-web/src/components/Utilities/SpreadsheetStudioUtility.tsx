@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { readWorkbookSheets, writeWorkbookSheets } from "./spreadsheetInterchange";
 import "./spreadsheetStudio.css";
 import { buildCleanSpreadsheetCsv, evaluateSpreadsheetWorkbook, profileSpreadsheetSheet, spreadsheetCellKey } from "./spreadsheetStudioModel";
 
@@ -40,6 +41,8 @@ export function SpreadsheetStudioUtility() {
   const [trimText, setTrimText] = useState(false);
   const [removeBlankRows, setRemoveBlankRows] = useState(true);
   const [profileExportStatus, setProfileExportStatus] = useState("");
+  const [fileStatus, setFileStatus] = useState("");
+  const fileInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     try {
@@ -90,6 +93,28 @@ export function SpreadsheetStudioUtility() {
     const id = crypto.randomUUID(); const sheet = { id, name: `Sheet ${sheets.length + 1}`, data: {} };
     setSheets((current) => [...current, sheet]); setActiveSheetId(id); setSelectedCell("A1");
   };
+  const importWorkbook = async (file?: File) => {
+    if (!file) return;
+    try {
+      if (!/\.(csv|xlsx)$/i.test(file.name) || file.size > 10 * 1024 * 1024) throw new Error("Choose a CSV or XLSX file under 10 MiB.");
+      const xlsx = await import("xlsx");
+      const book = xlsx.read(await file.arrayBuffer(), { type: "array", cellFormula: true, raw: true });
+      const imported = readWorkbookSheets(book, xlsx.utils.decode_cell);
+      if (!window.confirm("Replace the current workbook with the imported file?")) return;
+      setSheets(imported); setActiveSheetId(imported[0].id); setSelectedCell("A1");
+      setFileStatus(`Imported ${imported.length} sheet(s). Review formulas in the workspace.`);
+    } catch (error) { setFileStatus(error instanceof Error ? error.message : "Could not import workbook."); }
+  };
+  const exportWorkbook = async () => {
+    try {
+      const xlsx = await import("xlsx");
+      const bytes = xlsx.write(writeWorkbookSheets(sheets), { bookType: "xlsx", type: "array" }) as ArrayBuffer;
+      const url = URL.createObjectURL(new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+      const anchor = document.createElement("a"); anchor.href = url; anchor.download = "workbook.xlsx"; anchor.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setFileStatus("Workbook exported.");
+    } catch (error) { setFileStatus(error instanceof Error ? error.message : "Could not export workbook."); }
+  };
   const exportCsv = () => {
     const rows = Array.from({ length: usedRange.lastRow }, (_, row) => Array.from({ length: usedRange.lastCol + 1 }, (_, col) => {
       const address = `${columnName(col)}${row + 1}`;
@@ -132,8 +157,9 @@ export function SpreadsheetStudioUtility() {
     <section className="spreadsheet-studio" aria-label="Spreadsheet workspace">
       <header className="spreadsheet-toolbar">
         <div className="spreadsheet-brand"><strong>{activeSheet.name}</strong><span>{saved ? "Saved on this device" : "Saving…"}</span></div>
-        <div className="spreadsheet-actions"><button type="button" aria-pressed={profileOpen} onClick={() => setProfileOpen((open) => !open)}>Data profile</button><button type="button" onClick={addSheet}>＋ Sheet</button><button type="button" className="primary" onClick={exportCsv}>Export CSV</button></div>
+        <div className="spreadsheet-actions"><input ref={fileInput} type="file" accept=".csv,.xlsx" hidden onChange={event => { const file = event.currentTarget.files?.[0]; event.currentTarget.value = ""; void importWorkbook(file); }}/><button type="button" onClick={() => fileInput.current?.click()}>Import CSV / XLSX</button><button type="button" onClick={() => void exportWorkbook()}>Export XLSX</button><button type="button" aria-pressed={profileOpen} onClick={() => setProfileOpen((open) => !open)}>Data profile</button><button type="button" onClick={addSheet}>＋ Sheet</button><button type="button" className="primary" onClick={exportCsv}>Export CSV</button></div>
       </header>
+      {fileStatus && <p role="status">{fileStatus}</p>}
       {profileOpen && <section className="spreadsheet-profile" aria-label="Dataset profile">
         <div className="spreadsheet-profile-heading"><div><h2>Data profile</h2><p>{dataProfile.records} data rows · {dataProfile.columns.length} columns · {dataProfile.blankRows} fully blank rows</p></div><button type="button" onClick={() => setProfileOpen(false)} aria-label="Close data profile">×</button></div>
         <div className="spreadsheet-profile-summary" aria-label="Dataset summary">

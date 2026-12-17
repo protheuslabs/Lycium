@@ -89,3 +89,12 @@ describe("Database Studio SQL helpers", () => {
     expect(() => databaseValueFromInput("many", "integer")).toThrow(/whole number/);
   });
 });
+
+it("requires and emits complete composite foreign keys", () => {
+  const key = (id: string) => ({ id, name: id, type: "INTEGER" as const, primaryKey: true, required: true, identity: false });
+  const ref = (id: string) => ({ ...key(id), primaryKey: false, reference: { table: "parent", column: id } });
+  const parent = { id: "p", name: "parent", columns: [key("a"), key("b")] };
+  const child = { id: "c", name: "child", columns: [key("id"), ref("b"), ref("a")] };
+  expect(buildSchemaDesignerDdl([parent, child])).toContain('FOREIGN KEY ("a", "b") REFERENCES "public"."parent" ("a", "b")');
+  expect(() => buildSchemaDesignerDdl([parent, { ...child, columns: child.columns.slice(0, 2) }])).toThrow(/composite/);
+});

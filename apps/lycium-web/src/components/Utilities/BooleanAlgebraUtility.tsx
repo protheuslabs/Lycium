@@ -2,6 +2,8 @@
 
 import { useMemo, useState } from "react";
 import { Download, RotateCcw } from "lucide-react";
+import { BooleanGateDiagram } from "./BooleanGateDiagram";
+import { karnaughMap } from "./booleanKarnaugh";
 import { analyzeBooleanExpression, evaluateBoolAst } from "./booleanAlgebraModel";
 import "./studentUtilities.css";
 
@@ -28,6 +30,8 @@ export function BooleanAlgebraUtility() {
     if (!analysis) return false;
     return evaluateBoolAst(analysis.ast, liveInputs);
   }, [analysis, liveInputs]);
+
+  const map = analysis ? karnaughMap(analysis) : null;
 
   const exportTable = () => {
     if (!analysis) return;
@@ -86,6 +90,21 @@ export function BooleanAlgebraUtility() {
             <div><span>Canonical POS</span><strong>{analysis.canonicalPos}</strong></div>
           </div>
 
+          <BooleanGateDiagram ast={analysis.ast}/>
+          {map && <section className="utility-list-card" aria-label="Karnaugh map">
+            <strong>Karnaugh map</strong>
+            <p>Select a cell to inspect its input combination. Gray-code ordering keeps adjacent cells one bit apart.</p>
+            <div className="utility-table-scroll"><table className="utility-table-compact">
+              <thead><tr><th>{map.rowVariables.join("") || "–"} / {map.columnVariables.join("")}</th>
+                {map.columns.map(col => <th key={col}>{col}</th>)}</tr></thead>
+              <tbody>{map.rows.map(row => <tr key={row.label}><th>{row.label || "–"}</th>
+                {row.cells.map(cell => <td key={cell.mintermIndex}>
+                  <button type="button" className="utility-chip" aria-label={`Minterm ${cell.mintermIndex}, output ${Number(cell.output)}`}
+                    aria-pressed={analysis!.variables.every(v => Boolean(liveInputs[v]) === cell.inputs[v])}
+                    onClick={() => setLiveInputs(cell.inputs)}>{Number(cell.output)} <small>m{cell.mintermIndex}</small></button>
+                </td>)}</tr>)}</tbody>
+            </table></div>
+          </section>}
           <div className="utility-row-actions" style={{ flexWrap: "wrap", justifyContent: "space-between" }}>
             <strong>Truth table · {analysis.rows.length} rows</strong>
             <div className="utility-chip-row">

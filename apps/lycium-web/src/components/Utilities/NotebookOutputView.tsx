@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import DOMPurify from "dompurify";
 import katex from "katex";
 import type { NotebookMimeBundle, NotebookOutput } from "./notebookModel";
@@ -43,6 +43,8 @@ function safeSvg(value: string): string {
 }
 
 function DataFrameTable({ value }: { value: string }) {
+  const [filter, setFilter] = useState("");
+  const [sort, setSort] = useState<{ column: number; descending: boolean } | null>(null);
   const parsed = useMemo(() => {
     try {
       const data = JSON.parse(value) as { columns?: unknown[]; index?: unknown[]; data?: unknown[][] };
@@ -51,7 +53,22 @@ function DataFrameTable({ value }: { value: string }) {
     } catch { return null; }
   }, [value]);
   if (!parsed) return <pre className="notebook-output-text">{value}</pre>;
-  return <div className="notebook-output-table-wrap" role="region" aria-label="DataFrame output" tabIndex={0}><table className="notebook-output-table"><thead><tr><th scope="col">#</th>{parsed.columns.map((column, index) => <th scope="col" key={`${String(column)}-${index}`}>{String(column)}</th>)}</tr></thead><tbody>{parsed.rows.map((row, rowIndex) => <tr key={rowIndex}><th scope="row">{String(parsed.index[rowIndex] ?? rowIndex)}</th>{row.map((cell, columnIndex) => <td key={columnIndex}>{cell === null ? "" : String(cell)}</td>)}</tr>)}</tbody></table></div>;
+  const rows = parsed.rows.map((row, index) => ({ row, index })).filter(({ row, index }) =>
+    [parsed.index[index], ...row].some(cell => String(cell ?? "").toLowerCase().includes(filter.toLowerCase())));
+  if (sort) rows.sort((a, b) => {
+    const x = sort.column < 0 ? parsed.index[a.index] : a.row[sort.column];
+    const y = sort.column < 0 ? parsed.index[b.index] : b.row[sort.column];
+    const order = typeof x === "number" && typeof y === "number" ? x - y : String(x ?? "").localeCompare(String(y ?? ""), undefined, { numeric: true });
+    return sort.descending ? -order : order;
+  });
+  return <div className="notebook-dataframe-explorer">
+    <label>Filter rows <input aria-label="Filter DataFrame rows" value={filter} onChange={e => setFilter(e.target.value)}/></label>
+    <small>Showing {rows.length} of {parsed.rows.length} preview rows</small>
+    <div className="notebook-output-table-wrap" role="region" aria-label="DataFrame output" tabIndex={0}><table className="notebook-output-table"><thead><tr>
+      <th scope="col">#</th>{parsed.columns.map((column, index) => <th scope="col" key={`${String(column)}-${index}`}>
+        <button type="button" onClick={() => setSort(s => ({ column: index, descending: s?.column === index ? !s.descending : false }))}>{String(column)}{sort?.column === index ? sort.descending ? " ↓" : " ↑" : ""}</button>
+      </th>)}</tr></thead><tbody>{rows.map(({ row, index }) => <tr key={index}><th scope="row">{String(parsed.index[index] ?? index)}</th>{row.map((cell, columnIndex) => <td key={columnIndex}>{cell === null ? "" : String(cell)}</td>)}</tr>)}</tbody></table></div>
+  </div>;
 }
 
 function MimeView({ data }: { data: NotebookMimeBundle }) {

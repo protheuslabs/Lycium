@@ -46,3 +46,8 @@ Known V1 limits: arbitrary PyPI packages, Jupyter magics, widgets, interactive p
 - [JupyterLite documentation](https://jupyterlite.readthedocs.io/en/stable/) — browser-kernel and static-hosting implementation reference; reviewed 2026-12-11.
 - [Pyodide documentation](https://pyodide.org/en/stable/) — browser Python runtime and package-loading reference; reviewed 2026-12-11.
 - [CodeMirror 6 documentation](https://codemirror.net/docs/) — editor implementation reference; reviewed 2026-12-11.
+
+
+## 2026-12-17 portfolio consolidation
+
+Added Python variable inspection and sortable/filterable dataframe previews using the existing kernel. JavaScript variable inspection remains unsupported.

@@ -96,3 +96,8 @@ References are interaction/implementation research; they do not imply endorsemen
 ## Next review
 
 Test on a physical microphone and Safari/Firefox before promoting those paths from partial/unverified; add an input-level meter and device chooser before claiming complete recording ergonomics.
+
+
+## 2026-12-17 portfolio consolidation
+
+Added measured frequency snapshots and adjustable nondestructive rumble filtering. Broadband denoising and processed-spectrum analysis remain open.

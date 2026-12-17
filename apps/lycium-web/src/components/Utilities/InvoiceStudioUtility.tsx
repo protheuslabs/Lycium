@@ -5,6 +5,7 @@ import { Download, FileText, Plus, Save, Trash2 } from "lucide-react";
 import { blankInvoice, blankInvoiceItem, invoiceCurrencies, invoiceDraftStorageKey, invoiceFields,
   invoiceFilename, invoiceMoney, invoiceRateMinor, maxInvoiceItems, readInvoiceDraft, summarizeInvoice,
   type InvoiceDraft, type InvoiceItem } from "./invoiceStudioModel";
+import { InvoiceResources } from "./InvoiceResources";
 import "./invoiceStudio.css";
 
 type Totals = ReturnType<typeof summarizeInvoice>;
@@ -136,6 +137,7 @@ export function InvoiceStudioUtility() {
       </div>
       <div className="invoice-workspace">
         <div className="invoice-editor" role="region" aria-label="Invoice editor">
+          <InvoiceResources draft={draft} apply={next => revise(() => next)}/>
           <fieldset disabled={!hydrated}>
             <legend>Invoice details</legend>
             <div className="invoice-form-grid">

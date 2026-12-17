@@ -57,3 +57,8 @@ Build and inspect browser-local relational databases using actual PostgreSQL thr
 - Chromium browser E2E against the built static export: SQL joins and constraints, table filtering and CRUD, local persistence, backup/restore, schema designer, ERD, and DuckDB CSV analysis passed.
 - A 390px mobile browser regression test passed: the SQL editor remains full width while the explorer opens as an overlay drawer.
 - TypeScript, changed-file ESLint, import-boundary and data-boundary checks passed.
+
+
+## 2026-12-17 portfolio consolidation
+
+Visual schema generation now validates and emits complete composite foreign keys. Existing schema alterations remain SQL-driven.

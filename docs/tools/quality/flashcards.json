@@ -5,6 +5,24 @@
   "referenceDoc": "docs/tools/metadata/flashcards.md",
   "status": "unevaluated",
   "current": null,
-  "findings": [],
+  "findings": [
+    {
+      "id": "portfolio-2026-12-17",
+      "title": "Existing import supports CSV/TSV and duplicate detection. Further bulk editing remains to be verified.",
+      "severity": "medium",
+      "effort": "m",
+      "affectedDimensions": [
+        "functionality",
+        "usability",
+        "interoperability"
+      ],
+      "status": "open",
+      "evidence": [
+        "docs/tools/metadata/flashcards.md#2026-12-17-portfolio-consolidation"
+      ],
+      "createdAt": "2026-12-17",
+      "updatedAt": "2026-12-17"
+    }
+  ],
   "history": []
 }

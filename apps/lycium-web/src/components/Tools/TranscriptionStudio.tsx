@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { deckFromPreview, exportDeckJson, downloadText } from "../Flashcards/flashcardImport";
 import { Download, Mic, Square, Upload } from "lucide-react";
 import { ASR_MODELS, transcribeAudioChunk, unloadAsrModel, type AsrProgress, type TranscriptChunk } from "../../runtime/asrService";
 import { chunkMonoAudio, decodeAudioBlobToMono16k } from "../../runtime/audioProcessing";
@@ -21,6 +22,7 @@ export function TranscriptionStudio() {
   const [busy, setBusy] = useState(false);
   const [recording, setRecording] = useState(false);
   const [progress, setProgress] = useState<AsrProgress | null>(null);
+  const [filter, setFilter] = useState("");
   const [segments, setSegments] = useState<TranscriptChunk[]>([]);
   const [status, setStatus] = useState("Load an audio file or record a voice note to transcribe locally.");
   const [error, setError] = useState("");
@@ -98,6 +100,16 @@ export function TranscriptionStudio() {
     URL.revokeObjectURL(url);
   };
 
+  function exportNotebook() {
+    const cells = segments.map(s => ({ cell_type: "markdown", metadata: {}, source: [`**${formatSrtTime(s.startSec)}** ${s.text}`] }));
+    downloadText(JSON.stringify({ nbformat: 4, nbformat_minor: 5, metadata: {}, cells: cells.map(c => ({ ...c, id: crypto.randomUUID() })) }, null, 2), "transcript.ipynb");
+  }
+  function exportCards() {
+    const cards = segments.filter(s => s.text.trim()).map(s => ({ front: `Transcript at ${formatSrtTime(s.startSec)}`, back: s.text }));
+    const deck = deckFromPreview({ title: "Lecture transcript", description: "Timestamped transcript excerpts", cards, duplicates: 0 });
+    downloadText(exportDeckJson(deck), "lecture-transcript.json");
+  }
+
   return (
     <div style={{ maxWidth: 820, margin: "0 auto", padding: "clamp(1rem, 3vw, 2rem)" }}>
       <div className="utility-chemistry">
@@ -139,14 +151,18 @@ export function TranscriptionStudio() {
         {segments.length > 0 && (
           <>
             <div className="utility-list-card" style={{ maxHeight: 360, overflow: "auto" }}>
-              {segments.map((seg, i) => (
+              <label>Search segments <input aria-label="Search transcript segments" value={filter} onChange={e => setFilter(e.target.value)}/></label>
+              {segments.map((seg, i) => !seg.text.toLowerCase().includes(filter.toLowerCase()) ? null : (
                 <div key={i} className="utility-list-row" style={{ alignItems: "flex-start" }}>
                   <code style={{ flex: "0 0 auto" }}>{formatSrtTime(seg.startSec).slice(0, 8)}</code>
-                  <span style={{ flex: 1 }}>{seg.text}</span>
+                  <textarea aria-label={`Transcript segment ${i + 1}`} style={{ flex: 1 }} value={seg.text}
+                    onChange={e => setSegments(current => current.map((s, index) => index === i ? { ...s, text: e.target.value } : s))}/>
                 </div>
               ))}
             </div>
             <div className="utility-row-actions">
+              <button type="button" className="utility-chem-action" onClick={exportNotebook}>Export notebook</button>
+              <button type="button" className="utility-chem-action" onClick={exportCards}>Export flashcards</button>
               <button type="button" className="utility-chem-action" onClick={() => downloadFile("txt")}><Download size={14} /> Download .txt</button>
               <button type="button" className="utility-chem-action" onClick={() => downloadFile("srt")}><Download size={14} /> Download .srt</button>
             </div>

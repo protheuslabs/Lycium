@@ -11,12 +11,36 @@
       "title": "Make split output follow current page order and skip state",
       "severity": "high",
       "effort": "s",
-      "affectedDimensions": ["functionality", "usability", "reliability"],
+      "affectedDimensions": [
+        "functionality",
+        "usability",
+        "reliability"
+      ],
       "status": "resolved",
-      "evidence": ["apps/lycium-web/src/runtime/pdfMutation.test.ts", "apps/lycium-web/e2e/pdf-organizer-refinement.spec.ts"],
+      "evidence": [
+        "apps/lycium-web/src/runtime/pdfMutation.test.ts",
+        "apps/lycium-web/e2e/pdf-organizer-refinement.spec.ts"
+      ],
       "createdAt": "2026-12-16",
       "updatedAt": "2026-12-16",
       "resolvedInCommit": "6530b4a3"
+    },
+    {
+      "id": "portfolio-2026-12-17",
+      "title": "Existing multi-document selection, reorder and undo were retained. Browser regression coverage remains to be extended.",
+      "severity": "medium",
+      "effort": "m",
+      "affectedDimensions": [
+        "functionality",
+        "usability",
+        "interoperability"
+      ],
+      "status": "deferred",
+      "evidence": [
+        "docs/tools/metadata/pdf-organizer.md#2026-12-17-portfolio-consolidation"
+      ],
+      "createdAt": "2026-12-17",
+      "updatedAt": "2026-12-17"
     }
   ],
   "history": []

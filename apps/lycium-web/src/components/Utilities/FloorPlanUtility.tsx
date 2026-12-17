@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppWindow, Download, DoorOpen, FilePlus2, Grid2X2, Maximize2, MoveDown, MoveLeft, MoveRight, MoveUp, Printer, RotateCw, Ruler, Save, Trash2, Upload, ZoomIn, ZoomOut } from "lucide-react";
+import { detectFloorRooms, validPartition } from "./floorPlanRooms";
 import { addFurniture, createFloorPlan, editOpening, FURNITURE_PRESETS, moveFurniture, roomArea, validateFloorPlan, type FloorPlanDocument, type FloorPlanOpening, type FurnitureKind, type OpeningKind, type WallSide } from "./floorPlanModel";
 import { listFloorPlans, loadFloorPlan, saveFloorPlan, type SavedFloorPlan } from "./floorPlanStorage";
 import "./floorPlanStudio.css";
@@ -32,6 +33,7 @@ export function FloorPlanUtility() {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [openingSide, setOpeningSide] = useState<WallSide>("north");
+  const [wallPoints, setWallPoints] = useState({ x1: 0, y1: 0, x2: 0, y2: 1 });
   const [zoom, setZoom] = useState(1);
   const [viewPan, setViewPan] = useState({ x: 0, y: 0 });
   const svgRef = useRef<SVGSVGElement>(null);
@@ -285,7 +287,19 @@ export function FloorPlanUtility() {
           <button type="button" onClick={() => addOpening("door", openingSide)}><DoorOpen size={15}/> Add door</button>
           <button type="button" onClick={() => addOpening("window", openingSide)}><AppWindow size={15}/> Add window</button>
         </div>
+        <fieldset className="floor-plan-connected-walls">
+          <legend>Connected wall · meters</legend>
+          {(["x1","y1","x2","y2"] as const).map(key => <label key={key}>{key}<input type="number" min="0" step={plan.grid} value={wallPoints[key]} onChange={e => setWallPoints(p => ({ ...p, [key]: Number(e.target.value) }))}/></label>)}
+          <button type="button" disabled={(plan.partitions?.length ?? 0) >= 60} onClick={() => {
+            const wall = { id: crypto.randomUUID(), ...wallPoints };
+            if (!validPartition(wall, plan.roomWidth, plan.roomDepth)) { setError("Use an in-bounds horizontal or vertical wall segment."); return; }
+            setError(""); updatePlan(c => ({ ...c, partitions: [...(c.partitions ?? []), wall], updatedAt: new Date().toISOString() }));
+          }}>Add wall segment</button>
+          <p>{detectFloorRooms(plan).length} enclosed room regions</p>
+          {detectFloorRooms(plan).map((room, i) => <small key={i}>Room {i + 1} · {(room.area * (plan.unit === "ft" ? 10.7639 : 1)).toFixed(2)} {plan.unit}² </small>)}
+        </fieldset>
         <ul className="floor-plan-object-list" aria-label="Objects in this plan">
+          {(plan.partitions ?? []).map((wall, i) => <li key={wall.id}><span>Wall segment {i + 1}</span><button type="button" aria-label={`Delete wall segment ${i + 1}`} onClick={() => updatePlan(c => ({ ...c, partitions: c.partitions?.filter(w => w.id !== wall.id), updatedAt: new Date().toISOString() }))}><Trash2 size={14}/></button></li>)}
           {plan.interiorWalls.map((wall, index) => <li key={wall.id}><span>{wall.orientation} partition {index + 1}</span><button type="button" aria-label={`Delete ${wall.orientation} partition ${index + 1}`} onClick={() => updatePlan(current => ({ ...current, interiorWalls: current.interiorWalls.filter(item => item.id !== wall.id), updatedAt: new Date().toISOString() }))}><Trash2 size={14}/></button></li>)}
           {plan.openings.map(opening => <li key={opening.id} className={selectedOpening === opening.id ? "is-selected" : ""}><button type="button" className="floor-plan-select-object" onClick={() => { setSelectedOpening(opening.id); setSelected(null); }}>{opening.kind} · {opening.side} · {formatMeasure(opening.width, plan.unit)}</button><button type="button" aria-label={`Delete ${opening.kind} ${opening.side}`} onClick={() => { updatePlan(current => ({ ...current, openings: current.openings.filter(item => item.id !== opening.id), updatedAt: new Date().toISOString() })); if (selectedOpening === opening.id) setSelectedOpening(null); }}><Trash2 size={14}/></button></li>)}
           {plan.furniture.map(item => <li key={item.id} className={selected === item.id ? "is-selected" : ""}><button type="button" className="floor-plan-select-object" onClick={() => setSelected(item.id)}>{item.label}</button><button type="button" aria-label={`Delete ${item.label}`} onClick={() => { updatePlan(current => ({ ...current, furniture: current.furniture.filter(candidate => candidate.id !== item.id), updatedAt: new Date().toISOString() })); if (selected === item.id) setSelected(null); }}><Trash2 size={14}/></button></li>)}
@@ -302,6 +316,7 @@ export function FloorPlanUtility() {
             <rect x={geometry.x} y={geometry.y} width={geometry.width} height={geometry.height} fill="url(#floor-grid)" pointerEvents="none"/>
             <rect x={geometry.x} y={geometry.y} width={geometry.width} height={geometry.height} fill="url(#floor-grid-major)" pointerEvents="none"/>
             {plan.interiorWalls.map(wall => <g key={wall.id}><line x1={wall.orientation === "vertical" ? geometry.x + wall.offset * scale : geometry.x} y1={wall.orientation === "horizontal" ? geometry.y + wall.offset * scale : geometry.y} x2={wall.orientation === "vertical" ? geometry.x + wall.offset * scale : geometry.x + geometry.width} y2={wall.orientation === "horizontal" ? geometry.y + wall.offset * scale : geometry.y + geometry.height} stroke="var(--floor-wall-fill)" strokeWidth={Math.max(4, geometry.wall * 0.65)}/><line x1={wall.orientation === "vertical" ? geometry.x + wall.offset * scale : geometry.x} y1={wall.orientation === "horizontal" ? geometry.y + wall.offset * scale : geometry.y} x2={wall.orientation === "vertical" ? geometry.x + wall.offset * scale : geometry.x + geometry.width} y2={wall.orientation === "horizontal" ? geometry.y + wall.offset * scale : geometry.y + geometry.height} stroke="#fff" strokeWidth="2" strokeDasharray="5 4"/></g>)}
+            {(plan.partitions ?? []).map(w => <line key={w.id} x1={geometry.x + w.x1 * scale} y1={geometry.y + w.y1 * scale} x2={geometry.x + w.x2 * scale} y2={geometry.y + w.y2 * scale} stroke="var(--floor-wall-fill)" strokeWidth={geometry.wall}/>)}
             {plan.openings.map(renderOpening)}
             <text x={geometry.x + geometry.width / 2} y={geometry.y - 24} textAnchor="middle" className="floor-dimension-label">{formatMeasure(plan.roomWidth, plan.unit)}</text>
             <text x={geometry.x + geometry.width + 32} y={geometry.y + geometry.height / 2} textAnchor="middle" className="floor-dimension-label" transform={`rotate(90 ${geometry.x + geometry.width + 32} ${geometry.y + geometry.height / 2})`}>{formatMeasure(plan.roomDepth, plan.unit)}</text>
