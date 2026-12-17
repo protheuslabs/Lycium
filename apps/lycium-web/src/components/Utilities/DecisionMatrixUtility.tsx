@@ -135,8 +135,8 @@ export function DecisionMatrixUtility() {
       {leader && leaders.length > 0 && (
         <div className="decision-leader-summary" role="status">
           <span className="decision-leader-icon"><Trophy size={16} /></span>
-          <div><small>{leaders.length > 1 ? "Tied for highest score" : "Highest weighted score"}</small>
-            <strong>{leaders.map(({ option }) => option.name.trim() || "Untitled option").join(", ")}</strong></div>
+          <div><small>Highest weighted score</small>
+            <strong>{leaders.length > 1 ? "Tied for top choice: " : "Top choice: "}{leaders.map(({ option }) => option.name.trim() || "Untitled option").join(", ")}</strong></div>
           <span className="decision-leader-score">{leader.percent}%</span>
         </div>
       )}
