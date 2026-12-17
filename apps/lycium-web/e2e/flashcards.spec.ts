@@ -55,7 +55,7 @@ test("typed-answer Learn mode checks answers then repeats only the missed card",
   await expect(page.locator(".fc-typed-feedback")).toContainText("matches");
   await page.getByRole("button", { name: "Know it — mark known" }).click();
   await expect(page.locator(".fc-round-progress")).toContainText("/ 1 graded");
-  await expect(page.getByRole("button", { name: /What does pH measure/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Answer hidden until you check a typed response" })).toHaveAccessibleDescription("What does pH measure?");
 
   await page.getByLabel("Type your answer").fill("The acidity or basicity of an aqueous solution");
   await page.getByRole("button", { name: "Check answer" }).click();
@@ -225,7 +225,11 @@ test("supports stars, reverse sides, deck colors, focus mode and reduced motion"
   await page.getByRole("button", { name: "Focus mode", exact: true }).click();
   await expect(page.locator(".flashcards-sidebar")).not.toBeVisible();
   await page.getByRole("button", { name: "Exit focus mode" }).click();
-  if (testInfo.project.name === "chromium") await expect(page.getByRole("button", { name: "Next card", exact: true })).toBeInViewport({ ratio: 1 });
+  if (testInfo.project.name === "chromium") {
+    const autoplay = page.getByRole("button", { name: "Start autoplay", exact: true });
+    await autoplay.scrollIntoViewIfNeeded();
+    await expect(autoplay).toBeInViewport({ ratio: 1 });
+  }
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.screenshot({ animations: "disabled", path: testInfo.outputPath("flashcards-color.png"), fullPage: true });
 });
@@ -268,22 +272,24 @@ test("bulk imports 100 cards, searches, edits, cancels, reorders, duplicates, an
 
 test("exports and reimports JSON and CSV without replacing existing decks", async ({ page }) => {
   await sample(page);
-  await page.locator(".fc-file-menu > summary").click();
+  await page.getByLabel("Download", { exact: true }).click();
   const jsonPromise = page.waitForEvent("download");
   await page.getByRole("button", { name: "Export deck JSON" }).click();
   const jsonPath = await (await jsonPromise).path();
   if (!jsonPath) throw new Error("JSON download missing");
-  await page.getByRole("button", { name: "Import cards…" }).click();
+  await page.getByLabel("Upload", { exact: true }).click();
+  await page.getByRole("button", { name: "Import cards or notes" }).click();
   await page.getByLabel("Import deck file").setInputFiles({ name: "deck.json", mimeType: "application/json", buffer: await readFile(jsonPath) });
   await page.getByRole("button", { name: "Import 3 cards" }).click();
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("lycium-flashcards-v1") ?? "{}"));
   expect(saved.decks).toHaveLength(2); expect(saved.decks[0].id).not.toBe(saved.decks[1].id);
   const csvPromise = page.waitForEvent("download");
-  await page.locator(".fc-file-menu > summary").click();
+  await page.getByLabel("Download", { exact: true }).click();
   await page.getByRole("button", { name: "Export cards CSV" }).click();
   const csvPath = await (await csvPromise).path();
   if (!csvPath) throw new Error("CSV download missing");
-  await page.getByRole("button", { name: "Import cards…" }).click();
+  await page.getByLabel("Upload", { exact: true }).click();
+  await page.getByRole("button", { name: "Import cards or notes" }).click();
   await page.getByLabel("Import deck file").setInputFiles({ name: "deck.csv", mimeType: "text/csv", buffer: await readFile(csvPath) });
   await expect(page.getByRole("heading", { name: "3 cards ready" })).toBeVisible();
 });
@@ -297,8 +303,11 @@ test("autoplay reveals both sides, pauses, and completes without invented grades
   await expect(page.getByRole("button", { name: "Flip card to prompt", exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Pause autoplay", exact: true }).click();
   await expect(page.getByRole("button", { name: "Start autoplay", exact: true })).toHaveAttribute("aria-pressed", "false");
-  await page.getByRole("button", { name: "Next card", exact: true }).click();
-  await page.getByRole("button", { name: "Next card", exact: true }).click();
+  await page.locator(".fc-study").focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.locator(".fc-card-prompt")).toHaveText("What does pH measure?");
+  await page.keyboard.press("ArrowRight");
+  await expect(page.locator(".fc-card-prompt")).toHaveText("What is the formula for water?");
   await page.getByRole("button", { name: "Start autoplay", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Round complete" })).toBeVisible({ timeout: 7000 });
   await expect(page.locator(".fc-complete")).toContainText("0 of 3 cards graded");
@@ -347,14 +356,25 @@ test("switching decks resets transient editing and supports dark theme", async (
   await sample(page);
   await page.getByRole("button", { name: "Edit deck" }).click();
   await page.getByRole("button", { name: "Edit card 1", exact: true }).click();
-  await page.getByRole("button", { name: "New deck", exact: true }).click();
+  if (testInfo.project.name === "mobile-chrome") {
+    await page.getByLabel("Choose deck", { exact: true }).click();
+    await page.getByRole("button", { name: "Create a deck", exact: true }).click();
+  } else {
+    await page.getByRole("button", { name: /^My decks/ }).click();
+    await page.getByLabel("Create deck", { exact: true }).click();
+  }
   await expect(page.getByRole("heading", { name: "Add a card", exact: true })).toBeVisible();
   await expect(page.getByRole("textbox", { name: "Front Question or term" })).toBeEmpty();
   await page.getByRole("button", { name: "Flashcards", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Your first card starts here" })).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  if (testInfo.project.name === "mobile-chrome") await page.getByLabel("Choose deck", { exact: true }).click();
-  await page.getByRole("button", { name: "Chemistry fundamentals 3 cards", exact: true }).click();
+  if (testInfo.project.name === "mobile-chrome") {
+    await page.getByLabel("Choose deck", { exact: true }).click();
+    await page.getByRole("button", { name: /Chemistry fundamentals 3 cards/ }).click();
+  } else {
+    await page.getByRole("button", { name: /^My decks/ }).click();
+    await page.getByRole("button", { name: "Study Chemistry fundamentals" }).click();
+  }
   await expect(page.getByRole("button", { name: "Reveal answer", exact: true })).toBeVisible();
   await page.screenshot({ animations: "disabled", path: testInfo.outputPath("flashcards-dark.png"), fullPage: true });
 });
@@ -388,7 +408,7 @@ test("touch swipes navigate without flipping or grading", async ({ page }, testI
   await client.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
   await client.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: x - 100, y }] });
   await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-  await expect(page.locator(".fc-player-navigation")).toContainText("2 / 3");
+  await expect(page.locator(".fc-study-title")).toContainText("2 / 3");
   await expect(page.locator(".fc-round-progress")).toContainText(/^0 \/ \d+ graded/);
   await expect(page.getByRole("button", { name: "Reveal answer", exact: true })).toBeVisible();
 });
