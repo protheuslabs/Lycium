@@ -11,13 +11,21 @@
       "title": "Load generated JSON manifests and SHA-256 sidecars for direct verification",
       "severity": "medium",
       "effort": "s",
-      "affectedDimensions": ["functionality", "usability", "responsiveness"],
+      "affectedDimensions": [
+        "functionality",
+        "usability",
+        "responsiveness"
+      ],
       "status": "resolved",
-      "evidence": ["apps/lycium-web/src/components/Utilities/fileChecksumModel.test.ts", "apps/lycium-web/e2e/favicon-checksum-refinement.spec.ts"],
+      "evidence": [
+        "apps/lycium-web/src/components/Utilities/fileChecksumModel.test.ts",
+        "apps/lycium-web/e2e/favicon-checksum-refinement.spec.ts"
+      ],
       "createdAt": "2026-12-16",
       "updatedAt": "2026-12-16",
       "resolvedInCommit": "cf0bf9a9"
     }
   ],
-  "history": []
+  "history": [],
+  "primitiveValueRef": "docs/tools/primitive-value/assessments.json#file-checksum"
 }

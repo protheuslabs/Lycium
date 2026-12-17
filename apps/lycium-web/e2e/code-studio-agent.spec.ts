@@ -1,0 +1,37 @@
+import { expect, test } from "@playwright/test";
+import { grantCodeStudioPermissions } from "./code-studio-permissions";
+
+test("agent corrects a data-driven project, verifies output and snapshots it", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: /Interactive Counter/ }).click();
+  await grantCodeStudioPermissions(page, ["read", "write", "execute", "network"]);
+  const initial = await page.evaluate(async () => {
+    const api = window.lyciumCodeStudio!;
+    const workspace = await api.invoke("workspace", {});
+    const html = await api.invoke("write", { path: "index.html", content: '<main id="result"></main><script type="module" src="./script.js"></script>' });
+    const data = await api.invoke("write", { path: "data.json", content: '[{"amount":2},{"amount":5}]' });
+    const source = await api.invoke("write", { path: "script.js", content: 'throw new Error("deliberate failure");' });
+    const run = await api.invoke("run", {});
+    return [workspace, html, data, source, run];
+  });
+  expect(initial.every(reply => reply.ok)).toBe(true);
+  await expect.poll(() => page.evaluate(() => window.lyciumCodeStudio!.getConsole().some(entry => entry.text.includes("deliberate failure"))), { timeout: 60_000 }).toBe(true);
+  const correction = await page.evaluate(async () => {
+    const api = window.lyciumCodeStudio!;
+    const diagnostic = await api.invoke("executions", {});
+    const write = await api.invoke("write", { path: "script.js", content: 'import rows from "./data.json"; const total = rows.reduce((sum, row) => sum + row.amount, 0); if (total !== 7) throw Error("test failed"); document.querySelector("#result").textContent = "Total: " + total; console.log("test passed");' });
+    const run = await api.invoke("run", {});
+    return [diagnostic, write, run];
+  });
+  expect(correction.every(reply => reply.ok)).toBe(true);
+  await expect(page.frameLocator(".cp-iframe").getByText("Total: 7")).toBeVisible({ timeout: 60_000 });
+  await expect.poll(() => page.evaluate(() => window.lyciumCodeStudio!.getConsole().some(entry => entry.text.includes("test passed")))).toBe(true);
+  expect(await page.evaluate(() => window.lyciumCodeStudio!.invoke("snapshot", {}))).toMatchObject({ ok: true });
+  const tests = await page.evaluate(async () => {
+    const api = window.lyciumCodeStudio!;
+    await api.invoke("write", { path: "sum.test.ts", content: 'import rows from "./data.json"; test("total", () => assert.equal(rows.reduce((sum, row) => sum + row.amount, 0), 7)); test("failure", () => assert.equal(1, 2));' });
+    return api.invoke("test", { path: "sum.test.ts" });
+  });
+  expect(tests).toMatchObject({ ok: true, value: [{ name: "total", passed: true }, { name: "failure", passed: false }] });
+});

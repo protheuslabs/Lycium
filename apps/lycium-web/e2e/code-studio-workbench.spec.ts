@@ -1,3 +1,4 @@
+import { grantCodeStudioPermissions } from "./code-studio-permissions";
 import { expect, test } from "@playwright/test";
 
 test("Code Studio preserves a live preview across workspace changes and runs real project-file commands", async ({ page }) => {
@@ -67,6 +68,7 @@ test("Code Studio runs a conventional multi-file React project in its browser WA
   await page.goto("/Lycium/utilities/code-playground");
   await page.getByRole("button", { name: /React \+ TypeScript/ }).click();
   await expect(page.locator(".cp-build-output")).toContainText("Build completed", { timeout: 60_000 });
+  await grantCodeStudioPermissions(page, ["read", "write"]);
   const api = page.evaluate(() => {
     const codeStudio = (window as Window & { lyciumCodeStudio?: { proposeChanges: (changes: { path: string; content: string }[]) => unknown } }).lyciumCodeStudio;
     return codeStudio?.proposeChanges([
@@ -92,6 +94,7 @@ test("Code Studio runs a conventional multi-file React project in its browser WA
   await preview.getByRole("button", { name: "Run nested component" }).click();
   await expect(page.getByRole("log", { name: "Preview console messages" })).toContainText("nested component ran");
   await preview.getByRole("button", { name: "Trigger mapped error" }).click();
+  await grantCodeStudioPermissions(page, ["read", "write"]);
   await expect.poll(() => page.evaluate(() => {
     const api = (window as Window & { lyciumCodeStudio?: { getConsole: () => { fileName?: string; line?: number; text: string }[] } }).lyciumCodeStudio;
     return api?.getConsole().find((entry) => entry.text.includes("source-map-runtime-marker"));

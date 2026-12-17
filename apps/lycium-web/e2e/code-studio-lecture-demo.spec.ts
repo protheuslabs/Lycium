@@ -1,3 +1,4 @@
+import { grantCodeStudioPermissions } from "./code-studio-permissions";
 import { expect, test } from "@playwright/test";
 
 test("publish Code Studio changes into a live Slideshow demonstration", async ({ page }, testInfo) => {
@@ -10,6 +11,7 @@ test("publish Code Studio changes into a live Slideshow demonstration", async ({
   expect((await typecheckWorkerResponse).status()).toBe(200);
   expect((await standardLibraryResponse).status()).toBe(200);
 
+  await grantCodeStudioPermissions(page, ["read", "write", "export"]);
   await page.evaluate(async () => {
     const api = (window as Window & { lyciumCodeStudio?: { createLectureDemo: () => Promise<unknown> } }).lyciumCodeStudio;
     await api?.createLectureDemo();

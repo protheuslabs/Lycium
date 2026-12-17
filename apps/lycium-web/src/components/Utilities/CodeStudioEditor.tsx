@@ -10,8 +10,9 @@ import { bracketMatching, defaultHighlightStyle, foldGutter, foldKeymap, indentU
 import { lintGutter, linter } from "@codemirror/lint";
 import { expand as expandEmmet } from "@emmetio/expand-abbreviation";
 import { search, searchKeymap } from "@codemirror/search";
+import type { StudioLanguageQuery, StudioLanguageResult } from "./codeStudioTypeScriptService";
 import { Compartment, EditorState } from "@codemirror/state";
-import { drawSelection, EditorView, highlightActiveLine, highlightActiveLineGutter, keymap, lineNumbers } from "@codemirror/view";
+import { drawSelection, hoverTooltip, EditorView, highlightActiveLine, highlightActiveLineGutter, keymap, lineNumbers } from "@codemirror/view";
 
 type Props = {
   fileId: string;
@@ -30,6 +31,8 @@ type Props = {
   onDiagnostics: (items: { line: number; message: string }[]) => void;
   onOpenFile: (name: string) => boolean;
   onOpenSymbol: (position: number) => void;
+  onLanguageQuery: (kind: StudioLanguageQuery, position: number) => Promise<StudioLanguageResult>;
+  onLanguageAction: (kind: "references" | "rename" | "symbols", position: number) => void;
 };
 
 const editorStates = new Map<string, EditorState>();
@@ -56,13 +59,13 @@ const lightTheme = EditorView.theme({
   ".cm-scroller": { overflow: "auto", lineHeight: "1.55" },
 }, { dark: false });
 
-export function CodeStudioEditor({ fileId, name, value, fontSize, wordWrap, editorTheme, selection, formatRequest, onChange, onCursor, onRun, onFormatRequest, onFormatStatus, onDiagnostics, onOpenFile, onOpenSymbol }: Props) {
+export function CodeStudioEditor({ fileId, name, value, fontSize, wordWrap, editorTheme, selection, formatRequest, onChange, onCursor, onRun, onFormatRequest, onFormatStatus, onDiagnostics, onOpenFile, onOpenSymbol, onLanguageQuery, onLanguageAction }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
-  const callbacks = useRef({ onChange, onCursor, onRun, onFormatRequest, onFormatStatus, onDiagnostics, onOpenFile, onOpenSymbol });
+  const callbacks = useRef({ onChange, onCursor, onRun, onFormatRequest, onFormatStatus, onDiagnostics, onOpenFile, onOpenSymbol, onLanguageQuery, onLanguageAction });
   const wrapCompartment = useMemo(() => new Compartment(), []);
   const themeCompartment = useMemo(() => new Compartment(), []);
-  callbacks.current = { onChange, onCursor, onRun, onFormatRequest, onFormatStatus, onDiagnostics, onOpenFile, onOpenSymbol };
+  callbacks.current = { onChange, onCursor, onRun, onFormatRequest, onFormatStatus, onDiagnostics, onOpenFile, onOpenSymbol, onLanguageQuery, onLanguageAction };
   const language = useMemo(() => {
     const lowerName = name.toLowerCase();
     return lowerName.endsWith(".html") || lowerName.endsWith(".htm") ? html() : lowerName.endsWith(".css") ? css() : javascript({ jsx: /\.[jt]sx$/.test(lowerName), typescript: /\.[cm]?tsx?$/.test(lowerName) });
@@ -85,7 +88,22 @@ export function CodeStudioEditor({ fileId, name, value, fontSize, wordWrap, edit
           callbacks.current.onDiagnostics(diagnostics.map((diagnostic) => ({ line: view.state.doc.lineAt(diagnostic.from).number, message: diagnostic.message })));
           return diagnostics;
         }, { delay: 350 }),
-        search(), autocompletion(), syntaxHighlighting(defaultHighlightStyle, { fallback: true }), language,
+        search(), /\.[cm]?[jt]sx?$/.test(name) ? autocompletion({ override: [async context => {
+          const word = context.matchBefore(/[\w$]*/);
+          if (!word || (!context.explicit && word.from === word.to)) return null;
+          try {
+            const result = await callbacks.current.onLanguageQuery("completion", context.pos);
+            return { from: word.from, options: (result.completions ?? []).map(label => ({ label })) };
+          } catch { return null; }
+        }] }) : autocompletion(),
+        ...(/\.[cm]?[jt]sx?$/.test(name) ? [hoverTooltip(async (_view, position) => {
+          try {
+            const info = await callbacks.current.onLanguageQuery("hover", position);
+            if (!info.hover) return null;
+            return { pos: position, create: () => { const dom = document.createElement("div"); dom.textContent = info.hover ?? ""; return { dom }; } };
+          } catch { return null; }
+        })] : []),
+        syntaxHighlighting(defaultHighlightStyle, { fallback: true }), language,
         indentUnit.of("  "), wrapCompartment.of(wordWrap ? EditorView.lineWrapping : []), themeCompartment.of(editorTheme === "light" ? lightTheme : darkTheme),
         EditorView.contentAttributes.of({ "aria-label": `Code editor ${name}`, spellcheck: "false" }),
         EditorView.domEventHandlers({ click: (event, view) => {
@@ -108,7 +126,9 @@ export function CodeStudioEditor({ fileId, name, value, fontSize, wordWrap, edit
           callbacks.current.onOpenSymbol(position);
           return true;
         } }),
-        keymap.of([{ key: "Mod-Enter", run: () => { callbacks.current.onRun(); return true; } }, { key: "Mod-Shift-f", run: () => { callbacks.current.onFormatRequest(); return true; } }, { key: "Tab", run: (view) => {
+        keymap.of([{ key: "F2", run: view => { callbacks.current.onLanguageAction("rename", view.state.selection.main.head); return true; } },
+          { key: "Shift-F12", run: view => { callbacks.current.onLanguageAction("references", view.state.selection.main.head); return true; } },
+          { key: "Mod-Enter", run: () => { callbacks.current.onRun(); return true; } }, { key: "Mod-Shift-f", run: () => { callbacks.current.onFormatRequest(); return true; } }, { key: "Tab", run: (view) => {
           if (!emmetSyntax) return (indentWithTab.run?.(view) ?? false);
           const cursor = view.state.selection.main.head;
           const line = view.state.doc.lineAt(cursor);

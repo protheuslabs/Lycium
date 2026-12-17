@@ -9,7 +9,7 @@ type Sort = "realized" | "potential" | "gap" | "consumers" | "local";
 
 export default function PrimitiveValueReview() {
   const [sort, setSort] = useState<Sort>("realized");
-  const summaries = PRIMITIVE_ASSESSMENTS.map(item => primitiveSummary(item.toolId)!).sort((a, b) => {
+  const summaries = PRIMITIVE_ASSESSMENTS.filter(item => TOOL_REGISTRY.some(tool => tool.id === item.toolId)).map(item => primitiveSummary(item.toolId)!).sort((a, b) => {
     const value = (item: typeof a) => sort === "consumers"
       ? item.assessment.capabilities.filter(cap => cap.consumers.length > 1).length
       : sort === "local"

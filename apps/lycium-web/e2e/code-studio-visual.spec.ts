@@ -1,3 +1,4 @@
+import { grantCodeStudioPermissions } from "./code-studio-permissions";
 import { expect, test } from "@playwright/test";
 
 test("Code Studio workspace stays visually consistent", async ({ page }) => {
@@ -21,6 +22,7 @@ test("Code Studio workspace stays visually consistent", async ({ page }) => {
     });
   }
 
+  await grantCodeStudioPermissions(page, ["read", "write"]);
   await expect.poll(async () => {
     try {
       return await page.evaluate(async () => {
@@ -32,6 +34,7 @@ test("Code Studio workspace stays visually consistent", async ({ page }) => {
     }
   }, { timeout: 30_000, intervals: [500, 1_000, 2_000] }).toMatchObject({ tag: "div", classes: ["card"] });
 
+  await grantCodeStudioPermissions(page, ["read", "write"]);
   await page.evaluate(() => {
     const api = (window as Window & { lyciumCodeStudio?: { proposeChanges: (changes: { path: string; content: string }[]) => unknown } }).lyciumCodeStudio;
     api?.proposeChanges([

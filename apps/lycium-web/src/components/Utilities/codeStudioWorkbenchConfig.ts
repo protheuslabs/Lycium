@@ -14,6 +14,8 @@ export const CODE_STUDIO_PANEL_DEFINITIONS: WorkbenchPanelDefinition[] = [
   { id: "dom-inspector", title: "DOM Inspector", description: "Inspect a selected preview element and its computed styles.", keywords: ["elements", "css", "inspect"] },
   { id: "diff-review", title: "Change Review", description: "Review and accept proposed project file changes.", keywords: ["diff", "review", "agent"] },
   { id: "settings", title: "Project Settings", description: "Configure editor, preview, and project options.", keywords: ["preferences", "runtime"] },
+  { id: "tests", title: "Project Tests", description: "Run local JavaScript and TypeScript tests in isolation.", keywords: ["test", "assert", "validation"] },
+  { id: "python", title: "Python Runtime", description: "Run Python projects and inspect generated files using the isolated Notebook kernel.", keywords: ["python", "science", "pyodide"] },
   { id: "terminal", title: "Terminal", description: "Run safe file commands against this project's browser filesystem.", keywords: ["shell", "command", "filesystem"], multiple: true },
 ];
 

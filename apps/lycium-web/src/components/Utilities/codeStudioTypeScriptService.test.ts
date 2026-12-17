@@ -22,4 +22,17 @@ describe("Code Studio TypeScript language service", () => {
     ]));
     expect(service.definition(app.name, appContent.indexOf("getUser();"))).toMatchObject({ fileId: "user", fileName: "src/user.ts", line: 2 });
   });
+
+  it("returns project-wide references, rename spans, hover and completions", () => {
+    const service = createCodeStudioTypeScriptService(ts, libraries);
+    const source = { id: "a", name: "a.ts", content: "export const count = 1;" };
+    const consumer = { id: "b", name: "b.ts", content: "import { count } from './a';\nconst doubled = count * 2;" };
+    service.update([source, consumer]);
+    const offset = consumer.content.lastIndexOf("count");
+    expect(service.intelligence("hover", consumer.name, offset).hover).toContain("count");
+    expect(service.intelligence("references", consumer.name, offset).locations?.map(item => item.fileId)).toContain("a");
+    expect(service.intelligence("rename", consumer.name, offset).locations?.length).toBeGreaterThan(1);
+    expect(service.intelligence("symbols", consumer.name, offset).locations?.some(item => item.name === "doubled")).toBe(true);
+    expect(service.intelligence("completion", consumer.name, offset + 2).completions).toContain("count");
+  });
 });

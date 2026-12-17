@@ -7,18 +7,23 @@ import { deleteProjectSnapshots, loadProjectSnapshots, loadSandboxProjects, save
 import "./codePlayground.css";
 import { CodeStudioEditor } from "./CodeStudioEditor";
 import { CodeStudioDiffReview } from "./CodeStudioDiffReview";
+import { CODE_STUDIO_AGENT_MANIFEST, AGENT_PERMISSIONS, CodeStudioAgent, type AgentReply } from "../../runtime/codeStudioAgent";
 import { CodeStudioExecutionHistory, type CodeStudioExecution } from "../../runtime/codeStudioExecutions";
 import { transferProjectPath, projectPath, createProjectDirectory, writeProjectText } from "../../runtime/codeStudioFilesystem";
 import { CODE_STUDIO_CAPABILITIES, MAX_PREVIEW_SESSION_MS, MAX_PREVIEW_SOURCE_BYTES } from "./codeStudioCapabilities";
 import { analyzeProjectImports, type ProjectLanguageDiagnostic } from "./codeStudioLanguageIntelligence";
-import { analyzeCodeStudioProject, findCodeStudioDefinition } from "./codeStudioTypecheckClient";
-import type { TypeScriptDiagnostic } from "./codeStudioTypeScriptService";
+import { analyzeCodeStudioProject, findCodeStudioDefinition, queryCodeStudioLanguage } from "./codeStudioTypecheckClient";
+import type { TypeScriptDiagnostic, StudioLanguageQuery, StudioLanguageResult } from "./codeStudioTypeScriptService";
 import { browserPathForRoute } from "../../utils/courseRouting";
 import { publishArtifact } from "../../runtime/artifactHandoff";
 import { buildCodeStudioLectureDemo } from "../../runtime/codeStudioLectureDemo";
 import { compileSandboxProject, mapCompiledSourceLocation } from "./codePlaygroundCompiler";
 import { DockableWorkbench } from "../Workbench/DockableWorkbench";
 import { CODE_STUDIO_PANEL_DEFINITIONS, CODE_STUDIO_WORKBENCH_PRESETS, DEFAULT_CODE_STUDIO_WORKBENCH_PRESET } from "./codeStudioWorkbenchConfig";
+import { inspectStudioDependencies } from "../../runtime/codeStudioDependencies";
+import { runStudioTests } from "./codeStudioTests";
+import { CodeStudioTestsPanel } from "./CodeStudioTestsPanel";
+import { CodeStudioPythonPanel } from "./CodeStudioPythonPanel";
 import { CodeStudioTerminal } from "./CodeStudioTerminal";
 import { CodeStudioEditorGroup, type EditorNavigationRequest } from "./CodeStudioEditorGroup";
 import { CodeStudioDebugConsole } from "./CodeStudioDebugConsole";
@@ -50,6 +55,8 @@ declare global {
   interface Window {
     lyciumCodeStudio?: {
       getCapabilities: () => typeof CODE_STUDIO_CAPABILITIES;
+      getAgentManifest: () => typeof CODE_STUDIO_AGENT_MANIFEST;
+      invoke: (operation: string, input: unknown) => Promise<AgentReply>;
       listProjects: () => { id: string; name: string; files: string[] }[];
       getProject: (projectId?: string) => SandboxProject | null;
       readFile: (path: string, projectId?: string) => string | null;
@@ -150,12 +157,16 @@ export function CodePlaygroundUtility() {
   const [inspectionMode, setInspectionMode] = useState(false);
   const [inspectionResult, setInspectionResult] = useState<Record<string, unknown> | null>(null);
   const [showCapabilities, setShowCapabilities] = useState(false);
+  const agent = useRef(new CodeStudioAgent());
+  const [, setAgentRevision] = useState(0);
+  const publishDemoRef = useRef<((projectId?: string, title?: string) => Promise<{ artifactId: string; title: string; stages: number }>) | null>(null);
   const [lectureDemoStatus, setLectureDemoStatus] = useState("");
   const [pendingReview, setPendingReview] = useState<{ projectId: string; changes: { path: string; before: string; after: string }[] } | null>(null);
   const [reviewIndex, setReviewIndex] = useState(0);
   const [syntaxDiagnostics, setSyntaxDiagnostics] = useState<{ fileId: string; fileName: string; line: number; message: string }[]>([]);
   const [projectDiagnostics, setProjectDiagnostics] = useState<ProjectLanguageDiagnostic[]>([]);
   const [typeDiagnostics, setTypeDiagnostics] = useState<TypeScriptDiagnostic[]>([]);
+  const [languageLocations, setLanguageLocations] = useState<NonNullable<StudioLanguageResult["locations"]>>([]);
   const [languageServiceError, setLanguageServiceError] = useState("");
   const [previewFullscreen, setPreviewFullscreen] = useState(false);
   const [runKey, setRunKey] = useState(0);
@@ -269,8 +280,62 @@ export function CodePlaygroundUtility() {
         return { artifactId: artifact.id, title: artifact.title, stages: payload.stages.length };
       },
     };
-    window.lyciumCodeStudio = api;
-    return () => { if (window.lyciumCodeStudio === api) delete window.lyciumCodeStudio; };
+    publishDemoRef.current = api.createLectureDemo;
+    const activeId = () => agentRuntimeRef.current.activeProjectId;
+    const requirePermission = (permissions: Parameters<CodeStudioAgent["authorize"]>[1], requestedId = activeId()) => {
+      if (requestedId !== activeId() || !agent.current.authorize(activeId(), permissions)) throw new Error("Permission denied for this project.");
+    };
+    const currentProject = () => {
+      const project = projectsRef.current.find(item => item.id === activeId());
+      if (!project) throw new Error("Project not found.");
+      return project;
+    };
+    const updateProjectFromAgent = (project: SandboxProject) => {
+      const next = projectsRef.current.map(item => item.id === project.id ? project : item);
+      projectsRef.current = next;
+      setProjects(next);
+    };
+    let activeTest: AbortController | null = null;
+    const exposed = {
+      getCapabilities: api.getCapabilities,
+      getAgentManifest: () => structuredClone(CODE_STUDIO_AGENT_MANIFEST),
+      invoke: async (operation: string, input: unknown) => {
+        try {
+          return await agent.current.invoke(operation, input, {
+            project: currentProject, update: updateProjectFromAgent,
+            run: () => { api.runPreview(); },
+            diagnostics: () => analyzeCodeStudioProject(currentProject().files, browserPathForRoute("/code-studio/typescript-libs.json")),
+            test: async path => {
+              if (activeTest) throw new Error("A test execution is already active.");
+              const controller = new AbortController(); activeTest = controller;
+              try { return await runStudioTests(currentProject(), path, controller.signal); }
+              finally { if (activeTest === controller) activeTest = null; }
+            },
+            stop: () => { activeTest?.abort(); setPreviewStopped(true, "agent stopped"); },
+            executions: () => executionHistory.current.list().filter(item => item.projectId === activeId()),
+            snapshot: async () => { await saveProjectSnapshot(currentProject()); return { saved: true }; },
+            snapshots: async () => (await loadProjectSnapshots(activeId())).map(({ id, createdAt }) => ({ id, createdAt })),
+            restore: async (id) => {
+              const projectId = activeId();
+              const snapshot = (await loadProjectSnapshots(projectId)).find(item => item.id === id);
+              if (!snapshot || activeId() !== projectId) throw new Error("Snapshot unavailable.");
+              updateProjectFromAgent(structuredClone(snapshot.project)); return { restored: id };
+            },
+          });
+        } finally { setAgentRevision(value => value + 1); }
+      },
+      listProjects: () => { requirePermission(["read"]); return api.listProjects().filter(project => project.id === activeId()); },
+      getProject: (id?: string) => { requirePermission(["read"], id); return structuredClone(currentProject()); },
+      readFile: (path: string, id?: string) => { requirePermission(["read"], id); return api.readFile(path, id); },
+      proposeChanges: (changes: { path: string; content: string }[], id?: string) => { requirePermission(["write"], id); return api.proposeChanges(changes, id); },
+      runPreview: () => { requirePermission(["execute", "network"]); return api.runPreview(); },
+      inspectPreview: (selector?: string) => { requirePermission(["read"]); return api.inspectPreview(selector); },
+      getConsole: () => { requirePermission(["read"]); return api.getConsole(); },
+      getNetworkRequests: () => { requirePermission(["read"]); return api.getNetworkRequests(); },
+      createLectureDemo: async (id?: string, title?: string) => { requirePermission(["write", "export"], id); return api.createLectureDemo(id, title); },
+    };
+    window.lyciumCodeStudio = exposed;
+    return () => { activeTest?.abort(); if (window.lyciumCodeStudio === exposed) delete window.lyciumCodeStudio; publishDemoRef.current = null; };
   }, [sessionToken]);
 
   useEffect(() => {
@@ -787,6 +852,28 @@ export function CodePlaygroundUtility() {
     openFile(file.id);
     setSearchSelection({ from, to: from + (lines[diagnostic.line - 1]?.length ?? 0), id: Date.now() });
   };
+  const queryLanguage = (fileName: string, position: number, kind: StudioLanguageQuery) =>
+    queryCodeStudioLanguage(activeProject.files, fileName, position, kind, browserPathForRoute("/code-studio/typescript-libs.json"));
+  const languageAction = async (fileName: string, position: number, kind: "references" | "rename" | "symbols") => {
+    try {
+      const result = await queryLanguage(fileName, position, kind);
+      const locations = result.locations ?? [];
+      if (kind !== "rename") { setLanguageLocations(locations); return; }
+      if (!locations.length) return;
+      const name = window.prompt("New symbol name");
+      if (!name || !/^[A-Za-z_$][\w$]*$/.test(name)) return;
+      const changes = activeProject.files.flatMap(file => {
+        const edits = locations.filter(item => item.fileId === file.id).sort((a,b) => b.start - a.start);
+        if (!edits.length) return [];
+        let after = file.content;
+        for (const edit of edits) after = after.slice(0, edit.start) + (edit.prefix ?? "") + name + (edit.suffix ?? "") + after.slice(edit.start + edit.length);
+        return [{ path: file.name, before: file.content, after }];
+      });
+      setReviewIndex(0); setPendingReview({ projectId: activeProject.id, changes });
+      window.dispatchEvent(new CustomEvent("lycium-workbench-open-panel", { detail: "diff-review" }));
+    } catch (error) { setLanguageServiceError(error instanceof Error ? error.message : "Language query failed."); }
+  };
+
   const openTypeScriptSymbol = (fileName: string, offset: number) => {
     void findCodeStudioDefinition(activeProject.files, fileName, offset, browserPathForRoute("/code-studio/typescript-libs.json"))
       .then((definition) => {
@@ -811,6 +898,7 @@ export function CodePlaygroundUtility() {
   const quickOpenItems = quickOpenMode === "files"
     ? files.filter((file) => file.name.toLowerCase().includes(quickOpenQuery.trim().toLowerCase())).slice(0, 30).map((file) => ({ id: file.id, label: file.name, detail: "File", run: () => openFile(file.id) }))
     : [
+      { id: "symbols", label: "Workspace Symbols", detail: "Browse project-wide TypeScript symbols", run: () => { void languageAction(activeFile.name, 0, "symbols"); } },
       { id: "run", label: "Run Preview", detail: "Execute the current project", run: triggerRun },
       { id: "format", label: "Format File", detail: "Format the current file (Ctrl/Cmd+Shift+F)", run: requestFormat },
       { id: "stop", label: "Stop Preview", detail: "Stop the current preview", run: () => setPreviewStopped(true) },
@@ -1059,6 +1147,8 @@ export function CodePlaygroundUtility() {
     onDiagnostics={isActive ? (items) => setSyntaxDiagnostics(items.map((item) => ({ ...item, fileId: file.id, fileName: file.name }))) : () => undefined}
     onOpenFile={(path) => { const target = files.find((candidate) => candidate.name === path); if (!target) return false; openFile(target.id); return true; }}
     onOpenSymbol={(position) => openTypeScriptSymbol(file.name, position)}
+    onLanguageQuery={(kind, position) => queryLanguage(file.name, position, kind)}
+    onLanguageAction={(kind, position) => { void languageAction(file.name, position, kind); }}
   />;
 
   const openWorkbenchPanel = (type: string) => window.dispatchEvent(new CustomEvent("lycium-workbench-open-panel", { detail: type }));
@@ -1198,7 +1288,14 @@ export function CodePlaygroundUtility() {
       <p>Choose Inspect in the Preview panel, then select an element. Inspection data stays in this browser.</p>{inspectionResult ? <pre>{JSON.stringify(inspectionResult, null, 2)}</pre> : <small>No element selected.</small>}
     </section>;
 
+    if (type === "tests") return <CodeStudioTestsPanel key={activeProject.id} project={activeProject} />;
+    if (type === "python") return <CodeStudioPythonPanel key={activeProject.id} project={activeProject} onChange={next => updateProject(() => next)} />;
     if (type === "dependencies") return <section className="cp-dependencies cp-dock-panel" aria-label="Dependencies"><header><strong>Preview dependencies</strong><span>{activeProject.packages.length}</span></header>
+      <details><summary>Resolution report</summary>
+        {inspectStudioDependencies(activeProject).packages.map(item => <p key={item.name}>{item.name} · {item.requested} · {item.resolution} · {item.source}</p>)}
+        {inspectStudioDependencies(activeProject).errors.map(error => <p key={error} role="alert">{error}</p>)}
+        <p>CDN declarations are resolved in the browser. No packages are installed.</p>
+      </details>
       <p>These packages are resolved by the preview import map. Package installation and arbitrary npm scripts are not available in this browser runtime.</p>
       {activeProject.packages.map((pkg) => <div key={pkg}><code>{pkg}</code><button type="button" onClick={() => updateProject((project) => ({ ...project, packages: project.packages.filter((entry) => entry !== pkg) }))} aria-label={`Remove ${pkg}`}>Remove</button></div>)}
       {addingPkg ? <form onSubmit={(event) => { event.preventDefault(); commitNewPkg(); }}><input autoFocus value={newPkgName} onChange={(event) => setNewPkgName(event.target.value)} onBlur={commitNewPkg} placeholder="package-name" aria-label="New package name" /></form> : <button type="button" onClick={() => { setAddingPkg(true); setNewPkgName(""); }}>+ Add package</button>}
@@ -1307,7 +1404,7 @@ export function CodePlaygroundUtility() {
             <Settings size={15} />
           </button>
           <button type="button" onClick={() => openWorkbenchPanel("problems")} className="cp-icon-btn" title="Problems" aria-label="Open Problems panel"><Bug size={15} /></button>
-          <button type="button" onClick={() => { void window.lyciumCodeStudio?.createLectureDemo().catch((error: unknown) => setLectureDemoStatus(error instanceof Error ? error.message : "Could not create a lecture demo.")); }} className="cp-btn" title="Save project versions as a Slideshow-ready interactive code demonstration">Lecture demo</button>
+          <button type="button" onClick={() => { void publishDemoRef.current?.().catch((error: unknown) => setLectureDemoStatus(error instanceof Error ? error.message : "Could not create a lecture demo.")); }} className="cp-btn" title="Save project versions as a Slideshow-ready interactive code demonstration">Lecture demo</button>
           <button type="button" onClick={() => setShowCapabilities((visible) => !visible)} className={`cp-btn ${showCapabilities ? "cp-btn-active" : ""}`} title="Show the supported language, runtime, and security manifest">Runtime</button>
           <button type="button" onClick={requestFormat} className="cp-icon-btn" title={formatStatus || "Format current file (Ctrl/Cmd+Shift+F)"} aria-label="Format current file" disabled={!activeFile || activeFile.content.startsWith("data:")}>
             <AlignLeft size={15} />
@@ -1353,9 +1450,23 @@ export function CodePlaygroundUtility() {
 
       {showCapabilities && <section className="cp-capability-panel" aria-label="Runtime capabilities">
         <header><strong>Runtime capabilities</strong><button type="button" className="cp-btn" onClick={() => setShowCapabilities(false)}>Close</button></header>
+        <fieldset><legend>Agent permissions for this project</legend>
+          <p>Execution can access the network. Grants last for this workspace session.</p>
+          {AGENT_PERMISSIONS.map(permission => <label key={permission} style={{ display: "block" }}>
+            <input type="checkbox" checked={agent.current.permissions(activeProject.id).includes(permission)}
+              onChange={event => { agent.current.setPermission(activeProject.id, permission, event.target.checked); setAgentRevision(value => value + 1); }} /> {permission}
+          </label>)}
+          <details><summary>Agent activity</summary>{agent.current.history().map((entry, index) => <p key={index}>{entry.operation} · {entry.outcome} · {new Date(entry.time).toLocaleTimeString()}</p>)}</details>
+        </fieldset>
         <div><p><b>Runtime</b><span>{CODE_STUDIO_CAPABILITIES.runtime}</span></p><p><b>Browser runtime</b><span>{CODE_STUDIO_CAPABILITIES.languages.browserRuntime.join(" · ")}</span></p><p><b>Transformed</b><span>{CODE_STUDIO_CAPABILITIES.languages.transformed.join(" · ")}</span></p><p><b>Editor only</b><span>{CODE_STUDIO_CAPABILITIES.languages.editorOnly.join(" · ")}</span></p><p><b>Frameworks</b><span>{CODE_STUDIO_CAPABILITIES.frameworks.join(" · ")}</span></p><p><b>Compilation</b><span>{CODE_STUDIO_CAPABILITIES.compilation}</span></p><p><b>Project intelligence</b><span>{CODE_STUDIO_CAPABILITIES.projectIntelligence}</span></p><p><b>Agent interface</b><span>{CODE_STUDIO_CAPABILITIES.agentInterface}</span></p><p><b>Browser APIs</b><span>{CODE_STUDIO_CAPABILITIES.browserApis.join(" · ")}</span></p><p><b>Security</b><span>{CODE_STUDIO_CAPABILITIES.security}</span></p><p><b>Limits</b><span>{CODE_STUDIO_CAPABILITIES.limitations.join(" · ")}</span></p></div>
       </section>}
 
+      {languageLocations.length > 0 && <section className="cp-capability-panel" aria-label="Symbol locations">
+        <header><strong>Symbol locations</strong><button type="button" className="cp-btn" onClick={() => setLanguageLocations([])}>Close</button></header>
+        {languageLocations.map((location, index) => <button type="button" className="cp-btn" key={index} onClick={() => {
+          openFile(location.fileId); setSearchSelection({ from: location.start, to: location.start + location.length, id: Date.now() }); setLanguageLocations([]);
+        }}>{location.name ?? location.fileName} · {location.line}:{location.column}</button>)}
+      </section>}
       {lectureDemoStatus && <div className="cp-status-toast" role="status"><span>{lectureDemoStatus}</span><button type="button" onClick={() => setLectureDemoStatus("")} aria-label="Dismiss status">×</button></div>}
 
       <DockableWorkbench
@@ -1373,6 +1484,8 @@ export function CodePlaygroundUtility() {
           { type: "search", label: "Search", icon: <Search size={15} /> },
           { type: "dependencies", label: "Packages", icon: <FolderDown size={15} /> },
           { type: "history", label: "History", icon: <History size={15} /> },
+          { type: "tests", label: "Tests", icon: <Bug size={15} /> },
+          { type: "python", label: "Python", icon: <Command size={15} /> },
           { type: "terminal", label: "Terminal", icon: <Square size={15} /> },
         ]}
       />

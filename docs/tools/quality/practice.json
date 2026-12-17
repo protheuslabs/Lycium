@@ -6,5 +6,6 @@
   "status": "unevaluated",
   "current": null,
   "findings": [],
-  "history": []
+  "history": [],
+  "primitiveValueRef": "docs/tools/primitive-value/assessments.json#practice"
 }

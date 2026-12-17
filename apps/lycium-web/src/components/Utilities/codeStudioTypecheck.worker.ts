@@ -1,7 +1,7 @@
 import * as ts from "typescript";
-import { createCodeStudioTypeScriptService, type TypeScriptProjectFile } from "./codeStudioTypeScriptService";
+import { createCodeStudioTypeScriptService, type TypeScriptProjectFile, type StudioLanguageQuery } from "./codeStudioTypeScriptService";
 
-type Request = { id: number; action: "analyze" | "definition"; files: TypeScriptProjectFile[]; librariesUrl: string; fileName?: string; offset?: number };
+type Request = { id: number; action: "analyze" | "definition" | "intelligence"; kind?: StudioLanguageQuery; files: TypeScriptProjectFile[]; librariesUrl: string; fileName?: string; offset?: number };
 let servicePromise: Promise<ReturnType<typeof createCodeStudioTypeScriptService>> | undefined;
 let initializedUrl = "";
 
@@ -24,7 +24,9 @@ self.addEventListener("message", (event: MessageEvent<Request>) => {
     service.update(request.files);
     const result = request.action === "analyze"
       ? service.diagnostics()
-      : service.definition(request.fileName ?? "", request.offset ?? 0);
+      : request.action === "intelligence"
+        ? service.intelligence(request.kind ?? "hover", request.fileName ?? "", request.offset ?? 0)
+        : service.definition(request.fileName ?? "", request.offset ?? 0);
     self.postMessage({ id: request.id, result });
   }).catch((error: unknown) => {
     self.postMessage({ id: request.id, error: error instanceof Error ? error.message : "TypeScript language service failed." });

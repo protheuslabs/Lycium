@@ -2,6 +2,12 @@ import type * as TypeScript from "typescript";
 
 export type TypeScriptProjectFile = { id: string; name: string; content: string };
 export type TypeScriptDiagnostic = { fileId: string; fileName: string; line: number; column: number; code: number; message: string };
+export type StudioLanguageQuery = "completion" | "hover" | "references" | "rename" | "symbols";
+export type StudioLanguageResult = {
+  completions?: string[];
+  hover?: string;
+  locations?: (TypeScriptDefinition & { start: number; length: number; prefix?: string; suffix?: string; name?: string })[];
+};
 export type TypeScriptDefinition = { fileId: string; fileName: string; line: number; column: number };
 
 const normalize = (value: string) => {
@@ -113,5 +119,47 @@ export function createCodeStudioTypeScriptService(ts: typeof TypeScript, standar
     return { fileId: targetFile.id, fileName: targetFile.name, line: location.line + 1, column: location.character + 1 };
   }
 
-  return { update, diagnostics, definition };
+  function intelligence(kind: StudioLanguageQuery, fileName: string, offset: number): StudioLanguageResult {
+    const path = projectPath(fileName);
+    const location = (filePath: string, start: number, length: number, extra: { prefix?: string; suffix?: string; name?: string } = {}) => {
+      const name = scriptNames.get(filePath);
+      const file = name && sourceFiles.get(name);
+      const source = service.getProgram()?.getSourceFile(filePath);
+      if (!file || !source) return null;
+      const point = source.getLineAndCharacterOfPosition(start);
+      return { fileId: file.id, fileName: file.name, line: point.line + 1, column: point.character + 1, start, length, ...extra };
+    };
+    if (kind === "completion") return { completions: (service.getCompletionsAtPosition(path, offset, {})?.entries ?? []).slice(0, 200).map(item => item.name) };
+    if (kind === "hover") {
+      const info = service.getQuickInfoAtPosition(path, offset);
+      return { hover: info ? ts.displayPartsToString(info.displayParts) : undefined };
+    }
+    if (kind === "references") return { locations: (service.getReferencesAtPosition(path, offset) ?? []).flatMap(item => {
+      const result = location(item.fileName, item.textSpan.start, item.textSpan.length);
+      return result ? [result] : [];
+    }) };
+    if (kind === "rename") {
+      const info = service.getRenameInfo(path, offset, { allowRenameOfImportPath: false });
+      if (!info.canRename) throw new Error(info.localizedErrorMessage);
+      return { locations: (service.findRenameLocations(path, offset, false, false, true) ?? []).flatMap(item => {
+        const result = location(item.fileName, item.textSpan.start, item.textSpan.length, { prefix: item.prefixText, suffix: item.suffixText });
+        return result ? [result] : [];
+      }) };
+    }
+    const locations: NonNullable<StudioLanguageResult["locations"]> = [];
+    for (const filePath of scriptNames.keys()) {
+      const tree = service.getNavigationTree(filePath);
+      const visit = (node: TypeScript.NavigationTree) => {
+        const span = node.nameSpan ?? node.spans[0];
+        const result = span && location(filePath, span.start, span.length, { name: node.text });
+        if (result) locations.push(result);
+        for (const child of node.childItems ?? []) visit(child);
+      };
+      for (const child of tree.childItems ?? []) visit(child);
+      if (locations.length >= 200) break;
+    }
+    return { locations: locations.slice(0, 200) };
+  }
+
+  return { update, diagnostics, definition, intelligence };
 }
