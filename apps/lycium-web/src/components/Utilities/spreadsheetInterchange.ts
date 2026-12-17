@@ -28,7 +28,7 @@ export function readWorkbookSheets(book: WorkBook, decode: (address: string) => 
 export function writeWorkbookSheets(sheets: InterchangeSheet[]): WorkBook {
   const book: WorkBook = { SheetNames: [], Sheets: {} };
   for (const { name, data, numberFormats } of sheets) {
-    if (!name || name.length > 31 || /[\\/?*\[\]:]/.test(name) || book.Sheets[name]) throw new Error("Sheet names must be unique and valid Excel names.");
+    if (!name || name.length > 31 || /[\\/?*[\]:]/.test(name) || book.Sheets[name]) throw new Error("Sheet names must be unique and valid Excel names.");
     const sheet: WorkSheet = {};
     let maxRow = 0, maxCol = 0;
     for (const [address, value] of Object.entries(data)) {
