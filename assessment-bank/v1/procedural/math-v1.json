@@ -1,0 +1,1169 @@
+{
+  "format": "lycium-published-procedural-families",
+  "version": 1,
+  "families": [
+    {
+      "revision": 1,
+      "definition": {
+        "version": 4,
+        "id": "sat-solve-linear-equation",
+        "subject": "Mathematics",
+        "topic": "linear equations",
+        "title": "Solve a one-variable linear equation",
+        "description": "What value of x satisfies {coefficient}x + {constant} = {rightSide}?",
+        "difficulty": 2,
+        "skills": [
+          "linear-equations-in-one-variable"
+        ],
+        "variables": {
+          "coefficient": {
+            "type": "integer",
+            "range": [
+              2,
+              12
+            ]
+          },
+          "constant": {
+            "type": "integer",
+            "range": [
+              1,
+              30
+            ]
+          },
+          "chosenX": {
+            "type": "integer",
+            "range": [
+              2,
+              20
+            ]
+          }
+        },
+        "derived": {
+          "rightSide": {
+            "expression": {
+              "operation": "add",
+              "operands": [
+                {
+                  "operation": "multiply",
+                  "operands": [
+                    "coefficient",
+                    "chosenX"
+                  ]
+                },
+                "constant"
+              ]
+            },
+            "unit": "number"
+          },
+          "solution": {
+            "expression": {
+              "operation": "divide",
+              "operands": [
+                {
+                  "operation": "subtract",
+                  "operands": [
+                    "rightSide",
+                    "constant"
+                  ]
+                },
+                "coefficient"
+              ]
+            },
+            "unit": "number"
+          }
+        },
+        "prompt": "What value of x satisfies {coefficient}x + {constant} = {rightSide}?",
+        "answer": {
+          "target": "solution",
+          "interaction": "numeric",
+          "decimals": 0
+        },
+        "hints": [
+          "Subtract {constant} from both sides of {coefficient}x + {constant} = {rightSide}, then divide by {coefficient}."
+        ],
+        "workedSolution": "Subtract {constant} from both sides of {coefficient}x + {constant} = {rightSide}, then divide by {coefficient}. Thus x = ({rightSide} − {constant}) / {coefficient} = {solution}.",
+        "assessment": {
+          "framework": "SAT",
+          "section": "sat-math",
+          "domain": "algebra",
+          "skillId": "linear-equations-in-one-variable",
+          "frameworkVersion": "digital-2024"
+        },
+        "qaReference": "solution",
+        "reviewStatus": "independently-checked"
+      },
+      "review": {
+        "mathematicalValidation": "independent-formula-tests",
+        "editorialReview": "ai-editorial",
+        "humanApproved": false,
+        "notes": "Reviewed prompt, answer relationship and worked explanation for the supported numeric interaction. Difficulty is author-estimated.",
+        "validationSamples": {
+          "firstSeed": 0,
+          "count": 100
+        }
+      }
+    },
+    {
+      "revision": 1,
+      "definition": {
+        "version": 4,
+        "id": "sat-percent-discount",
+        "subject": "Mathematics",
+        "topic": "percentages",
+        "title": "Find a discounted price",
+        "description": "An item priced at ${price} is discounted by {discount}%. What is its price after the discount, before tax?",
+        "difficulty": 2,
+        "skills": [
+          "percentages"
+        ],
+        "variables": {
+          "price": {
+            "type": "integer",
+            "range": [
+              20,
+              300
+            ]
+          },
+          "discount": {
+            "type": "integer",
+            "range": [
+              5,
+              60
+            ]
+          }
+        },
+        "derived": {
+          "salePrice": {
+            "expression": {
+              "operation": "multiply",
+              "operands": [
+                "price",
+                {
+                  "operation": "divide",
+                  "operands": [
+                    {
+                      "operation": "subtract",
+                      "operands": [
+                        100,
+                        "discount"
+                      ]
+                    },
+                    100
+                  ]
+                }
+              ]
+            },
+            "unit": "dollars"
+          }
+        },
+        "prompt": "An item priced at ${price} is discounted by {discount}%. What is its price after the discount, before tax?",
+        "answer": {
+          "target": "salePrice",
+          "interaction": "numeric",
+          "decimals": 2
+        },
+        "hints": [
+          "A {discount}% discount leaves (100 − {discount})/100 of the original price."
+        ],
+        "workedSolution": "A {discount}% discount leaves (100 − {discount})/100 of the original price. Multiply {price} by that fraction to get {salePrice} dollars.",
+        "assessment": {
+          "framework": "SAT",
+          "section": "sat-math",
+          "domain": "problem-solving-and-data-analysis",
+          "skillId": "percentages",
+          "frameworkVersion": "digital-2024"
+        },
+        "qaReference": "price*(100-discount)/100",
+        "reviewStatus": "independently-checked"
+      },
+      "review": {
+        "mathematicalValidation": "independent-formula-tests",
+        "editorialReview": "ai-editorial",
+        "humanApproved": false,
+        "notes": "Reviewed prompt, answer relationship and worked explanation for the supported numeric interaction. Difficulty is author-estimated.",
+        "validationSamples": {
+          "firstSeed": 0,
+          "count": 100
+        }
+      }
+    },
+    {
+      "revision": 1,
+      "definition": {
+        "version": 4,
+        "id": "sat-arithmetic-mean",
+        "subject": "Mathematics",
+        "topic": "statistics",
+        "title": "Find an arithmetic mean",
+        "description": "A data set contains the values {a}, {b}, {c}, and {d}. What is the arithmetic mean?",
+        "difficulty": 2,
+        "skills": [
+          "data-distributions"
+        ],
+        "variables": {
+          "a": {
+            "type": "integer",
+            "range": [
+              2,
+              30
+            ]
+          },
+          "b": {
+            "type": "integer",
+            "range": [
+              2,
+              30
+            ]
+          },
+          "c": {
+            "type": "integer",
+            "range": [
+              2,
+              30
+            ]
+          },
+          "d": {
+            "type": "integer",
+            "range": [
+              2,
+              30
+            ]
+          }
+        },
+        "derived": {
+          "mean": {
+            "expression": {
+              "operation": "divide",
+              "operands": [
+                {
+                  "operation": "add",
+                  "operands": [
+                    {
+                      "operation": "add",
+                      "operands": [
+                        {
+                          "operation": "add",
+                          "operands": [
+                            "a",
+                            "b"
+                          ]
+                        },
+                        "c"
+                      ]
+                    },
+                    "d"
+                  ]
+                },
+                4
+              ]
+            },
+            "unit": "number"
+          }
+        },
+        "prompt": "A data set contains the values {a}, {b}, {c}, and {d}. What is the arithmetic mean?",
+        "answer": {
+          "target": "mean",
+          "interaction": "numeric",
+          "decimals": 2
+        },
+        "hints": [
+          "Add the four values {a}, {b}, {c}, and {d}, then divide the sum by 4."
+        ],
+        "workedSolution": "Add the four values {a}, {b}, {c}, and {d}, then divide the sum by 4. The mean is {mean}.",
+        "assessment": {
+          "framework": "SAT",
+          "section": "sat-math",
+          "domain": "problem-solving-and-data-analysis",
+          "skillId": "data-distributions",
+          "frameworkVersion": "digital-2024"
+        },
+        "qaReference": "(a+b+c+d)/4",
+        "reviewStatus": "independently-checked"
+      },
+      "review": {
+        "mathematicalValidation": "independent-formula-tests",
+        "editorialReview": "ai-editorial",
+        "humanApproved": false,
+        "notes": "Reviewed prompt, answer relationship and worked explanation for the supported numeric interaction. Difficulty is author-estimated.",
+        "validationSamples": {
+          "firstSeed": 0,
+          "count": 100
+        }
+      }
+    },
+    {
+      "revision": 1,
+      "definition": {
+        "version": 4,
+        "subject": "Mathematics",
+        "description": "A quantity starts at {initial} units and is multiplied by {growthFactor} after each period. What is the quantity after {periods} periods?",
+        "difficulty": 2,
+        "skills": [
+          "exponential-functions"
+        ],
+        "variables": {
+          "initial": {
+            "type": "integer",
+            "range": [
+              3,
+              40
+            ]
+          },
+          "growthFactor": {
+            "type": "integer",
+            "range": [
+              2,
+              3
+            ]
+          },
+          "periods": {
+            "type": "integer",
+            "range": [
+              2,
+              7
+            ]
+          }
+        },
+        "derived": {
+          "final": {
+            "expression": {
+              "operation": "multiply",
+              "operands": [
+                "initial",
+                {
+                  "function": "math.pow",
+                  "arguments": [
+                    "growthFactor",
+                    "periods"
+                  ]
+                }
+              ]
+            },
+            "unit": "units"
+          }
+        },
+        "prompt": "A quantity starts at {initial} units and is multiplied by {growthFactor} after each period. What is the quantity after {periods} periods?",
+        "answer": {
+          "target": "final",
+          "interaction": "numeric",
+          "decimals": 0
+        },
+        "hints": [
+          "Multiply the starting quantity {initial} by the factor {growthFactor} once per period."
+        ],
+        "workedSolution": "Multiply the starting quantity {initial} by the factor {growthFactor} once per period. After {periods} periods the quantity is {final}.",
+        "assessment": {
+          "framework": "SAT",
+          "section": "sat-math",
+          "domain": "advanced-math",
+          "skillId": "exponential-functions",
+          "frameworkVersion": "digital-2024"
+        },
+        "qaReference": "initial*growthFactor**periods",
+        "reviewStatus": "independently-checked",
+        "id": "sat-exponential-growth",
+        "topic": "exponential functions",
+        "title": "Evaluate exponential growth"
+      },
+      "review": {
+        "mathematicalValidation": "independent-formula-tests",
+        "editorialReview": "ai-editorial",
+        "humanApproved": false,
+        "notes": "Reviewed prompt, answer relationship and worked explanation for the supported numeric interaction. Difficulty is author-estimated.",
+        "validationSamples": {
+          "firstSeed": 0,
+          "count": 100
+        }
+      }
+    },
+    {
+      "revision": 1,
+      "definition": {
+        "version": 4,
+        "subject": "Mathematics",
+        "description": "Two lines are y = {slopeOne}x + {interceptOne} and y = {slopeTwo}x + {interceptTwo}. What is the x-coordinate where they intersect?",
+        "difficulty": 2,
+        "skills": [
+          "intersection-of-linear-functions"
+        ],
+        "variables": {
+          "interceptOne": {
+            "type": "integer",
+            "range": [
+              -20,
+              20
+            ]
+          },
+          "interceptTwo": {
+            "type": "integer",
+            "range": [
+              -20,
+              20
+            ]
+          },
+          "slopeBase": {
+            "type": "integer",
+            "range": [
+              -8,
+              8
+            ]
+          },
+          "slopeDifference": {
+            "type": "integer",
+            "range": [
+              1,
+              8
+            ]
+          }
+        },
+        "derived": {
+          "slopeOne": {
+            "expression": "slopeBase",
+            "unit": "slope"
+          },
+          "slopeTwo": {
+            "expression": {
+              "operation": "add",
+              "operands": [
+                "slopeBase",
+                "slopeDifference"
+              ]
+            },
+            "unit": "slope"
+          },
+          "intersectionX": {
+            "expression": {
+              "operation": "divide",
+              "operands": [
+                {
+                  "operation": "subtract",
+                  "operands": [
+                    "interceptTwo",
+                    "interceptOne"
+                  ]
+                },
+                {
+                  "operation": "subtract",
+                  "operands": [
+                    "slopeOne",
+                    "slopeTwo"
+                  ]
+                }
+              ]
+            },
+            "unit": "number"
+          }
+        },
+        "prompt": "Two lines are y = {slopeOne}x + {interceptOne} and y = {slopeTwo}x + {interceptTwo}. What is the x-coordinate where they intersect?",
+        "answer": {
+          "target": "intersectionX",
+          "interaction": "numeric",
+          "decimals": 2
+        },
+        "hints": [
+          "At the intersection the two expressions for y are equal."
+        ],
+        "workedSolution": "At the intersection the two expressions for y are equal. Subtract the x terms and constants, then divide: x = ({interceptTwo} − {interceptOne}) / ({slopeOne} − {slopeTwo}) = {intersectionX}.",
+        "assessment": {
+          "framework": "SAT",
+          "section": "sat-math",
+          "domain": "advanced-math",
+          "skillId": "intersection-of-linear-functions",
+          "frameworkVersion": "digital-2024"
+        },
+        "qaReference": "(interceptTwo-interceptOne)/(slopeOne-slopeTwo)",
+        "reviewStatus": "independently-checked",
+        "id": "sat-intersection-linear-functions",
+        "topic": "linear functions",
+        "title": "Find an intersection x-coordinate"
+      },
+      "review": {
+        "mathematicalValidation": "independent-formula-tests",
+        "editorialReview": "ai-editorial",
+        "humanApproved": false,
+        "notes": "Reviewed prompt, answer relationship and worked explanation for the supported numeric interaction. Difficulty is author-estimated.",
+        "validationSamples": {
+          "firstSeed": 0,
+          "count": 100
+        }
+      }
+    },
+    {
+      "revision": 1,
+      "definition": {
+        "version": 4,
+        "id": "sat-sequential-discount-and-tax",
+        "subject": "Mathematics",
+        "topic": "percentages",
+        "title": "Apply a discount and then sales tax",
+        "description": "A ${price} item is discounted by {discount}% and then charged {taxRate}% sales tax on the discounted price. What is the final price?",
+        "difficulty": 2,
+        "skills": [
+          "percentages"
+        ],
+        "variables": {
+          "price": {
+            "type": "integer",
+            "range": [
+              30,
+              300
+            ]
+          },
+          "discount": {
+            "type": "integer",
+            "range": [
+              5,
+              40
+            ]
+          },
+          "taxRate": {
+            "type": "integer",
+            "range": [
+              3,
+              12
+            ]
+          }
+        },
+        "derived": {
+          "result": {
+            "expression": {
+              "operation": "divide",
+              "operands": [
+                {
+                  "operation": "multiply",
+                  "operands": [
+                    {
+                      "operation": "multiply",
+                      "operands": [
+                        "price",
+                        {
+                          "operation": "subtract",
+                          "operands": [
+                            100,
+                            "discount"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "operation": "add",
+                      "operands": [
+                        100,
+                        "taxRate"
+                      ]
+                    }
+                  ]
+                },
+                10000
+              ]
+            },
+            "unit": "number"
+          }
+        },
+        "prompt": "A ${price} item is discounted by {discount}% and then charged {taxRate}% sales tax on the discounted price. What is the final price?",
+        "answer": {
+          "target": "result",
+          "interaction": "numeric",
+          "decimals": 2
+        },
+        "hints": [
+          "First multiply {price} by (100 − {discount})/100."
+        ],
+        "workedSolution": "First multiply {price} by (100 − {discount})/100. Then multiply the discounted price by (100 + {taxRate})/100. The final price is {result} dollars.",
+        "assessment": {
+          "framework": "SAT",
+          "section": "sat-math",
+          "domain": "problem-solving-and-data-analysis",
+          "skillId": "percentages",
+          "frameworkVersion": "digital-2024"
+        },
+        "qaReference": "sat-sequential-discount-and-tax",
+        "reviewStatus": "independently-checked"
+      },
+      "review": {
+        "mathematicalValidation": "independent-formula-tests",
+        "editorialReview": "ai-editorial",
+        "humanApproved": false,
+        "notes": "Reviewed prompt, answer relationship and worked explanation for the supported numeric interaction. Difficulty is author-estimated.",
+        "validationSamples": {
+          "firstSeed": 0,
+          "count": 100
+        }
+      }
+    },
+    {
+      "revision": 1,
+      "definition": {
+        "version": 4,
+        "subject": "Mathematics",
+        "description": "A right triangle has hypotenuse {hypotenuse} units and one leg {leg} units. What is the length of the other leg?",
+        "difficulty": 2,
+        "skills": [
+          "pythagorean-theorem-missing-leg"
+        ],
+        "variables": {
+          "hypotenuse": {
+            "type": "integer",
+            "range": [
+              10,
+              35
+            ]
+          },
+          "leg": {
+            "type": "integer",
+            "range": [
+              3,
+              9
+            ]
+          }
+        },
+        "derived": {
+          "missingLeg": {
+            "expression": {
+              "function": "math.sqrt",
+              "arguments": [
+                {
+                  "operation": "subtract",
+                  "operands": [
+                    {
+                      "function": "math.pow",
+                      "arguments": [
+                        "hypotenuse",
+                        2
+                      ]
+                    },
+                    {
+                      "function": "math.pow",
+                      "arguments": [
+                        "leg",
+                        2
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "unit": "units"
+          }
+        },
+        "prompt": "A right triangle has hypotenuse {hypotenuse} units and one leg {leg} units. What is the length of the other leg?",
+        "answer": {
+          "target": "missingLeg",
+          "interaction": "numeric",
+          "decimals": 2
+        },
+        "hints": [
+          "The Pythagorean theorem gives leg² = {hypotenuse}² − {leg}²."
+        ],
+        "workedSolution": "The Pythagorean theorem gives leg² = {hypotenuse}² − {leg}². Take the positive square root to obtain {missingLeg} units.",
+        "assessment": {
+          "framework": "ACT",
+          "section": "act-math",
+          "domain": "geometry",
+          "skillId": "pythagorean-theorem-missing-leg",
+          "frameworkVersion": "enhanced-2025"
+        },
+        "qaReference": "Math.sqrt(hypotenuse*hypotenuse-leg*leg)",
+        "reviewStatus": "independently-checked",
+        "id": "act-missing-pythagorean-leg",
+        "topic": "geometry",
+        "title": "Find a missing right-triangle leg"
+      },
+      "review": {
+        "mathematicalValidation": "independent-formula-tests",
+        "editorialReview": "ai-editorial",
+        "humanApproved": false,
+        "notes": "Reviewed prompt, answer relationship and worked explanation for the supported numeric interaction. Difficulty is author-estimated.",
+        "validationSamples": {
+          "firstSeed": 0,
+          "count": 100
+        }
+      }
+    },
+    {
+      "revision": 1,
+      "definition": {
+        "version": 4,
+        "id": "act-combined-work-rate",
+        "subject": "Mathematics",
+        "topic": "algebra and modeling",
+        "title": "Find time for two workers together",
+        "description": "One pump can drain a tank in {firstHours} hours, and a second pump can drain the same tank in {secondHours} hours. If both run at constant rates together, how many hours will they take?",
+        "difficulty": 2,
+        "skills": [
+          "combined-work-rates"
+        ],
+        "variables": {
+          "firstHours": {
+            "type": "integer",
+            "range": [
+              2,
+              12
+            ]
+          },
+          "secondHours": {
+            "type": "integer",
+            "range": [
+              2,
+              15
+            ]
+          },
+          "one": {
+            "type": "constant",
+            "value": 1
+          }
+        },
+        "derived": {
+          "combinedTime": {
+            "expression": {
+              "operation": "divide",
+              "operands": [
+                "one",
+                {
+                  "operation": "add",
+                  "operands": [
+                    {
+                      "operation": "divide",
+                      "operands": [
+                        "one",
+                        "firstHours"
+                      ]
+                    },
+                    {
+                      "operation": "divide",
+                      "operands": [
+                        "one",
+                        "secondHours"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "unit": "hours"
+          }
+        },
+        "prompt": "One pump can drain a tank in {firstHours} hours, and a second pump can drain the same tank in {secondHours} hours. If both run at constant rates together, how many hours will they take?",
+        "answer": {
+          "target": "combinedTime",
+          "interaction": "numeric",
+          "decimals": 3
+        },
+        "hints": [
+          "The pumps drain 1/{firstHours} and 1/{secondHours} tank per hour."
+        ],
+        "workedSolution": "The pumps drain 1/{firstHours} and 1/{secondHours} tank per hour. Add the rates and take the reciprocal to get {combinedTime} hours.",
+        "assessment": {
+          "framework": "ACT",
+          "section": "act-math",
+          "domain": "integrating-essential-skills",
+          "skillId": "combined-work-rates",
+          "frameworkVersion": "enhanced-2025"
+        },
+        "qaReference": "1/(1/firstHours+1/secondHours)",
+        "reviewStatus": "independently-checked"
+      },
+      "review": {
+        "mathematicalValidation": "independent-formula-tests",
+        "editorialReview": "ai-editorial",
+        "humanApproved": false,
+        "notes": "Reviewed prompt, answer relationship and worked explanation for the supported numeric interaction. Difficulty is author-estimated.",
+        "validationSamples": {
+          "firstSeed": 0,
+          "count": 100
+        }
+      }
+    },
+    {
+      "revision": 1,
+      "definition": {
+        "version": 4,
+        "id": "act-probability-two-favorable-draws",
+        "subject": "Mathematics",
+        "topic": "probability",
+        "title": "Find a probability without replacement",
+        "description": "A bag contains {favorable} red and {other} blue tokens. Two tokens are drawn one after the other without replacement. What is the probability that both are red?",
+        "difficulty": 2,
+        "skills": [
+          "probability-without-replacement"
+        ],
+        "variables": {
+          "favorable": {
+            "type": "integer",
+            "range": [
+              2,
+              10
+            ]
+          },
+          "other": {
+            "type": "integer",
+            "range": [
+              2,
+              10
+            ]
+          }
+        },
+        "derived": {
+          "result": {
+            "expression": {
+              "operation": "divide",
+              "operands": [
+                {
+                  "operation": "multiply",
+                  "operands": [
+                    "favorable",
+                    {
+                      "operation": "subtract",
+                      "operands": [
+                        "favorable",
+                        1
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "operation": "multiply",
+                  "operands": [
+                    {
+                      "operation": "add",
+                      "operands": [
+                        "favorable",
+                        "other"
+                      ]
+                    },
+                    {
+                      "operation": "subtract",
+                      "operands": [
+                        {
+                          "operation": "add",
+                          "operands": [
+                            "favorable",
+                            "other"
+                          ]
+                        },
+                        1
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "unit": "number"
+          }
+        },
+        "prompt": "A bag contains {favorable} red and {other} blue tokens. Two tokens are drawn one after the other without replacement. What is the probability that both are red?",
+        "answer": {
+          "target": "result",
+          "interaction": "numeric",
+          "decimals": 4
+        },
+        "hints": [
+          "The first draw has probability {favorable}/({favorable} + {other})."
+        ],
+        "workedSolution": "The first draw has probability {favorable}/({favorable} + {other}). For the second draw, one red token and one total token have been removed. Multiply the two probabilities to get {result}.",
+        "assessment": {
+          "framework": "ACT",
+          "section": "act-math",
+          "domain": "statistics-and-probability",
+          "skillId": "probability-without-replacement",
+          "frameworkVersion": "enhanced-2025"
+        },
+        "qaReference": "act-probability-two-favorable-draws",
+        "reviewStatus": "independently-checked"
+      },
+      "review": {
+        "mathematicalValidation": "independent-formula-tests",
+        "editorialReview": "ai-editorial",
+        "humanApproved": false,
+        "notes": "Reviewed prompt, answer relationship and worked explanation for the supported numeric interaction. Difficulty is author-estimated.",
+        "validationSamples": {
+          "firstSeed": 0,
+          "count": 100
+        }
+      }
+    },
+    {
+      "revision": 1,
+      "definition": {
+        "version": 4,
+        "id": "act-regular-polygon-interior-angle",
+        "subject": "Mathematics",
+        "topic": "polygon angles",
+        "title": "Find one interior angle of a regular polygon",
+        "description": "A regular polygon has {sideCount} sides. What is the measure, in degrees, of one interior angle?",
+        "difficulty": 2,
+        "skills": [
+          "interior-angle-of-regular-polygon"
+        ],
+        "variables": {
+          "sideCount": {
+            "type": "integer",
+            "range": [
+              3,
+              20
+            ]
+          }
+        },
+        "derived": {
+          "result": {
+            "expression": {
+              "operation": "divide",
+              "operands": [
+                {
+                  "operation": "multiply",
+                  "operands": [
+                    {
+                      "operation": "subtract",
+                      "operands": [
+                        "sideCount",
+                        2
+                      ]
+                    },
+                    180
+                  ]
+                },
+                "sideCount"
+              ]
+            },
+            "unit": "number"
+          }
+        },
+        "prompt": "A regular polygon has {sideCount} sides. What is the measure, in degrees, of one interior angle?",
+        "answer": {
+          "target": "result",
+          "interaction": "numeric",
+          "decimals": 2
+        },
+        "hints": [
+          "A {sideCount}-sided polygon has interior angle sum ({sideCount} − 2) × 180°."
+        ],
+        "workedSolution": "A {sideCount}-sided polygon has interior angle sum ({sideCount} − 2) × 180°. Divide by {sideCount} because all angles are equal. One angle is {result}°.",
+        "assessment": {
+          "framework": "ACT",
+          "section": "act-math",
+          "domain": "geometry",
+          "skillId": "interior-angle-of-regular-polygon",
+          "frameworkVersion": "enhanced-2025"
+        },
+        "qaReference": "act-regular-polygon-interior-angle",
+        "reviewStatus": "independently-checked"
+      },
+      "review": {
+        "mathematicalValidation": "independent-formula-tests",
+        "editorialReview": "ai-editorial",
+        "humanApproved": false,
+        "notes": "Reviewed prompt, answer relationship and worked explanation for the supported numeric interaction. Difficulty is author-estimated.",
+        "validationSamples": {
+          "firstSeed": 0,
+          "count": 100
+        }
+      }
+    },
+    {
+      "revision": 1,
+      "definition": {
+        "version": 4,
+        "id": "act-sum-consecutive-integers",
+        "subject": "Mathematics",
+        "topic": "consecutive integers",
+        "title": "Sum a run of consecutive integers",
+        "description": "What is the sum of {termCount} consecutive integers beginning with {firstInteger}?",
+        "difficulty": 2,
+        "skills": [
+          "sums-of-consecutive-integers"
+        ],
+        "variables": {
+          "termCount": {
+            "type": "integer",
+            "range": [
+              2,
+              20
+            ]
+          },
+          "firstInteger": {
+            "type": "integer",
+            "range": [
+              1,
+              50
+            ]
+          }
+        },
+        "derived": {
+          "result": {
+            "expression": {
+              "operation": "divide",
+              "operands": [
+                {
+                  "operation": "multiply",
+                  "operands": [
+                    "termCount",
+                    {
+                      "operation": "add",
+                      "operands": [
+                        {
+                          "operation": "multiply",
+                          "operands": [
+                            2,
+                            "firstInteger"
+                          ]
+                        },
+                        {
+                          "operation": "subtract",
+                          "operands": [
+                            "termCount",
+                            1
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                2
+              ]
+            },
+            "unit": "number"
+          }
+        },
+        "prompt": "What is the sum of {termCount} consecutive integers beginning with {firstInteger}?",
+        "answer": {
+          "target": "result",
+          "interaction": "numeric",
+          "decimals": 0
+        },
+        "hints": [
+          "The last integer is {firstInteger} + {termCount} − 1."
+        ],
+        "workedSolution": "The last integer is {firstInteger} + {termCount} − 1. Multiply the number of terms, {termCount}, by the average of the first and last integers. The sum is {result}.",
+        "assessment": {
+          "framework": "ACT",
+          "section": "act-math",
+          "domain": "pre-algebra-and-algebra",
+          "skillId": "sums-of-consecutive-integers",
+          "frameworkVersion": "enhanced-2025"
+        },
+        "qaReference": "act-sum-consecutive-integers",
+        "reviewStatus": "independently-checked"
+      },
+      "review": {
+        "mathematicalValidation": "independent-formula-tests",
+        "editorialReview": "ai-editorial",
+        "humanApproved": false,
+        "notes": "Reviewed prompt, answer relationship and worked explanation for the supported numeric interaction. Difficulty is author-estimated.",
+        "validationSamples": {
+          "firstSeed": 0,
+          "count": 100
+        }
+      }
+    },
+    {
+      "revision": 1,
+      "definition": {
+        "version": 4,
+        "id": "act-mean-after-adding-group",
+        "subject": "Mathematics",
+        "topic": "weighted averages",
+        "title": "Combine two groups by their means",
+        "description": "Group A contains {countA} values with mean {meanA}. Group B contains {countB} values with mean {meanB}. What is the mean of all values combined?",
+        "difficulty": 2,
+        "skills": [
+          "weighted-mean"
+        ],
+        "variables": {
+          "countA": {
+            "type": "integer",
+            "range": [
+              2,
+              20
+            ]
+          },
+          "meanA": {
+            "type": "integer",
+            "range": [
+              20,
+              90
+            ]
+          },
+          "countB": {
+            "type": "integer",
+            "range": [
+              2,
+              20
+            ]
+          },
+          "meanB": {
+            "type": "integer",
+            "range": [
+              20,
+              90
+            ]
+          }
+        },
+        "derived": {
+          "result": {
+            "expression": {
+              "operation": "divide",
+              "operands": [
+                {
+                  "operation": "add",
+                  "operands": [
+                    {
+                      "operation": "multiply",
+                      "operands": [
+                        "countA",
+                        "meanA"
+                      ]
+                    },
+                    {
+                      "operation": "multiply",
+                      "operands": [
+                        "countB",
+                        "meanB"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "operation": "add",
+                  "operands": [
+                    "countA",
+                    "countB"
+                  ]
+                }
+              ]
+            },
+            "unit": "number"
+          }
+        },
+        "prompt": "Group A contains {countA} values with mean {meanA}. Group B contains {countB} values with mean {meanB}. What is the mean of all values combined?",
+        "answer": {
+          "target": "result",
+          "interaction": "numeric",
+          "decimals": 2
+        },
+        "hints": [
+          "The groups contribute {countA} × {meanA} and {countB} × {meanB} to the total."
+        ],
+        "workedSolution": "The groups contribute {countA} × {meanA} and {countB} × {meanB} to the total. Divide their combined sum by {countA} + {countB} to obtain {result}.",
+        "assessment": {
+          "framework": "ACT",
+          "section": "act-math",
+          "domain": "statistics-and-probability",
+          "skillId": "weighted-mean",
+          "frameworkVersion": "enhanced-2025"
+        },
+        "qaReference": "act-mean-after-adding-group",
+        "reviewStatus": "independently-checked"
+      },
+      "review": {
+        "mathematicalValidation": "independent-formula-tests",
+        "editorialReview": "ai-editorial",
+        "humanApproved": false,
+        "notes": "Reviewed prompt, answer relationship and worked explanation for the supported numeric interaction. Difficulty is author-estimated.",
+        "validationSamples": {
+          "firstSeed": 0,
+          "count": 100
+        }
+      }
+    }
+  ]
+}

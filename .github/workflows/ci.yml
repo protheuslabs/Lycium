@@ -52,6 +52,9 @@ jobs:
       - name: Check professional readiness
         run: pnpm check:readiness
 
+      - name: Validate published procedural releases
+        run: pnpm --filter @lycium/contracts assessment-bank:check-published-procedural
+
       - name: Test shared contracts
         run: pnpm --filter @lycium/contracts test
 

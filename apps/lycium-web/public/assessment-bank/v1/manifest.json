@@ -6,8 +6,8 @@
   "retainedQuestionRevisions": 245,
   "retiredQuestions": 3,
   "distinctQuestionFamilies": 242,
-  "proceduralFamilies": 0,
-  "validatedGeneratedInstances": 0,
+  "proceduralFamilies": 12,
+  "validatedGeneratedInstances": 1200,
   "distinctStimuli": 53,
   "stimulusBasedQuestions": 113,
   "editorialApprovedQuestions": 0,
@@ -91,5 +91,7 @@
     "sat": 1,
     "actCore": 1,
     "actWithScience": 0
-  }
+  },
+  "publishedProceduralSkills": 11,
+  "humanApprovedProceduralFamilies": 0
 }

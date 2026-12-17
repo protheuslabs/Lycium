@@ -73,3 +73,35 @@ The ACT writing candidate batch can be validated with:
 ```sh
 corepack pnpm --filter @lycium/contracts assessment-bank:check -- ../../assessment-bank/candidates/act-writing-prompts-v1.json
 ```
+
+## Published procedural mathematics
+
+The first release in `assessment-bank/v1/procedural/math-v1.json` contains 12
+versioned families, six aligned to SAT and six to ACT, spanning 11 distinct
+skill identifiers. Two families address percentages. The learner can launch
+four newly generated numeric questions from the Assessment Library. Results
+with matching skill identifiers also launch generated practice. Each saved
+question includes its family revision, seed, parameter values, rendered prompt,
+answer and explanation. Drafts and history are currently device-local.
+
+The release uses the existing Practice Engine compiler and seeded generator.
+The focused test checks 100 seeds per family against separate formula
+implementations and verifies reproducibility, question uniqueness, grading and
+snapshot serialization. This is 1,200 checked instances, not 1,200 authored
+families. Review is AI editorial plus automated independent-formula checking.
+No human editorial approval or empirical difficulty calibration is recorded.
+
+Run the release and learner checks with
+
+```sh
+corepack pnpm --filter @lycium/contracts assessment-bank:check-published-procedural
+corepack pnpm --filter @lycium/web exec vitest run src/components/Assessments/proceduralPractice.test.ts
+```
+
+To publish a reviewed release envelope, use
+`assessment-bank:publish-procedural -- <path> --allow-ai-reviewed` from the
+contracts package. The command checks the existing family schema, review
+evidence and advancing revisions, writes a new immutable release and updates
+the learner index. Add independent formula checks for every new family,
+run the tests, and refresh the public manifests with the assessment bank
+publication workflow. Never edit a previously released family in place.

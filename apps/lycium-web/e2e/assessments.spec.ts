@@ -257,3 +257,25 @@ test("the public assessment embed route loads a versioned document and nested At
   await expect(assignment.getByRole("heading", { name: "Assignment complete" })).toBeVisible();
   await expect.poll(() => page.evaluate(() => (window as Window & { __assessmentComplete?: boolean }).__assessmentComplete === true)).toBe(true);
 });
+
+test("generated mathematics practice saves and restores exact instances", async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.goto("/Lycium/assessments", { waitUntil: "domcontentloaded" });
+  await page.getByRole("button", { name: /Solve a one-variable linear equation/i }).click();
+  await expect(page.locator(".exam-prep-question")).toHaveCount(4);
+  const answer = page.getByLabel("Your answer").first();
+  await answer.fill("3");
+  const before = await page.evaluate(() => JSON.parse(localStorage.getItem("lycium-exam-prep-active-v1:anonymous")!));
+  expect(before.form.questions[0].procedural.familyRevision).toBe(1);
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await expect(page.getByLabel("Your answer").first()).toHaveValue("3");
+  const after = await page.evaluate(() => JSON.parse(localStorage.getItem("lycium-exam-prep-active-v1:anonymous")!));
+  expect(after.form.questions).toEqual(before.form.questions);
+  await page.getByRole("button", { name: "Submit sampler" }).click();
+  await expect(page.getByText("Practice result:", { exact: false })).toBeVisible();
+  await expect(page.locator(".exam-prep-explanation")).toHaveCount(4);
+  await page.getByRole("button", { name: "Practice again" }).click();
+  await expect(page.locator(".exam-prep-question")).toHaveCount(4);
+  const fresh = await page.evaluate(() => JSON.parse(localStorage.getItem("lycium-exam-prep-active-v1:anonymous")!));
+  expect(fresh.form.id).not.toBe(before.form.id);
+});
