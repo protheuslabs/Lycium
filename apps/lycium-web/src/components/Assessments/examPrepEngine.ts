@@ -1,3 +1,4 @@
+import { parseNumericResponse } from "./multipartGrading";
 import type { ExamFramework, ExamQuestion, ExamSectionId, ExamStimulus } from "./examPrepBank";
 import { examSectionCatalog } from "./examPrepCatalog";
 
@@ -143,11 +144,8 @@ export function gradeExamResponse(question: ExamQuestion, response: string, disp
     // Legacy attempts stored the canonical option index before stable option IDs were added.
     return response === correctOptionId || Number(response) === question.answer;
   }
-  const input = response.trim();
-  const decimal = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
-  const fraction = input.split("/");
-  if (fraction.length > 2 || fraction.some(part => !decimal.test(part.trim()))) return false;
-  const value = fraction.length === 2 ? Number(fraction[0]) / Number(fraction[1]) : Number(input);
+  const value = parseNumericResponse(response);
+  if (value === undefined) return false;
   const tolerance = question.tolerance ?? 0;
   const roundingAllowance = Number.EPSILON * Math.max(1, Math.abs(value), Math.abs(question.answer)) * 4;
   return Number.isFinite(value) && Math.abs(value - question.answer) <= tolerance + roundingAllowance;
