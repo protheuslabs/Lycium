@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   code-size:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -26,7 +26,7 @@ jobs:
         run: node --test scripts/check-loc.test.mjs
 
   web-build:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-22.04
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -85,7 +85,7 @@ jobs:
 
   web-e2e:
     needs: web-build
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-22.04
     strategy:
       fail-fast: false
       max-parallel: 4
@@ -128,7 +128,7 @@ jobs:
   web-and-contracts:
     if: ${{ always() }}
     needs: [web-build, web-e2e]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     steps:
       - name: Require build and all browser shards
         run: |
@@ -136,7 +136,7 @@ jobs:
           test "${{ needs.web-e2e.result }}" = "success"
 
   api:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -202,7 +202,7 @@ jobs:
             --require-excluded
 
   source-index:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -219,7 +219,7 @@ jobs:
         run: cd services/source-index && pytest -q
 
   workers:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     steps:
       - name: Checkout
         uses: actions/checkout@v4
