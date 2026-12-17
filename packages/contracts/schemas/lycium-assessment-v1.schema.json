@@ -29,6 +29,178 @@
               "type",
               "title",
               "instructions",
+              "definition"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "type": {
+                "const": "multipart"
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1
+              },
+              "instructions": {
+                "type": "string",
+                "minLength": 1
+              },
+              "definition": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "parts"
+                ],
+                "properties": {
+                  "parts": {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 30,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "id",
+                        "prompt",
+                        "weight",
+                        "interaction",
+                        "feedback"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                        },
+                        "prompt": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "weight": {
+                          "type": "number",
+                          "exclusiveMinimum": 0
+                        },
+                        "interaction": {
+                          "oneOf": [
+                            {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "required": [
+                                "type",
+                                "answer",
+                                "tolerance"
+                              ],
+                              "properties": {
+                                "type": {
+                                  "const": "numeric"
+                                },
+                                "answer": {
+                                  "type": "number"
+                                },
+                                "tolerance": {
+                                  "type": "number",
+                                  "minimum": 0
+                                }
+                              }
+                            },
+                            {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "required": [
+                                "type",
+                                "options",
+                                "answer"
+                              ],
+                              "properties": {
+                                "type": {
+                                  "const": "choice"
+                                },
+                                "options": {
+                                  "type": "array",
+                                  "minItems": 2,
+                                  "uniqueItems": true,
+                                  "items": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  }
+                                },
+                                "answer": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        "feedback": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "when": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "partId",
+                            "outcome"
+                          ],
+                          "properties": {
+                            "partId": {
+                              "type": "string"
+                            },
+                            "outcome": {
+                              "enum": [
+                                "correct",
+                                "incorrect"
+                              ]
+                            }
+                          }
+                        },
+                        "carriedForward": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "partId",
+                            "operation",
+                            "operand",
+                            "credit"
+                          ],
+                          "properties": {
+                            "partId": {
+                              "type": "string"
+                            },
+                            "operation": {
+                              "enum": [
+                                "add",
+                                "subtract",
+                                "multiply",
+                                "divide"
+                              ]
+                            },
+                            "operand": {
+                              "type": "number"
+                            },
+                            "credit": {
+                              "type": "number",
+                              "exclusiveMinimum": 0
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "type",
+              "title",
+              "instructions",
               "question"
             ],
             "properties": {

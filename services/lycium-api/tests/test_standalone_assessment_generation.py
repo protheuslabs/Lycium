@@ -178,3 +178,24 @@ def test_generated_task_requires_versioned_numeric_snapshot():
     assert _validate_generated_assessment_document(document) is None
     document["tasks"][0]["question"]["procedural"]["seed"] = -1
     assert "snapshot" in (_validate_generated_assessment_document(document) or "")
+
+
+def test_multipart_task_uses_shared_contract():
+    document = {
+        "format": "lycium-assessment", "version": 1, "id": "multipart-test", "revision": 1,
+        "title": "Density", "description": "", "grading": "graded", "passingScore": 70,
+        "completionPolicy": "all_tasks", "tasks": [{
+            "id": "task", "type": "multipart", "title": "Density", "instructions": "Complete both parts.",
+            "definition": {"parts": [
+                {"id": "a", "prompt": "Find density.", "weight": 2, "interaction": {"type": "numeric", "answer": 3, "tolerance": 0}, "feedback": "12/4 = 3."},
+                {"id": "b", "prompt": "Find mass.", "weight": 2, "interaction": {"type": "numeric", "answer": 15, "tolerance": 0},
+                 "feedback": "3 times 5 = 15.", "carriedForward": {"partId": "a", "operation": "multiply", "operand": 5, "credit": 1}},
+            ]},
+        }],
+    }
+    assert _validate_generated_assessment_document(document) is None
+    document["tasks"][0]["definition"]["parts"][1]["weight"] = -1
+    assert "invalid definition" in (_validate_generated_assessment_document(document) or "")
+    document["tasks"][0]["definition"]["parts"][1]["weight"] = 2
+    document["tasks"][0]["definition"]["parts"][1]["carriedForward"]["partId"] = "unknown"
+    assert "carried-forward" in (_validate_generated_assessment_document(document) or "")

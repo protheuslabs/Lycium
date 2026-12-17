@@ -135,3 +135,14 @@ The separate ACT Writing release contains 20 original, AI-editorial-reviewed
 prompts. Learners can start a 40-minute essay, return to a saved draft and
 review the rubric after submission or expiration. Drafts are device-local.
 Writing is unscored and does not contribute to objective raw accuracy.
+
+## Multipart assessment tasks
+
+The assessment editor supports weighted numeric and single-choice parts,
+conditional follow-ups, and explicit carried-forward credit for a numeric
+operation on an earlier response. Each visible part contributes its own
+maximum points. Method credit replaces the part's accuracy credit when the
+reference answer is wrong and the configured operation is correct. Skipped
+branches contribute no points. Supported operations are addition, subtraction,
+multiplication and division by a constant. Unsupported symbolic methods
+require another grading strategy.

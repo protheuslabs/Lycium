@@ -39,6 +39,10 @@ See [the assessment research record](../../assessments/library-research.md#open-
 
 1. Run browser acceptance for start, answer, flag, navigation, refresh recovery, module submission, completion report, question review, and targeted practice.
 2. Deploy the nonadaptive forms after acceptance and verify the actual production routes and static question assets.
-3. Expand the reviewed procedural release beyond 12 families, integrate generation into authoring and timed sections, reach 40 optional Science questions, and review original Writing prompts.
+3. Expand the reviewed procedural release beyond 12 families and integrate generation into timed sections. Science now has 43 published questions and Writing has 20 AI-reviewed prompts.
 4. Implement an explicitly approximate, versioned two-stage SAT routing simulation.
 5. Expand human editorial review, then collect representative responses before considering calibrated scoring.
+
+## Multipart checkpoint
+
+Standalone assessment authoring and delivery support weighted numeric and choice parts, conditional follow-ups, and deterministic carried-forward method credit. The initial policy supports arithmetic with a constant operand. Human review and broader symbolic grading remain future work.
