@@ -130,7 +130,7 @@ export async function compileSandboxProject(project: SandboxProject): Promise<Sa
   const jsFile = { ...entry, content: js.text };
   const existingCss = project.files.filter((file) => file.lang === "css" && !file.content.startsWith("data:") && !importedCss.has(cleanPath(file.name)));
   const cssContent = [existingCss.map((file) => file.content).join("\n"), css?.text ?? ""].filter(Boolean).join("\n");
-  const otherFiles = project.files.filter((file) => file.id !== entry.id && !jsLike.test(file.name));
+  const otherFiles = project.files.filter((file) => file.id !== entry.id && !jsLike.test(file.name) && (file.lang !== "css" || file.content.startsWith("data:")));
   const files = [...otherFiles];
   if (cssContent) {
     const cssEntry = existingCss[0] ?? { id: "compiled-css", name: "styles.css", lang: "css" as const, content: "" };

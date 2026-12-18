@@ -1,0 +1,52 @@
+import { describe, expect, it } from "vitest";
+import { makeProject, buildSandboxedSrcDoc } from "./codePlaygroundHelpers";
+import { DEFAULT_PLAYGROUND_CONFIG, preparePlaygroundProject, resourceTags, safeResourceUrl } from "./playgroundPipeline";
+import { portablePlaygroundHtml } from "./playgroundExport";
+
+describe("Playground pipeline", () => {
+  it("compiles SCSS and Less without modifying the source project", async () => {
+    const project = makeProject("Test", "blank");
+    project.playground = { ...DEFAULT_PLAYGROUND_CONFIG, css: "scss" };
+    project.files.find(f => f.lang === "css")!.content = "$color: #123456; @mixin paint { color: $color; } .box { @include paint; }";
+    const scss = await preparePlaygroundProject(project);
+    expect(scss.files.find(f => f.lang === "css")?.content).toContain("color: #123456");
+    expect(project.files.find(f => f.lang === "css")?.content).toContain("$color");
+    project.playground.css = "less";
+    project.files.find(f => f.lang === "css")!.content = "@color: #abcdef; .box { color: @color; }";
+    expect((await preparePlaygroundProject(project)).files.find(f => f.lang === "css")?.content).toContain("color: #abcdef");
+  });
+
+  it("renders Markdown and transforms TypeScript only in the preview copy", async () => {
+    const project = makeProject("Test", "blank");
+    project.playground = { ...DEFAULT_PLAYGROUND_CONFIG, html: "markdown", javascript: "typescript" };
+    project.files[0].content = "# A heading";
+    const prepared = await preparePlaygroundProject(project);
+    expect(prepared.files[0].content).toContain("<h1>A heading</h1>");
+    expect(prepared.files.find(f => f.lang === "js")?.name).toBe("script.ts");
+    expect(project.files[0].content).toBe("# A heading");
+  });
+
+  it("rejects unsafe resource URLs and preserves configured order", () => {
+    expect(safeResourceUrl("javascript:alert(1)")).toBeNull();
+    expect(safeResourceUrl("https://user:pass@example.com")).toBeNull();
+    const resources = [
+      { id: "1", kind: "script" as const, enabled: true, url: "https://example.com/a.js" },
+      { id: "2", kind: "script" as const, enabled: false, url: "https://example.com/skip.js" },
+      { id: "3", kind: "script" as const, enabled: true, url: "https://example.com/b.js" },
+    ];
+    const tags = resourceTags(resources);
+    expect(tags).not.toContain("skip.js");
+    expect(tags.indexOf("a.js")).toBeLessThan(tags.indexOf("b.js"));
+    expect(() => resourceTags([{ ...resources[0], url: "http://example.com" }])).toThrow();
+  });
+
+  it("exports portable HTML without the trusted-parent bridge", () => {
+    const project = makeProject("Test", "counter");
+    project.playground = { ...DEFAULT_PLAYGROUND_CONFIG, title: 'A "title"', bodyClass: "demo" };
+    const html = portablePlaygroundHtml(project);
+    expect(html).toContain("A &quot;title&quot;");
+    expect(html).toContain('class="demo"');
+    expect(html).not.toContain("lycium-playground");
+    expect(buildSandboxedSrcDoc(project, "token").srcDoc).toContain("lycium-playground");
+  });
+});

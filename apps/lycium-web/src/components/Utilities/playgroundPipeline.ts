@@ -1,0 +1,95 @@
+import type { SandboxProject } from "./codePlaygroundHelpers";
+
+export interface PlaygroundResource {
+  id: string;
+  url: string;
+  kind: "css" | "script" | "module" | "asset";
+  enabled: boolean;
+}
+
+export interface PlaygroundConfig {
+  html: "html" | "markdown";
+  css: "css" | "scss" | "sass" | "less";
+  javascript: "javascript" | "typescript" | "jsx" | "tsx";
+  title: string;
+  language: string;
+  htmlClass: string;
+  bodyClass: string;
+  head: string;
+  viewport: boolean;
+  resources: PlaygroundResource[];
+}
+
+export const DEFAULT_PLAYGROUND_CONFIG: PlaygroundConfig = {
+  html: "html", css: "css", javascript: "javascript", title: "",
+  language: "en", htmlClass: "", bodyClass: "", head: "", viewport: true, resources: [],
+};
+
+export function playgroundConfig(project: SandboxProject): PlaygroundConfig {
+  return { ...DEFAULT_PLAYGROUND_CONFIG, ...project.playground, resources: project.playground?.resources ?? [] };
+}
+
+export function safeResourceUrl(value: string): string | null {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && !url.username && !url.password ? url.href : null;
+  } catch { return null; }
+}
+
+export function escapeAttribute(value: string): string {
+  return value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+export const PLAYGROUND_LIBRARIES: { name: string; kind: PlaygroundResource["kind"]; url: string; license: string }[] = [
+  { name: "React 18", kind: "script", url: "https://unpkg.com/react@18.3.1/umd/react.production.min.js", license: "MIT" },
+  { name: "React DOM 18", kind: "script", url: "https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js", license: "MIT" },
+  { name: "jQuery 3", kind: "script", url: "https://code.jquery.com/jquery-3.7.1.min.js", license: "MIT" },
+  { name: "Bootstrap 5 CSS", kind: "css", url: "https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css", license: "MIT" },
+  { name: "Bootstrap 5 JS", kind: "script", url: "https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js", license: "MIT" },
+  { name: "Chart.js 4", kind: "script", url: "https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.js", license: "MIT" },
+  { name: "Three.js 0.180", kind: "module", url: "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js", license: "MIT" },
+  { name: "GSAP 3", kind: "script", url: "https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js", license: "GSAP standard license" },
+];
+
+export function resourceTags(resources: PlaygroundResource[]): string {
+  return resources.filter(r => r.enabled).map(resource => {
+    const url = safeResourceUrl(resource.url);
+    if (!url) throw new Error("External resources must use an HTTPS URL without credentials.");
+    const escaped = escapeAttribute(url);
+    if (resource.kind === "css") return `<link rel="stylesheet" href="${escaped}">`;
+    if (resource.kind === "script") return `<script src="${escaped}"></script>`;
+    if (resource.kind === "module") return `<script type="module" src="${escaped}"></script>`;
+    return `<link rel="prefetch" href="${escaped}">`;
+  }).join("\n");
+}
+
+/** Transform only the preview copy. The user's original files remain authoritative. */
+export async function preparePlaygroundProject(project: SandboxProject): Promise<SandboxProject> {
+  const config = playgroundConfig(project);
+  if (!project.playground) return project;
+  const files = await Promise.all(project.files.map(async file => {
+    if (file.content.startsWith("data:")) return file;
+    if (file.lang === "html" && config.html === "markdown") {
+      const { marked } = await import("marked");
+      return { ...file, content: await marked.parse(file.content) };
+    }
+    if (file.lang === "css" && config.css !== "css") {
+      if (config.css === "less") {
+        if (/@(?:import|plugin)\b/i.test(file.content)) throw new Error("Less imports and plugins are unavailable in the browser playground.");
+        const less = (await import("less")).default;
+        const result = await less.render(file.content, { javascriptEnabled: false });
+        return { ...file, name: file.name.replace(/\.[^.]+$/, ".css"), content: result.css };
+      }
+      if (/@(?:import|use|forward)\s+["'](?!sass:)/i.test(file.content)) throw new Error("External Sass imports are unavailable in the browser playground.");
+      const sass = await import("sass");
+      const result = sass.compileString(file.content, { syntax: config.css === "sass" ? "indented" : "scss" });
+      return { ...file, name: file.name.replace(/\.[^.]+$/, ".css"), content: result.css };
+    }
+    if (file.lang === "js" && config.javascript !== "javascript" && file.name === "script.js") {
+      return { ...file, name: `script.${{ typescript: "ts", jsx: "jsx", tsx: "tsx" }[config.javascript]}` };
+    }
+    return file;
+  }));
+  const renamedEntry = project.entryFile === "script.js" ? files.find(f => f.id === project.files.find(o => o.name === "script.js")?.id)?.name : project.entryFile;
+  return { ...project, files, entryFile: renamedEntry };
+}

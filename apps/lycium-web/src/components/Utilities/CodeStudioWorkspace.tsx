@@ -6,6 +6,10 @@ import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import { deleteProjectSnapshots, loadProjectSnapshots, loadSandboxProjects, saveProjectSnapshot, saveSandboxProjects, type SandboxSnapshot } from "./codePlaygroundStorage";
 import "./codePlayground.css";
 import { CodeStudioEditor } from "./CodeStudioEditor";
+import { CodeStudioPlayground } from "./CodeStudioPlayground";
+import { playgroundConfig, preparePlaygroundProject } from "./playgroundPipeline";
+import { buildPlaygroundExport } from "./playgroundExport";
+import { importPlayground } from "./playgroundImport";
 import { CodeStudioDiffReview } from "./CodeStudioDiffReview";
 import { CODE_STUDIO_AGENT_MANIFEST, AGENT_PERMISSIONS, CodeStudioAgent, type AgentReply } from "../../runtime/codeStudioAgent";
 import { CodeStudioExecutionHistory, type CodeStudioExecution } from "../../runtime/codeStudioExecutions";
@@ -114,7 +118,7 @@ function downloadArchive(name: string, files: SandboxProject["files"], folderPat
   URL.revokeObjectURL(url);
 }
 
-export function CodePlaygroundUtility() {
+export function CodeStudioWorkspace() {
   const [projects, setProjects] = useState<SandboxProject[]>(() => [makeProject("My Sandbox", "counter")]);
   const [projectsLoaded, setProjectsLoaded] = useState(false);
   const [saveState, setSaveState] = useState<"saving" | "saved" | "error">("saved");
@@ -123,6 +127,11 @@ export function CodePlaygroundUtility() {
   const [editorNavigation, setEditorNavigation] = useState<EditorNavigationRequest | null>(null);
   const [pendingShared, setPendingShared] = useState<SandboxProject | null>(null);
   const [showStartScreen, setShowStartScreen] = useState(false);
+  const [userTemplates, setUserTemplates] = useState<SandboxProject[]>([]);
+  const playgroundImportRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    try { setUserTemplates(JSON.parse(localStorage.getItem("lycium.code-studio.templates.v1") ?? "[]")); } catch { /* no saved templates */ }
+  }, []);
   const [readOnlySharePreview, setReadOnlySharePreview] = useState<{ srcDoc: string; blobUrls: string[]; name: string } | null>(null);
   const [undoProject, setUndoProject] = useState<SandboxProject | null>(null);
   const [tabConflict, setTabConflict] = useState<{ current: SandboxProject; incoming: SandboxProject | null } | null>(null);
@@ -137,10 +146,31 @@ export function CodePlaygroundUtility() {
   const [searchRegex, setSearchRegex] = useState(false);
   const [searchSelection, setSearchSelection] = useState<{ from: number; to: number; id: number }>();
   const [showProjectMenu, setShowProjectMenu] = useState(false);
+  const [embedView, setEmbedView] = useState<"split" | "editor" | "results">("split");
+  const [embedReadOnly, setEmbedReadOnly] = useState(true);
   const [showHistory, setShowHistory] = useState(false);
   const [snapshots, setSnapshots] = useState<SandboxSnapshot[]>([]);
   const [compareSnapshotId, setCompareSnapshotId] = useState<string | null>(null);
   const [autoRun, setAutoRun] = useState(true);
+  const [playgroundMode, setPlaygroundMode] = useState(true);
+  const [modeLoaded, setModeLoaded] = useState(false);
+  const [autoSave, setAutoSave] = useState(true);
+  const [formatOnSave, setFormatOnSave] = useState(false);
+  const [debounceMs, setDebounceMs] = useState(400);
+  const lastPreviewProject = useRef<SandboxProject | null>(null);
+  useEffect(() => {
+    try {
+      const prefs = JSON.parse(localStorage.getItem("lycium.code-studio.playground.preferences.v1") ?? "{}");
+      if (prefs.mode === "ide") setPlaygroundMode(false);
+      if (typeof prefs.autoSave === "boolean") setAutoSave(prefs.autoSave);
+      if (typeof prefs.formatOnSave === "boolean") setFormatOnSave(prefs.formatOnSave);
+      if (typeof prefs.debounceMs === "number") setDebounceMs(Math.max(100, Math.min(5000, prefs.debounceMs)));
+    } catch { /* use defaults */ }
+    setModeLoaded(true);
+  }, []);
+  useEffect(() => {
+    if (modeLoaded) localStorage.setItem("lycium.code-studio.playground.preferences.v1", JSON.stringify({ mode: playgroundMode ? "playground" : "ide", autoSave, debounceMs, formatOnSave }));
+  }, [modeLoaded, playgroundMode, autoSave, debounceMs, formatOnSave]);
   const [clearOnRun, setClearOnRun] = useState(true);
   const [wordWrap, setWordWrap] = useState(true);
   const [fontSize, setFontSize] = useState(13);
@@ -151,6 +181,7 @@ export function CodePlaygroundUtility() {
   const [viewport, setViewport] = useState<"100%" | "768px" | "375px">("100%");
   const [previewDark, setPreviewDark] = useState(false);
   const [logs, setLogs] = useState<ConsoleEntry[]>([]);
+  const [previewError, setPreviewError] = useState("");
   const [buildOutput, setBuildOutput] = useState<BuildOutputEntry[]>([]);
   const [buildState, setBuildState] = useState<"building" | "complete" | "failed" | "idle">("idle");
   const [networkEntries, setNetworkEntries] = useState<{ method: string; url: string; status?: number; durationMs: number; contentType?: string; error?: string; time: string }[]>([]);
@@ -347,24 +378,33 @@ export function CodePlaygroundUtility() {
         if (saved?.length) {
           for (const project of saved) knownProjectsRef.current.set(project.id, structuredClone(project));
           setProjects(saved);
-          setActiveProjectId(saved[0].id);
-          setActiveFileId(saved[0].files[0]?.id ?? "html");
-          setRunProject(saved[0]);
+          const lastId = localStorage.getItem("lycium.code-studio.active-project.v1");
+          const restored = saved.find(project => project.id === lastId) ?? saved[0];
+          setActiveProjectId(restored.id);
+          setActiveFileId(restored.files[0]?.id ?? "html");
+          setRunProject(restored);
         }
       } catch {
         setSaveState("error");
       }
       const hash = window.location.hash;
       if (hash.startsWith("#code=")) {
-        const decoded = JSON.parse(decodeURIComponent(atob(hash.slice(6))));
-        if (Array.isArray(decoded) && decoded.length > 0) {
-          setPendingShared({ id: crypto.randomUUID(), name: "Shared Sandbox", files: decoded, packages: [] });
-        }
+        try {
+          const decoded: unknown = JSON.parse(decodeURIComponent(atob(hash.slice(6))));
+          const candidate: Partial<SandboxProject> | undefined = Array.isArray(decoded) ? { files: decoded, packages: [] } : (decoded as { version?: number; project?: Partial<SandboxProject> }).version === 1 ? (decoded as { project?: Partial<SandboxProject> }).project : undefined;
+          if (candidate && Array.isArray(candidate.files) && candidate.files.length && candidate.files.every(f => typeof f.name === "string" && typeof f.content === "string" && ["html", "css", "js"].includes(f.lang))) {
+            setPendingShared({ ...candidate, id: crypto.randomUUID(), name: candidate.name || "Shared Sandbox", files: candidate.files, packages: Array.isArray(candidate.packages) ? candidate.packages : [] });
+          } else setLectureDemoStatus("This shared project is invalid.");
+        } catch { setLectureDemoStatus("This shared project link could not be read."); }
       }
-      if (!hasSavedProjects && !hash.startsWith("#code=")) setShowStartScreen(true);
+      if (!hasSavedProjects && !hash.startsWith("#code=")) setShowStartScreen(false);
       setProjectsLoaded(true);
     })();
   }, []);
+
+  useEffect(() => {
+    if (projectsLoaded) localStorage.setItem("lycium.code-studio.active-project.v1", activeProjectId);
+  }, [projectsLoaded, activeProjectId]);
 
   useEffect(() => {
     if (!projectsLoaded || !("BroadcastChannel" in window)) return;
@@ -411,7 +451,7 @@ export function CodePlaygroundUtility() {
   }, [projectsLoaded]);
 
   useEffect(() => {
-    if (!projectsLoaded || showStartScreen) return;
+    if (!projectsLoaded || showStartScreen || !autoSave) return;
     setSaveState("saving");
     const timeout = window.setTimeout(() => {
       const projectsJson = JSON.stringify(projects);
@@ -428,7 +468,7 @@ export function CodePlaygroundUtility() {
       }).catch(() => setSaveState("error"));
     }, 250);
     return () => window.clearTimeout(timeout);
-  }, [projects, projectsLoaded, showStartScreen]);
+  }, [projects, projectsLoaded, showStartScreen, autoSave]);
 
   useEffect(() => {
     if (!showHistory) return;
@@ -456,6 +496,7 @@ export function CodePlaygroundUtility() {
           : null;
         const fileName = mapped?.fileName ?? generatedFileName;
         const entry: ConsoleEntry = { level: e.data.level === "error" || e.data.level === "warn" ? e.data.level : "log", text: String(e.data.text ?? "").slice(0, 16000), line: mapped?.line ?? e.data.line, fileName, time };
+        if (entry.level === "error") setPreviewError(entry.text);
         executionHistory.current.append(entry);
         refreshExecutions();
         setLogs((prev) => [...prev.slice(-49), entry]);
@@ -481,6 +522,39 @@ export function CodePlaygroundUtility() {
 
   const activeProject = projects.find((p) => p.id === activeProjectId) ?? projects[0];
   const files = activeProject.files;
+  const saveNow = useCallback(async () => {
+    let next = projects;
+    if (formatOnSave) {
+      const { formatCode } = await import("./codeStudioFormatting");
+      const config = playgroundConfig(activeProject);
+      const formatted = await Promise.all(activeProject.files.map(async file => {
+        if (file.content.startsWith("data:")) return file;
+        let name = file.name;
+        if (file.lang === "html" && config.html === "markdown") name = "index.md";
+        if (file.lang === "css" && config.css !== "css") name = `styles.${config.css}`;
+        if (file.name === "script.js" && config.javascript !== "javascript") name = `script.${({ typescript: "ts", jsx: "jsx", tsx: "tsx" })[config.javascript]}`;
+        try { return { ...file, content: (await formatCode(file.content, name, 0)).formatted }; }
+        catch { return file; }
+      }));
+      next = projects.map(p => p.id === activeProject.id ? { ...p, files: formatted } : p);
+      setProjects(next);
+    }
+    setSaveState("saving");
+    try {
+      await saveSandboxProjects(next);
+      for (const p of next) knownProjectsRef.current.set(p.id, structuredClone(p));
+      setSaveState("saved");
+    } catch { setSaveState("error"); }
+  }, [projects, activeProject, formatOnSave]);
+  useEffect(() => {
+    const handleSave = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "s") {
+        event.preventDefault(); void saveNow();
+      }
+    };
+    window.addEventListener("keydown", handleSave);
+    return () => window.removeEventListener("keydown", handleSave);
+  }, [saveNow]);
   const activeFile = files.find((f) => f.id === activeFileId) ?? files[0];
   const isFileDirty = (file: SandboxProject["files"][number]) => {
     const savedProject = knownProjectsRef.current.get(activeProject.id);
@@ -509,11 +583,24 @@ export function CodePlaygroundUtility() {
   useEffect(() => {
     if (!autoRun || pendingShared) return;
     const t = setTimeout(() => {
-      setRunProject(activeProject);
-      setPreviewStopped(false);
-    }, 400);
+      const previous = lastPreviewProject.current;
+      const config = playgroundConfig(activeProject);
+      const cssOnly = previous && previous.id === activeProject.id && !previewStopped && config.css === "css"
+        && !activeProject.files.some(file => file.content.startsWith("data:") || (file.lang === "js" && /\bimport\b/.test(file.content)))
+        && JSON.stringify({ ...previous, files: previous.files.map(f => f.lang === "css" ? { ...f, content: "" } : f) })
+          === JSON.stringify({ ...activeProject, files: activeProject.files.map(f => f.lang === "css" ? { ...f, content: "" } : f) })
+        && previous.files.some((f, i) => f.lang === "css" && f.content !== activeProject.files[i]?.content);
+      if (cssOnly && iframeRef.current?.contentWindow) {
+        const css = activeProject.files.filter(f => f.lang === "css").map(f => f.content).join("\n");
+        iframeRef.current.contentWindow.postMessage({ type: "lycium-preview-style", token: sessionToken, css }, "*");
+        lastPreviewProject.current = structuredClone(activeProject);
+      } else {
+        setRunProject(activeProject);
+        setPreviewStopped(false);
+      }
+    }, debounceMs);
     return () => clearTimeout(t);
-  }, [activeProject, autoRun, pendingShared]);
+  }, [activeProject, autoRun, pendingShared, debounceMs, previewStopped, sessionToken]);
 
   const previewProject = runProject ?? activeProject;
   useEffect(() => {
@@ -524,16 +611,19 @@ export function CodePlaygroundUtility() {
     refreshExecutions();
     const addBuildOutput = (entry: BuildOutputEntry) => setBuildOutput((previous) => [...previous.slice(-199), entry]);
     const timestamp = () => new Date().toLocaleTimeString([], { hour12: false });
+    setPreviewError("");
     setBuildState("building");
     addBuildOutput({ level: "info", text: `Building ${previewProject.name} (${previewProject.files.length} files)…`, time: timestamp() });
     void (async () => {
       try {
         const sourceBytes = previewProject.files.reduce((total, file) => total + (file.content.startsWith("data:") ? Math.ceil(file.content.length * 0.75) : new Blob([file.content]).size), 0);
         if (sourceBytes > MAX_PREVIEW_SOURCE_BYTES) throw new Error("This preview exceeds the 2 MiB source limit. Remove or split files before running it.");
-        const compiledProject = await compileSandboxProject(previewProject);
+        const preparedProject = await preparePlaygroundProject(previewProject);
+        const compiledProject = await compileSandboxProject(preparedProject);
         previewSourceMapRef.current = compiledProject.sourceMapBase64;
         const generated = buildSandboxedSrcDoc(compiledProject, sessionToken);
         if (cancelled) { generated.blobUrls.forEach((url) => URL.revokeObjectURL(url)); return; }
+        lastPreviewProject.current = structuredClone(previewProject);
         setSrcDoc(generated.srcDoc);
         setBlobUrls(generated.blobUrls);
         setNetworkEntries([]);
@@ -551,6 +641,7 @@ export function CodePlaygroundUtility() {
         executionHistory.current.transition(id, "failed", message);
         refreshExecutions();
         setBuildState("failed");
+        setPreviewError(message);
         setLogs((previous) => [...previous.slice(-49), {
           level: "error",
           text: message,
@@ -609,13 +700,27 @@ export function CodePlaygroundUtility() {
     setPreviewPath("/");
   };
   const createStarterProject = (preset: string) => {
-    const project = preset === "blank" ? { ...makeProject("Untitled Project"), files: [{ id: crypto.randomUUID(), name: "index.html", lang: "html" as const, content: "" }] } : makeProject("Untitled Project", preset);
+    const project = preset === "blank" ? { ...makeProject("Untitled Project"), files: [{ id: "html", name: "index.html", lang: "html" as const, content: "" }, { id: "css", name: "styles.css", lang: "css" as const, content: "" }, { id: "js", name: "script.js", lang: "js" as const, content: "" }] } : makeProject("Untitled Project", preset);
     setProjects((current) => current.length === 1 && current[0].name === "My Sandbox" ? [project] : [...current, project]);
     setActiveProjectId(project.id);
     setActiveFileId(project.files[0]?.id ?? "");
     setRunProject(project);
     setPreviewStopped(false);
     setShowStartScreen(false);
+  };
+  const openProjectCopy = (source: SandboxProject) => {
+    const copy = { ...structuredClone(source), id: crypto.randomUUID() };
+    setProjects(current => [...current, copy]);
+    setActiveProjectId(copy.id);
+    setActiveFileId(copy.files[0]?.id ?? "html");
+    setRunProject(copy); setPreviewStopped(false); setShowStartScreen(false);
+  };
+  const saveAsTemplate = () => {
+    const name = window.prompt("Template name:", activeProject.name);
+    if (!name?.trim()) return;
+    const next = [...userTemplates, { ...structuredClone(activeProject), name: name.trim() }];
+    try { localStorage.setItem("lycium.code-studio.templates.v1", JSON.stringify(next)); setUserTemplates(next); }
+    catch { setLectureDemoStatus("Template storage is full. Export the project instead."); }
   };
   const loadProjectTemplate = (presetKey: string) => {
     const template = PRESETS[presetKey];
@@ -1133,6 +1238,14 @@ export function CodePlaygroundUtility() {
   })() : <CodeStudioEditor
     fileId={editorInstanceId}
     name={file.name}
+    syntaxName={(() => {
+      if (!playgroundMode) return undefined;
+      const config = playgroundConfig(activeProject);
+      if (file.id === files.find(f => f.lang === "html")?.id && config.html === "markdown") return "index.md";
+      if (file.id === files.find(f => f.lang === "css")?.id && config.css !== "css") return `styles.${config.css}`;
+      if (file.name === "script.js" && config.javascript !== "javascript") return `script.${({ typescript: "ts", jsx: "jsx", tsx: "tsx" })[config.javascript]}`;
+      return undefined;
+    })()}
     value={file.content}
     fontSize={fontSize}
     wordWrap={wordWrap}
@@ -1151,7 +1264,16 @@ export function CodePlaygroundUtility() {
     onLanguageAction={(kind, position) => { void languageAction(file.name, position, kind); }}
   />;
 
-  const openWorkbenchPanel = (type: string) => window.dispatchEvent(new CustomEvent("lycium-workbench-open-panel", { detail: type }));
+  const openWorkbenchPanel = (type: string) => {
+    if (playgroundMode && type === "settings") {
+      window.dispatchEvent(new Event("lycium-playground-settings"));
+      return;
+    }
+    if (playgroundMode) {
+      setPlaygroundMode(false);
+      window.setTimeout(() => window.dispatchEvent(new CustomEvent("lycium-workbench-open-panel", { detail: type })), 100);
+    } else window.dispatchEvent(new CustomEvent("lycium-workbench-open-panel", { detail: type }));
+  };
   const handleActiveWorkbenchPanelChange = useCallback((panelId: string | null, type: string | null) => {
     if (panelId && type === "editor") activeEditorInstanceRef.current = panelId;
   }, []);
@@ -1351,8 +1473,9 @@ export function CodePlaygroundUtility() {
 
       {showStartScreen && <div className="cp-start-screen" role="dialog" aria-modal="true" aria-label="Create a Code Studio project">
         <section><span className="cp-start-eyebrow">CODE STUDIO</span><h2>Start a project</h2><p>Choose a starter or open a blank workspace. Your projects are saved in this browser.</p>
-          <div>{Object.entries(PRESETS).map(([key, preset]) => <button type="button" key={key} onClick={() => createStarterProject(key)}><FileCode2 size={18} /><strong>{preset.label}</strong><small>{preset.description ?? "HTML · CSS · JavaScript"}</small></button>)}
-            <button type="button" onClick={() => createStarterProject("blank")}><Plus size={18} /><strong>Blank project</strong><small>Start with an empty HTML file</small></button>
+          <div>{userTemplates.map((template, index) => <button type="button" key={`user-${index}`} onClick={() => openProjectCopy(template)}><FileCode2 size={18} /><strong>{template.name}</strong><small>Personal template</small></button>)}
+            {Object.entries(PRESETS).map(([key, preset]) => <button type="button" key={key} onClick={() => createStarterProject(key)}><FileCode2 size={18} /><strong>{preset.label}</strong><small>{preset.description ?? "HTML · CSS · JavaScript"}</small></button>)}
+            <button type="button" onClick={() => createStarterProject("blank")}><Plus size={18} /><strong>Blank project</strong><small>Start with empty HTML, CSS and JavaScript</small></button>
           </div><button type="button" className="cp-btn" onClick={() => setShowStartScreen(false)}>Continue with sample</button>
         </section>
       </div>}
@@ -1378,15 +1501,25 @@ export function CodePlaygroundUtility() {
         </section>
       </div>}
 
-      <div className="cp-toolbar">
+      <div className={`cp-toolbar ${playgroundMode ? "cp-playground-toolbar" : ""}`}>
         <div className="cp-toolbar-group">
-          <button type="button" onClick={() => openWorkbenchPanel("explorer")} className="cp-icon-btn" title="Open Explorer" aria-label="Open Explorer">
+          <div className="cp-segmented" role="group" aria-label="Workspace mode">
+            <button type="button" className={playgroundMode ? "is-active" : ""} aria-pressed={playgroundMode} onClick={() => setPlaygroundMode(true)}>Playground</button>
+            <button type="button" className={!playgroundMode ? "is-active" : ""} aria-pressed={!playgroundMode} onClick={() => setPlaygroundMode(false)}>IDE</button>
+          </div>
+          <button type="button" className="cp-btn" onClick={() => setShowStartScreen(true)}>Templates</button>
+          <button type="button" className="cp-btn" onClick={() => playgroundImportRef.current?.click()}>Import</button>
+          <input ref={playgroundImportRef} hidden type="file" accept=".html,.htm,.zip" onChange={event => {
+            const file = event.currentTarget.files?.[0]; event.currentTarget.value = "";
+            if (file) void importPlayground(file).then(openProjectCopy).catch(error => setLectureDemoStatus(error instanceof Error ? error.message : "Import failed."));
+          }} />
+          {!playgroundMode && <button type="button" onClick={() => openWorkbenchPanel("explorer")} className="cp-icon-btn" title="Open Explorer" aria-label="Open Explorer">
             <PanelLeft size={15} />
-          </button>
+          </button>}
           <select value={activeProject.id} onChange={(e) => { setActiveProjectId(e.target.value); const np = projects.find((p) => p.id === e.target.value); if (np?.files[0]) setActiveFileId(np.files[0].id); }} className="cp-select" aria-label="Select project">
             {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
           </select>
-          <button type="button" onClick={() => { const name = window.prompt("New project name:", `Project ${projects.length + 1}`); if (!name?.trim()) return; const proj = makeProject(name.trim(), "counter"); setProjects((p) => [...p, proj]); setActiveProjectId(proj.id); setActiveFileId(proj.files[0].id); }} className="cp-icon-btn" title="New Project" aria-label="New Project">
+          <button type="button" onClick={() => { const name = window.prompt("New project name:", `Project ${projects.length + 1}`); if (!name?.trim()) return; const proj = makeProject(name.trim(), "blank"); setProjects((p) => [...p, proj]); setActiveProjectId(proj.id); setActiveFileId(proj.files[0].id); }} className="cp-icon-btn" title="New Project" aria-label="New Project">
             <Plus size={15} />
           </button>
           <button type="button" onClick={() => setShowProjectMenu((m) => !m)} className={`cp-icon-btn ${showProjectMenu ? "is-active" : ""}`} title="Project Options" aria-label="Project Options">
@@ -1403,14 +1536,27 @@ export function CodePlaygroundUtility() {
           <button type="button" onClick={() => openWorkbenchPanel("settings")} className="cp-icon-btn" title="Project Settings" aria-label="Project Settings">
             <Settings size={15} />
           </button>
-          <button type="button" onClick={() => openWorkbenchPanel("problems")} className="cp-icon-btn" title="Problems" aria-label="Open Problems panel"><Bug size={15} /></button>
+          {!playgroundMode && <><button type="button" onClick={() => openWorkbenchPanel("problems")} className="cp-icon-btn" title="Problems" aria-label="Open Problems panel"><Bug size={15} /></button>
           <button type="button" onClick={() => { void publishDemoRef.current?.().catch((error: unknown) => setLectureDemoStatus(error instanceof Error ? error.message : "Could not create a lecture demo.")); }} className="cp-btn" title="Save project versions as a Slideshow-ready interactive code demonstration">Lecture demo</button>
           <button type="button" onClick={() => setShowCapabilities((visible) => !visible)} className={`cp-btn ${showCapabilities ? "cp-btn-active" : ""}`} title="Show the supported language, runtime, and security manifest">Runtime</button>
           <button type="button" onClick={requestFormat} className="cp-icon-btn" title={formatStatus || "Format current file (Ctrl/Cmd+Shift+F)"} aria-label="Format current file" disabled={!activeFile || activeFile.content.startsWith("data:")}>
             <AlignLeft size={15} />
           </button>
-          <button type="button" onClick={() => { setQuickOpenMode("commands"); setQuickOpenQuery(""); setQuickOpenIndex(0); setQuickOpen(true); }} className="cp-icon-btn" title="Command Palette (Ctrl/Cmd+Shift+P)" aria-label="Open command palette"><Command size={15} /></button>
-          <button type="button" onClick={async () => { const enc = btoa(encodeURIComponent(JSON.stringify(files))); await navigator.clipboard.writeText(`${window.location.origin}${window.location.pathname}#code=${enc}`); setShared(true); setTimeout(() => setShared(false), 1500); }} className="cp-btn" style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}>
+          <button type="button" onClick={() => { setQuickOpenMode("commands"); setQuickOpenQuery(""); setQuickOpenIndex(0); setQuickOpen(true); }} className="cp-icon-btn" title="Command Palette (Ctrl/Cmd+Shift+P)" aria-label="Open command palette"><Command size={15} /></button></>}
+          <button type="button" className="cp-btn" onClick={() => { void saveNow(); }}>Save</button>
+          {!playgroundMode && <button type="button" className="cp-btn" onClick={() => downloadArchive(activeProject.name, activeProject.files, activeProject.folders ?? [])}>Source ZIP</button>}
+          <button type="button" className="cp-btn" onClick={() => {
+            void buildPlaygroundExport(activeProject).then(({ html, readme }) => {
+              const exportFiles: SandboxProject["files"] = [
+                ...activeProject.files.map(f => ({ ...f, name: `src/${f.name}` })),
+                { id: "dist", name: "dist/index.html", lang: "html", content: html },
+                { id: "config", name: "playground.json", lang: "js", content: JSON.stringify(activeProject, null, 2) },
+                { id: "readme", name: "README.md", lang: "html", content: readme },
+              ];
+              downloadArchive(activeProject.name, exportFiles);
+            }).catch(error => window.alert(error instanceof Error ? error.message : "Export failed."));
+          }}>Export build</button>
+          <button type="button" onClick={async () => { try { const enc = btoa(encodeURIComponent(JSON.stringify({ version: 1, project: activeProject }))); if (enc.length > 16000) { setLectureDemoStatus("Project is too large for a share link. Export a ZIP instead."); return; } await navigator.clipboard.writeText(`${window.location.origin}${window.location.pathname}#code=${enc}`); setShared(true); setTimeout(() => setShared(false), 1500); } catch { setLectureDemoStatus("Could not copy the share link."); } }} className="cp-btn" style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}>
             <Share2 size={13} />{shared ? "Copied!" : "Share"}
           </button>
           <button type="button" onClick={triggerRun} className="cp-btn cp-btn-primary" style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}>
@@ -1426,6 +1572,33 @@ export function CodePlaygroundUtility() {
               <option value="" disabled>Load Template...</option>
               {Object.entries(PRESETS).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
             </select>
+            <details className="cp-embed-options"><summary>Embed example</summary>
+              <label>View <select value={embedView} onChange={e => setEmbedView(e.target.value as typeof embedView)}><option value="split">Editor and results</option><option value="editor">Editor only</option><option value="results">Results only</option></select></label>
+              <label><input type="checkbox" checked={embedReadOnly} onChange={e => setEmbedReadOnly(e.target.checked)} /> Read-only</label>
+              <button type="button" className="cp-btn" onClick={() => {
+                const encoded = btoa(encodeURIComponent(JSON.stringify({ version: 1, project: activeProject })));
+                if (encoded.length > 16000) { setLectureDemoStatus("Project is too large for an embed link. Export a build instead."); return; }
+                const url = new URL(browserPathForRoute("/embed/code-studio"), window.location.origin);
+                url.searchParams.set("view", embedView); url.searchParams.set("readonly", embedReadOnly ? "1" : "0"); url.hash = `code=${encoded}`;
+                const snippet = `<iframe src="${url.href.replace(/&/g, "&amp;")}" title="Code Studio example" loading="lazy" width="100%" height="480"></iframe>`;
+                void navigator.clipboard.writeText(snippet).then(() => setLectureDemoStatus("Embed code copied. It includes your project source.")).catch(() => setLectureDemoStatus("Could not copy embed code."));
+              }}>Copy embed code</button>
+            </details>
+            <button type="button" className="cp-btn" onClick={saveAsTemplate}>Save as template</button>
+            <button type="button" className="cp-btn" onClick={() => { const name = window.prompt("Project name:", activeProject.name); if (name?.trim()) updateProject(p => ({ ...p, name: name.trim() })); }}>Rename</button>
+            <button type="button" className="cp-btn" onClick={() => {
+              void buildPlaygroundExport(activeProject).then(({ html }) => navigator.clipboard.writeText(html)).then(() => setLectureDemoStatus("Browser-ready HTML copied.")).catch(error => setLectureDemoStatus(error instanceof Error ? error.message : "Copy failed."));
+            }}>Copy compiled HTML</button>
+            <button type="button" className="cp-btn" onClick={() => {
+              void buildPlaygroundExport(activeProject).then(({ compiled }) => navigator.clipboard.writeText(compiled.files.filter(f => f.lang === "css").map(f => f.content).join("\n"))).then(() => setLectureDemoStatus("Compiled CSS copied.")).catch(error => setLectureDemoStatus(error instanceof Error ? error.message : "Copy failed."));
+            }}>Copy compiled CSS</button>
+            <button type="button" className="cp-btn" onClick={() => {
+              void buildPlaygroundExport(activeProject).then(({ compiled }) => navigator.clipboard.writeText(compiled.files.filter(f => f.lang === "js").map(f => f.content).join("\n"))).then(() => setLectureDemoStatus("Compiled JavaScript copied.")).catch(error => setLectureDemoStatus(error instanceof Error ? error.message : "Copy failed."));
+            }}>Copy compiled JS</button>
+            <label className="cp-autorun"><input type="checkbox" checked={autoSave} onChange={e => setAutoSave(e.target.checked)} /> Autosave</label>
+            <label className="cp-autorun"><input type="checkbox" checked={formatOnSave} onChange={e => setFormatOnSave(e.target.checked)} /> Format on manual save</label>
+            <label className="cp-autorun"><input type="checkbox" checked={autoRun} onChange={e => setAutoRun(e.target.checked)} /> Auto-run</label>
+            <label>Debounce (ms) <input type="number" min="100" max="5000" step="100" value={debounceMs} onChange={e => setDebounceMs(Math.max(100, Math.min(5000, Number(e.target.value) || 100)))} /></label>
             <label className="cp-autorun"><input type="checkbox" checked={Boolean(activeProject.tailwind)} onChange={(e) => updateProject((p) => ({ ...p, tailwind: e.target.checked }))} />Tailwind CSS</label>
             <button type="button" onClick={() => { const copy = { ...activeProject, id: crypto.randomUUID(), name: `${activeProject.name} (Copy)`, files: activeProject.files.map((f) => ({ ...f })) }; setProjects((p) => [...p, copy]); setActiveProjectId(copy.id); setShowProjectMenu(false); }} className="cp-btn">Duplicate</button>
             <button type="button" onClick={() => downloadArchive(activeProject.name, files, activeProject.folders ?? [])} className="cp-btn" disabled={!files.length}>Download Project ZIP</button>
@@ -1469,7 +1642,15 @@ export function CodePlaygroundUtility() {
       </section>}
       {lectureDemoStatus && <div className="cp-status-toast" role="status"><span>{lectureDemoStatus}</span><button type="button" onClick={() => setLectureDemoStatus("")} aria-label="Dismiss status">×</button></div>}
 
-      <DockableWorkbench
+      {playgroundMode ? <CodeStudioPlayground project={activeProject} update={updateProject} renderEditor={renderEditor}
+        error={previewError} onDismissError={() => setPreviewError("")}
+        preview={renderWorkbenchPanel({ type: "preview", instanceId: "playground-preview", visible: true, onClose: () => undefined })}
+        consolePanel={renderWorkbenchPanel({ type: "debug-console", instanceId: "playground-console", visible: true, onClose: () => undefined })}
+        fullscreen={() => { void iframeRef.current?.requestFullscreen?.().catch(() => undefined); }}
+        onAddFile={lang => {
+          const base = { html: "index.html", css: "styles.css", js: "script.js" }[lang];
+          updateProject(p => ({ ...p, files: [...p.files, { id: crypto.randomUUID(), name: p.files.some(f => f.name === base) ? `new-${base}` : base, lang, content: "" }] }));
+        }} /> : <DockableWorkbench
         key={activeProject.id}
         id="code-studio"
         layoutStorageKey={`lycium.code-studio.workbench.v1:${activeProject.id}`}
@@ -1488,10 +1669,10 @@ export function CodePlaygroundUtility() {
           { type: "python", label: "Python", icon: <Command size={15} /> },
           { type: "terminal", label: "Terminal", icon: <Square size={15} /> },
         ]}
-      />
+      />}
 
       <footer className="cp-statusbar">
-        <span>Local project · {saveState === "saving" ? "Saving…" : saveState === "error" ? "Save failed" : "Saved"}{formatStatus ? ` · ${formatStatus}` : ""}{errorCount > 0 ? ` · ${errorCount} error(s)` : ""}</span>
+        <span>Local project · {!autoSave && JSON.stringify(knownProjectsRef.current.get(activeProject.id)) !== JSON.stringify(activeProject) ? "Unsaved changes" : saveState === "saving" ? "Saving…" : saveState === "error" ? "Save failed" : "Saved"}{formatStatus ? ` · ${formatStatus}` : ""}{errorCount > 0 ? ` · ${errorCount} error(s)` : ""}</span>
         {undoProject && <button type="button" className="cp-undo-action" onClick={undoLastDelete}>Undo file change</button>}
         <span>Ln {cursor.ln}, Col {cursor.col} · Spaces: 2 · UTF-8 · {activeFile.lang.toUpperCase()}</span>
       </footer>

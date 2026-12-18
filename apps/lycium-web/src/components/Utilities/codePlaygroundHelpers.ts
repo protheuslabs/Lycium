@@ -1,3 +1,4 @@
+import { escapeAttribute, playgroundConfig, resourceTags, type PlaygroundConfig } from "./playgroundPipeline";
 export interface ConsoleEntry {
   level: "log" | "warn" | "error";
   text: string;
@@ -20,12 +21,77 @@ export interface SandboxProject {
   folders?: string[];
   packages: string[];
   tailwind?: boolean;
+  playground?: PlaygroundConfig;
   entryFile?: string;
   /** Present only on an ephemeral compiled preview project. */
   sourceMapBase64?: string;
 }
 
-export const PRESETS: Record<string, { label: string; description?: string; html: string; css: string; js: string; packages?: string[]; files?: IdeFile[]; entryFile?: string }> = {
+export const PRESETS: Record<string, { label: string; description?: string; html: string; css: string; js: string; packages?: string[]; files?: IdeFile[]; entryFile?: string; playground?: Partial<PlaygroundConfig> }> = {
+  scss: {
+    label: "SCSS mixins", html: '<div class="tile">SCSS is working</div>',
+    css: '$accent: #385caa;\n@mixin card { padding: 2rem; border-radius: 12px; }\n.tile { @include card; background: $accent; color: white; }',
+    js: '', playground: { css: "scss" },
+  },
+  less: {
+    label: "Less variables", html: '<div class="tile">Less is working</div>',
+    css: '@accent: #286c66; .tile { padding: 2rem; background: @accent; color: white; }',
+    js: '', playground: { css: "less" },
+  },
+  markdown: {
+    label: "Markdown document", html: '# Markdown preview\n\nWrite **formatted text** here.',
+    css: 'body { font: 18px system-ui; padding: 2rem; }', js: '', playground: { html: "markdown" },
+  },
+  bootstrap: {
+    label: "Bootstrap layout", html: '<main class="container py-5"><h1>Bootstrap layout</h1><button class="btn btn-primary">Continue</button></main>',
+    css: '', js: '', playground: { resources: [{ id: "bootstrap", kind: "css", enabled: true, url: "https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" }] },
+  },
+  blank: {
+    label: "Blank HTML / CSS / JavaScript", html: "", css: "", js: "",
+  },
+  landing: {
+    label: "Responsive landing page",
+    html: '<main class="hero"><p>Field Notes</p><h1>Ideas worth exploring</h1><p>A responsive home for your next project.</p><a href="#details">Explore</a></main><section id="details">Made for curious minds.</section>',
+    css: 'body{margin:0;font:18px system-ui;background:#eff5ff;color:#172b4d}.hero{padding:clamp(2rem,8vw,8rem);max-width:70rem;margin:auto}.hero h1{font-size:clamp(2.5rem,7vw,6rem);line-height:1}a{color:#235fc2}section{padding:2rem}',
+    js: 'console.log("Landing page ready");',
+  },
+  animation: {
+    label: "CSS animation",
+    html: '<div class="orbit"><div class="dot"></div></div>',
+    css: 'body{margin:0;min-height:100vh;display:grid;place-items:center;background:#17233b}.orbit{width:160px;height:160px;border:1px solid #7791b7;border-radius:50%;animation:spin 3s linear infinite}.dot{width:24px;height:24px;background:#72c7ff;border-radius:50%}@keyframes spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.orbit{animation:none}}',
+    js: '',
+  },
+  svg: {
+    label: "SVG drawing",
+    html: '<svg viewBox="0 0 200 140" width="300" role="img" aria-label="Mountain landscape"><rect width="200" height="140" fill="#cbe9ff"/><circle cx="155" cy="32" r="17" fill="#ffd477"/><path d="M0 120 L65 35 130 120 165 72 200 120 V140 H0Z" fill="#5176a5"/></svg>',
+    css: 'body{display:grid;place-items:center;min-height:100vh;margin:0;background:#f4f7fb}',
+    js: '',
+  },
+  form: {
+    label: "Form interaction",
+    html: '<form><label>Your name <input required name="name"></label><button>Greet</button></form><p role="status"></p>',
+    css: 'body{font:18px system-ui;padding:2rem}form{display:flex;gap:12px;align-items:end}label{display:grid;gap:5px}input,button{font:inherit;padding:8px}',
+    js: 'document.querySelector("form").addEventListener("submit", event => { event.preventDefault(); document.querySelector("[role=status]").textContent = "Hello, " + new FormData(event.target).get("name") + "!"; });',
+  },
+  typescript: {
+    label: "TypeScript greeting", html: '<main id="app"></main>', css: 'body{font:20px system-ui;padding:2rem}',
+    js: 'function greet(name: string): string { return `Hello, \${name}!`; }\ndocument.getElementById("app")!.textContent = greet("TypeScript");',
+  },
+  chart: {
+    label: "Chart.js chart", html: '<canvas id="chart" width="400" height="200"></canvas>',
+    css: 'body{font:16px system-ui;padding:20px}canvas{max-width:100%}',
+    js: 'new Chart(document.getElementById("chart"), {type:"bar",data:{labels:["Mon","Tue","Wed"],datasets:[{label:"Study hours",data:[2,4,3],backgroundColor:"#4986d8"}]}});',
+  },
+  jquery: {
+    label: "jQuery interaction", html: '<button id="toggle">Toggle message</button><p id="message">Hello from jQuery.</p>',
+    css: 'body{font:18px system-ui;padding:2rem}button{padding:8px 16px}',
+    js: '$("#toggle").on("click", () => $("#message").slideToggle());',
+  },
+  three: {
+    label: "Three.js scene", html: '<div id="scene"></div>', css: 'body{margin:0}canvas{display:block}',
+    js: 'import * as THREE from "three";\nconst scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(60, 1, .1, 100);\nconst renderer=new THREE.WebGLRenderer({antialias:true}); renderer.setSize(300,300); document.querySelector("#scene").append(renderer.domElement);\nconst cube=new THREE.Mesh(new THREE.BoxGeometry(),new THREE.MeshNormalMaterial()); scene.add(cube); camera.position.z=3;\nrenderer.setAnimationLoop(()=>{cube.rotation.y+=.01;cube.rotation.x+=.005;renderer.render(scene,camera)});',
+    packages: ["three@0.180.0"],
+  },
   counter: {
     label: "Interactive Counter",
     html: `<div class="card">\n  <h2>Counter</h2>\n  <p id="count">0</p>\n  <div class="row">\n    <button id="dec">-</button>\n    <button id="inc">+</button>\n  </div>\n</div>`,
@@ -74,6 +140,8 @@ export function makeProject(name: string, presetKey = "counter"): SandboxProject
     packages: p.packages ?? [],
     tailwind: false,
     entryFile: p.entryFile,
+    playground: p.playground ? { html: "html", css: "css", javascript: "javascript", title: "", language: "en", htmlClass: "", bodyClass: "", head: "", viewport: true, resources: [], ...p.playground } : presetKey === "typescript" ? { html: "html", css: "css", javascript: "typescript", title: "", language: "en", htmlClass: "", bodyClass: "", head: "", viewport: true, resources: [] }
+      : presetKey === "chart" || presetKey === "jquery" ? { html: "html", css: "css", javascript: "javascript", title: "", language: "en", htmlClass: "", bodyClass: "", head: "", viewport: true, resources: [{ id: "library", kind: "script", enabled: true, url: presetKey === "chart" ? "https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.js" : "https://code.jquery.com/jquery-3.7.1.min.js" }] } : undefined,
     files: p.files ? p.files.map((file) => ({ ...file, id: file.id === "html" ? file.id : crypto.randomUUID() })) : [
       { id: "html", name: "index.html", lang: "html", content: p.html },
       { id: "css", name: "styles.css", lang: "css", content: p.css },
@@ -122,6 +190,7 @@ export function highlightCode(code: string, lang: "html" | "css" | "js"): string
 }
 
 export function buildSandboxedSrcDoc(project: SandboxProject, sessionToken: string): { srcDoc: string; blobUrls: string[] } {
+  const config = playgroundConfig(project);
   const lyciumOrigin = typeof window === "undefined" ? "" : window.location.origin;
   const previewBaseUrl = typeof window === "undefined" ? "" : window.location.href;
   const assets = project.files.filter((file) => file.content.startsWith("data:"));
@@ -175,10 +244,13 @@ export function buildSandboxedSrcDoc(project: SandboxProject, sessionToken: stri
       addEventListener("popstate", reportLocation);
       addEventListener("hashchange", reportLocation);
       reportLocation();
-      ["log","warn","error"].forEach(l => { const orig = console[l]; console[l] = (...a) => { send(l, a); orig.apply(console, a); }; });
+      ["log","info","warn","error"].forEach(l => { const orig = console[l]; console[l] = (...a) => { send(l === "info" ? "log" : l, a); orig.apply(console, a); }; });
       window.onerror = (msg, src, line, column) => parent.postMessage({ source: "lycium-playground", token, level: "error", text: String(msg), line, column, fileName: src }, "*");
       window.addEventListener("unhandledrejection", ev => { const stack = String(ev.reason && ev.reason.stack || ""); const location = stack.match(/lycium-sandbox\\/([^:]+):(\\d+):/); send("error", [stack || ev.reason || "Unhandled promise rejection"], location ? Number(location[2]) : undefined, location ? decodeURIComponent(location[1]) : undefined); });
+      window.addEventListener("error", (ev) => { if (ev.target && ev.target !== window && (ev.target.src || ev.target.href)) send("error", ["Resource failed to load: " + (ev.target.src || ev.target.href)]); }, true);
       window.addEventListener("message", (ev) => {
+        if (ev.source !== parent) return;
+        if (ev.data && ev.data.token === token && ev.data.type === "lycium-preview-style") { const style = document.getElementById("lycium-project-style"); if (style) style.textContent = String(ev.data.css); }
         if (ev.data && ev.data.token === token && ev.data.type === "lycium-inspect-mode") { inspectMode = Boolean(ev.data.enabled); document.documentElement.style.cursor = inspectMode ? "crosshair" : ""; }
         if (ev.data && ev.data.token === token && ev.data.type === "lycium-preview-inspect") { let element = null; try { element = ev.data.selector ? document.querySelector(ev.data.selector) : document.activeElement; } catch (error) { element = null; } parent.postMessage({ source: "lycium-playground", token, type: "inspection", requestId: ev.data.requestId, result: element ? summarizeElement(element) : { error: ev.data.selector ? "Selector did not match an element or was invalid." : "No active preview element. Use Inspect and click an element." } }, "*"); }
         if (ev.data && ev.data.type === "lycium-preview-navigate" && ev.data.token === token) {
@@ -191,6 +263,6 @@ export function buildSandboxedSrcDoc(project: SandboxProject, sessionToken: stri
     })();
   </script>`;
 
-  const srcDoc = `<!doctype html><html><head>${tailwindTag}<style>${cssAll}</style>${consoleBridge}<script type="importmap">${JSON.stringify({ imports })}</script></head><body>${htmlAll}${entryScript}</body></html>`;
+  const srcDoc = `<!doctype html><html lang="${escapeAttribute(config.language)}" class="${escapeAttribute(config.htmlClass)}"><head><meta charset="utf-8">${config.viewport ? '<meta name="viewport" content="width=device-width, initial-scale=1">' : ""}<title>${escapeAttribute(config.title || project.name)}</title><script type="importmap">${JSON.stringify({ imports }).replace(/</g, "\\u003c")}</script>${consoleBridge}${config.head}${tailwindTag}${resourceTags(config.resources)}<style id="lycium-project-style">${cssAll.replace(/<\/style/gi, "<\\/style")}</style></head><body class="${escapeAttribute(config.bodyClass)}">${htmlAll}${entryScript}</body></html>`;
   return { srcDoc, blobUrls };
 }

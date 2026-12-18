@@ -4,6 +4,7 @@ const formatters: Record<string, { parser: string; plugins: () => Promise<Format
   html: { parser: "html", plugins: async () => [await import("prettier/plugins/html")] },
   htm: { parser: "html", plugins: async () => [await import("prettier/plugins/html")] },
   css: { parser: "css", plugins: async () => [await import("prettier/plugins/postcss")] },
+  less: { parser: "less", plugins: async () => [await import("prettier/plugins/postcss")] },
   scss: { parser: "scss", plugins: async () => [await import("prettier/plugins/postcss")] },
   json: { parser: "json", plugins: async () => [await import("prettier/plugins/babel")] },
   md: { parser: "markdown", plugins: async () => [await import("prettier/plugins/markdown")] },

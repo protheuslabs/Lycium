@@ -11,6 +11,8 @@ test("Code Studio preserves a live preview across workspace changes and runs rea
   });
   const workerResponse = page.waitForResponse((response) => response.url().includes("/Lycium/code-studio/typecheck-worker.js"));
   await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "IDE", exact: true }).click();
+  await page.getByRole("button", { name: "Templates", exact: true }).click();
   expect((await workerResponse).status()).toBe(200);
   const buildOutput = page.locator(".cp-build-output");
   const starter = page.getByRole("button", { name: /Interactive Counter/ });
@@ -66,6 +68,8 @@ test("Code Studio runs a conventional multi-file React project in its browser WA
   test.setTimeout(120_000);
   await page.addInitScript(() => { if (window.top === window) localStorage.clear(); });
   await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "IDE", exact: true }).click();
+  await page.getByRole("button", { name: "Templates", exact: true }).click();
   await page.getByRole("button", { name: /React \+ TypeScript/ }).click();
   await expect(page.locator(".cp-build-output")).toContainText("Build completed", { timeout: 60_000 });
   await grantCodeStudioPermissions(page, ["read", "write"]);
@@ -104,6 +108,8 @@ test("Code Studio runs a conventional multi-file React project in its browser WA
 test("stopping Code Studio removes the running preview and restarting creates a fresh one", async ({ page }) => {
   test.setTimeout(120_000);
   await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "IDE", exact: true }).click();
+  await page.getByRole("button", { name: "Templates", exact: true }).click();
   await page.getByRole("button", { name: /Interactive Counter/ }).click();
   const frame = page.frameLocator(".cp-iframe");
   await expect(frame.getByRole("heading", { name: "Counter" })).toBeVisible({ timeout: 60_000 });
