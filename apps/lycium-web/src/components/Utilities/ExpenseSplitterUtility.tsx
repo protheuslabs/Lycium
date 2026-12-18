@@ -1,5 +1,7 @@
 "use client";
 
+import { UtilitySnapshot } from "./UtilitySnapshot";
+
 import { useEffect, useMemo, useState } from "react";
 import { Download, UserPlus } from "lucide-react";
 import { calculateExpenseSettlement, formatCurrencyCents, type SplitExpense, type SplitParticipant } from "./expenseSplitterModel";
@@ -136,6 +138,7 @@ export function ExpenseSplitterUtility() {
 
   return (
     <div className="utility-chemistry">
+      <UtilitySnapshot title="Settlement transfers" lines={summary.transfers.map(t => `${t.fromName} pays ${t.toName} ${formatCurrencyCents(t.amountCents)}`)}/>
       <div className="expense-add-person">
         <label className="utility-chem-field"><span>Group members</span><input aria-label="New roommate or friend name" value={newPerson} onChange={e => setNewPerson(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addPerson(); } }} placeholder="Add a roommate or trip member…" /></label>
         <button type="button" className="utility-chem-action" onClick={addPerson}><UserPlus size={14} /> Add person</button>

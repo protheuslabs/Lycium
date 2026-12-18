@@ -1,5 +1,7 @@
 "use client";
 
+import { UtilitySnapshot } from "./UtilitySnapshot";
+
 import { useEffect, useState } from "react";
 import { Check, Download, Plus, RotateCcw, Trash2 } from "lucide-react";
 import "./studentUtilities.css";
@@ -50,6 +52,7 @@ export function MealPlannerUtility() {
 
   return (
     <div className="utility-chemistry meal-planner" inert={!hydrated}>
+      <UtilitySnapshot title="Unplanned meal days" lines={DAYS.filter(day => !meals[day]?.trim()).map(day => `${day} · No meal planned`)}/>
       <section className="meal-week-grid" aria-label="Weekly meal plan">
         {DAYS.map((day) => (
           <label key={day} className="utility-chem-field">

@@ -1,5 +1,7 @@
 "use client";
 
+import { UtilitySnapshot } from "./UtilitySnapshot";
+
 import { matchesUtilitySearch, UtilityListSearch } from "./UtilityListSearch";
 
 import { useEffect, useState } from "react";
@@ -38,6 +40,7 @@ export function ChorePlannerUtility() {
 
   return (
     <div className="utility-chemistry" inert={!hydrated} aria-busy={!hydrated}>
+      <UtilitySnapshot title="Remaining chores" lines={chores.filter(c => !c.done).map(c => `${c.frequency} · ${c.title}`)}/>
       <form
         onSubmit={(e) => {
           e.preventDefault();

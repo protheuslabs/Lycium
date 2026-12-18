@@ -1,5 +1,7 @@
 "use client";
 
+import { UtilitySnapshot } from "./UtilitySnapshot";
+
 import { matchesUtilitySearch, UtilityListSearch } from "./UtilityListSearch";
 
 import { useEffect, useState } from "react";
@@ -43,6 +45,7 @@ export function PackingListUtility() {
 
   return (
     <div className="utility-chemistry" inert={!hydrated}>
+      <UtilitySnapshot title="Still to pack" lines={items.filter(item => !item.packed).map(item => item.name)}/>
       <div className="utility-chip-row">
         {Object.entries(TEMPLATES).map(([name, list]) => (
           <button key={name} type="button" className="utility-chip" onClick={() => addTemplate(list)}>

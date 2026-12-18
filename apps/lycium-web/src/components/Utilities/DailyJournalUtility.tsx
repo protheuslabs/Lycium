@@ -1,5 +1,7 @@
 "use client";
 
+import { UtilitySnapshot } from "./UtilitySnapshot";
+
 import { useEffect, useMemo, useState } from "react";
 import { Download } from "lucide-react";
 import { localDateKey, parseJournalEntries } from "./dailyJournalModel";
@@ -44,6 +46,7 @@ export function DailyJournalUtility() {
 
   return (
     <div className="utility-chemistry daily-journal-workspace">
+      <UtilitySnapshot title="Journal activity" lines={Object.entries(entries).filter(([, value]) => value.trim()).sort(([a], [b]) => b.localeCompare(a)).map(([date, value]) => `${date} · ${(value.match(/\S+/g) ?? []).length} words`)}/>
       <div className="utility-row-actions" style={{ justifyContent: "space-between", flexWrap: "wrap" }}>
         <div className="journal-date-control"><button type="button" className="utility-chip" disabled={!loaded} aria-label="Previous day" onClick={() => setDateIso((date) => shiftDate(date, -1))}>←</button><label className="utility-chem-field journal-date"><span>Entry date</span><input disabled={!loaded} type="date" aria-label="Journal date" value={dateIso} onChange={(e) => setDateIso(e.target.value)} /></label><button type="button" className="utility-chip" disabled={!loaded} aria-label="Next day" onClick={() => setDateIso((date) => shiftDate(date, 1))}>→</button><button type="button" disabled={!loaded} className="utility-chip" onClick={() => setDateIso(localDateKey())}>Today</button></div>
         <label className="utility-chem-field"><span>Search journal entries</span><input type="search" value={entrySearch} onChange={event => setEntrySearch(event.target.value)} placeholder="Search entry text"/></label>

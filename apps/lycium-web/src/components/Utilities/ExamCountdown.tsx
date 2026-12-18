@@ -1,8 +1,10 @@
 "use client";
 
+import { UtilitySnapshot } from "./UtilitySnapshot";
+
 import { useEffect, useState } from "react";
 import { CalendarClock, Trash2 } from "lucide-react";
-import { createExamCountdown, DEFAULT_EXAM_COUNTDOWNS, getExamCountdownParts, getExamUrgency, removeExamCountdown } from "./examCountdownModel";
+import { buildExamCalendarEvent, createExamCountdown, DEFAULT_EXAM_COUNTDOWNS, getExamCountdownParts, getExamUrgency, removeExamCountdown } from "./examCountdownModel";
 import type { ExamCountdown as ExamCountdownEntry, ExamCountdownData } from "./examCountdownModel";
 
 const STORAGE_KEY = "lycium-exam-countdowns-v1";
@@ -36,7 +38,14 @@ export function ExamCountdownUtility() {
     setData(current => createExamCountdown(current, entry)); setTitle(""); setStartsAt("");
   };
 
+  const exportExam = (exam: ExamCountdownEntry) => {
+    const url = URL.createObjectURL(new Blob([buildExamCalendarEvent(exam, Date.now())], { type: "text/calendar;charset=utf-8" }));
+    const link = document.createElement("a"); link.href = url; link.download = "exam-reminder.ics"; link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
   return <section className="exam-countdown" aria-label="Exam Countdown" aria-busy={!loaded}>
+      <UtilitySnapshot title="Upcoming exams" lines={data.exams.filter(e => Date.parse(e.startsAt) > now).sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt)).map(e => `${e.title} · ${formatTarget(e.startsAt)}`)}/>
     <header><div><span><CalendarClock size={18}/> Exam countdowns</span><p>Keep upcoming exams in view and give yourself time to prepare.</p></div></header>
     <form className="exam-countdown-form" onSubmit={addExam}>
       <label><span>Exam name</span><input aria-label="Exam name" placeholder="e.g. Organic chemistry final" value={title} onChange={event => setTitle(event.target.value)} required maxLength={100}/></label>
@@ -49,7 +58,7 @@ export function ExamCountdownUtility() {
     })}</ol>}
     {!loaded ? <p role="status">Loading your exams…</p> : data.exams.length === 0 ? <div className="exam-countdown-empty"><CalendarClock size={20}/><p>No exams added yet. Add a date to start your countdown.</p></div> : <div className="exam-countdown-list" aria-live="polite">{data.exams.map(exam => {
       const countdown = getExamCountdownParts(exam.startsAt, now);
-      return <article key={exam.id} className={`exam-countdown-card is-${getExamUrgency(exam.startsAt, now)}`}><div><h3>{exam.title}</h3><p>{formatTarget(exam.startsAt)}</p></div><strong className={countdown.past ? "is-past" : ""}>{!countdown.valid ? "Check date" : countdown.past ? "Exam time passed" : <><span>{countdown.days}<small>d</small></span><span>{countdown.hours}<small>h</small></span><span>{countdown.minutes}<small>m</small></span><em>remaining</em></>}</strong><button type="button" aria-label={`Delete ${exam.title}`} onClick={() => setData(current => removeExamCountdown(current, exam.id))}><Trash2 size={16}/></button></article>;
+      return <article key={exam.id} className={`exam-countdown-card is-${getExamUrgency(exam.startsAt, now)}`}><div><h3>{exam.title}</h3><p>{formatTarget(exam.startsAt)}</p></div><strong className={countdown.past ? "is-past" : ""}>{!countdown.valid ? "Check date" : countdown.past ? "Exam time passed" : <><span>{countdown.days}<small>d</small></span><span>{countdown.hours}<small>h</small></span><span>{countdown.minutes}<small>m</small></span><em>remaining</em></>}</strong><button type="button" aria-label={`Add ${exam.title} to calendar`} onClick={() => exportExam(exam)}>Calendar</button><button type="button" aria-label={`Delete ${exam.title}`} onClick={() => setData(current => removeExamCountdown(current, exam.id))}><Trash2 size={16}/></button></article>;
     })}</div>}
     <footer>Exam dates are saved on this device. Add a reminder in your calendar for notifications.</footer>
   </section>;

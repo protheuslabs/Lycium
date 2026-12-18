@@ -1,5 +1,7 @@
 "use client";
 
+import { UtilitySnapshot } from "./UtilitySnapshot";
+
 import { matchesUtilitySearch, UtilityListSearch } from "./UtilityListSearch";
 
 import { useEffect, useState } from "react";
@@ -44,6 +46,7 @@ export function GiftPlannerUtility() {
 
   return (
     <div className="utility-chemistry" inert={!hydrated} aria-busy={!hydrated}>
+      <UtilitySnapshot title="Unpurchased gifts" lines={gifts.filter(g => !g.bought).map(g => `${g.recipient} · ${g.idea} · $${g.budget.toFixed(2)}`)}/>
       <form
         onSubmit={(e) => {
           e.preventDefault();

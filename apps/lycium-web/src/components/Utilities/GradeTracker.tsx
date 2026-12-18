@@ -1,5 +1,7 @@
 "use client";
 
+import { UtilitySnapshot } from "./UtilitySnapshot";
+
 import { useEffect, useState } from "react";
 import { GraduationCap, Trash2 } from "lucide-react";
 import { DEFAULT_GRADE_TRACKER, LETTER_GRADES, addTrackedCourse, archiveGradeTerm, cumulativeGradeGpa, historicalTermGpa, normalizeGradeTracker, removeGradeTerm, removeTrackedCourse, termCredits, termGpa, updateTrackedCourse } from "./gradeTrackerModel";
@@ -36,6 +38,7 @@ export function GradeTrackerUtility() {
   };
 
   return <section className="grade-tracker" aria-label="Grade Tracker" aria-busy={!loaded}>
+      <UtilitySnapshot title="Current term credits" lines={data.courses.map(c => `${c.name} · ${c.credits} credits · ${c.grade}`)}/>
     <header><div><span><GraduationCap size={18} aria-hidden="true"/> Semester gradebook</span><p>Track courses by term, review your semester history, and see a credit-weighted cumulative GPA.</p></div></header>
     <div className="grade-tracker-summary"><div><span>Current term GPA</span><strong>{gpa === null ? "—" : gpa.toFixed(2)}</strong></div><div><span>Cumulative GPA</span><strong>{cumulativeGpa === null ? "—" : cumulativeGpa.toFixed(2)}</strong></div><div><span>Current courses</span><strong>{data.courses.length}</strong></div><div><span>Current credits</span><strong>{termCredits(data)}</strong></div><label>Grade scale<select aria-label="Grade scale" value={data.scale} onChange={event => setData(current => normalizeGradeTracker({ ...current, scale: event.target.value }))}><option value="4.0">4.0</option><option value="4.3">4.3</option><option value="5.0">5.0</option></select></label></div>
     <form className="grade-tracker-add" onSubmit={submit}>

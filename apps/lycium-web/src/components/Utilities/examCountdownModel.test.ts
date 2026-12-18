@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createExamCountdown, DEFAULT_EXAM_COUNTDOWNS, getExamCountdownParts, removeExamCountdown } from "./examCountdownModel";
+import { buildExamCalendarEvent, createExamCountdown, DEFAULT_EXAM_COUNTDOWNS, getExamCountdownParts, removeExamCountdown } from "./examCountdownModel";
 
 describe("exam countdown model", () => {
   it("adds valid exams in chronological order and rejects invalid values", () => {
@@ -22,4 +22,13 @@ describe("exam countdown model", () => {
     expect(removeExamCountdown(data, "one")).toEqual(DEFAULT_EXAM_COUNTDOWNS);
     expect(data.exams).toHaveLength(1);
   });
+});
+
+it("exports an escaped UTC calendar event and rejects invalid dates", () => {
+  const exam = { id: "exam-1", title: "Final, part 1; review\nBring notes", startsAt: "2027-01-01T09:00:00Z", createdAt: 0 };
+  const calendar = buildExamCalendarEvent(exam, 0);
+  expect(calendar).toContain("DTSTART:20270101T090000Z");
+  expect(calendar).toContain("SUMMARY:Final\\, part 1\\; review\\nBring notes");
+  expect(calendar).toContain("UID:exam-1@lycium");
+  expect(() => buildExamCalendarEvent({ ...exam, startsAt: "invalid" }, 0)).toThrow();
 });

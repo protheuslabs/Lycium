@@ -1,5 +1,7 @@
 "use client";
 
+import { UtilitySnapshot } from "./UtilitySnapshot";
+
 import { useEffect, useState } from "react";
 import { Download, Pencil, Plus, Trash2 } from "lucide-react";
 import "./studentUtilities.css";
@@ -60,6 +62,7 @@ export function MeetingPlannerUtility() {
 
   return (
     <div className="utility-chemistry" inert={!hydrated}>
+      <UtilitySnapshot title="Timed agenda" lines={agenda.map((item, index) => `${agenda.slice(0, index).reduce((n, row) => n + row.minutes, 0)} min · ${item.topic} (${item.minutes} min)`)}/>
       <label className="utility-chem-field"><span>Meeting Title</span><input disabled={!hydrated} value={title} onChange={(e) => setTitle(e.target.value)} /></label>
 
       <form

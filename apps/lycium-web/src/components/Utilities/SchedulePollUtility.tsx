@@ -1,5 +1,7 @@
 "use client";
 
+import { UtilitySnapshot } from "./UtilitySnapshot";
+
 import React, { useEffect, useState } from "react";
 import { Download, Pencil, Trash2 } from "lucide-react";
 import "./studentUtilities.css";
@@ -81,6 +83,7 @@ export function SchedulePollUtility() {
 
   return (
     <div className="utility-chemistry schedule-poll" inert={!hydrated}>
+      <UtilitySnapshot title="Leading time slots" lines={slots.length && slots.some(slot => slot.voters.length) ? slots.filter(slot => slot.voters.length === Math.max(...slots.map(s => s.voters.length))).map(slot => `${slot.label} · ${slot.voters.length} votes`) : []}/>
       <div className="poll-settings">
         <label className="utility-chem-field"><span>Poll title</span>
           <input

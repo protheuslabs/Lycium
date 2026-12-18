@@ -1,5 +1,7 @@
 "use client";
 
+import { UtilitySnapshot } from "./UtilitySnapshot";
+
 import { useEffect, useState } from "react";
 import { Check, Plus, Trash2 } from "lucide-react";
 import "./studentUtilities.css";
@@ -49,6 +51,7 @@ export function PriorityMatrixUtility() {
 
   return (
     <div className="utility-chemistry">
+      <UtilitySnapshot title="Priority action list" lines={(["do", "schedule", "delegate", "eliminate"] as const).flatMap(q => tasks.filter(t => !t.done && t.quadrant === q).map(t => `${q}: ${t.title}`))}/>
       <form onSubmit={addTask} className="utility-row-actions">
         <input
           aria-label="New priority task"

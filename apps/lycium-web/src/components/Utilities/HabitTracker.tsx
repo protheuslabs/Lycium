@@ -1,5 +1,7 @@
 "use client";
 
+import { UtilitySnapshot } from "./UtilitySnapshot";
+
 import { useEffect, useMemo, useState } from "react";
 import { Check, Flame, Pencil, Plus, Trash2 } from "lucide-react";
 import { addHabit, DEFAULT_HABIT_DATA, getHabitMonthSummary, getHabitStreak, getHabitWeekCount, localDateKey, removeHabit, renameHabit, toggleHabitDate } from "./habitModel";
@@ -36,6 +38,7 @@ export function HabitTrackerUtility() {
   };
 
   return <section className="habit-tracker" aria-label="Habit Tracker" aria-busy={!loaded}>
+      <UtilitySnapshot title="Habit streaks" lines={data.habits.map(h => `${h.title} · ${getHabitStreak(h, today)} day streak`)}/>
     <header><div><span><Flame size={18}/> Daily habits</span><p>Build a routine with small check-ins. Progress is saved on this device.</p></div></header>
     <form className="habit-create" onSubmit={submit}><label><span>New habit</span><input aria-label="New habit" placeholder="Read for 20 minutes" value={title} onChange={event => setTitle(event.target.value)} required maxLength={80}/></label><button type="submit"><Plus size={15}/> Add habit</button></form>
     {!loaded ? <p role="status">Loading your habits…</p> : data.habits.length === 0 ? <div className="habit-empty"><Flame size={20}/><p>No habits yet. Add one small routine to get started.</p></div> : <><div className="habit-week-head" aria-hidden="true"><span>Habit</span>{weekDays.map(date => <span key={localDateKey(date)}>{dayLabel(date)}<small>{date.getDate()}</small></span>)}<span>Week</span><span>Run</span></div><ul className="habit-list" aria-live="polite">{data.habits.map(habit => {

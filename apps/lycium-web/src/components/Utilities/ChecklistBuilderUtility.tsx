@@ -1,5 +1,7 @@
 "use client";
 
+import { UtilitySnapshot } from "./UtilitySnapshot";
+
 import { matchesUtilitySearch, UtilityListSearch } from "./UtilityListSearch";
 
 import { useEffect, useState } from "react";
@@ -55,6 +57,7 @@ export function ChecklistBuilderUtility() {
 
   return (
     <div className="utility-chemistry">
+      <UtilitySnapshot title="Open checklist items" lines={items.filter(item => !item.done).map(item => item.text)}/>
       <div className="utility-chip-row">
         {Object.entries(TEMPLATES).map(([name, list]) => (
           <button

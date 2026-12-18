@@ -1,5 +1,7 @@
 "use client";
 
+import { UtilitySnapshot } from "./UtilitySnapshot";
+
 import { useEffect, useState } from "react";
 import { Download, Plus, Trash2 } from "lucide-react";
 import "./studentUtilities.css";
@@ -63,6 +65,7 @@ export function WeeklyBudgetUtility() {
 
   return (
     <div className="utility-chemistry">
+      <UtilitySnapshot title="Weekly budget summary" lines={[`Income: $${(Number(income) || 0).toFixed(2)}`, `Savings goal: $${(Number(savingsGoal) || 0).toFixed(2)}`, `Expenses: $${totalSpent.toFixed(2)}`, `Remaining after savings: $${remaining.toFixed(2)}`]}/>
       <div className="utility-subgrid">
         <label className="utility-chem-field"><span>Weekly Income ($)</span><input type="number" min={0} value={income} onChange={(e) => setIncome(e.target.value)} /></label>
         <label className="utility-chem-field"><span>Savings Goal ($)</span><input type="number" min={0} value={savingsGoal} onChange={(e) => setSavingsGoal(e.target.value)} /></label>

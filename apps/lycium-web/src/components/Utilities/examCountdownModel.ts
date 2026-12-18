@@ -36,3 +36,14 @@ export function getExamUrgency(startsAt: string, now: number): ExamUrgency {
   if (remainingMs <= 7 * 24 * 60 * 60 * 1000) return "this-week";
   return "later";
 }
+
+/** A date-only duration is unknown, so export an event at the recorded instant. */
+export function buildExamCalendarEvent(exam: ExamCountdown, stamp: number): string {
+  const start = new Date(exam.startsAt), created = new Date(stamp);
+  if (!Number.isFinite(start.getTime()) || !Number.isFinite(created.getTime())) throw new Error("Invalid calendar date.");
+  const utc = (date: Date) => date.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
+  const escape = (value: string) => value.replace(/\\/g, "\\\\").replace(/\r\n|\r|\n/g, "\\n").replace(/;/g, "\\;").replace(/,/g, "\\,");
+  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Lycium//Exam Countdown//EN", "BEGIN:VEVENT",
+    `UID:${encodeURIComponent(exam.id)}@lycium`, `DTSTAMP:${utc(created)}`, `DTSTART:${utc(start)}`,
+    `SUMMARY:${escape(exam.title)}`, "END:VEVENT", "END:VCALENDAR", ""].join("\r\n");
+}

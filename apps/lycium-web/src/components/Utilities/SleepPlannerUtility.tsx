@@ -1,5 +1,7 @@
 "use client";
 
+import { UtilitySnapshot } from "./UtilitySnapshot";
+
 import React, { useEffect, useMemo, useState } from "react";
 import "./studentUtilities.css";
 import "./sleepPlannerRefinements.css";
@@ -45,6 +47,7 @@ export function SleepPlannerUtility() {
 
   return (
     <div className="utility-chemistry sleep-planner">
+      <UtilitySnapshot title="Sleep schedule options" lines={cycles.map(c => `${c.cycles} cycles · ${c.hours} hours · ${c.time} (${c.day})`)}/>
         <div className="sleep-settings">
           <div className="sleep-mode" role="group" aria-label="Sleep calculation direction">
             <button

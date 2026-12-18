@@ -1,5 +1,7 @@
 "use client";
 
+import { UtilitySnapshot } from "./UtilitySnapshot";
+
 import React, { useEffect, useState } from "react";
 import { Download, MapPin, Trash2 } from "lucide-react";
 import "./studentUtilities.css";
@@ -81,6 +83,7 @@ export function TravelPlannerUtility() {
 
   return (
     <div className="utility-chemistry travel-planner">
+      <UtilitySnapshot title="Itinerary by day" lines={[...items].sort((a, b) => a.day.localeCompare(b.day, undefined, { numeric: true })).map(i => `${i.day} · ${i.title}${i.location ? ` · ${i.location}` : ""}`)}/>
         <div className="travel-trip-header">
           <label className="utility-chem-field"><span>Trip name</span>
           <input

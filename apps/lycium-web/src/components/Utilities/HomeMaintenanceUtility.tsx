@@ -1,5 +1,7 @@
 "use client";
 
+import { UtilitySnapshot } from "./UtilitySnapshot";
+
 import { matchesUtilitySearch, UtilityListSearch } from "./UtilityListSearch";
 
 import React, { useEffect, useState } from "react";
@@ -91,6 +93,7 @@ export function HomeMaintenanceUtility() {
 
   return (
     <div className="utility-chemistry home-maintenance" inert={!hydrated}>
+      <UtilitySnapshot title="Maintenance due dates" lines={tasks.map(t => `${addDays(t.lastDone, t.intervalDays)} · ${t.name}`).sort()}/>
         <form onSubmit={addTask} className="home-maintenance-form">
           <input
             disabled={!hydrated}

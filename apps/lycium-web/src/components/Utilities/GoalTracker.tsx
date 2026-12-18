@@ -1,5 +1,7 @@
 "use client";
 
+import { UtilitySnapshot } from "./UtilitySnapshot";
+
 import { useEffect, useState } from "react";
 import { CheckCircle2, Flag, Pencil, Plus, Trash2 } from "lucide-react";
 import { addGoalMilestone, addStudyGoal, DEFAULT_STUDY_GOALS, editStudyGoal, isStudyGoalComplete, removeGoalMilestone, removeStudyGoal, setStudyGoalProgress, studyGoalProgress, toggleGoalMilestone } from "./goalModel";
@@ -49,6 +51,7 @@ export function GoalTrackerUtility() {
   };
 
   return <section className="goal-tracker" aria-label="Goal Tracker" aria-busy={!loaded}>
+      <UtilitySnapshot title="Remaining goal milestones" lines={data.goals.flatMap(g => (g.milestones ?? []).filter(m => !m.complete).map(m => `${g.title} · ${m.title}`))}/>
     <header><div><span><Flag size={18}/> Measurable goals</span><p>Set an outcome, track your progress, and keep the next step clear.</p></div></header>
     <form className="goal-create" onSubmit={submit}>
       <label><span>Goal</span><input aria-label="Goal title" placeholder="Complete biology review" value={title} onChange={event => setTitle(event.target.value)} required maxLength={100}/></label>

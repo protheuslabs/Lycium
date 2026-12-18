@@ -1,5 +1,7 @@
 "use client";
 
+import { UtilitySnapshot } from "./UtilitySnapshot";
+
 import { useEffect, useState } from "react";
 import { Download, Pencil, Play, Square, Trash2 } from "lucide-react";
 import "./studentUtilities.css";
@@ -151,6 +153,7 @@ export function TimeTrackerUtility() {
 
   return (
     <div className="utility-chemistry">
+      <UtilitySnapshot title="Time by project" lines={Object.entries(entries.reduce<Record<string, number>>((totals, entry) => { totals[entry.project] = (totals[entry.project] ?? 0) + entry.seconds; return totals; }, Object.create(null) as Record<string, number>)).sort((a, b) => b[1] - a[1]).map(([project, seconds]) => `${project} · ${fmtDuration(seconds)}`)}/>
       <div className="utility-subgrid">
         <label className="utility-chem-field"><span>Activity</span><input disabled={!ready} value={activity} onChange={(e) => updateLabel("activity", e.target.value)} placeholder="What are you working on?" /></label>
         <label className="utility-chem-field"><span>Project</span><input disabled={!ready} value={project} onChange={(e) => updateLabel("project", e.target.value)} placeholder="Course or project" /></label>

@@ -1,5 +1,7 @@
 "use client";
 
+import { UtilitySnapshot } from "./UtilitySnapshot";
+
 import { matchesUtilitySearch, UtilityListSearch } from "./UtilityListSearch";
 
 import { useEffect, useState } from "react";
@@ -50,6 +52,7 @@ export function ReadingTrackerUtility() {
 
   return (
     <div className="utility-chemistry">
+      <UtilitySnapshot title="Reading remaining" lines={books.filter(b => b.currentPage < b.totalPages).map(b => `${b.title} · ${b.totalPages - b.currentPage} pages remaining${b.targetDate ? ` · due ${b.targetDate}` : ""}`)}/>
       <form onSubmit={addBook} className="reading-tracker-form">
         <label>Book title<input aria-label="Book title" placeholder="Add a book to your list…" value={title} onChange={(e) => setTitle(e.target.value)} /></label>
         <label>Total pages<input type="number" min={1} aria-label="Total pages" value={totalPages} onChange={(e) => setTotalPages(e.target.value)} /></label>
