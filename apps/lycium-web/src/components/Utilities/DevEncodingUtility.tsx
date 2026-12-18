@@ -1,5 +1,7 @@
 "use client";
 
+import "./utilityRefinement.css";
+
 import { useState } from "react";
 import { Check, Copy, RefreshCw } from "lucide-react";
 import "./studentUtilities.css";
@@ -37,7 +39,7 @@ export function DevEncodingUtility() {
     catch { setCopyError("Clipboard access is unavailable."); }
   };
 
-  return <div className="utility-chemistry">
+  return <div className="utility-chemistry utility-refined">
     <div className="utility-chip-row" role="group" aria-label="Developer tool mode">
       {([["uuid", "UUID v4"], ["base64", "Base64"], ["url", "URL"], ["timestamp", "Timestamp"]] as const).map(([id, label]) =>
         <button key={id} type="button" className="utility-chip" aria-pressed={mode === id} onClick={() => { setMode(id); setCopied(false); setCopyError(""); }}>{label}</button>)}
@@ -51,6 +53,7 @@ export function DevEncodingUtility() {
         <div className="utility-chip-row"><button type="button" className="utility-chip" aria-pressed={!decode} onClick={() => setDecode(false)}>Encode</button><button type="button" className="utility-chip" aria-pressed={decode} onClick={() => setDecode(true)}>Decode</button></div>
         <label className="utility-chem-field"><span>Input</span><textarea rows={4} value={input} onChange={e => setInput(e.target.value)}/></label>
       </>}
+    {(mode === "base64" || mode === "url") && output && !error && <button type="button" className="utility-chip" onClick={() => { setInput(output); setDecode(value => !value); }}>Use output as input</button>}
     <div className="utility-chem-field"><span>Output</span><textarea rows={3} readOnly aria-label="Encoded output" value={output} style={{ fontFamily: "var(--lycium-font-mono, monospace)" }}/></div>
     <div className="utility-row-actions"><button type="button" className="utility-primary-button" disabled={!output || !!error} onClick={() => void copy()}>{copied ? <Check size={13}/> : <Copy size={13}/>} {copied ? "Copied" : "Copy output"}</button></div>
     {(error || copyError) && <p role="alert">{error || copyError}</p>}

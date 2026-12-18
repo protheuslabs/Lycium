@@ -1,5 +1,7 @@
 "use client";
 
+import "./utilityRefinement.css";
+
 import { useMemo, useState } from "react";
 import { Download } from "lucide-react";
 import { computeContrast, normalizeHex } from "./colorContrastModel";
@@ -73,7 +75,7 @@ export function QrGeneratorUtility() {
   };
 
   return (
-    <div className="utility-qr-studio">
+    <div className="utility-qr-studio utility-refined">
       <div className="utility-qr-settings">
         <div className="utility-chip-row" role="group" aria-label="QR code payload type">
           <button type="button" className="utility-chip" aria-pressed={mode === "url"} onClick={() => setMode("url")}>URL / Text</button>
@@ -111,6 +113,7 @@ export function QrGeneratorUtility() {
             </select>
           </label>
           <div className="utility-row-actions">
+            <button type="button" className="utility-chip" onClick={() => { setFgColor(safeBg); setBgColor(safeFg); }}>Swap colors</button>
             <label className="utility-chem-field"><span>Dark</span><input type="color" value={safeFg} onChange={e => setFgColor(e.target.value)} /></label>
             <label className="utility-chem-field"><span>Light</span><input type="color" value={safeBg} onChange={e => setBgColor(e.target.value)} /></label>
           </div>

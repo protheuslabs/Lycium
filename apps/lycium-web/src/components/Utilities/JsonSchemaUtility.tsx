@@ -1,5 +1,7 @@
 "use client";
 
+import "./utilityRefinement.css";
+
 import { useMemo, useState } from "react";
 import { AlertCircle, CheckCircle2, Info, Braces, Download, RotateCcw } from "lucide-react";
 import { validateJsonSchemaSubset } from "./jsonSchemaModel";
@@ -48,7 +50,10 @@ export function JsonSchemaUtility() {
   };
 
   return (
-    <div className="utility-chemistry json-schema-workspace">
+    <div className="utility-chemistry utility-refined json-schema-workspace">
+      <div className="utility-row-actions"><button type="button" className="utility-chip" onClick={() => {
+        setSchemaText(SAMPLE_SCHEMA); setDataText(SAMPLE_DATA); setFormatMessage("Example restored."); setCopyStatus("");
+      }}>Load example</button></div>
       <div className="json-schema-editors">
         <label className="utility-chem-field"><span>JSON Schema <button type="button" onClick={() => formatDocument("schema")}><Braces size={13}/> Format</button><button type="button" onClick={() => formatDocument("schema", true)}>Minify</button></span><textarea aria-label="JSON Schema" rows={12} value={schemaText} onChange={(e) => setSchemaText(e.target.value)} spellCheck={false}/></label>
         <label className="utility-chem-field"><span>JSON Data <button type="button" onClick={() => formatDocument("data")}><Braces size={13}/> Format</button><button type="button" onClick={() => formatDocument("data", true)}>Minify</button></span><textarea aria-label="JSON Data" rows={12} value={dataText} onChange={(e) => setDataText(e.target.value)} spellCheck={false}/></label>

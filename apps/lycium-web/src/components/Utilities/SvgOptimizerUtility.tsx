@@ -1,5 +1,7 @@
 "use client";
 
+import "./utilityRefinement.css";
+
 import { useEffect, useState } from "react";
 import { Copy, Download, FileUp } from "lucide-react";
 
@@ -12,6 +14,7 @@ export function SvgOptimizerUtility() {
   const [input, setInput] = useState(SAMPLE);
   const [output, setOutput] = useState("");
   const [error, setError] = useState("");
+  const [removeDimensions, setRemoveDimensions] = useState(false);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -19,6 +22,9 @@ export function SvgOptimizerUtility() {
       const doc = new DOMParser().parseFromString(input, "image/svg+xml");
       if (doc.querySelector("parsererror") || doc.documentElement.localName !== "svg" ||
         doc.documentElement.namespaceURI !== "http://www.w3.org/2000/svg") throw new Error("Enter a valid SVG with the SVG namespace.");
+      if (removeDimensions && doc.documentElement.hasAttribute("viewBox")) {
+        doc.documentElement.removeAttribute("width"); doc.documentElement.removeAttribute("height");
+      }
       const walker = doc.createTreeWalker(doc, NodeFilter.SHOW_COMMENT);
       const comments: Node[] = [];
       while (walker.nextNode()) comments.push(walker.currentNode);
@@ -28,7 +34,7 @@ export function SvgOptimizerUtility() {
     } catch (cause) {
       setOutput(""); setError(cause instanceof Error ? cause.message : "Invalid SVG.");
     }
-  }, [input]);
+  }, [input, removeDimensions]);
 
   const download = () => {
     const url = URL.createObjectURL(new Blob([output], { type: "image/svg+xml" }));
@@ -55,7 +61,7 @@ export function SvgOptimizerUtility() {
     finally { URL.revokeObjectURL(source); }
   };
   const originalSize = new Blob([input]).size, outputSize = new Blob([output]).size;
-  return <div className="grid gap-3">
+  return <div className="grid gap-3 utility-refined">
     <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border p-3 text-sm">
       <span>{originalSize} B → {outputSize} B</span>
       <div className="flex flex-wrap gap-2">
@@ -73,6 +79,7 @@ export function SvgOptimizerUtility() {
         <button type="button" disabled={!output} onClick={() => void downloadFavicon()} className="inline-flex items-center gap-1"><Download size={15}/> 64px PNG</button>
       </div>
     </div>
+    <label className="utility-chip"><input type="checkbox" checked={removeDimensions} onChange={event => setRemoveDimensions(event.target.checked)}/> Remove width and height when viewBox exists</label>
     {error && <p role="alert">{error}</p>}
     <div className="grid gap-3 md:grid-cols-2">
       <label className="grid min-w-0 gap-1 text-sm">Original SVG<textarea rows={12} value={input} onChange={event => setInput(event.target.value)} className="w-full rounded-lg border bg-transparent p-3 font-mono text-xs"/></label>

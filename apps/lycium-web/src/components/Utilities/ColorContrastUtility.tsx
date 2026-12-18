@@ -1,5 +1,7 @@
 "use client";
 
+import "./utilityRefinement.css";
+
 import { useId, useMemo, useState } from "react";
 import { Copy } from "lucide-react";
 import { computeContrast, generateHarmonyPalette, normalizeHex, simulateColorVision, type ColorVisionMode, type HarmonyMode } from "./colorContrastModel";
@@ -48,12 +50,13 @@ export function ColorContrastUtility() {
   };
 
   return (
-    <div className="utility-chemistry">
+    <div className="utility-chemistry utility-refined">
       <div className="utility-subgrid">
         <div className="utility-chem-field"><span>Foreground (Text)</span><div className="utility-row-actions"><input type="color" aria-label="Foreground color picker" value={safeFg ?? "#0f172a"} onChange={event => { setFg(event.target.value); setCopied(""); }} style={{ width: 46, padding: 2 }}/><input aria-label="Foreground hex" value={fg} aria-invalid={!safeFg} aria-describedby={!safeFg ? validationId : undefined} onChange={event => { setFg(event.target.value); setCopied(""); }}/></div></div>
         <div className="utility-chem-field"><span>Background</span><div className="utility-row-actions"><input type="color" aria-label="Background color picker" value={safeBg ?? "#f8fafc"} onChange={event => { setBg(event.target.value); setCopied(""); }} style={{ width: 46, padding: 2 }}/><input aria-label="Background hex" value={bg} aria-invalid={!safeBg} aria-describedby={!safeBg ? validationId : undefined} onChange={event => { setBg(event.target.value); setCopied(""); }}/></div></div>
       </div>
 
+      <button type="button" className="utility-chip" onClick={() => { setFg(bg); setBg(fg); setCopied(""); }}>Swap foreground and background</button>
       {safeBg && <button type="button" className="utility-chip" onClick={() => { setFg(recommended); setCopied(""); }}>Use best black/white text · {recommended}</button>}
       {!report && <p id={validationId} role="status">Enter a valid 3- or 6-digit hex color for {!safeFg && !safeBg ? "both colors" : !safeFg ? "the foreground" : "the background"}.</p>}
       {report && safeFg && safeBg && <>

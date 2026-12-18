@@ -1,5 +1,9 @@
 "use client";
 
+import "./utilityRefinement.css";
+
+import { UtilityCopyButton } from "./UtilityCopyButton";
+
 import { useEffect, useState } from "react";
 import { Copy } from "lucide-react";
 import { REGEX_PRESETS, type RegexAnalysis, type RegexFlag } from "./regexUtilityModel";
@@ -63,7 +67,10 @@ export function RegexTesterUtility() {
   };
 
   return (
-    <div className="utility-chemistry regex-tester-workspace">
+    <div className="utility-chemistry utility-refined regex-tester-workspace">
+      <div className="utility-row-actions" role="group" aria-label="Expression actions">
+        <UtilityCopyButton label="Copy regex literal" text={analysis?.valid && pattern ? `/${new RegExp(pattern, flagKey).source}/${flagKey}` : ""}/>
+      </div>
       <div className="utility-chip-row" aria-label="Regex student presets">
         {REGEX_PRESETS.map(preset => (
           <button

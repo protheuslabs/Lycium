@@ -1,5 +1,9 @@
 "use client";
 
+import "./utilityRefinement.css";
+
+import { UtilityCopyButton } from "./UtilityCopyButton";
+
 import { useMemo, useState } from "react";
 import { Check, Copy, Download } from "lucide-react";
 import { analyzeWritingClarity, type ClaritySpan } from "./writingClarityModel";
@@ -54,7 +58,7 @@ export function WritingClarityUtility() {
   };
 
   return (
-    <div className="utility-chemistry">
+    <div className="utility-chemistry utility-refined">
       <div className="utility-subgrid">
         <label className="utility-chem-field">
           <span>Target reading level</span>
@@ -87,6 +91,11 @@ export function WritingClarityUtility() {
         />
       </label>
 
+      <UtilityCopyButton label="Copy readability report" text={text.trim() ? [
+        `Reading ease: ${report.fleschReadingEase.toFixed(1)}`,
+        `Grade level: ${report.fleschKincaidGrade.toFixed(1)}`,
+        `Target grade: ${targetGrade}`, `Passive flags: ${report.passiveCount}`
+      ].join("\n") : ""}/>
       <div className="utility-word-counts">
         <div><span>Reading time · 200 wpm</span><strong>{Math.ceil((text.match(/\S+/g) ?? []).length / 200)} min</strong></div>
         <div>

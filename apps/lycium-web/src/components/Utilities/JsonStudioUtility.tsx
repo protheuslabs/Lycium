@@ -1,5 +1,7 @@
 "use client";
 
+import "./utilityRefinement.css";
+
 import { useMemo, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { Check, Copy, Download, FileUp, Minimize2, Search, Sparkles } from "lucide-react";
 import { findJsonEntries } from "./jsonStudioModel";
@@ -76,13 +78,21 @@ export function JsonStudioUtility() {
   };
 
   return (
-    <div className="utility-chemistry json-studio-workspace">
+    <div className="utility-chemistry utility-refined json-studio-workspace">
       <div className="utility-row-actions" style={{ flexWrap: "wrap" }}>
         <label className="json-studio-import"><FileUp size={14}/> Import JSON<input type="file" accept=".json,application/json" aria-label="Import JSON file" onChange={(event) => { void importJsonFile(event.currentTarget.files?.[0]); event.currentTarget.value = ""; }}/></label>
         {importMessage && <span className="json-studio-import-message" role="status">{importMessage}</span>}
         <button type="button" className="utility-primary-button" disabled={!parsed.ok} onClick={formatJson}>
           <Sparkles size={14} /> Format
         </button>
+        <button type="button" className="utility-chip" disabled={!parsed.ok} onClick={() => {
+          try {
+            const sorted = JSON.stringify(JSON.parse(input), (_key, value: unknown) =>
+              value && typeof value === "object" && !Array.isArray(value)
+                ? Object.fromEntries(Object.entries(value).sort(([a], [b]) => a.localeCompare(b))) : value, 2);
+            setInput(sorted);
+          } catch { /* Invalid JSON is already reported below. */ }
+        }}>Sort object keys</button>
         <button type="button" className="utility-chip" disabled={!parsed.ok} onClick={minifyJson}>
           <Minimize2 size={13} /> Minify
         </button>

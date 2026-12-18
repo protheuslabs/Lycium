@@ -1,5 +1,7 @@
 "use client";
 
+import "./utilityRefinement.css";
+
 import { useState, useSyncExternalStore } from "react";
 import { RefreshCw, ExternalLink, RotateCw } from "lucide-react";
 import { normalizePreviewUrl, validateViewport } from "./responsivePreviewModel";
@@ -7,6 +9,7 @@ import "./studentUtilities.css";
 import "./dataTransformUtilities.css";
 
 const VIEWPORTS = [
+  { label: "Small phone (320×568)", width: 320, height: 568 },
   { label: "Mobile (390×600)", width: 390, height: 600 },
   { label: "Tablet (768×600)", width: 768, height: 600 },
   { label: "Desktop (1024×600)", width: 1024, height: 600 },
@@ -27,7 +30,7 @@ export function ResponsivePreviewUtility() {
   const applyPreset = (viewport: typeof VIEWPORTS[number]) => { setWidth(viewport.width); setHeight(viewport.height); };
 
   return (
-    <div className="utility-chemistry responsive-preview-workspace">
+    <div className="utility-chemistry utility-refined responsive-preview-workspace">
       <form className="utility-row-actions preview-address-bar" onSubmit={event => {
         event.preventDefault();
         try { normalizePreviewUrl(url, baseOrigin); setAddress(url); setReloadKey(key => key + 1); }

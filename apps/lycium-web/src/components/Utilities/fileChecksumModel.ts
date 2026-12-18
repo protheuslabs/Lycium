@@ -1,9 +1,13 @@
 export const MAX_CHECKSUM_FILE_BYTES = 64 * 1024 * 1024;
 
-export function compareSha256(expected: string, actual: string): "match" | "mismatch" | "invalid" {
+export function compareDigest(expected: string, actual: string, hexLength: 64 | 128): "match" | "mismatch" | "invalid" {
   const normalized = expected.trim().toLowerCase();
-  if (!/^[\da-f]{64}$/.test(normalized)) return "invalid";
+  if (normalized.length !== hexLength || !/^[\da-f]+$/.test(normalized)) return "invalid";
   return normalized === actual.toLowerCase() ? "match" : "mismatch";
+}
+
+export function compareSha256(expected: string, actual: string): "match" | "mismatch" | "invalid" {
+  return compareDigest(expected, actual, 64);
 }
 
 /** Reads a Lycium checksum manifest or common one-line SHA-256 sidecar formats. */

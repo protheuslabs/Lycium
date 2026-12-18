@@ -1,5 +1,9 @@
 "use client";
 
+import "./utilityRefinement.css";
+
+import { UtilityCopyButton } from "./UtilityCopyButton";
+
 import { useMemo, useState } from "react";
 import { Dices } from "lucide-react";
 import { probabilityAtLeast, rollDice, summarizeRolls, SUPPORTED_DICE_SIDES } from "./diceSimulatorModel";
@@ -15,7 +19,7 @@ export function DiceSimulatorUtility() {
   const [modifierInput, setModifierInput] = useState("0");
   const [targetInput, setTargetInput] = useState("");
   const [lastRoll, setLastRoll] = useState<{ sides: number; values: number[]; modifier: number; target: number | null } | null>(null);
-  const [history, setHistory] = useState<Array<{ sides: number; values: number[] }>>([]);
+  const [history, setHistory] = useState<Array<{ sides: number; values: number[]; modifier: number; target: number | null }>>([]);
   const count = Number(countInput);
   const validCount = Number.isInteger(count) && count >= 1 && count <= 20;
   const modifier = Number(modifierInput);
@@ -42,7 +46,7 @@ export function DiceSimulatorUtility() {
   const frequency = summarizeRolls(sameDieHistory);
 
   return (
-    <div className="utility-chemistry dice-simulator-workspace">
+    <div className="utility-chemistry utility-refined dice-simulator-workspace">
       <div className="utility-chip-row dice-options" role="group" aria-label="Choose die sides">
         {DICE.map((d) => (
           <button key={d} type="button" className="utility-chip" aria-pressed={sides === d} onClick={() => setSides(d)}>
@@ -73,6 +77,7 @@ export function DiceSimulatorUtility() {
         </div>
       </section>}
       {lastRoll && summary && <button type="button" className="utility-chip" onClick={() => void navigator.clipboard.writeText(`${lastRoll.values.join(" + ")} ${lastRoll.modifier < 0 ? "−" : "+"} ${Math.abs(lastRoll.modifier)} = ${summary.total + lastRoll.modifier}`)}>Copy roll calculation</button>}
+      {history.length > 0 && <UtilityCopyButton label="Copy roll history" text={history.map(roll => `${roll.values.length}d${roll.sides}: ${roll.values.join(", ")}; modifier ${roll.modifier}; total ${roll.values.reduce((a, b) => a + b, 0) + roll.modifier}${roll.target === null ? "" : `; target ${roll.target}`}`).join("\n")}/>}
       {frequency.frequencies.length > 0 && <section className="dice-history"><div className="utility-row-actions"><strong>Recent d{sides} results</strong><button type="button" className="utility-chip" onClick={() => setHistory([])}>Clear history</button></div><small>{sameDieHistory.length} dice across up to 10 rolls</small><div className="dice-frequency-list">{frequency.frequencies.map(({ face, count: occurrences }) => <div key={face}><span>d{sides} · {face}</span><meter min="0" max={sameDieHistory.length} value={occurrences} aria-label={`Face ${face}: ${occurrences} times`}/><strong>{occurrences}</strong></div>)}</div></section>}
     </div>
   );

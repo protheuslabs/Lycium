@@ -1,5 +1,9 @@
 "use client";
 
+import "./utilityRefinement.css";
+
+import { UtilityCopyButton } from "./UtilityCopyButton";
+
 import { useRef, useState } from "react";
 import { Download } from "lucide-react";
 import { code39Checksum, encodeCode39 } from "./barcodeModel";
@@ -58,7 +62,7 @@ export function BarcodeGeneratorUtility() {
   };
 
   return (
-    <div className="utility-chemistry barcode-generator">
+    <div className="utility-chemistry utility-refined barcode-generator">
       <div className="utility-subgrid barcode-controls">
         <label className="utility-chem-field"><span>Barcode value</span><input value={value} maxLength={40} onChange={(e) => setValue(e.target.value)} aria-describedby="barcode-format-help" /></label>
         <label className="utility-chem-field"><span>Wide-to-narrow ratio <output>{wideRatio.toFixed(1)}×</output></span><input type="range" min="2" max="3.5" step="0.5" value={wideRatio} onChange={event => setWideRatio(Number(event.target.value))}/></label>
@@ -70,6 +74,7 @@ export function BarcodeGeneratorUtility() {
 
       {error ? <p role="alert" className="utility-verdict is-fail">{error}</p> : <div className="barcode-preview"><svg ref={svgRef} role="img" aria-label={`Code 39 barcode for ${value}`} width={width} height="76" viewBox={`0 0 ${width} 76`}><rect width={width} height="76" fill="#fff" />{bars.filter(element => element.bar).map((bar, i) => <rect key={i} x={quietZone + bar.x} y="8" width={bar.width} height="44" fill="#0f172a" />)}<text x={width / 2} y="69" textAnchor="middle" fill="#0f172a" fontSize="10" fontFamily="monospace">{encoded}</text></svg></div>}
 
+      {!error && <UtilityCopyButton label="Copy encoded value" text={encoded}/>}
       <div className="barcode-export-actions"><button type="button" className="utility-primary-button" disabled={!!error} onClick={downloadSvg}><Download size={14} /> SVG</button><button type="button" className="utility-chip" disabled={!!error} onClick={() => void downloadPng()}><Download size={14} /> PNG</button></div>
       {exportError && <p role="alert">{exportError}</p>}
     </div>

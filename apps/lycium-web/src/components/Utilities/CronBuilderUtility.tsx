@@ -1,8 +1,10 @@
 "use client";
 
+import "./utilityRefinement.css";
+
 import { useMemo, useState } from "react";
 import { Check, Copy } from "lucide-react";
-import { nextCronOccurrences } from "./cronBuilderModel";
+import { nextCronOccurrences, parseCronExpression } from "./cronBuilderModel";
 import "./studentUtilities.css";
 import "./dataTransformUtilities.css";
 
@@ -19,6 +21,8 @@ export function CronBuilderUtility() {
   const [copiedRun, setCopiedRun] = useState<number | null>(null);
   const [count, setCount] = useState(3);
   const [utc, setUtc] = useState(false);
+  const [pasted, setPasted] = useState("");
+  const [pasteError, setPasteError] = useState("");
   const [reference, setReference] = useState(() => new Date());
 
   const expr = fields.join(" ");
@@ -26,7 +30,7 @@ export function CronBuilderUtility() {
   const updateField = (index: number, value: string) => setFields(current => current.map((field, i) => i === index ? value : field));
 
   return (
-    <div className="utility-chemistry">
+    <div className="utility-chemistry utility-refined">
       <div className="utility-chip-row">
         {PRESETS.map((p) => (
           <button
@@ -44,6 +48,15 @@ export function CronBuilderUtility() {
         ))}
       </div>
 
+      <form className="utility-row-actions" onSubmit={event => {
+        event.preventDefault();
+        try { parseCronExpression(pasted); setFields(pasted.trim().split(/\s+/)); setPasteError(""); }
+        catch (cause) { setPasteError(cause instanceof Error ? cause.message : "Invalid expression."); }
+      }}>
+        <input aria-label="Import cron expression" placeholder="Paste five-field expression" value={pasted} onChange={event => setPasted(event.target.value)}/>
+        <button type="submit" className="utility-chip" disabled={!pasted.trim()}>Apply</button>
+      </form>
+      {pasteError && <p role="alert">{pasteError}</p>}
       <div className="utility-subgrid cron-fields">
         {(["Minute (0–59)", "Hour (0–23)", "Day of month (1–31)", "Month (1–12)", "Day of week (0–7; 0/7 = Sunday)"] as const).map((label, index) => <label key={label} className="utility-chem-field"><span>{label}</span><input aria-label={label} value={fields[index]} onChange={event => updateField(index, event.target.value)} /></label>)}
       </div>

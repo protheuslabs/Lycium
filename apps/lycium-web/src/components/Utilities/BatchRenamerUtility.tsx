@@ -1,5 +1,7 @@
 "use client";
 
+import "./utilityRefinement.css";
+
 import { useState } from "react";
 import { Download, Upload, Archive, X } from "lucide-react";
 import { zipSync } from "fflate";
@@ -37,7 +39,7 @@ export function BatchRenamerUtility() {
   };
 
   return (
-    <div className="utility-chemistry batch-renamer-workspace">
+    <div className="utility-chemistry utility-refined batch-renamer-workspace">
       <label className="utility-chem-action" style={{ display: "inline-flex", alignItems: "center", gap: 6, cursor: "pointer" }}>
         <Upload size={15} /> Select files
         <input type="file" multiple hidden aria-label="Select files to rename" onChange={(e) => {
@@ -50,6 +52,7 @@ export function BatchRenamerUtility() {
         }} />
       </label>
 
+      {files.length > 1 && <button type="button" className="utility-chip" disabled={busy} onClick={() => setFiles(current => [...current].reverse())}>Reverse file order</button>}
       <div className="utility-subgrid">
         <label className="utility-chem-field"><span>Start number</span><input type="number" min={0} step={1} value={start} onChange={e => setStart(e.target.value)}/></label>
         <label className="utility-chem-field"><span>Prefix</span><input value={prefix} onChange={(e) => { setPrefix(e.target.value); setError(""); }} /></label>

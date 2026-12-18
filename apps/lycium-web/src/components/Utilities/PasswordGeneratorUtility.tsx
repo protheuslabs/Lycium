@@ -1,5 +1,7 @@
 "use client";
 
+import "./utilityRefinement.css";
+
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Check, Copy, Download, Eye, EyeOff, RefreshCw, ShieldCheck } from "lucide-react";
 import {
@@ -82,11 +84,12 @@ export function PasswordGeneratorUtility() {
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
+  const clearGenerated = () => { setSecret(""); setBulkList([]); setCopied(false); setError(""); };
   const minLen = opts.mode === "pin" ? 4 : opts.mode === "passphrase" ? 3 : 8;
   const maxLen = opts.mode === "pin" ? 12 : opts.mode === "passphrase" ? 12 : 64;
 
   return (
-    <div className="utility-chemistry">
+    <div className="utility-chemistry utility-refined">
       <div className="utility-chip-row" role="group" aria-label="Generator mode">
         <button type="button" className="utility-chip" aria-pressed={opts.mode === "password"} onClick={() => switchMode("password")}>Password</button>
         <button type="button" className="utility-chip" aria-pressed={opts.mode === "passphrase"} onClick={() => switchMode("passphrase")}>Passphrase</button>
@@ -98,6 +101,7 @@ export function PasswordGeneratorUtility() {
           {masked ? "•".repeat(Math.min(32, secret.length || 12)) : secret}
         </output>
         <div className="password-result-actions">
+          <button type="button" className="utility-chip" onClick={clearGenerated} disabled={!secret && !bulkList.length}>Clear secrets</button>
           <button type="button" className="utility-chip" aria-label={masked ? "Show password" : "Hide password"} onClick={() => setMasked((v) => !v)}>
             {masked ? <Eye size={15} /> : <EyeOff size={15} />}
           </button>

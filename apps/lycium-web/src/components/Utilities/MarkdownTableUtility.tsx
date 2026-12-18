@@ -1,8 +1,11 @@
 "use client";
 
+import "./utilityRefinement.css";
+
 import { useState } from "react";
 import { Check, Copy, Minus, Plus } from "lucide-react";
 import "./studentUtilities.css";
+import { parseTabSeparatedTable } from "./markdownTableModel";
 
 export function MarkdownTableUtility() {
   const [headers, setHeaders] = useState(["Column 1", "Column 2", "Column 3"]);
@@ -10,6 +13,8 @@ export function MarkdownTableUtility() {
     ["Value A", "Value B", "Value C"],
     ["Value D", "Value E", "Value F"],
   ]);
+  const [tsv, setTsv] = useState("");
+  const [importError, setImportError] = useState("");
   const [copied, setCopied] = useState(false);
   const [alignment, setAlignment] = useState<Array<"left" | "center" | "right">>(["left", "left", "left"]);
   const escapeCell = (value: string) => value.replace(/\\/g, "\\\\").replace(/\|/g, "\\|").replace(/\r?\n/g, "<br>");
@@ -21,7 +26,16 @@ export function MarkdownTableUtility() {
   ].join("\n");
 
   return (
-    <div className="utility-chemistry">
+    <div className="utility-chemistry utility-refined">
+      <details className="utility-list-card"><summary>Import tab-separated cells</summary>
+        <textarea aria-label="Tab-separated table" rows={3} value={tsv} onChange={event => setTsv(event.target.value)}/>
+        <button type="button" className="utility-chip" disabled={!tsv.trim()} onClick={() => {
+          try {
+            const cells = parseTabSeparatedTable(tsv);
+            setHeaders(cells[0]!); setRows(cells.slice(1)); setAlignment(cells[0]!.map(() => "left")); setImportError("");
+          } catch (cause) { setImportError(cause instanceof Error ? cause.message : "Invalid table."); }
+        }}>Replace table</button>{importError && <p role="alert">{importError}</p>}
+      </details>
       <div className="utility-row-actions">
         <button type="button" className="utility-chip" onClick={() => { setHeaders((h) => [...h, `Column ${h.length + 1}`]); setAlignment((a) => [...a, "left"]); setRows(r => r.map(row => [...row, ""])); }}>
           <Plus size={13} /> Column

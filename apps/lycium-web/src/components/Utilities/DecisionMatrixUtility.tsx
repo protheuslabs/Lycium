@@ -1,5 +1,7 @@
 "use client";
 
+import "./utilityRefinement.css";
+
 import { useMemo, useState } from "react";
 import { Copy, Download, Plus, Trash2, Trophy } from "lucide-react";
 import { decisionScaleValue, scoreDecisionOptions, type DecisionCriterion, type DecisionOption } from "./decisionMatrixModel";
@@ -17,6 +19,7 @@ export function DecisionMatrixUtility() {
   ]);
 
   const ranked = useMemo(() => scoreDecisionOptions(criteria, options), [criteria, options]);
+  const totalWeight = criteria.reduce((sum, criterion) => sum + criterion.weight, 0);
   const leader = ranked[0];
   const leaders = criteria.length && leader ? ranked.filter(row => row.weightedScore === leader.weightedScore) : [];
   const exportScores = () => {
@@ -29,7 +32,8 @@ export function DecisionMatrixUtility() {
   };
 
   return (
-    <div className="utility-chemistry" style={{ gridTemplateColumns: "minmax(0, 1fr)", minWidth: 0 }}>
+    <div className="utility-chemistry utility-refined" style={{ gridTemplateColumns: "minmax(0, 1fr)", minWidth: 0 }}>
+      <div className="utility-verdict" role="status">Total criterion weight · <strong>{totalWeight}</strong>{totalWeight === 0 && " — Set a positive weight to compare options."}</div>
       <div className="utility-list-card">
         <div className="utility-row-actions" style={{ justifyContent: "space-between" }}>
           <strong style={{ fontSize: "0.85rem" }}>Criteria (Weight 1–10)</strong>

@@ -1,5 +1,7 @@
 "use client";
 
+import "./utilityRefinement.css";
+
 import { useRef, useState } from "react";
 import { Check, Copy, Download, Upload } from "lucide-react";
 import { NotebookMarkdownPreview } from "./NotebookMarkdownPreview";
@@ -66,7 +68,7 @@ export function MarkdownEditorUtility() {
   };
 
   return (
-    <div className="utility-chemistry markdown-editor">
+    <div className="utility-chemistry utility-refined markdown-editor">
       <div className="utility-row-actions" style={{ justifyContent: "space-between", flexWrap: "wrap" }}>
         <small>{words} words · {md.length} chars</small>
         <div className="utility-row-actions">
@@ -89,7 +91,7 @@ export function MarkdownEditorUtility() {
       <div className="markdown-editor-workspace">
         <div className={`markdown-editor-source${activePane === "edit" ? " is-active" : ""}`}>
         <div className="markdown-editor-tools" role="toolbar" aria-label="Insert Markdown formatting">
-          <button type="button" onClick={() => insertMarkdown("**", "**")}>Bold</button><button type="button" onClick={() => insertMarkdown("*", "*")}>Italic</button><button type="button" onClick={() => insertMarkdown("`", "`", "code")}>Code</button><button type="button" onClick={() => insertMarkdown("[", "](https://)", "link text")}>Link</button><button type="button" onClick={() => insertMarkdown("- ", "", "List item")}>List</button>
+          <button type="button" onClick={() => insertMarkdown("**", "**")}>Bold</button><button type="button" onClick={() => insertMarkdown("*", "*")}>Italic</button><button type="button" onClick={() => insertMarkdown("`", "`", "code")}>Code</button><button type="button" onClick={() => insertMarkdown("[", "](https://)", "link text")}>Link</button><button type="button" onClick={() => insertMarkdown("- ", "", "List item")}>List</button><button type="button" onClick={() => insertMarkdown("\n| Heading | Heading |\n| --- | --- |\n| Value | Value |\n", "", "")}>Table</button>
         </div>
         <textarea
           ref={editorRef}
