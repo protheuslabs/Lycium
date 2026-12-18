@@ -1,5 +1,7 @@
 "use client";
 
+import { UtilityCopyButton } from "./UtilityCopyButton";
+
 import React, { useEffect, useState } from "react";
 
 type Algo = "bubble" | "selection" | "insertion";
@@ -10,7 +12,7 @@ function randomArray(len: number): number[] {
 
 export function AlgorithmVisualizerUtility() {
   const [algo, setAlgo] = useState<Algo>("bubble");
-  const [arr, setArr] = useState<number[]>(() => randomArray(20));
+  const [arr, setArr] = useState<number[]>([62, 28, 85, 41, 73, 19, 56, 92, 34, 67, 23, 79, 48, 16, 88, 51, 37, 70, 25, 60]);
   const [active, setActive] = useState<number[]>([]);
   const [running, setRunning] = useState(false);
   const [comparisons, setComparisons] = useState(0);
@@ -91,6 +93,7 @@ export function AlgorithmVisualizerUtility() {
 
   return (
     <div className="space-y-4">
+      <div className="utility-row-actions"><UtilityCopyButton label="Copy current array" text={JSON.stringify({ algorithm: algo, values: arr })}/></div>
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
         <div className="flex items-center gap-2">
           <select

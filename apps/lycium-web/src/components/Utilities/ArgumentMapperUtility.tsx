@@ -1,5 +1,7 @@
 "use client";
 
+import { UtilityCopyButton } from "./UtilityCopyButton";
+
 import { useEffect, useState } from "react";
 import { Download, Plus, Trash2 } from "lucide-react";
 import "./studentUtilities.css";
@@ -45,6 +47,7 @@ export function ArgumentMapperUtility() {
 
   return (
     <div className="utility-chemistry">
+      <div className="utility-row-actions"><UtilityCopyButton label="Copy argument outline" text={[claim, ...nodes.map(n => `${n.kind}: ${n.text}`)].join("\n")}/></div>
       <label className="utility-chem-field">
         <span>Central Claim / Thesis</span>
         <textarea rows={2} value={claim} onChange={(e) => setClaim(e.target.value)} />

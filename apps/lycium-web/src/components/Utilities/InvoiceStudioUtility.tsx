@@ -1,5 +1,7 @@
 "use client";
 
+import { UtilityCopyButton } from "./UtilityCopyButton";
+
 import { useEffect, useId, useRef, useState } from "react";
 import { Download, FileText, Plus, Save, Trash2 } from "lucide-react";
 import { blankInvoice, blankInvoiceItem, invoiceCurrencies, invoiceDraftStorageKey, invoiceFields,
@@ -115,6 +117,7 @@ export function InvoiceStudioUtility() {
 
   return (
     <div className="invoice-studio" data-mode={panel} role="region" aria-label="Invoice Studio workspace">
+      <div className="utility-row-actions"><UtilityCopyButton label="Copy invoice totals" text={`Invoice ${draft.number || "Draft"} · ${draft.currency}\nSubtotal: ${invoiceMoney(totals.subtotal, draft.currency)}\nTax: ${invoiceMoney(totals.tax, draft.currency)}\nTotal: ${invoiceMoney(totals.total, draft.currency)}`}/></div>
       <header className="invoice-toolbar">
         <div><span className="invoice-eyebrow"><FileText size={14} aria-hidden="true"/> CLIENT BILLING</span>
           <h2>Make an invoice</h2><p>Personalize the details, then download a PDF to send.</p></div>

@@ -1,5 +1,7 @@
 "use client";
 
+import { UtilityCopyButton } from "./UtilityCopyButton";
+
 import { useEffect, useState } from "react";
 import { Download, Upload, Copy, Check } from "lucide-react";
 import { aspectRatioLabel, MAX_IMAGE_METADATA_PIXELS, validateImageSelection } from "./imageMetadataModel";
@@ -63,6 +65,7 @@ export function ImageMetadataUtility() {
 
   return (
     <div className="utility-chemistry image-metadata-workspace">
+      <div className="utility-row-actions"><UtilityCopyButton label="Copy image details" text={info ? JSON.stringify({ name: info.name, type: info.type, bytes: info.size, width: info.width, height: info.height }, null, 2) : ""}/></div>
       <label
         className={`image-metadata-dropzone${dragging ? " is-dragging" : ""}`}
         onDragOver={(event) => { event.preventDefault(); if (!busy) setDragging(true); }}

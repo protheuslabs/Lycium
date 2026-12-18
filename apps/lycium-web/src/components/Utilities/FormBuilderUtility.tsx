@@ -1,5 +1,7 @@
 "use client";
 
+import { UtilityCopyButton } from "./UtilityCopyButton";
+
 import { useEffect, useState, type FormEvent } from "react";
 import { ArrowDown, ArrowUp, Download, Trash2 } from "lucide-react";
 import { FORM_TYPES, formSubmissionsCsv, validateFormValues, visibleFormFields, type FormField, type FormFieldType, type FormSubmission, type FormValues } from "./formBuilderModel";
@@ -59,6 +61,7 @@ export function FormBuilderUtility() {
     setValues({}); setMessage("Response saved on this device.");
   };
   return <div className="form-builder">
+      <div className="utility-row-actions"><UtilityCopyButton label="Copy form outline" text={[title, ...fields.map(f => `${f.label} · ${f.type}${f.required ? " · required" : ""}`)].join("\n")}/></div>
     <div className="form-builder-titlebar"><label>Form title<input value={title} onChange={e => setTitle(e.target.value)}/></label>
       <div className="form-builder-actions">
         <button type="button" onClick={() => download(JSON.stringify({ title, fields }, null, 2), "form.json", "application/json")}>Export form</button>

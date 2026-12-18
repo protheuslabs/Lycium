@@ -1,5 +1,7 @@
 "use client";
 
+import { UtilityCopyButton } from "./UtilityCopyButton";
+
 import { useEffect, useState } from "react";
 import { Download, Upload } from "lucide-react";
 import "./studentUtilities.css";
@@ -68,6 +70,7 @@ export function BusinessModelCanvasUtility() {
 
   return (
     <div className="utility-chemistry">
+      <div className="utility-row-actions"><UtilityCopyButton label="Copy canvas outline" text={SECTIONS.map(s => `${s.label}\n${blocks[s.id] || "—"}`).join("\n\n")}/></div>
       <div className="utility-row-actions" style={{ justifyContent: "flex-end", flexWrap: "wrap" }}>
         <label className="utility-chip"><Upload size={13}/> Import JSON<input hidden type="file" accept=".json,application/json" onChange={event => { void importCanvas(event.target.files?.[0]); event.currentTarget.value = ""; }}/></label>
         <button type="button" className="utility-chip" onClick={exportJson}><Download size={13}/> Export JSON</button>

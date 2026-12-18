@@ -1,5 +1,7 @@
 "use client";
 
+import { UtilityCopyButton } from "./UtilityCopyButton";
+
 import React, { useState } from "react";
 import { createFaviconSvg, type FaviconShape } from "./faviconModel";
 
@@ -41,6 +43,7 @@ export function FaviconGeneratorUtility() {
 
   return (
     <div className="space-y-6">
+      <div className="utility-row-actions"><UtilityCopyButton label="Copy SVG markup" text={glyph.trim() ? createFaviconSvg(glyph, bgColor, fgColor, shape) : ""}/></div>
       <div className="flex flex-wrap items-center gap-4 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
         <div>
           <label className="mb-1 block text-xs text-slate-500">Letter / Emoji</label>

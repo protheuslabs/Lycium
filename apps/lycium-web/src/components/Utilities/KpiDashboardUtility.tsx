@@ -1,5 +1,7 @@
 "use client";
 
+import { UtilityCopyButton } from "./UtilityCopyButton";
+
 import { useEffect, useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import "./studentUtilities.css";
@@ -31,6 +33,7 @@ export function KpiDashboardUtility() {
     setName(""); setCurrent("0");
   };
   return <section className="utility-chemistry">
+      <div className="utility-row-actions"><UtilityCopyButton label="Copy KPI report" text={kpis.map(k => `${k.name}: ${k.current} / ${k.target} ${k.unit}`.trim()).join("\n")}/></div>
     <form className="grid gap-3 rounded-xl border p-3 sm:grid-cols-2" onSubmit={add}>
       <label className="utility-chem-field"><span>KPI name</span><input value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Study hours" required/></label>
       <label className="utility-chem-field"><span>Unit</span><input value={unit} onChange={e => setUnit(e.target.value)} placeholder="Hours, items, %"/></label>

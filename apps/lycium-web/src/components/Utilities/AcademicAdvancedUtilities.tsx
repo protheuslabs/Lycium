@@ -1,5 +1,7 @@
 "use client";
 
+import { UtilityCopyButton } from "./UtilityCopyButton";
+
 import { useEffect, useMemo, useState } from "react";
 import { AlarmClock, BarChart3, Check, ChevronRight, ListTodo, Pause, Play, RotateCcw, Settings2, SkipForward, Timer, X } from "lucide-react";
 import MathField from "../Math/MathField";
@@ -198,7 +200,7 @@ export function RandomPickerUtility() {
       <button type="button" className="utility-chem-action" onClick={spinAndPick}>Pick randomly</button>
       {withoutReplacement && drawnIndices.length > 0 && <button type="button" className="utility-chem-action" onClick={() => { setDrawnIndices([]); setPicked(""); setWheelDeg(0); setError(""); }}>Reset pool</button>}
     </div>
-    {picked && <Output>{picked}</Output>}
+    {picked && <><Output>{picked}</Output><UtilityCopyButton label="Copy selection results" text={picked}/></>}
     <section className="utility-list-card" aria-label="Random groups">
       <strong>Make random groups</strong>
       <div className="utility-row-actions" style={{ flexWrap: "wrap" }}>

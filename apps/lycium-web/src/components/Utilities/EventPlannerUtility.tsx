@@ -1,5 +1,7 @@
 "use client";
 
+import { UtilityCopyButton } from "./UtilityCopyButton";
+
 import React, { useEffect, useState } from "react";
 import { Download, Pencil, Trash2 } from "lucide-react";
 import { editEventTask, renameGuest, type EventTask, type Guest } from "./plannerEdits";
@@ -86,6 +88,7 @@ export function EventPlannerUtility() {
 
   return (
     <div className="utility-chemistry event-planner" inert={!hydrated} aria-busy={!hydrated}>
+      <div className="utility-row-actions"><UtilityCopyButton label="Copy event checklist" text={[eventName, eventDate, ...tasks.map(t => `${t.done ? "[x]" : "[ ]"} ${t.title}`)].filter(Boolean).join("\n")}/></div>
       <div className="event-settings">
         <label className="utility-chem-field"><span>Event name</span>
           <input

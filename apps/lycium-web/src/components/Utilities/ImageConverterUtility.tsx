@@ -1,5 +1,7 @@
 "use client";
 
+import { UtilityCopyButton } from "./UtilityCopyButton";
+
 import { useState } from "react";
 import { Download, Upload } from "lucide-react";
 import "./studentUtilities.css";
@@ -53,6 +55,7 @@ export function ImageConverterUtility() {
 
   return (
     <div className="utility-chemistry">
+      <div className="utility-row-actions"><UtilityCopyButton label="Copy image settings" text={JSON.stringify({ width, format, quality }, null, 2)}/></div>
       <label className="utility-chem-action" style={{ display: "inline-flex", alignItems: "center", gap: 6, cursor: "pointer" }}>
         <Upload size={15} /> Select PNG / JPEG / WebP image
         <input type="file" accept="image/*" hidden onChange={(e) => handleFile(e.target.files?.[0])} />

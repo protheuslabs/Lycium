@@ -1,5 +1,7 @@
 "use client";
 
+import { UtilityCopyButton } from "./UtilityCopyButton";
+
 import { useState } from "react";
 import { Files, Upload } from "lucide-react";
 import { formatByteSize } from "./fileChecksumModel";
@@ -44,6 +46,7 @@ export function DuplicateFileFinderUtility() {
   };
 
   return <div className="grid gap-4">
+      <div className="utility-row-actions"><UtilityCopyButton label="Copy duplicate report" text={groups.map((group, index) => `Group ${index + 1} (SHA-256 ${group[0]?.hash}):\n${group.map(f => f.name).join("\n")}`).join("\n\n")}/></div>
     <label className="grid cursor-pointer gap-2 rounded-xl border border-dashed p-4">
       <span className="flex items-center gap-2 font-medium"><Upload size={17}/> Select files to compare</span>
       <small>Exact matches are checked locally using SHA-256.</small>

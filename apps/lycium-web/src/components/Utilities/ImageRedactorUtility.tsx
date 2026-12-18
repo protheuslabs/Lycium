@@ -1,5 +1,7 @@
 "use client";
 
+import { UtilityCopyButton } from "./UtilityCopyButton";
+
 import { useEffect, useRef, useState } from "react";
 import { Download, RotateCcw, Upload } from "lucide-react";
 import {
@@ -106,6 +108,7 @@ export function ImageRedactorUtility() {
 
   return (
     <div className="utility-chemistry">
+      <div className="utility-row-actions"><UtilityCopyButton label="Copy redaction settings" text={boxes.length ? JSON.stringify({ mode, preset, maxWidth, format, boxes }, null, 2) : ""}/></div>
       <div className="utility-row-actions">
         <label className="utility-chem-action" style={{ display: "inline-flex", alignItems: "center", gap: 6, cursor: "pointer" }}>
           <Upload size={15} /> Load screenshot / image

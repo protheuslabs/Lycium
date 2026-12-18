@@ -1,5 +1,7 @@
 "use client";
 
+import { UtilityCopyButton } from "./UtilityCopyButton";
+
 import { useEffect, useState } from "react";
 import { ArrowDown, ArrowUp, FileDown, X } from "lucide-react";
 import { PDFDocument } from "pdf-lib";
@@ -61,6 +63,7 @@ export function ImageToPdfUtility() {
   };
 
   return <div className="grid gap-4">
+      <div className="utility-row-actions"><UtilityCopyButton label="Copy page order" text={images.map((image, index) => `${index + 1}. ${image.file.name}`).join("\n")}/></div>
     <label className="relative flex cursor-pointer flex-col gap-1 rounded-xl border border-dashed p-4">
       <strong>Add PNG or JPEG images</strong><small>Pages appear in the order shown below.</small>
       <input type="file" accept="image/png,image/jpeg" multiple disabled={busy} className="mt-2 text-sm" onChange={(event) => { addFiles(event.target.files); event.currentTarget.value = ""; }}/>

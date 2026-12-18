@@ -1,5 +1,7 @@
 "use client";
 
+import { UtilityCopyButton } from "./UtilityCopyButton";
+
 import { useEffect, useState } from "react";
 import { Download, Pencil, Plus, Trash2 } from "lucide-react";
 import "./studentUtilities.css";
@@ -57,6 +59,7 @@ export function DistractionLogUtility() {
 
   return (
     <div className="utility-chemistry" inert={!hydrated}>
+      <div className="utility-row-actions"><UtilityCopyButton label="Copy distraction totals" text={Object.entries(filteredItems.reduce<Record<string, number>>((acc, item) => { acc[item.category] = (acc[item.category] ?? 0) + 1; return acc; }, {})).map(([category, count]) => `${category}: ${count}`).join("\n")}/></div>
       <form
         onSubmit={(e) => {
           e.preventDefault();

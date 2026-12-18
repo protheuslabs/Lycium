@@ -1,5 +1,7 @@
 "use client";
 
+import { UtilityCopyButton } from "./UtilityCopyButton";
+
 import { useState } from "react";
 import { Check, Copy } from "lucide-react";
 import "./studentUtilities.css";
@@ -30,6 +32,7 @@ export function DesignHelpersUtility() {
 
   return (
     <div className="utility-chemistry">
+      <div className="utility-row-actions"><UtilityCopyButton label="Copy aspect ratio" text={`${w / div}:${h / div} (${w} × ${h} px)`}/></div>
       <div className="utility-subgrid">
         <label className="utility-chem-field"><span>Width (px)</span><input type="number" min={1} max={100000} value={width} onChange={(e) => setWidth(dimension(e.target.value))} /></label>
         <label className="utility-chem-field"><span>Height (px)</span><input type="number" min={1} max={100000} value={height} onChange={(e) => setHeight(dimension(e.target.value))} /></label>

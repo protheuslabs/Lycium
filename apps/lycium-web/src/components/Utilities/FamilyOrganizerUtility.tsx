@@ -1,5 +1,7 @@
 "use client";
 
+import { UtilityCopyButton } from "./UtilityCopyButton";
+
 import { matchesUtilitySearch, UtilityListSearch } from "./UtilityListSearch";
 
 import React, { useEffect, useState } from "react";
@@ -64,6 +66,7 @@ export function FamilyOrganizerUtility() {
 
   return (
     <div className="utility-chemistry family-organizer" inert={!hydrated}>
+      <div className="utility-row-actions"><UtilityCopyButton label="Copy open family tasks" text={items.filter(i => !i.done).map(i => `${i.category}: ${i.title}${i.assignee ? " (" + i.assignee + ")" : ""}`).join("\n")}/></div>
       <form onSubmit={addItem} className="flex flex-wrap gap-2">
         <input
           disabled={!hydrated}

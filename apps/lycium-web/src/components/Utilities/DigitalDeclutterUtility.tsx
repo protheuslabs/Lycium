@@ -1,5 +1,7 @@
 "use client";
 
+import { UtilityCopyButton } from "./UtilityCopyButton";
+
 import { matchesUtilitySearch, UtilityListSearch } from "./UtilityListSearch";
 
 import React, { useEffect, useState } from "react";
@@ -70,6 +72,7 @@ export function DigitalDeclutterUtility() {
 
   return (
     <div className="utility-chemistry digital-declutter" inert={!hydrated}>
+      <div className="utility-row-actions"><UtilityCopyButton label="Copy remaining tasks" text={tasks.filter(t => !t.done).map(t => `${t.area}: ${t.task}`).join("\n")}/></div>
       <section className="declutter-summary"><div><strong>Declutter progress</strong><span>{completed} of {tasks.length} tasks · {pct}%</span></div><div className="declutter-progress" role="progressbar" aria-label="Declutter progress" aria-valuemin={0} aria-valuemax={tasks.length || 1} aria-valuenow={completed}><span style={{ width: `${pct}%` }} /></div><button type="button" className="utility-chip" onClick={() => { setRemoved(tasks.filter(item => item.done)); setTasks(current => current.filter(item => !item.done)); }} disabled={!completed}>Remove completed</button>{removed.length > 0 && <button type="button" className="utility-chip" onClick={() => { setTasks(current => [...current, ...removed.filter(item => !current.some(existing => existing.id === item.id))]); setRemoved([]); }}><RotateCcw size={14}/> Undo removal</button>}</section>
 
       <form onSubmit={addTask} className="declutter-add-form">

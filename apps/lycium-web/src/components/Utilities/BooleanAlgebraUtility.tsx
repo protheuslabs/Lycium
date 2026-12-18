@@ -1,5 +1,7 @@
 "use client";
 
+import { UtilityCopyButton } from "./UtilityCopyButton";
+
 import { useMemo, useState } from "react";
 import { Download, RotateCcw } from "lucide-react";
 import { BooleanGateDiagram } from "./BooleanGateDiagram";
@@ -44,6 +46,7 @@ export function BooleanAlgebraUtility() {
 
   return (
     <div className="utility-chemistry">
+      <div className="utility-row-actions"><UtilityCopyButton label="Copy simplified expression" text={analysis?.simplifiedSop ?? ""}/></div>
       <div className="utility-chip-row" aria-label="Boolean examples">
         {EXAMPLES.map(example => (
           <button key={example} type="button" className="utility-chip" aria-pressed={expression === example} onClick={() => setExpression(example)}>

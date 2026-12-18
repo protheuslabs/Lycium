@@ -1,5 +1,7 @@
 "use client";
 
+import { UtilityCopyButton } from "./UtilityCopyButton";
+
 import { useEffect, useState } from "react";
 import { Download, FileImage } from "lucide-react";
 
@@ -37,6 +39,7 @@ export function FileConverterUtility() {
   };
 
   return <div className="grid gap-4">
+      <div className="utility-row-actions"><UtilityCopyButton label="Copy conversion details" text={output && file ? `${file.name} → ${output.name}\n${format} · ${output.size} bytes` : ""}/></div>
     <label className="grid cursor-pointer gap-2 rounded-xl border border-dashed p-4">
       <span className="flex items-center gap-2 font-medium"><FileImage size={18}/> Select an image</span>
       <small>Local conversion · up to 32 megapixels</small>
