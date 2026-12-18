@@ -4,14 +4,20 @@ const gradePoints: Record<GradeScale, Record<string, number>> = {
   "4.3": { "A+":4.3,"A":4,"A-":3.7,"B+":3.3,"B":3,"B-":2.7,"C+":2.3,"C":2,"C-":1.7,"D+":1.3,"D":1,"D-":.7,"F":0 },
   "5.0": { "A+":5,"A":4.7,"A-":4.3,"B+":4,"B":3.7,"B-":3.3,"C+":3,"C":2.7,"C-":2.3,"D+":2,"D":1.7,"D-":1.3,"F":0 },
 };
-export function calculateGpa(gradesInput: string, creditsInput: string, scale: GradeScale) {
+export function calculateGpaSummary(gradesInput: string, creditsInput: string, scale: GradeScale) {
   const grades = gradesInput.split(/[\s,;]+/).filter(Boolean).map(grade => grade.toUpperCase());
   const credits = creditsInput.split(/[\s,;]+/).filter(Boolean).map(Number);
   if (!grades.length || grades.length !== credits.length) throw new Error("Enter one credit value for each course grade.");
   if (credits.some(value => !Number.isFinite(value) || value <= 0)) throw new Error("Credits must be finite values greater than zero.");
   const points = gradePoints[scale];
   if (grades.some(grade => points[grade] === undefined)) throw new Error(`Use letter grades supported by the ${scale} scale (A+ through F).`);
-  return grades.reduce((total, grade, index) => total + points[grade]! * credits[index]!, 0) / credits.reduce((sum, credit) => sum + credit, 0);
+  const gradedCredits = credits.reduce((sum, credit) => sum + credit, 0);
+  const gpa = grades.reduce((total, grade, index) => total + points[grade]! * credits[index]!, 0) / gradedCredits;
+  return { gpa, gradedCredits };
+}
+
+export function calculateGpa(gradesInput: string, creditsInput: string, scale: GradeScale) {
+  return calculateGpaSummary(gradesInput, creditsInput, scale).gpa;
 }
 
 export function combineGpaPeriods(periods: { gpa: number; credits: number }[]) {
@@ -39,6 +45,14 @@ export function requiredFinalExamScore(targetPercent: number, currentPercent: nu
   if (Math.abs(score) <= boundaryTolerance) return 0;
   if (Math.abs(score - 100) <= boundaryTolerance) return 100;
   return score;
+}
+
+// A displayed minimum cannot round down. Ignore floating-point noise at exact hundredths.
+export function roundMinimumExamScore(score: number): number {
+  const hundredths = score * 100;
+  const nearest = Math.round(hundredths);
+  if (nearest > 0 && Math.abs(hundredths - nearest) < 1e-8) return nearest / 100;
+  return Math.ceil(hundredths) / 100;
 }
 
 function textWords(text: string) {
