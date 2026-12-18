@@ -6,6 +6,7 @@ import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirro
 import { css } from "@codemirror/lang-css";
 import { html } from "@codemirror/lang-html";
 import { javascript } from "@codemirror/lang-javascript";
+import { markdown } from "@codemirror/lang-markdown";
 import { bracketMatching, defaultHighlightStyle, foldGutter, foldKeymap, indentUnit, syntaxHighlighting, syntaxTree } from "@codemirror/language";
 import { lintGutter, linter } from "@codemirror/lint";
 import { expand as expandEmmet } from "@emmetio/expand-abbreviation";
@@ -17,6 +18,7 @@ import { drawSelection, hoverTooltip, EditorView, highlightActiveLine, highlight
 type Props = {
   fileId: string;
   name: string;
+  syntaxName?: string;
   value: string;
   fontSize: number;
   wordWrap: boolean;
@@ -59,22 +61,23 @@ const lightTheme = EditorView.theme({
   ".cm-scroller": { overflow: "auto", lineHeight: "1.55" },
 }, { dark: false });
 
-export function CodeStudioEditor({ fileId, name, value, fontSize, wordWrap, editorTheme, selection, formatRequest, onChange, onCursor, onRun, onFormatRequest, onFormatStatus, onDiagnostics, onOpenFile, onOpenSymbol, onLanguageQuery, onLanguageAction }: Props) {
+export function CodeStudioEditor({ fileId, name, syntaxName, value, fontSize, wordWrap, editorTheme, selection, formatRequest, onChange, onCursor, onRun, onFormatRequest, onFormatStatus, onDiagnostics, onOpenFile, onOpenSymbol, onLanguageQuery, onLanguageAction }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
   const callbacks = useRef({ onChange, onCursor, onRun, onFormatRequest, onFormatStatus, onDiagnostics, onOpenFile, onOpenSymbol, onLanguageQuery, onLanguageAction });
   const wrapCompartment = useMemo(() => new Compartment(), []);
   const themeCompartment = useMemo(() => new Compartment(), []);
   callbacks.current = { onChange, onCursor, onRun, onFormatRequest, onFormatStatus, onDiagnostics, onOpenFile, onOpenSymbol, onLanguageQuery, onLanguageAction };
+  const editorName = syntaxName ?? name;
   const language = useMemo(() => {
-    const lowerName = name.toLowerCase();
-    return lowerName.endsWith(".html") || lowerName.endsWith(".htm") ? html() : lowerName.endsWith(".css") ? css() : javascript({ jsx: /\.[jt]sx$/.test(lowerName), typescript: /\.[cm]?tsx?$/.test(lowerName) });
-  }, [name]);
-  const emmetSyntax = name.toLowerCase().endsWith(".css") ? "css" : /\.html?$/.test(name.toLowerCase()) ? "html" : null;
+    const lowerName = editorName.toLowerCase();
+    return /\.(md|markdown)$/.test(lowerName) ? markdown() : lowerName.endsWith(".html") || lowerName.endsWith(".htm") ? html() : /\.(css|scss|sass|less)$/.test(lowerName) ? css() : javascript({ jsx: /\.[jt]sx$/.test(lowerName), typescript: /\.[cm]?tsx?$/.test(lowerName) });
+  }, [editorName]);
+  const emmetSyntax = /\.(css|scss|sass|less)$/.test(editorName.toLowerCase()) ? "css" : /\.html?$/.test(editorName.toLowerCase()) ? "html" : null;
 
   useEffect(() => {
     if (!hostRef.current) return;
-    const cacheKey = `${fileId}:${name.split(".").at(-1)?.toLowerCase()}`;
+    const cacheKey = `${fileId}:${editorName.split(".").at(-1)?.toLowerCase()}`;
     const savedState = editorStates.get(cacheKey);
     const initialState = savedState && savedState.doc.toString() === value ? savedState : EditorState.create({
       doc: value,
@@ -88,7 +91,7 @@ export function CodeStudioEditor({ fileId, name, value, fontSize, wordWrap, edit
           callbacks.current.onDiagnostics(diagnostics.map((diagnostic) => ({ line: view.state.doc.lineAt(diagnostic.from).number, message: diagnostic.message })));
           return diagnostics;
         }, { delay: 350 }),
-        search(), /\.[cm]?[jt]sx?$/.test(name) ? autocompletion({ override: [async context => {
+        search(), /\.[cm]?[jt]sx?$/.test(editorName) ? autocompletion({ override: [async context => {
           const word = context.matchBefore(/[\w$]*/);
           if (!word || (!context.explicit && word.from === word.to)) return null;
           try {
@@ -96,7 +99,7 @@ export function CodeStudioEditor({ fileId, name, value, fontSize, wordWrap, edit
             return { from: word.from, options: (result.completions ?? []).map(label => ({ label })) };
           } catch { return null; }
         }] }) : autocompletion(),
-        ...(/\.[cm]?[jt]sx?$/.test(name) ? [hoverTooltip(async (_view, position) => {
+        ...(/\.[cm]?[jt]sx?$/.test(editorName) ? [hoverTooltip(async (_view, position) => {
           try {
             const info = await callbacks.current.onLanguageQuery("hover", position);
             if (!info.hover) return null;
@@ -167,7 +170,7 @@ export function CodeStudioEditor({ fileId, name, value, fontSize, wordWrap, edit
     };
     // Keep each file's editor state and history when switching tabs.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fileId, language, name]);
+  }, [fileId, language, name, editorName]);
 
   useEffect(() => {
     const view = viewRef.current;
@@ -190,7 +193,7 @@ export function CodeStudioEditor({ fileId, name, value, fontSize, wordWrap, edit
     let cancelled = false;
     void import("./codeStudioFormatting").then(({ formatCode }) => formatCode(
       view.state.doc.toString(),
-      name,
+      editorName,
       view.state.selection.main.head,
     )).then(({ formatted, cursorOffset }) => {
       if (cancelled) return;

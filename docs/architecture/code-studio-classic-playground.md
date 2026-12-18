@@ -1,0 +1,55 @@
+# Code Studio Classic Playground
+
+The Playground and IDE use the same browser-local project, IndexedDB snapshots, CodeMirror editor, esbuild WASM compiler and opaque-origin preview. Switching views retains project data and editor history. Preview documents can restart when switching views. CSS-only edits update the running document when there are no imported modules or local assets and standard CSS is selected.
+
+## Classic editor capability matrix
+
+Reference [CodePen editor](https://blog.codepen.io/documentation/pen-editor/), [layout](https://blog.codepen.io/documentation/editor-view/), [resources](https://blog.codepen.io/documentation/adding-external-resources/), [console](https://blog.codepen.io/documentation/console/), [autosave](https://blog.codepen.io/documentation/autosave/), [forks](https://blog.codepen.io/documentation/forks/), [export](https://blog.codepen.io/documentation/exporting-pens/), [embedding](https://blog.codepen.io/documentation/embedded-pens/) and [limitations](https://blog.codepen.io/documentation/limitations/). This covers the Classic editing workflow, not the CodePen 2.0 platform.
+
+| Capability | Status | Evidence or limitation |
+| --- | --- | --- |
+| HTML/CSS/JS panels and result | Implemented | Shared project; top/left/right, collapse, maximize, resize, preview/editor-only, fullscreen and saved layout |
+| Live/manual execution | Implemented | Debounce, stop/restart, viewport presets, error banner and sandbox console |
+| HTML fragments and page settings | Implemented | Title, language, classes, head, viewport; Markdown via Marked |
+| CSS preprocessing | Implemented | CSS, SCSS, indented Sass and Less; external preprocessor imports are restricted |
+| JS transformations | Implemented | esbuild TS/JSX/TSX; React package resolution uses CDN |
+| External resources | Implemented | Ordered classic scripts and styles, module scripts, asset hints, enable/reorder/edit; module execution follows browser semantics |
+| Console | Implemented | Existing structured inspector, filters, history, copy and sandbox evaluation |
+| Editing | Implemented | CodeMirror, Emmet, folding, search, completion, formatting, shortcuts and manual format-on-save |
+| Local projects | Implemented | Autosave toggle, manual save, last-opened project, snapshots, duplicate, rename and delete confirmation |
+| Templates | Implemented | Built-in examples and browser-local personal templates |
+| Import/export | Partial | HTML, compatible ZIP, CodePen-style src archives, Lycium build ZIP and source ZIP; export includes portable HTML and original sources |
+| Sharing | Partial | Explicit size-limited self-contained links and existing artifact handoff; no hosted gallery or cloud sharing |
+| Embedding | Partial | Existing Slideshow artifact integration retained; configurable third-party embedded editor is not implemented |
+| Community | Excluded | Accounts, social features, collaboration and public hosting need separate infrastructure |
+| Other preprocessors | Excluded | Pug, Stylus, CoffeeScript, Autoprefixer and arbitrary npm installation are not implemented |
+
+## Acceptance projects
+
+| Project | Verification |
+| --- | --- |
+| Basic HTML/CSS, counter | Browser preview and interactive counter; export opened from a local file |
+| CSS animation, responsive landing, SVG, canvas, grid, form | Browser preview smoke checked; full interaction coverage remains partial |
+| SCSS and Less | Browser templates verify rendered colors; deterministic compiler tests |
+| Markdown | Browser heading and restore test; unit test |
+| TypeScript and React | Browser template smoke and existing multifile compiler workflow |
+| jQuery, Chart.js, Three.js | Browser template smoke; external CDN and WebGL availability remain environment-dependent |
+| Bootstrap | Configured template; independent rendered verification pending |
+| Multiple external resources | Ordered resource unit test; network-dependent combined workflow remains unverified |
+| Syntax and runtime errors | Existing compiler diagnostics and sandbox console; dedicated browser scenarios remain to be expanded |
+| Save/restore, fork | Browser restore tested; duplicate uses the existing project workflow, independent fork browser coverage pending |
+| Browser-ready export | ZIP extracted and HTML opened as a local file with working counter |
+
+## Implementation decisions and security
+
+Reuse esbuild WASM, CodeMirror, TypeScript services, Prettier, fflate, existing IndexedDB storage and opaque-origin preview. Sass 1.93.3 is MIT, Less 4.4.2 is Apache-2.0, and Marked is MIT. Preprocessors load on demand. Pug and other optional processors are deferred until a concrete need exists. The library presets identify their licenses; GSAP uses its own standard license. CDN URLs and package resolution require network access and remain subject to upstream availability and supply-chain risks. HTTPS resource URLs are validated. Scripts execute in the sandbox, never in the trusted application document. Share links contain source code and should only be copied deliberately. Browser storage is local and can be evicted. Static hosting provides no private cloud storage or genuine npm installation.
+
+## Verification
+
+Chromium desktop and 390px mobile Playground tests cover editing, CSS-only state retention, preprocessing, save/restore, export, layout switching and invalid resource rejection. Existing IDE workbench tests cover multifile React and runtime controls. Manual Chromium inspection also used 1440px and 820px layouts. On this machine, development-server first preview took 3.2–4.1 seconds across desktop/tablet/mobile. A single desktop run measured approximately 892 ms for CSS, 917 ms for JavaScript rebuild, and 1,112 ms for first SCSS activation, including the default 400 ms debounce and browser automation overhead. These are local observations, not production guarantees. Chromium reported approximately 364 MB of JS heap in that development session, including the Next development application.
+
+Remaining work includes independent browser tests for all external library interactions, richer dependency loading diagnostics, full embedded editor configuration, additional import edge cases, and broader production performance measurements.
+
+## Workspace size review
+
+CodeStudioWorkspace owns the stateful IDE and Playground interface, including existing dock panels, project actions and preview lifecycle. Its former CodePlaygroundUtility filename obscured its role as a complex Studio interface. The workspace is reviewed under the existing Studio interface limit. The new Playground presentation, preprocessing, import and export are separate modules with independent tests. Further splitting the remaining dock panel orchestration would require moving shared state and callbacks across boundaries without a current independent consumer.

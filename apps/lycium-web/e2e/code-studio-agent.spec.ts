@@ -4,6 +4,8 @@ import { grantCodeStudioPermissions } from "./code-studio-permissions";
 test("agent corrects a data-driven project, verifies output and snapshots it", async ({ page }) => {
   test.setTimeout(120_000);
   await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "IDE", exact: true }).click();
+  await page.getByRole("button", { name: "Templates", exact: true }).click();
   await page.getByRole("button", { name: /Interactive Counter/ }).click();
   await grantCodeStudioPermissions(page, ["read", "write", "execute", "network"]);
   const initial = await page.evaluate(async () => {

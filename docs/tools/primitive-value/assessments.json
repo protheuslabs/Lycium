@@ -141,7 +141,7 @@
         "owner": "code-playground",
         "paths": [
           "apps/lycium-web/src/runtime/codeStudioLectureDemo.ts",
-          "apps/lycium-web/src/components/Utilities/CodePlaygroundUtility.tsx"
+          "apps/lycium-web/src/components/Utilities/CodeStudioWorkspace.tsx"
         ],
         "interfaces": [
           "buildCodeStudioLectureDemo"
@@ -153,7 +153,7 @@
         "state": "implemented locally",
         "evidence": [
           "apps/lycium-web/src/runtime/codeStudioLectureDemo.ts",
-          "apps/lycium-web/src/components/Utilities/CodePlaygroundUtility.tsx"
+          "apps/lycium-web/src/components/Utilities/CodeStudioWorkspace.tsx"
         ],
         "limitations": [
           "Published artifacts require Slideshow integration."

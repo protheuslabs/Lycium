@@ -34,3 +34,7 @@ Reviewed 2026-12-17. Existing decisions and pinned revisions are recorded in [Co
 The deterministic suite covers path traversal, recursive transfers, binary preservation, execution history, permission denial and Python project artifact handling. Browser workflows cover multifile React compilation, preview stop/restart, Python execution and artifact application, agent corrections and snapshots. The project test harness is also exercised through the agent interface.
 
 Further work includes package integrity locking, source-level breakpoint debugging, full language-service package declarations, larger-project persistence benchmarks, stronger resource isolation, and structured Python unittest reporting. Native processes, OS privileges, kernel isolation, package lifecycle scripts and arbitrary device access remain outside the browser runtime.
+
+## Classic Playground
+
+The [Classic Playground](code-studio-classic-playground.md) reuses the Code Studio project, editor, compiler and sandbox. Its local preprocessing, resource configuration and portable exports are application capabilities. Browser-local project storage and CDN package resolution do not provide hosted collaboration or npm processes.
