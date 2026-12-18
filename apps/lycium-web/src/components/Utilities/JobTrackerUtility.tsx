@@ -107,7 +107,17 @@ export function JobTrackerUtility({ initialInput = "" }: { initialInput?: string
   async function downloadFile(name: string, blob: Blob) { const url = URL.createObjectURL(blob); const link = document.createElement("a"); link.href = url; link.download = name; link.click(); URL.revokeObjectURL(url); }
   async function exportCsv() { await perform(async () => downloadFile("lycium-job-applications.csv", new Blob([await api.export_applications_csv()], { type: "text/csv;charset=utf-8" })), "Application CSV exported."); }
   async function exportBackup() { await perform(async () => downloadFile("lycium-job-crm-backup.json", new Blob([JSON.stringify(await api.export_json_backup(), null, 2)], { type: "application/json" })), "Full CRM backup downloaded."); }
-  async function importCsv(file?: File) { if (!file) return; try { const result = await api.import_applications_csv(await file.text()); await refresh(); setNotice(`${result.imported} imported; ${result.skipped} skipped.`); if (result.errors.length) setError(result.errors.slice(0, 3).join(" ")); } catch (reason) { setError(reason instanceof Error ? reason.message : "CSV import failed."); } }
+  async function importCsv(file?: File) {
+    if (!file) return;
+    setError(""); setNotice("");
+    try {
+      const result = await api.import_applications_csv(await file.text());
+      await refresh();
+      const summary = `${result.imported} imported; ${result.skipped} skipped.`;
+      if (result.errors.length) setError(`${summary} ${result.errors.slice(0, 3).join(" ")}`);
+      else setNotice(summary);
+    } catch (reason) { setError(reason instanceof Error ? reason.message : "CSV import failed."); }
+  }
   async function restoreBackup(file?: File) { if (!file || !window.confirm("Restore replaces the CRM currently stored on this device, including local attachments. Download a backup first if you may need the current data.")) return; await perform(async () => { const result = await api.restore_json_backup(await file.text()); setNotice(`Restored ${result.applications} applications, ${result.companies} companies, ${result.contacts} contacts, and ${result.documents} documents.`); }, "Backup restored."); }
 
   if (loading) return <div className="job-crm-loading" role="status">Loading your local job-search workspace…</div>;

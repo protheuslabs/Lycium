@@ -278,9 +278,10 @@ export function createJobApplicationCrm(repository: JobApplicationCrmRepository 
     },
     async import_applications_csv(csv) {
       const records = parseApplicationsCsv(csv), errors: string[] = []; let imported = 0, skipped = 0;
-      for (const [index, row] of records.entries()) {
-        if (!row.position || !row.companyName) { skipped++; errors.push(`Row ${index + 2}: company and position are required.`); continue; }
+      for (const [index, parseRow] of records.entries()) {
         try {
+          const row = parseRow();
+          if (!row.position || !row.companyName) throw new JobCrmError("IMPORT", "company and position are required.");
           const existingStage = (await repository.loadWorkspace()).stages.find(stage => normalize(stage.name) === normalize(row.stageName));
           const stageId = existingStage?.id ?? row.stageId ?? (!row.stageName ? "interested" : undefined);
           if (!stageId) throw new JobCrmError("IMPORT", `Unknown stage “${row.stageName}”. Add that stage or use a recognized stage name.`);
@@ -349,7 +350,7 @@ type CsvApplication = {
   stageId?: string; stageName: string; priority: JobCrmApplication["priority"]; nextAction: string; notes: string;
   rejectionReason: string; withdrawalReason: string;
 };
-function parseApplicationsCsv(csv: string): CsvApplication[] {
+function parseApplicationsCsv(csv: string): Array<() => CsvApplication> {
   const rows: string[][] = []; let row: string[] = [], field = "", quoted = false;
   for (let i = 0; i < csv.length; i++) {
     const char = csv[i];
@@ -368,12 +369,13 @@ function parseApplicationsCsv(csv: string): CsvApplication[] {
   if (company < 0 || position < 0) throw new JobCrmError("IMPORT", "CSV must include Company and Position columns.");
   const column = (line: string[], ...aliases: string[]) => { const index = find(...aliases); return index >= 0 ? line[index]?.trim() ?? "" : ""; };
   const stageAliases: Record<string, string> = { interested: "interested", researching: "researching", "preparing application": "preparing", preparing: "preparing", applied: "applied", "recruiter screening": "recruiter-screening", "recruiter-screen": "recruiter-screening", interview: "interviewing", interviewing: "interviewing", "final interview": "final-interview", offer: "offer-received", "offer received": "offer-received", accepted: "accepted", rejected: "rejected", withdrawn: "withdrawn", archived: "archived", saved: "interested" };
-  return rows.slice(1).map((line, index) => {
+  // Validate fields inside the import loop so one bad record does not discard valid rows.
+  return rows.slice(1).map(line => () => {
     const stageName = column(line,"stage","status");
     const arrangement = column(line,"workarrangement","arrangement").toLowerCase();
     const priority = column(line,"priority").toLowerCase();
-    if (arrangement && !["onsite", "hybrid", "remote", "unspecified"].includes(arrangement)) throw new JobCrmError("IMPORT", `Row ${index + 2}: unsupported work arrangement “${arrangement}”.`);
-    if (priority && !["low", "normal", "high", "urgent"].includes(priority)) throw new JobCrmError("IMPORT", `Row ${index + 2}: unsupported priority “${priority}”.`);
+    if (arrangement && !["onsite", "hybrid", "remote", "unspecified"].includes(arrangement)) throw new JobCrmError("IMPORT", `Unsupported work arrangement “${arrangement}”.`);
+    if (priority && !["low", "normal", "high", "urgent"].includes(priority)) throw new JobCrmError("IMPORT", `Unsupported priority “${priority}”.`);
     return {
       companyName: line[company]?.trim() ?? "", position: line[position]?.trim() ?? "", postingUrl: column(line,"postingurl","url","joburl","link"),
       description: column(line,"description","jobdescription"), location: column(line,"location","city"),

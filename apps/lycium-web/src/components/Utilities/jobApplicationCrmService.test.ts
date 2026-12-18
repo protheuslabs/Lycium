@@ -98,6 +98,27 @@ describe("Job CRM operation service", () => {
     expect(exported).toContain('"North, Star"'); expect(exported).toContain('"Senior, Engineer"');
   });
 
+  it("imports valid jobs around invalid fields but rejects malformed CSV before any writes", async () => {
+    const { api } = setup();
+    const csv = [
+      "company,position,priority,workArrangement,compensationMin",
+      "Example A,SDR,high,remote,50000",
+      "Example B,BDR,asap,remote,50000",
+      "Example C,BDR,normal,moon,50000",
+      "Example D,BDR,normal,hybrid,no salary",
+      "Example E,Intern,normal,onsite,0",
+    ].join("\n");
+    expect(await api.import_applications_csv(csv)).toEqual({
+      imported: 2, skipped: 3, errors: [
+        "Row 3: Unsupported priority “asap”.",
+        "Row 4: Unsupported work arrangement “moon”.",
+        "Row 5: Invalid minimum compensation: “no salary”.",
+      ],
+    });
+    await expect(api.import_applications_csv('company,position\nExample F,Analyst\n"unfinished')).rejects.toThrow(/unclosed quoted field/);
+    expect((await api.list_applications()).map(app => app.position).sort()).toEqual(["Intern", "SDR"]);
+  });
+
   it("round-trips application fields and follow-up dates through CSV", async () => {
     const source = setup();
     await source.api.create_application({
