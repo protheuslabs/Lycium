@@ -63,3 +63,12 @@ These user-supplied proposals are candidates, not verified gaps. Audit the curre
 ## Improvement history
 
 - **2026-12-08 — Cumulative GPA projection.** Added optional prior cumulative GPA and graded-credit inputs and combined them with the current term by credit weight using the shared grade calculator model. Existing term calculation remains unchanged when prior-period inputs are collapsed or blank. Deterministic model tests and TypeScript passed; the live calculator produced 3.533 from 3.50 across 30 prior credits plus the default 3.63 GPA across 10 current credits. Playwright could not start its configured server because `listen EPERM` blocked `127.0.0.1:5001`; an E2E assertion was added but not run. Remaining limit: institution-specific exclusions (withdrawals, repeated-course replacement, pass/fail) are not modeled.
+
+## 2026-12-18 cumulative projection reliability
+
+- [University of Utah GPA Calculator](https://advising.utah.edu/academic-standards/gpa-calculator.php), workflow benchmark reviewed 2026-12-18. It returns both term and cumulative projections from the same per-course credit inputs plus prior GPA and units. Lycium likewise uses one validated credit total instead of reparsing credits differently. Institution-specific repeat policies remain out of scope.
+- Before: spaces in the course credit list produced a valid term GPA but prevented cumulative projection. After: commas, semicolons, or whitespace produce 3.63 term and 3.533 combined for 10 current credits and a 3.50 prior GPA across 30 credits. Regression: AcademicUtilityModel and grade-calculator-minimums browser tests. No rating change.
+
+### Open-Source Implementations
+
+- [Saviru1 GPA Calculator at 8118430](https://github.com/Saviru1/gpa-calculator/tree/8118430a0af3d4fc42bf7e58a8043fe821199fbc), reference only. Reviewed [MIT license](https://github.com/Saviru1/gpa-calculator/blob/8118430a0af3d4fc42bf7e58a8043fe821199fbc/LICENSE) and [credit and cumulative calculation](https://github.com/Saviru1/gpa-calculator/blob/8118430a0af3d4fc42bf7e58a8043fe821199fbc/GPA%20Calculator.cpp). Source uses C++ standard-library headers and interactive console input; no app dependency fits the browser workflow, and no toolchain or binary is adopted. Source reuse would require retaining the MIT notice. Kept the existing typed browser model; no source copied or new dependency.

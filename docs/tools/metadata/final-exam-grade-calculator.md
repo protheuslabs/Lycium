@@ -73,3 +73,7 @@ These user-supplied proposals are candidates, not verified gaps. Audit the curre
 A blank grade was treated as entered zero, and 92.9% target at 90% current with 71/29 weights could be labeled impossible despite being reachable with exactly 100%. The calculator now waits for entered percentages, accepts explicit zero, and handles floating-point noise at the attainable boundaries. Inputs stay local; course-specific grading and extra credit remain excluded.
 
 - Quality dimensions: correctness and reliability; no score change.
+
+## 2026-12-18 minimum-score correctness
+
+With a 90% target, 90.2495% on completed work, and an 80/20 split, an 89% final gives 89.9996%, below the target. The previous nearest-hundredth display suggested 89%. Both the result and target table now give 89.01%, rounding attainable minimums upward while retaining exact hundredths. The existing RogerHub target workflow and pinned CS61B reference above remain sufficient; no new dependency or reused source. Browser regression: grade-calculator-minimums.spec.ts. No maturity or rating change.
