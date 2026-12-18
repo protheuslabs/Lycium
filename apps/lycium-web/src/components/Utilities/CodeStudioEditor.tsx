@@ -19,6 +19,7 @@ type Props = {
   fileId: string;
   name: string;
   syntaxName?: string;
+  readOnly?: boolean;
   value: string;
   fontSize: number;
   wordWrap: boolean;
@@ -61,7 +62,7 @@ const lightTheme = EditorView.theme({
   ".cm-scroller": { overflow: "auto", lineHeight: "1.55" },
 }, { dark: false });
 
-export function CodeStudioEditor({ fileId, name, syntaxName, value, fontSize, wordWrap, editorTheme, selection, formatRequest, onChange, onCursor, onRun, onFormatRequest, onFormatStatus, onDiagnostics, onOpenFile, onOpenSymbol, onLanguageQuery, onLanguageAction }: Props) {
+export function CodeStudioEditor({ fileId, name, syntaxName, readOnly = false, value, fontSize, wordWrap, editorTheme, selection, formatRequest, onChange, onCursor, onRun, onFormatRequest, onFormatStatus, onDiagnostics, onOpenFile, onOpenSymbol, onLanguageQuery, onLanguageAction }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
   const callbacks = useRef({ onChange, onCursor, onRun, onFormatRequest, onFormatStatus, onDiagnostics, onOpenFile, onOpenSymbol, onLanguageQuery, onLanguageAction });
@@ -82,6 +83,7 @@ export function CodeStudioEditor({ fileId, name, syntaxName, value, fontSize, wo
     const initialState = savedState && savedState.doc.toString() === value ? savedState : EditorState.create({
       doc: value,
       extensions: [
+        EditorState.readOnly.of(readOnly), EditorView.editable.of(!readOnly),
         lineNumbers(), highlightActiveLineGutter(), highlightActiveLine(), foldGutter(), drawSelection(), bracketMatching(), history(),
         lintGutter(), linter((view) => {
           const diagnostics: { from: number; to: number; severity: "error"; message: string }[] = [];
@@ -170,7 +172,7 @@ export function CodeStudioEditor({ fileId, name, syntaxName, value, fontSize, wo
     };
     // Keep each file's editor state and history when switching tabs.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fileId, language, name, editorName]);
+  }, [fileId, language, name, editorName, readOnly]);
 
   useEffect(() => {
     const view = viewRef.current;

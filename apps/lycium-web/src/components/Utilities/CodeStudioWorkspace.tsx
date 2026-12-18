@@ -146,6 +146,8 @@ export function CodeStudioWorkspace() {
   const [searchRegex, setSearchRegex] = useState(false);
   const [searchSelection, setSearchSelection] = useState<{ from: number; to: number; id: number }>();
   const [showProjectMenu, setShowProjectMenu] = useState(false);
+  const [embedView, setEmbedView] = useState<"split" | "editor" | "results">("split");
+  const [embedReadOnly, setEmbedReadOnly] = useState(true);
   const [showHistory, setShowHistory] = useState(false);
   const [snapshots, setSnapshots] = useState<SandboxSnapshot[]>([]);
   const [compareSnapshotId, setCompareSnapshotId] = useState<string | null>(null);
@@ -1570,6 +1572,18 @@ export function CodeStudioWorkspace() {
               <option value="" disabled>Load Template...</option>
               {Object.entries(PRESETS).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
             </select>
+            <details className="cp-embed-options"><summary>Embed example</summary>
+              <label>View <select value={embedView} onChange={e => setEmbedView(e.target.value as typeof embedView)}><option value="split">Editor and results</option><option value="editor">Editor only</option><option value="results">Results only</option></select></label>
+              <label><input type="checkbox" checked={embedReadOnly} onChange={e => setEmbedReadOnly(e.target.checked)} /> Read-only</label>
+              <button type="button" className="cp-btn" onClick={() => {
+                const encoded = btoa(encodeURIComponent(JSON.stringify({ version: 1, project: activeProject })));
+                if (encoded.length > 16000) { setLectureDemoStatus("Project is too large for an embed link. Export a build instead."); return; }
+                const url = new URL(browserPathForRoute("/embed/code-studio"), window.location.origin);
+                url.searchParams.set("view", embedView); url.searchParams.set("readonly", embedReadOnly ? "1" : "0"); url.hash = `code=${encoded}`;
+                const snippet = `<iframe src="${url.href.replace(/&/g, "&amp;")}" title="Code Studio example" loading="lazy" width="100%" height="480"></iframe>`;
+                void navigator.clipboard.writeText(snippet).then(() => setLectureDemoStatus("Embed code copied. It includes your project source.")).catch(() => setLectureDemoStatus("Could not copy embed code."));
+              }}>Copy embed code</button>
+            </details>
             <button type="button" className="cp-btn" onClick={saveAsTemplate}>Save as template</button>
             <button type="button" className="cp-btn" onClick={() => { const name = window.prompt("Project name:", activeProject.name); if (name?.trim()) updateProject(p => ({ ...p, name: name.trim() })); }}>Rename</button>
             <button type="button" className="cp-btn" onClick={() => {

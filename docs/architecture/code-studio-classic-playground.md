@@ -20,7 +20,7 @@ Reference [CodePen editor](https://blog.codepen.io/documentation/pen-editor/), [
 | Templates | Implemented | Built-in examples and browser-local personal templates |
 | Import/export | Partial | HTML, compatible ZIP, CodePen-style src archives, Lycium build ZIP and source ZIP; export includes portable HTML and original sources |
 | Sharing | Partial | Explicit size-limited self-contained links and existing artifact handoff; no hosted gallery or cloud sharing |
-| Embedding | Partial | Existing Slideshow artifact integration retained; configurable third-party embedded editor is not implemented |
+| Embedding | Implemented | Explicitly copied iframe with split/editor/results views and optional read-only mode; existing Slideshow handoff retained |
 | Community | Excluded | Accounts, social features, collaboration and public hosting need separate infrastructure |
 | Other preprocessors | Excluded | Pug, Stylus, CoffeeScript, Autoprefixer and arbitrary npm installation are not implemented |
 
@@ -48,7 +48,7 @@ Reuse esbuild WASM, CodeMirror, TypeScript services, Prettier, fflate, existing 
 
 Chromium desktop and 390px mobile Playground tests cover editing, CSS-only state retention, preprocessing, save/restore, export, layout switching and invalid resource rejection. Existing IDE workbench tests cover multifile React and runtime controls. Manual Chromium inspection also used 1440px and 820px layouts. On this machine, development-server first preview took 3.2–4.1 seconds across desktop/tablet/mobile. A single desktop run measured approximately 892 ms for CSS, 917 ms for JavaScript rebuild, and 1,112 ms for first SCSS activation, including the default 400 ms debounce and browser automation overhead. These are local observations, not production guarantees. Chromium reported approximately 364 MB of JS heap in that development session, including the Next development application.
 
-Remaining work includes independent browser tests for all external library interactions, richer dependency loading diagnostics, full embedded editor configuration, additional import edge cases, and broader production performance measurements.
+Remaining work includes independent browser tests for all external library interactions, richer dependency loading diagnostics, additional import edge cases, and broader production performance measurements.
 
 ## Workspace size review
 
