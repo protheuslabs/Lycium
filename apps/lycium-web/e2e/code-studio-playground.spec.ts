@@ -22,7 +22,10 @@ test("Playground edits, preserves CSS-only runtime state, switches modes and exp
   await expect(preview.getByRole("heading", { name: "Counter" })).toBeVisible({ timeout: 60_000 });
   await preview.getByRole("button", { name: "+", exact: true }).click();
   const css = await cssEditor(page);
-  await css.fill("body { color: rgb(12, 34, 56); }");
+  await css.click();
+  await css.press("ControlOrMeta+a");
+  await page.keyboard.insertText("body { color: rgb(12, 34, 56); }");
+  await expect(css).toContainText("rgb(12, 34, 56)");
   await expect(preview.locator("body")).toHaveCSS("color", "rgb(12, 34, 56)");
   await expect(preview.getByText("1", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "IDE", exact: true }).click();
