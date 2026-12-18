@@ -116,11 +116,20 @@ export function createJobApplicationCrm(repository: JobApplicationCrmRepository 
           ? moveJobCrmApplication(workspace, id, patch.stageId, now)
           : { workspace, value: current };
         const result = updateJobCrmApplication(moved.workspace, id, patch, now);
-        if (!Object.prototype.hasOwnProperty.call(patch, "followUpAt")) return result;
-        const activities = result.workspace.activities.filter(item => !(item.applicationId === id && item.type === "follow-up" && !item.completedAt));
-        if (result.value.followUpAt) {
-          const followup: JobCrmActivity = { id: runtime.id(), type: "follow-up", title: result.value.nextAction || "Follow up", description: "Scheduled from the application record.", occurredAt: now, dueAt: result.value.followUpAt, applicationId: id, companyId: result.value.companyId, createdAt: now, provenance: "user" };
-          activities.unshift(followup);
+        const dueAt = result.value.followUpAt;
+        if (!Object.prototype.hasOwnProperty.call(patch, "followUpAt") || dueAt === current.followUpAt) return result;
+        const prior = current.followUpAt ? result.workspace.activities.filter(item =>
+          item.applicationId === id && item.type === "follow-up" && !item.completedAt && item.dueAt === current.followUpAt
+        ) : [];
+        if (prior.length > 1) throw new JobCrmError("VALIDATION", "Several reminders share this date. Manage them in Activities before changing the application reminder.");
+        let activities = result.workspace.activities;
+        if (prior[0]) {
+          const reminderId = prior[0].id;
+          activities = dueAt ? activities.map(item => item.id === reminderId ? { ...item, dueAt } : item)
+            : activities.filter(item => item.id !== reminderId);
+        } else if (dueAt) {
+          const followup: JobCrmActivity = { id: runtime.id(), type: "follow-up", title: result.value.nextAction || "Follow up", description: "Scheduled from the application record.", occurredAt: now, dueAt, applicationId: id, companyId: result.value.companyId, createdAt: now, provenance: "user" };
+          activities = [followup, ...activities];
         }
         return { ...result, workspace: { ...result.workspace, activities } };
       }, options);
