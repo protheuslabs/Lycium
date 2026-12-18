@@ -76,6 +76,7 @@ test("Playground renders preprocessor templates and restores saved work", async 
   await page.getByRole("button", { name: /Markdown document/ }).click();
   await expect(frame.getByRole("heading", { name: "Markdown preview" })).toBeVisible();
   await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByText(/Local project · Saved/)).toBeVisible({ timeout: 60_000 });
   await page.reload();
   await expect(page.getByRole("region", { name: "Playground" })).toBeVisible();
   await expect(frame.getByRole("heading", { name: "Markdown preview" })).toBeVisible({ timeout: 60_000 });

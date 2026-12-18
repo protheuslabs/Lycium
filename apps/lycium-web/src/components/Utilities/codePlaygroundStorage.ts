@@ -4,6 +4,7 @@ const DATABASE_NAME = "lycium-code-studio";
 const STORE_NAME = "projects";
 const SNAPSHOT_STORE = "snapshots";
 const PROJECTS_KEY = "lycium_code_sandbox_projects_v1";
+let pendingProjectWrite: Promise<void> = Promise.resolve();
 
 export interface SandboxSnapshot {
   id: string;
@@ -44,7 +45,7 @@ export async function loadSandboxProjects(): Promise<SandboxProject[] | null> {
   return legacyProjects as SandboxProject[];
 }
 
-export async function saveSandboxProjects(projects: SandboxProject[]): Promise<void> {
+async function writeSandboxProjects(projects: SandboxProject[]): Promise<void> {
   const database = await openProjectDatabase();
   await new Promise<void>((resolve, reject) => {
     const transaction = database.transaction(STORE_NAME, "readwrite");
@@ -55,6 +56,13 @@ export async function saveSandboxProjects(projects: SandboxProject[]): Promise<v
   });
   database.close();
   for (const project of projects) await saveProjectSnapshot(project, false);
+}
+
+export function saveSandboxProjects(projects: SandboxProject[]): Promise<void> {
+  const snapshot = structuredClone(projects);
+  const write = pendingProjectWrite.then(() => writeSandboxProjects(snapshot));
+  pendingProjectWrite = write.catch(() => undefined);
+  return write;
 }
 
 export async function loadProjectSnapshots(projectId: string): Promise<SandboxSnapshot[]> {
