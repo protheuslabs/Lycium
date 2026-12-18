@@ -16,6 +16,7 @@ export function TeleprompterUtility() {
   const [speed, setSpeed] = useState(40); // px per second
   const [fontSize, setFontSize] = useState(28);
   const [mirrored, setMirrored] = useState(false);
+  const wordCount = script.trim() ? script.trim().split(/\s+/).length : 0;
   const stageRef = useRef<HTMLDivElement>(null);
   const scrollerRef = useRef<HTMLDivElement>(null);
 
@@ -55,6 +56,7 @@ export function TeleprompterUtility() {
 
   return (
     <div className="utility-chemistry">
+      <p role="status" className="utility-verdict">{wordCount} words · approximately {Math.ceil(wordCount / 140)} min at 140 words/min</p>
       <div className="utility-row-actions" style={{ flexWrap: "wrap" }}>
         <button type="button" className="utility-primary-button" onClick={() => setPlaying((p) => !p)}>
           {playing ? <><Pause size={14} /> Pause</> : <><Play size={14} fill="currentColor" /> Start</>}

@@ -1,5 +1,7 @@
 "use client";
 
+import { UtilityDownloadButton, safeUtilityCsv } from "./UtilityDownloadButton";
+
 import { useState } from "react";
 import { Copy, Plus, Trash2 } from "lucide-react";
 import { weightedScenarioOutcome } from "./scenarioPlannerModel";
@@ -26,6 +28,7 @@ export function ScenarioPlannerUtility() {
     } catch { setCopyError("Clipboard unavailable in this browser."); }
   };
   return <section className="utility-chemistry">
+      <div className="utility-row-actions"><UtilityDownloadButton label="Download scenarios CSV" filename="scenarios.csv" text={scenarios.length ? safeUtilityCsv([["Scenario", "Probability (%)", "Outcome", "Notes"], ...scenarios.map(s => [s.name, s.probability, s.outcome, s.notes])]) : ""} type="text/csv;charset=utf-8"/></div>
     <div className="utility-list-card">
       <small>Probability-weighted outcome</small>
       <strong className="text-2xl">{result ? result.expected.toLocaleString("en-US", { maximumFractionDigits: 2 }) : "—"}</strong>

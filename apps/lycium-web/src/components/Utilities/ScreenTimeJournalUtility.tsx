@@ -1,5 +1,7 @@
 "use client";
 
+import { UtilityCopyButton } from "./UtilityCopyButton";
+
 import { matchesUtilitySearch, UtilityListSearch } from "./UtilityListSearch";
 
 import React, { useEffect, useState } from "react";
@@ -81,6 +83,7 @@ export function ScreenTimeJournalUtility() {
 
   return (
     <div className="utility-chemistry screen-time-journal" inert={!hydrated}>
+      <div className="utility-row-actions"><UtilityCopyButton label="Copy screen time totals" text={filteredLogs.length ? `Total: ${totalMin} min\n` + Object.entries(filteredLogs.reduce<Record<string, number>>((acc, l) => { acc[l.category] = (acc[l.category] ?? 0) + l.minutes; return acc; }, {})).map(([category, minutes]) => `${category}: ${minutes} min`).join("\n") : ""}/></div>
       <section className="screen-time-summary">
         <header><div><h3>Screen time</h3><span>{range === "all" ? "All time" : `Past ${range} days`} · {filteredLogs.length} entries</span></div><div className="utility-chip-row"><button type="button" className="utility-chip" aria-pressed={range === "7"} onClick={() => setRange("7")}>7 days</button><button type="button" className="utility-chip" aria-pressed={range === "30"} onClick={() => setRange("30")}>30 days</button><button type="button" className="utility-chip" aria-pressed={range === "all"} onClick={() => setRange("all")}>All</button><button type="button" className="utility-chip" onClick={exportLogs} disabled={!logs.length}><Download size={14} /> Export</button></div></header>
         <strong className="screen-time-total">

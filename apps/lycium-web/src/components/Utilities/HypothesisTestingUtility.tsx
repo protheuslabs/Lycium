@@ -1,5 +1,7 @@
 "use client";
 
+import { UtilityCopyButton } from "./UtilityCopyButton";
+
 import { useState } from "react";
 import { OneWayAnovaPanel } from "./OneWayAnovaPanel";
 import { runHypothesisTest, type HypothesisTestKind, type TailMode } from "./hypothesisTestModel";
@@ -103,6 +105,7 @@ export function HypothesisTestingUtility() {
 
   return (
     <div className="utility-chemistry">
+      <div className="utility-row-actions"><UtilityCopyButton label="Copy test conclusion" text={result ? ` ${result.statisticLabel} = ${result.statistic}, p = ${result.pValue}, α = ${result.alpha}\n${result.summary}`.trim() : ""}/></div>
       <div className="utility-subgrid">
         <label className="utility-chem-field">
           <span>Statistical test</span>

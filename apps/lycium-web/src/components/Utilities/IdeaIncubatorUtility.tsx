@@ -1,5 +1,7 @@
 "use client";
 
+import { UtilityCopyButton } from "./UtilityCopyButton";
+
 import { matchesUtilitySearch, UtilityListSearch } from "./UtilityListSearch";
 
 import React, { useEffect, useState } from "react";
@@ -61,6 +63,7 @@ export function IdeaIncubatorUtility() {
 
   return (
     <div className="idea-incubator">
+      <div className="utility-row-actions"><UtilityCopyButton label="Copy ranked ideas" text={[...ideas].sort((a, b) => b.impact / Math.max(1, b.effort) - a.impact / Math.max(1, a.effort)).map(i => `${i.title} · ${i.stage} · impact ${i.impact}, effort ${i.effort}`).join("\n")}/></div>
       <section className="idea-incubator-summary" aria-label="Idea pipeline totals">
         <span><strong>{ideas.length}</strong> ideas</span><span><strong>{counts.Raw}</strong> raw</span><span><strong>{counts.Exploring}</strong> exploring</span><span><strong>{counts.Ready}</strong> ready</span>
       </section>

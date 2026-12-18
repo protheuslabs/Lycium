@@ -1,5 +1,7 @@
 "use client";
 
+import { UtilityCopyButton } from "./UtilityCopyButton";
+
 import { useState } from "react";
 import { Copy, Download, Plus, Trash2 } from "lucide-react";
 import "./studentUtilities.css";
@@ -29,6 +31,7 @@ export function ProposalBuilderUtility() {
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
   return <section className="utility-chemistry">
+      <div className="utility-row-actions"><UtilityCopyButton label="Copy investment breakdown" text={[...items.map(i => `${i.label}: ${money(i.amount)}`), `Total: ${money(total)}`].join("\n")}/></div>
     <div className="utility-list-card grid gap-3">
       <label className="utility-chem-field"><span>Proposal title</span><input value={title} onChange={e => setTitle(e.target.value)}/></label>
       <label className="utility-chem-field"><span>Prepared for</span><input value={client} onChange={e => setClient(e.target.value)}/></label>

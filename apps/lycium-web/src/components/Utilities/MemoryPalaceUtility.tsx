@@ -1,5 +1,7 @@
 "use client";
 
+import { UtilityCopyButton } from "./UtilityCopyButton";
+
 import React, { useEffect, useState } from "react";
 import "./memoryPalaceRefinements.css";
 
@@ -58,6 +60,7 @@ export function MemoryPalaceUtility() {
 
   return (
     <div className="memory-palace">
+      <div className="utility-row-actions"><UtilityCopyButton label="Copy memory route" text={loci.map((l, i) => `${i + 1}. ${l.location} · ${l.cue}\n${l.fact}`).join("\n\n")}/></div>
       <div className="memory-palace-toolbar">
         <span>{loci.length} memory stations{quizMode ? ` · ${Object.keys(ratings).length} reviewed` : ""}</span>
         <button

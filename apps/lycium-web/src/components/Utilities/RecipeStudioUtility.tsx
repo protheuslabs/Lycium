@@ -1,5 +1,7 @@
 "use client";
 
+import { UtilityCopyButton } from "./UtilityCopyButton";
+
 import React, { useEffect, useState } from "react";
 
 interface Recipe {
@@ -67,6 +69,7 @@ export function RecipeStudioUtility() {
 
   return (
     <div className="space-y-6">
+      <div className="utility-row-actions"><UtilityCopyButton label="Copy recipe collection" text={recipes.map(r => `# ${r.name} (serves ${r.servings})\nIngredients\n${r.ingredients}\nSteps\n${r.steps}`).join("\n\n")}/></div>
       <form onSubmit={addRecipe} className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
         <div className="flex flex-wrap gap-2">
           <input

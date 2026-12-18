@@ -1,5 +1,7 @@
 "use client";
 
+import { UtilityCopyButton } from "./UtilityCopyButton";
+
 import { matchesUtilitySearch, UtilityListSearch } from "./UtilityListSearch";
 
 import { useEffect, useState } from "react";
@@ -56,6 +58,7 @@ export function PersonalInventoryUtility() {
 
   return (
     <div className="utility-chemistry" inert={!hydrated}>
+      <div className="utility-row-actions"><UtilityCopyButton label="Copy warranty list" text={items.filter(i => i.warrantyUntil).sort((a, b) => a.warrantyUntil.localeCompare(b.warrantyUntil)).map(i => `${i.warrantyUntil} · ${i.name}`).join("\n")}/></div>
       <form
         onSubmit={(e) => {
           e.preventDefault();

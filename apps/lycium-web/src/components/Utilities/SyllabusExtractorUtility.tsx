@@ -1,5 +1,7 @@
 "use client";
 
+import { UtilityCopyButton } from "./UtilityCopyButton";
+
 import { useEffect, useMemo, useState } from "react";
 import { CalendarPlus, Download, FileUp } from "lucide-react";
 import { buildSyllabusIcs, extractSyllabusSchedule, type SyllabusItem } from "./syllabusExtractorModel";
@@ -171,6 +173,7 @@ export function SyllabusExtractorUtility() {
 
   return (
     <div className="utility-chemistry">
+      <div className="utility-row-actions"><UtilityCopyButton label="Copy selected schedule" text={selectedRows.map(r => `${r.dateIso} · ${r.title}${r.weightPercent === null ? "" : " · " + r.weightPercent + "%"}`).join("\n")}/></div>
       <div className="utility-subgrid">
         <label className="utility-chem-field">
           <span>Course name</span>

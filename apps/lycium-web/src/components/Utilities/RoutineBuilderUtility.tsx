@@ -1,5 +1,7 @@
 "use client";
 
+import { UtilityCopyButton } from "./UtilityCopyButton";
+
 import { useEffect, useState } from "react";
 import { ArrowDown, ArrowUp, Check, Pencil, Plus, RotateCcw, Trash2 } from "lucide-react";
 import "./studentUtilities.css";
@@ -42,6 +44,7 @@ export function RoutineBuilderUtility() {
 
   return (
     <div className="utility-chemistry" inert={!hydrated}>
+      <div className="utility-row-actions"><UtilityCopyButton label="Copy routine checklist" text={[...steps.map(s => `${s.done ? "[x]" : "[ ]"} ${s.title} (${s.minutes} min)`), `Total: ${totalMin} min`].join("\n")}/></div>
       <form
         onSubmit={(e) => {
           e.preventDefault();

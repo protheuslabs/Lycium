@@ -1,5 +1,7 @@
 "use client";
 
+import { UtilityCopyButton } from "./UtilityCopyButton";
+
 import { matchesUtilitySearch, UtilityListSearch } from "./UtilityListSearch";
 
 import React, { useEffect, useState } from "react";
@@ -84,6 +86,7 @@ export function RelationshipManagerUtility() {
 
   return (
     <div className="utility-chemistry relationship-manager" inert={!hydrated}>
+      <div className="utility-row-actions"><UtilityCopyButton label="Copy contact list" text={contacts.map(c => `${c.name} · ${c.relation} · Last check-in: ${c.lastContact || "Not recorded"}`).join("\n")}/></div>
       <form onSubmit={addContact} className="relationship-form">
         <input
           type="text"

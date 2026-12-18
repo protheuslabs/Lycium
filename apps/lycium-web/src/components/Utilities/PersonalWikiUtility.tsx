@@ -1,5 +1,7 @@
 "use client";
 
+import { UtilityCopyButton } from "./UtilityCopyButton";
+
 import React, { useEffect, useState } from "react";
 import { Download } from "lucide-react";
 import "./personalWikiRefinements.css";
@@ -112,6 +114,7 @@ export function PersonalWikiUtility() {
 
   return (
     <div className="personal-wiki">
+      <div className="utility-row-actions"><UtilityCopyButton label="Copy current page" text={activePage ? `# ${activePage.title}\n\n${activePage.content}` : ""}/></div>
       <aside className="personal-wiki-sidebar">
         <div className="personal-wiki-tools">
         <input

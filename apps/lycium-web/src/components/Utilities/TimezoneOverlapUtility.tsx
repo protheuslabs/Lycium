@@ -1,5 +1,7 @@
 "use client";
 
+import { UtilityDownloadButton, safeUtilityCsv } from "./UtilityDownloadButton";
+
 import { useEffect, useMemo, useState } from "react";
 import { Copy, Plus, RotateCcw, Trash2 } from "lucide-react";
 import { COMMON_TIMEZONES, computeTimezoneOverlap, isValidTimeZone, type TimezoneParticipant } from "./timezoneOverlapModel";
@@ -47,6 +49,7 @@ export function TimezoneOverlapUtility() {
 
   return (
     <div className="utility-chemistry">
+      <div className="utility-row-actions"><UtilityDownloadButton label="Download participant settings" filename="meeting-participants.csv" text={members.length ? safeUtilityCsv([["Participant", "Time zone", "Start hour", "End hour", "Date (UTC)"], ...members.map(m => [m.label, m.timeZone, String(m.startHour), String(m.endHour), dateIso])]) : ""} type="text/csv;charset=utf-8"/></div>
       <div className="utility-row-actions">
         <label className="utility-chem-field" style={{ flex: "1 1 160px" }}>
           <span>Meeting date (UTC)</span>

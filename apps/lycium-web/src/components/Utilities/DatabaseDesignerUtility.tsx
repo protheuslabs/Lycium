@@ -1,5 +1,7 @@
 "use client";
 
+import { UtilityDownloadButton } from "./UtilityDownloadButton";
+
 import React, { useState } from "react";
 
 interface Column {
@@ -40,6 +42,7 @@ export function DatabaseDesignerUtility() {
 
   return (
     <div className="space-y-4">
+      <div className="utility-row-actions"><UtilityDownloadButton label="Download SQL" filename="create-table.sql" text={sql}/></div>
       <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
         <label className="mb-1 block text-xs text-slate-500">Table Name</label>
         <input

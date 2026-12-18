@@ -1,5 +1,7 @@
 "use client";
 
+import { UtilityDownloadButton, safeUtilityCsv } from "./UtilityDownloadButton";
+
 import { useMemo, useRef, useState } from "react";
 import { Download } from "lucide-react";
 import "./studentUtilities.css";
@@ -40,6 +42,7 @@ export function ChartBuilderUtility() {
 
   return (
     <div className="utility-chemistry">
+      <div className="utility-row-actions"><UtilityDownloadButton label="Download chart data" filename="chart-data.csv" text={points.length ? safeUtilityCsv([["Label", "Value"], ...points.map(p => [p.label, String(p.value)])]) : ""} type="text/csv;charset=utf-8"/></div>
       <div className="utility-subgrid">
         <label className="utility-chem-field"><span>Chart title</span><input value={title} onChange={(e) => setTitle(e.target.value)} /></label>
         <label className="utility-chem-field">

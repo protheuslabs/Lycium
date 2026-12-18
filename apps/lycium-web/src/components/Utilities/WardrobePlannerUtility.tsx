@@ -1,5 +1,7 @@
 "use client";
 
+import { UtilityCopyButton } from "./UtilityCopyButton";
+
 import React, { useEffect, useState } from "react";
 
 interface ClothingItem {
@@ -49,6 +51,7 @@ export function WardrobePlannerUtility() {
 
   return (
     <div className="space-y-6">
+      <div className="utility-row-actions"><UtilityCopyButton label="Copy wardrobe list" text={items.map(i => `${i.name} · ${i.category} · ${i.season}`).join("\n")}/></div>
       <form onSubmit={addItem} className="flex flex-wrap gap-2">
         <input
           type="text"

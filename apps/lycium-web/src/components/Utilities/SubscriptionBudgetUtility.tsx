@@ -1,5 +1,7 @@
 "use client";
 
+import { UtilityCopyButton } from "./UtilityCopyButton";
+
 import { useEffect, useMemo, useState } from "react";
 import { Download } from "lucide-react";
 import { annualizedSubscriptionCost, auditSubscriptions, type BillingCadence, type SubscriptionItem } from "./subscriptionBudgetModel";
@@ -88,6 +90,7 @@ export function SubscriptionBudgetUtility() {
 
   return (
     <div className="utility-chemistry">
+      <div className="utility-row-actions"><UtilityCopyButton label="Copy subscription totals" text={`Monthly: ${audit.totalMonthly.toFixed(2)}\nAnnual: ${audit.totalAnnual.toFixed(2)}\nAnnual savings from cuts: ${audit.cutAnnualSavings.toFixed(2)}`}/></div>
       <div className="utility-subgrid">
         <label className="utility-chem-field"><span>After-tax hourly pay ($/hr)</span><input inputMode="decimal" value={hourlyWage} onChange={e => setHourlyWage(e.target.value)} /></label>
         <label className="utility-chem-field"><span>Impulse buy check ($)</span><input inputMode="decimal" value={impulsePrice} onChange={e => setImpulsePrice(e.target.value)} /></label>

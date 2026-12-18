@@ -1,5 +1,7 @@
 "use client";
 
+import { UtilityCopyButton } from "./UtilityCopyButton";
+
 import React, { useEffect, useState } from "react";
 import "./workloadPlannerRefinements.css";
 
@@ -77,6 +79,7 @@ export function WorkloadPlannerUtility() {
 
   return (
     <div className="workload-planner">
+      <div className="utility-row-actions"><UtilityCopyButton label="Copy weekly workload" text={totalsByDay.map(d => `${d.day}: ${d.total} / ${dailyCapacity} hours`).join("\n")}/></div>
         <div className="workload-summary">
           <div className="flex items-center gap-3">
             <label className="text-sm font-medium text-slate-700 dark:text-slate-300">
