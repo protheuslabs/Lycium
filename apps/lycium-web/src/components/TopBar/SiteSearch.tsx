@@ -54,8 +54,8 @@ export default function SiteSearch() {
     setLibraryHits([]);
     const timer = window.setTimeout(() => {
       void Promise.allSettled([
-        repositorySet.courses.listCourses(),
-        libraryRepository.searchLibrary(query.trim(), {}, 12),
+        isReleaseVisible("courses") ? repositorySet.courses.listCourses() : Promise.resolve([]),
+        isReleaseVisible("library") ? libraryRepository.searchLibrary(query.trim(), {}, 12) : Promise.resolve([]),
       ]).then(([courseResult, libraryResult]) => {
         if (!live) return;
         if (courseResult.status === "fulfilled") {
@@ -106,7 +106,7 @@ export default function SiteSearch() {
       {expanded && normalizedQuery && (
         <section className="site-search-results" aria-label="Search results" aria-live="polite">
           <div className="site-search-tabs" role="tablist" aria-label="Search result categories">
-            {tabs.map(tab => <button key={tab.id} id={`site-search-tab-${tab.id}`} type="button" role="tab" aria-selected={activeTab === tab.id} aria-controls="site-search-tabpanel" onClick={() => setActiveTab(tab.id)}>{tab.label}<span>{countFor(tab.id)}</span></button>)}
+            {tabs.filter(tab => tab.id === "all" || isReleaseVisible(tab.id)).map(tab => <button key={tab.id} id={`site-search-tab-${tab.id}`} type="button" role="tab" aria-selected={activeTab === tab.id} aria-controls="site-search-tabpanel" onClick={() => setActiveTab(tab.id)}>{tab.label}<span>{countFor(tab.id)}</span></button>)}
           </div>
           <div id="site-search-tabpanel" className="site-search-tabpanel" role="tabpanel" aria-labelledby={`site-search-tab-${activeTab}`}>
             {loading && <p className="site-search-status">Searching…</p>}

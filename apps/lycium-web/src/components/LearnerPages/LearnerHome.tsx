@@ -21,7 +21,7 @@ import { selectDiscoveryCourses, type LearningLibrary } from "../../utils/learni
 import LearningCourseCard from "./LearningCourseCard";
 import ContinueLearning from "./ContinueLearning";
 import { CourseCardSkeleton } from "../Loading/Skeletons";
-import { isReleaseVisible } from "../../releaseVisibility";
+import { isApplicationVisible, isReleaseVisible } from "../../releaseVisibility";
 import homeShowcaseAssets from "./homeShowcaseAssets.json";
 import "./homeLanding.css";
 import "./homeShowcase.css";
@@ -98,16 +98,16 @@ export default function LearnerHome({ library, onOpenCourse, isLoadingCourses = 
               <li><Check size={15} aria-hidden="true" /> No installation</li>
             </ul>
           </div>
-          <section className="home-showcase-grid" aria-label="Explore Lycium applications">
-            <ApplicationPreview capture={homeShowcaseAssets.captures.orvane} className="home-showcase-tile--orvane" />
-            <ApplicationPreview capture={homeShowcaseAssets.captures.pomodoro} className="home-showcase-tile--pomodoro" />
-            <ApplicationPreview capture={homeShowcaseAssets.captures.molecule} className="home-showcase-tile--molecule" />
-          </section>
+          {showTools && <section className="home-showcase-grid" aria-label="Explore Lycium applications">
+            {isApplicationVisible("orvane", "recommendations") && <ApplicationPreview capture={homeShowcaseAssets.captures.orvane} className="home-showcase-tile--orvane" />}
+            {isApplicationVisible("pomodoro-timer", "recommendations") && <ApplicationPreview capture={homeShowcaseAssets.captures.pomodoro} className="home-showcase-tile--pomodoro" />}
+            {isApplicationVisible("molecule", "recommendations") && <ApplicationPreview capture={homeShowcaseAssets.captures.molecule} className="home-showcase-tile--molecule" />}
+          </section>}
         </div>
       </section>
 
       <div className="learner-page-inner" aria-busy={isLoadingCourses}>
-        {library.active.length > 0 && (
+        {showCourses && library.active.length > 0 && (
           <section className="home-continue" aria-labelledby="home-continue-title">
             <p className="home-section-kicker">Pick up where you left off</p>
             <h2 id="home-continue-title">Continue learning</h2>
