@@ -14,6 +14,7 @@ export function SubtitleEditorUtility() {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const input = useRef<HTMLTextAreaElement>(null);
+  const [importing, setImporting] = useState(false);
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
 
@@ -28,18 +29,27 @@ export function SubtitleEditorUtility() {
     } catch (e) { setMessage(""); setError((e as Error).message); }
   }
 
-  async function openFile(event: ChangeEvent<HTMLInputElement>) {
+  async function openFile(event: ChangeEvent<HTMLInputElement>, replace = false) {
     const file = event.currentTarget.files?.[0];
     event.currentTarget.value = "";
-    if (!file) return;
+    if (!file || importing) return;
+    setImporting(true);
     setMessage(""); setError("");
     try {
       if (file.size > 2_000_000) throw new Error("Choose an SRT file smaller than 2 MB.");
       const imported = decodeSubRip(await file.arrayBuffer()).map(cue => ({ ...cue, id: crypto.randomUUID() }));
-      setCues(current => [...current, ...imported]);
+      if (replace && !window.confirm("Replace all current cues and discard any unsaved cue edit?")) return;
+      setCues(current => replace ? imported : [...current, ...imported]);
+      if (replace) {
+        setDraft(empty);
+        setEditing(null);
+      }
       setMessage(`Imported ${imported.length} ${imported.length === 1 ? "cue" : "cues"}.`);
     } catch (e) { setError((e as Error).message); }
+    finally { setImporting(false); }
   }
+
+  const hasPendingCue = Boolean(editing) || draft.text.trim().length > 0;
 
   function download() {
     const url = URL.createObjectURL(new Blob([writeSubRip(cues)], { type: "application/x-subrip;charset=utf-8" }));
@@ -51,9 +61,11 @@ export function SubtitleEditorUtility() {
   return <section aria-label="Subtitle Editor workspace" className="subtitle-workspace">
     <p>Write or revise SubRip subtitles. Files are processed in this browser. Import UTF-8 SRT files. Download your work before leaving.</p>
     <div className="subtitle-grid">
-      <label className="subtitle-field"><span>Import .SRT (adds cues)</span><input type="file" accept=".srt,application/x-subrip" disabled={!ready} onChange={openFile} /></label>
-      <button type="button" className="subtitle-primary" onClick={download} disabled={!cues.length || Boolean(editing)}>Download .SRT</button>
+      <label className="subtitle-field"><span>Import .SRT (adds cues)</span><input type="file" accept=".srt,application/x-subrip" disabled={!ready || importing} onChange={event => void openFile(event)} /></label>
+      <button type="button" className="subtitle-primary" onClick={download} disabled={!cues.length || hasPendingCue}>Download .SRT</button>
     </div>
+    {cues.length > 0 && <label className="subtitle-field"><span>Replace cues from .SRT</span><input type="file" accept=".srt,application/x-subrip" disabled={!ready || importing} onChange={event => void openFile(event, true)} /></label>}
+    {hasPendingCue && <p>Save or discard the current cue before downloading.</p>}
     <form aria-label={editing ? "Edit subtitle cue" : "Add subtitle cue"} onSubmit={submit} className="subtitle-form">
       <h2>{editing ? "Edit cue" : "Add a cue"}</h2>
       <div className="subtitle-grid">
@@ -63,7 +75,7 @@ export function SubtitleEditorUtility() {
       <label className="subtitle-field"><span>Subtitle text</span><textarea ref={input} rows={3} value={draft.text} onChange={e => setDraft({ ...draft, text: e.target.value })} /></label>
       <div className="subtitle-actions">
         <button type="submit" disabled={!ready} className="subtitle-primary">{editing ? "Save cue" : "Add cue"}</button>
-        {editing && <button type="button" className="subtitle-chip" onClick={() => { setEditing(null); setDraft(empty); setError(""); }}>Cancel edit</button>}
+        {hasPendingCue && <button type="button" className="subtitle-chip" onClick={() => { setEditing(null); setDraft(empty); setError(""); setMessage(""); }}>{editing ? "Cancel edit" : "Discard draft"}</button>}
       </div>
     </form>
     {error && <div role="alert" className="subtitle-error">{error}</div>}
