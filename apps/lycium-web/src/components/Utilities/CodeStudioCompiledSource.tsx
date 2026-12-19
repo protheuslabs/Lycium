@@ -12,6 +12,11 @@ export function CodeStudioCompiledSource({ project, onClose }: { project: Sandbo
   const [tab, setTab] = useState<keyof Omit<Output, "sourceMap">>("html");
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
+  const [sourceMode, setSourceMode] = useState<"compiled" | "authored">("compiled");
+  const [sourceId, setSourceId] = useState("");
+  const authored = project.files.filter(file => !file.content.startsWith("data:"));
+  const selected = authored.find(file => file.id === sourceId) ?? authored[0];
+  const displayed = sourceMode === "authored" ? selected?.content ?? "" : output?.[tab] ?? "";
   useEffect(() => {
     let cancelled = false;
     setOutput(null); setError(""); setStatus("");
@@ -27,15 +32,15 @@ export function CodeStudioCompiledSource({ project, onClose }: { project: Sandbo
     return () => { cancelled = true; };
   }, [project]);
   const copy = async () => {
-    if (!output) return;
-    try { await navigator.clipboard.writeText(output[tab]); setStatus("Copied"); }
+    if (!output && sourceMode === "compiled") return;
+    try { await navigator.clipboard.writeText(displayed); setStatus("Copied"); }
     catch { setStatus("Clipboard unavailable; select the source to copy."); }
   };
   const download = () => {
-    if (!output) return;
-    const url = URL.createObjectURL(new Blob([output[tab]], { type: "text/plain;charset=utf-8" }));
+    if (!output && sourceMode === "compiled") return;
+    const url = URL.createObjectURL(new Blob([displayed], { type: "text/plain;charset=utf-8" }));
     const link = document.createElement("a");
-    link.href = url; link.download = tab === "bundle" ? "index.html" : `compiled.${tab}`;
+    link.href = url; link.download = sourceMode === "authored" ? selected?.name ?? "source.txt" : tab === "bundle" ? "index.html" : `compiled.${tab}`;
     link.click(); window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
   const downloadMap = () => {
@@ -47,15 +52,21 @@ export function CodeStudioCompiledSource({ project, onClose }: { project: Sandbo
   };
   return <section className="cs-compiled-source" aria-label="Compiled source">
     <header><strong>Compiled source</strong><button type="button" onClick={onClose}>Close</button></header>
-    <p>Read-only build output. Your editor files remain unchanged.</p>
-    <div role="group" aria-label="Compiled output format">
-      {(["html", "css", "js", "bundle"] as const).map(t => <button type="button" key={t} aria-pressed={tab === t} onClick={() => setTab(t)}>{t === "bundle" ? "Browser document" : t.toUpperCase()}</button>)}
+    <p>Read-only inspection. Your editor files remain unchanged.</p>
+    <div role="group" aria-label="Source representation">
+      <button type="button" aria-pressed={sourceMode === "compiled"} onClick={() => setSourceMode("compiled")}>Compiled</button>
+      <button type="button" aria-pressed={sourceMode === "authored"} onClick={() => setSourceMode("authored")}>Authored</button>
     </div>
-    {error ? <p role="alert">{error}</p> : output ? <>
-      <textarea aria-label="Compiled output" readOnly value={output[tab]} spellCheck={false} />
+    {sourceMode === "authored" ? <label>Source file <select value={selected?.id ?? ""} onChange={e => setSourceId(e.target.value)}>
+      {authored.map(file => <option key={file.id} value={file.id}>{file.name}</option>)}
+    </select></label> : <div role="group" aria-label="Compiled output format">
+      {(["html", "css", "js", "bundle"] as const).map(t => <button type="button" key={t} aria-pressed={tab === t} onClick={() => setTab(t)}>{t === "bundle" ? "Browser document" : t.toUpperCase()}</button>)}
+    </div>}
+    {sourceMode === "compiled" && error ? <p role="alert">{error}</p> : output || sourceMode === "authored" ? <>
+      <textarea aria-label="Compiled output" readOnly value={displayed} spellCheck={false} />
       <button type="button" onClick={() => void copy()}>Copy output</button>
       <button type="button" onClick={download}>Download output</button>
-      {output.sourceMap && <button type="button" onClick={downloadMap}>Download source map</button>}
+      {output?.sourceMap && sourceMode === "compiled" && <button type="button" onClick={downloadMap}>Download source map</button>}
     </> : <p role="status">Compiling…</p>}
     {status && <span role="status">{status}</span>}
   </section>;
