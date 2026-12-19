@@ -103,7 +103,7 @@ try {
   if (${JSON.stringify(nameFilter)} && !cases.some(item => item.id === ${JSON.stringify(nameFilter)})) throw Error("Selected test no longer exists. Run the suite again.");
   if (!cases.length) throw Error("No tests were registered by the selected files.");
   const results = [];
-  const progress = () => self.postMessage({ type: "lycium-studio-test-progress", token: ${JSON.stringify(token)}, completed: results.length, total: cases.filter(item => !${JSON.stringify(nameFilter)} || item.id === ${JSON.stringify(nameFilter)}).length, latest: results.at(-1)?.name ?? "" });
+  const progress = () => self.postMessage({ type: "lycium-studio-test-progress", token: ${JSON.stringify(token)}, completed: results.length, total: cases.filter(item => !${JSON.stringify(nameFilter)} || item.id === ${JSON.stringify(nameFilter)}).length, latest: results.at(-1)?.name ?? "", result: results.at(-1) });
   progress();
   const startedSuites = new Map();
   for (const item of cases.slice(0, 1000)) {
@@ -153,6 +153,12 @@ export async function runStudioTests(project: SandboxProject, entry: string, sig
   const doc = await waitForStudioTask(buildStudioTestFrame(project, entry, token, nameFilter), signal);
   if (signal?.aborted) throw new Error("Tests cancelled.");
   return new Promise((resolve, reject) => {
+    const partial = new Map<string, StudioTestResult>();
+    const mapResult = (result: StudioTestResult): StudioTestResult => {
+      const match = result.error?.match(/lycium-test-bundle\.js:(\d+):(\d+)/);
+      const location = match && mapCompiledSourceLocation(doc.sourceMapBase64, Number(match[1]), Number(match[2]));
+      return location ? { ...result, location } : result;
+    };
     const frame = document.createElement("iframe");
     frame.title = "Isolated test execution";
     frame.hidden = true;
@@ -167,20 +173,26 @@ export async function runStudioTests(project: SandboxProject, entry: string, sig
     const listener = (event: MessageEvent) => {
       if (event.source === frame.contentWindow && event.origin === "null" && event.data?.type === "lycium-studio-test-progress" && event.data.token === token) {
         const { completed, total, latest } = event.data;
+        const result = event.data.result;
+        if (result && typeof result.id === "string" && result.id.length <= 500 && typeof result.name === "string" && result.name.length <= 200 &&
+          typeof result.passed === "boolean" && (result.error === undefined || typeof result.error === "string" && result.error.length <= 8000)) {
+          // Store only validated, bounded progress records.
+          partial.set(result.id, mapResult(result));
+        }
         if (Number.isInteger(completed) && Number.isInteger(total) && completed >= 0 && completed <= total && total <= 1000 && typeof latest === "string") onProgress?.({ completed, total, latest: latest.slice(0, 200) });
         return;
       }
       if (event.source !== frame.contentWindow || event.origin !== "null" || event.data?.type !== "lycium-studio-test" || event.data.token !== token) return;
       if (!Array.isArray(event.data.results) || event.data.results.length > 1000) return;
       const results = event.data.results.filter((item: StudioTestResult) => item && typeof item.name === "string" && typeof item.passed === "boolean" && (item.error === undefined || typeof item.error === "string"));
-      const mapped = results.map((result: StudioTestResult) => {
-        const match = result.error?.match(/lycium-test-bundle\.js:(\d+):(\d+)/);
-        const location = match && mapCompiledSourceLocation(doc.sourceMapBase64, Number(match[1]), Number(match[2]));
-        return location ? { ...result, location } : result;
-      });
+      const mapped = results.map(mapResult);
       cleanup(); resolve(mapped);
     };
-    const timer = window.setTimeout(() => { cleanup(); reject(new Error("Tests exceeded the time limit.")); }, STUDIO_TEST_TIMEOUT_MS);
+    const timer = window.setTimeout(() => {
+      cleanup();
+      if (partial.size) resolve([...partial.values(), { name: "Test run timeout", passed: false, error: "Remaining tests exceeded the time limit." }]);
+      else reject(new Error("Tests exceeded the time limit."));
+    }, STUDIO_TEST_TIMEOUT_MS);
     window.addEventListener("message", listener);
     signal?.addEventListener("abort", abort, { once: true });
     frame.srcdoc = doc.document;
