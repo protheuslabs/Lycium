@@ -1,6 +1,7 @@
 import type { SandboxProject } from "./codePlaygroundHelpers";
 import { escapeAttribute, playgroundConfig, preparePlaygroundProject, resourceTags } from "./playgroundPipeline";
 import { compileSandboxProject } from "./codePlaygroundCompiler";
+import { studioCdnUrl } from "../../runtime/codeStudioCdnUrl";
 
 function packageName(pkg: string) {
   return pkg.startsWith("@") ? pkg.replace(/^(@[^/]+\/[^@]+)@.*$/, "$1") : pkg.split("@")[0];
@@ -12,8 +13,10 @@ export function portablePlaygroundHtml(compiled: SandboxProject): string {
   const imports: Record<string, string> = {};
   for (const pkg of compiled.packages) {
     const name = packageName(pkg);
-    imports[name] = `https://esm.sh/${pkg}`;
-    imports[`${name}/`] = `https://esm.sh/${name}/`;
+    const pinned = studioCdnUrl(name, compiled);
+    imports[name] = pinned ?? `https://esm.sh/${pkg}`;
+    const versioned = pinned?.split("?")[0] ?? `https://esm.sh/${pkg}`;
+    imports[`${name}/`] = `${versioned}/`;
   }
   const assets = compiled.files.filter(f => f.content.startsWith("data:"));
   const resolve = (text: string) => assets.reduce((out, asset) => out.split(`/${asset.name}`).join(asset.content).split(asset.name).join(asset.content), text);

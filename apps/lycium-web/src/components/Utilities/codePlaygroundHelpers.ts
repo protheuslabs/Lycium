@@ -1,4 +1,5 @@
 import { escapeAttribute, playgroundConfig, resourceTags, type PlaygroundConfig } from "./playgroundPipeline";
+import { studioCdnUrl } from "../../runtime/codeStudioCdnUrl";
 export interface ConsoleEntry {
   level: "log" | "info" | "warn" | "error";
   text: string;
@@ -253,9 +254,9 @@ export function buildSandboxedSrcDoc(project: SandboxProject, sessionToken: stri
   const blobUrls: string[] = [];
   for (const pkg of project.packages) {
     const packageName = pkg.startsWith("@") ? pkg.replace(/^(@[^/]+\/[^@]+)@.*$/, "$1") : pkg.split("@")[0];
-    const packageUrl = `https://esm.sh/${pkg}`;
+    const packageUrl = studioCdnUrl(packageName, project) ?? `https://esm.sh/${pkg}`;
     imports[packageName] = packageUrl;
-    imports[`${packageName}/`] = `https://esm.sh/${pkg}/`;
+    imports[`${packageName}/`] = `${packageUrl.split("?")[0]}/`;
   }
   const entryFile = jsFiles.find((file) => file.name === project.entryFile) ?? jsFiles[0];
   const sourceLabel = project.sourceMapBase64 ? "__lycium_bundle.js" : entryFile?.name ? `lycium-sandbox/${encodeURIComponent(entryFile.name)}` : "";

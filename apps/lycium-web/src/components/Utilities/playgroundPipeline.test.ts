@@ -49,4 +49,15 @@ describe("Playground pipeline", () => {
     expect(html).not.toContain("lycium-playground");
     expect(buildSandboxedSrcDoc(project, "token").srcDoc).toContain("lycium-playground");
   });
+  it("preserves locked dependency versions and peer pins in portable imports", () => {
+    const project = makeProject("Pinned", "counter");
+    project.packages = ["react@19.2.0", "react-dom@19.2.0"];
+    project.browserPackageLock = {
+      react: { requested: "19.2.0", version: "19.2.0" },
+      "react-dom": { requested: "19.2.0", version: "19.2.0", peerDependencies: { react: "^19.2.0" } },
+    };
+    const html = portablePlaygroundHtml(project);
+    expect(html).toContain("https://esm.sh/react-dom@19.2.0?deps=react%4019.2.0");
+    expect(html).toContain("https://esm.sh/react-dom@19.2.0/");
+  });
 });
