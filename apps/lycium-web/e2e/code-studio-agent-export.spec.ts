@@ -199,6 +199,18 @@ test("nested ZIP imports preserve source and assets in the workspace", async ({ 
   expect(asset).toMatchObject({ ok: true, value: { content: '<svg xmlns="http://www.w3.org/2000/svg"/>' } });
 });
 
+test("nested project asset URLs render in the actual preview", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "Advanced", exact: true }).click();
+  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=", "base64");
+  const archive = zipSync({ "pages/index.html": strToU8('<img alt="Nested logo" src="../assets/logo.png">'), "assets/logo.png": png });
+  await page.locator('input[type="file"][accept=".zip,application/zip"]').setInputFiles({ name: "assets.zip", mimeType: "application/zip", buffer: Buffer.from(archive) });
+  const image = page.frameLocator('iframe[title="Code Studio Preview"]').getByAltText("Nested logo");
+  await expect(image).toBeVisible({ timeout: 60_000 });
+  await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBeGreaterThan(0);
+});
+
 test("agent exports an authorized portable source archive", async ({ page }) => {
   await page.goto("/Lycium/utilities/code-playground");
   await page.getByRole("button", { name: "Advanced", exact: true }).click();
