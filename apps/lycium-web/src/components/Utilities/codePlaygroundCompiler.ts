@@ -92,7 +92,7 @@ export function compileSandboxProject(project: SandboxProject, explicitEntry?: s
 async function compileProjectUncached(project: SandboxProject, explicitEntry?: string): Promise<SandboxProject> {
   const sourceFiles = project.files.filter((file) => {
     const extension = file.name.split(".").at(-1)?.toLowerCase() ?? "";
-    return Boolean(assetLoader[extension] || extension === "csv" || (!file.content.startsWith("data:") && (loaders[extension] || extension === "vue" || extension === "svelte")));
+    return Boolean(assetLoader[extension] || extension === "csv" || (!file.content.startsWith("data:") && (loaders[extension] || ["vue", "svelte", "scss", "sass"].includes(extension))));
   });
   const entries = sourceFiles.filter((file) => jsLike.test(file.name));
   const config = studioBuildConfig(project);
@@ -143,7 +143,7 @@ async function compileProjectUncached(project: SandboxProject, explicitEntry?: s
           if (args.kind === "entry-point") return { path: cleanPath(args.path), namespace: "lycium-project" };
           if (!args.path.startsWith(".") && !args.path.startsWith("/")) {
             for (const alias of studioAliasPaths(args.path, config)) {
-              const found = [alias, ...[...Object.keys(loaders), "vue", "svelte"].map(ext => alias + "." + ext), alias + "/index.ts", alias + "/index.js"].find(path => filesByPath.has(path));
+              const found = [alias, ...[...Object.keys(loaders), "vue", "svelte", "scss", "sass"].map(ext => alias + "." + ext), alias + "/index.ts", alias + "/index.js"].find(path => filesByPath.has(path));
               if (found) return { path: found, namespace: "lycium-project" };
             }
             if (/^https:\/\//i.test(args.path) || declaredPackages.has(packageName(args.path))) return { path: args.path, external: true };
@@ -152,7 +152,7 @@ async function compileProjectUncached(project: SandboxProject, explicitEntry?: s
           const base = args.path.startsWith("/")
             ? cleanPath(args.path)
             : cleanPath(`${args.importer ? args.importer.split("/").slice(0, -1).join("/") : ""}/${args.path}`);
-          const candidates = [base, ...[...Object.keys(loaders), "vue", "svelte"].map((extension) => `${base}.${extension}`), ...Object.keys(assetLoader).map((extension) => `${base}.${extension}`), ...["index.tsx", "index.ts", "index.jsx", "index.js", "index.mjs", "index.mts", "index.cts", "index.css", "index.json"].map((name) => `${base}/${name}`)];
+          const candidates = [base, ...[...Object.keys(loaders), "vue", "svelte", "scss", "sass"].map((extension) => `${base}.${extension}`), ...Object.keys(assetLoader).map((extension) => `${base}.${extension}`), ...["index.tsx", "index.ts", "index.jsx", "index.js", "index.mjs", "index.mts", "index.cts", "index.css", "index.json"].map((name) => `${base}/${name}`)];
           const found = candidates.find((candidate) => filesByPath.has(candidate));
           return found ? { path: found, namespace: "lycium-project" } : { errors: [{ text: `Cannot resolve '${args.path}' imported by '${args.importer || entry.name}'. Check the path and file extension.` }] };
         });
@@ -164,6 +164,15 @@ async function compileProjectUncached(project: SandboxProject, explicitEntry?: s
           const file = filesByPath.get(cleanPath(args.path));
           if (!file) return { errors: [{ text: `Project file not found: ${args.path}` }] };
           const extension = file.name.split(".").at(-1)?.toLowerCase() ?? "";
+          if (extension === "scss" || extension === "sass") {
+            try {
+              if (/@(?:import|use|forward)\s+["'](?!sass:)/i.test(file.content)) throw new Error("External Sass imports are unavailable in browser builds: " + file.name);
+              const sass = await import("sass");
+              const result = sass.compileString(file.content, { syntax: extension === "sass" ? "indented" : "scss" });
+              importedCss.add(cleanPath(file.name));
+              return { contents: result.css, loader: "css" };
+            } catch (error) { return { errors: [{ text: error instanceof Error ? error.message : String(error) }] }; }
+          }
           if (extension === "vue") {
             try {
               const result = await (await import("../../runtime/codeStudioVue")).compileVueComponent(file.content, file.name, (src) => {
@@ -213,9 +222,9 @@ async function compileProjectUncached(project: SandboxProject, explicitEntry?: s
   if (!js) throw new Error("The browser compiler did not produce a JavaScript entry bundle.");
   const sourceMapBase64 = js.text.match(/\/\/# sourceMappingURL=data:application\/json(?:;charset=utf-8)?;base64,([A-Za-z0-9+/=]+)/)?.[1];
   const jsFile = { ...entry, content: js.text };
-  const existingCss = project.files.filter((file) => file.lang === "css" && !file.content.startsWith("data:") && !importedCss.has(cleanPath(file.name)));
+  const existingCss = project.files.filter((file) => file.lang === "css" && !/\.(?:scss|sass)$/i.test(file.name) && !file.content.startsWith("data:") && !importedCss.has(cleanPath(file.name)));
   const cssContent = [existingCss.map((file) => file.content).join("\n"), css?.text ?? "", ...componentStyles.values()].filter(Boolean).join("\n");
-  const otherFiles = project.files.filter((file) => file.id !== entry.id && !consumedBlocks.has(cleanPath(file.name)) && !jsLike.test(file.name) && (file.lang !== "css" || file.content.startsWith("data:")));
+  const otherFiles = project.files.filter((file) => file.id !== entry.id && !consumedBlocks.has(cleanPath(file.name)) && !jsLike.test(file.name) && !/\.(?:scss|sass)$/i.test(file.name) && (file.lang !== "css" || file.content.startsWith("data:")));
   const files = [...otherFiles];
   if (cssContent) {
     const cssEntry = existingCss[0] ?? { id: "compiled-css", name: "styles.css", lang: "css" as const, content: "" };

@@ -79,6 +79,14 @@ test("agent corrects a data-driven project, verifies output and snapshots it", a
   });
   expect(vue).toMatchObject({ ok: true });
   await expect(page.frameLocator(".cp-iframe").getByText("Vue module card")).toHaveCSS("color", "rgb(23, 45, 67)", { timeout: 60_000 });
+  const sass = await page.evaluate(async () => {
+    const api = window.lyciumCodeStudio!;
+    await api.invoke("write", { path: "src/theme.scss", content: "$accent: rgb(34, 56, 78); #result { color: $accent; }" });
+    await api.invoke("write", { path: "script.js", content: 'import "./src/theme.scss"; document.querySelector("#result").textContent = "Sass preview";' });
+    return api.invoke("run", {});
+  });
+  expect(sass).toMatchObject({ ok: true });
+  await expect(page.frameLocator(".cp-iframe").getByText("Sass preview")).toHaveCSS("color", "rgb(34, 56, 78)", { timeout: 60_000 });
 });
 
 test("a runaway test can be cancelled without blocking the workspace", async ({ page }) => {

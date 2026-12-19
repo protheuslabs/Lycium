@@ -134,6 +134,20 @@ describe("Code Studio browser project bundler", () => {
     preview.blobUrls.forEach(URL.revokeObjectURL);
   });
 
+  it("compiles imported Sass without changing source or accepting external imports", async () => {
+    const fixture: SandboxProject = { id: "sass", name: "Sass", packages: [], files: [
+      { id: "main", name: "src/main.js", lang: "js", content: 'import "./theme.scss"; console.log("ready");' },
+      { id: "style", name: "src/theme.scss", lang: "css", content: "$accent: red; main { color: $accent; .title { color: blue; } }" },
+    ] };
+    const result = await compileSandboxProject(fixture);
+    const css = result.files.find(file => file.lang === "css")?.content ?? "";
+    expect(css).toContain("main .title");
+    expect(css).toContain("color: red");
+    expect(css).not.toContain("$accent");
+    expect(fixture.files[1]?.content).toContain("$accent");
+    await expect(compileSandboxProject({ ...fixture, files: fixture.files.map(file => file.id === "style" ? { ...file, content: '@use "./private";' } : file) })).rejects.toThrow(/External Sass/);
+  });
+
   it("bundles Vue CSS modules with matching scoped class exports", async () => {
     const compiled = await compileSandboxProject({ ...project, packages: ["vue@3.5.22"], entryFile: "src/main.js", files: [
       { id: "main", name: "src/main.js", lang: "js", content: 'import Card from "./Card.vue"; console.log(Card);' },

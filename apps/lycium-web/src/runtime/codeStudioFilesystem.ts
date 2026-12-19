@@ -61,7 +61,7 @@ export function writeProjectText(project: SandboxProject, path: string, content:
   const name = absolute.slice(1);
   const existing = project.files.find(file => file.name === name);
   if (existing?.content.startsWith("data:")) throw new Error("Cannot overwrite a binary asset with text.");
-  const lang = /\.html?$/i.test(name) ? "html" : /\.css$/i.test(name) ? "css" : "js";
+  const lang = /\.html?$/i.test(name) ? "html" : /\.(?:css|scss|sass)$/i.test(name) ? "css" : "js";
   return { ...project, files: existing
     ? project.files.map(file => file.id === existing.id ? { ...file, content } : file)
     : [...project.files, { id: crypto.randomUUID(), name, lang, content }] };
