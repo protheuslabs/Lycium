@@ -43,6 +43,11 @@ export function CodeStudioDemoSlide({ artifactId, title, stageCount, stageIndex,
   const sourceFile = useMemo(() => activeStage?.files.find((file) => file.name === selectedFile) ?? activeStage?.files.find((file) => file.name === demo?.entryFile) ?? activeStage?.files[0], [activeStage, demo?.entryFile, selectedFile]);
   const changes = useMemo(() => step > 0 && demo && activeStage ? compareDemoStageFiles(demo.stages[step - 1]?.files ?? [], activeStage.files) : [], [demo, activeStage, step]);
   const draftText = sourceFile && activeStage ? drafts[activeStage.id]?.[sourceFile.name] ?? sourceFile.content : "";
+  const resetStep = (id: string) => {
+    setDrafts(old => ({ ...old, [id]: {} }));
+    setApplied(old => ({ ...old, [id]: {} }));
+    setPreviewRevision(value => value + 1);
+  };
 
   useEffect(() => {
     if (!canExecute) { setPreview(""); setPreviewExpired(false); return; }
@@ -84,7 +89,8 @@ export function CodeStudioDemoSlide({ artifactId, title, stageCount, stageIndex,
 
   if (error) return <section className="code-demo-error" role="status"><Code2 size={20}/><strong>{title}</strong><p>{error}</p></section>;
   if (!demo || !activeStage || !sourceFile) return <section className="code-demo-loading" aria-label="Loading code demonstration">Loading code demo…</section>;
-  const stageSource = activeStage.files.find((file) => file.name === sourceFile.name)?.content ?? "";
+  const stageSource = (!passivePresentation ? applied[activeStage.id]?.[sourceFile.name] : undefined)
+    ?? activeStage.files.find((file) => file.name === sourceFile.name)?.content ?? "";
   return <section className={`code-demo-slide ${passivePresentation ? "is-passive" : ""}`} aria-label={`Code Studio demonstration: ${title}`}>
     <header className="code-demo-header">
       <div><Code2 size={16}/><strong>{title}</strong><span>{activeStage.title}</span></div>
@@ -107,7 +113,7 @@ export function CodeStudioDemoSlide({ artifactId, title, stageCount, stageIndex,
         {canControlSteps && <div className="code-demo-experiment" onPointerDown={event => event.stopPropagation()}>
           <button type="button" aria-pressed={editing} onClick={() => setEditing(value => !value)}>{editing ? "View original source" : "Experiment with source"}</button>
           {editing && <><button type="button" onClick={() => { setApplied(old => ({ ...old, [activeStage.id]: { ...drafts[activeStage.id] } })); setAuthorPreview(true); setPreviewRevision(value => value + 1); }}>Run changes</button>
-            <button type="button" onClick={() => { setDrafts(old => ({ ...old, [activeStage.id]: {} })); setApplied(old => ({ ...old, [activeStage.id]: {} })); }}>Reset step</button></>}
+            <button type="button" onClick={() => resetStep(activeStage.id)}>Reset step</button></>}
         </div>}
         {canControlSteps && editing ? <textarea aria-label="Experiment source" spellCheck={false} value={draftText} onPointerDown={event => event.stopPropagation()} onChange={event => { const value = event.target.value; if (value.length <= MAX_PREVIEW_SOURCE_BYTES) setDrafts(old => ({ ...old, [activeStage.id]: { ...old[activeStage.id], [sourceFile.name]: value } })); }} /> : <pre><code>{stageSource}</code></pre>}
       </div>
