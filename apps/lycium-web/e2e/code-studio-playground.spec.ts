@@ -260,6 +260,20 @@ test("Playground artifacts reuse the workspace and execute isolated edits", asyn
   await expect(page.frameLocator('iframe[title="Example result"]').getByRole("heading", { name: "Edited" })).toBeVisible({ timeout: 60_000 });
 });
 
+test("Embedded Playground reports external resource failure", async ({ page, context }) => {
+  await context.route("https://example.com/missing.js", route => route.fulfill({ status: 404, body: "Not found" }));
+  const artifact = { version: 2, artifactId: "resources", language: "multifile", runtime: "browser", mode: "playground",
+    execution: { autoRun: false }, permissions: { edit: true, run: true, handoff: false },
+    project: { id: "resources", name: "Resources", packages: [], files: [{ id: "html", name: "index.html", lang: "html", content: "<h1>Resource test</h1>" }],
+      playground: { resources: [{ id: "missing", kind: "script", enabled: true, url: "https://example.com/missing.js" }] } } };
+  const encoded = Buffer.from(encodeURIComponent(JSON.stringify(artifact))).toString("base64");
+  await page.goto(`/Lycium/embed/code-studio#code=${encoded}`);
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await page.getByRole("button", { name: "Settings" }).click();
+  await expect(page.getByText("failed", { exact: true })).toBeVisible({ timeout: 60_000 });
+  await expect(page.frameLocator('iframe[title="Example result"]').getByRole("heading", { name: "Resource test" })).toBeVisible();
+});
+
 test("Code block handoff opens the full IDE for a reviewed copy", async ({ page, context }) => {
   const artifact = { version: 2, artifactId: "handoff", language: "javascript", runtime: "browser", mode: "split",
     execution: { autoRun: false }, permissions: { edit: false, run: true, handoff: true },

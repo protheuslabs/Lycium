@@ -23,6 +23,7 @@ export function CodeStudioEmbed() {
   const [manual, setManual] = useState(true);
   const [running, setRunning] = useState(false);
   const [logs, setLogs] = useState<string[]>([]);
+  const [resourceStates, setResourceStates] = useState<Record<string, string>>({});
   const [view, setView] = useState<"split" | "editor" | "results">("split");
   const [readOnly, setReadOnly] = useState(true);
   const [allowRun, setAllowRun] = useState(true);
@@ -91,6 +92,7 @@ export function CodeStudioEmbed() {
       void preparePlaygroundProject(runProject).then(compileSandboxProject).then(compiled => {
         if (cancelled) return;
         const result = buildSandboxedSrcDoc(compiled, token.current);
+        setResourceStates({});
         setSrcDoc(result.srcDoc); setError("");
       }).catch(e => { if (!cancelled) setError(e instanceof Error ? e.message : "Build failed."); });
     }, 300);
@@ -100,6 +102,10 @@ export function CodeStudioEmbed() {
   useEffect(() => {
     const receive = (event: MessageEvent) => {
       if (event.source !== frame.current?.contentWindow || event.data?.source !== "lycium-playground" || event.data.token !== token.current) return;
+      if (event.data.type === "resource-status") {
+        if (typeof event.data.id === "string" && ["loaded", "failed"].includes(event.data.state)) setResourceStates(old => ({ ...old, [event.data.id]: event.data.state }));
+        return;
+      }
       if (typeof event.data.text === "string") setLogs(old => [...old.slice(-99), String(event.data.text).slice(0, 4000)]);
       if (event.data.level === "error") setError(String(event.data.text ?? "Runtime error").slice(0, 1000));
     };
@@ -135,7 +141,7 @@ export function CodeStudioEmbed() {
       {allowHandoff && control("handoff") && <button type="button" onClick={handoff}>Open in Code Studio</button>}
     </div>}
     {presentation === "playground" && project ? <CodeStudioPlayground project={project} locked={readOnly}
-      update={update => { if (!readOnly) setProject(p => p && update(p)); }} resourceStates={{}}
+      update={update => { if (!readOnly) setProject(p => p && update(p)); }} resourceStates={resourceStates}
       onAddFile={lang => { if (!readOnly) setProject(p => p && ({ ...p, files: [...p.files, { id: crypto.randomUUID(), name: lang === "html" ? "index.html" : lang === "css" ? "styles.css" : "script.js", lang, content: "" }] })); }}
       fullscreen={() => { void document.documentElement.requestFullscreen?.(); }} error={error} onDismissError={() => setError("")}
       preview={running && srcDoc ? <iframe key={runId} ref={frame} title="Example result" sandbox="allow-scripts" srcDoc={srcDoc} /> : <p>Run to preview</p>}
