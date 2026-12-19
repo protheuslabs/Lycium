@@ -28,6 +28,7 @@ export const AGENT_OPERATIONS = {
   gitCheckout: { permissions: ["write"], input: "{ ref: string }", output: "checked out branch" },
   gitPlanMerge: { permissions: ["read", "write"], input: "{ ref: string }", output: "non-mutating merge conflict plan" },
   gitMerge: { permissions: ["read", "write", "delete"], input: "{ ref: string, name: string, email: string }", output: "local merge commit result" },
+  gitResolveMerge: { permissions: ["read", "write", "delete"], input: "{ ref: string, name: string, email: string, oursOid: string, theirsOid: string, resolutions: string }", output: "resolved local merge commit result" },
   operations: { permissions: ["read"], input: "{}", output: "operation receipts" },
   cancelOperation: { permissions: ["execute"], input: "{ id: string }", output: "cancellation receipt" },
   build: { permissions: ["execute", "network"], input: "{}", output: "structured browser build result" },
@@ -58,6 +59,7 @@ const inputFields: Record<keyof typeof AGENT_OPERATIONS, Record<string, { type: 
   gitStatus: {}, gitHistory: {}, gitDiff: { path: stringField }, gitStage: { paths: { type: "array" } }, gitCommit: { message: stringField, name: stringField, email: stringField },
   gitBranches: {}, gitBranch: { ref: stringField }, gitUnstage: { paths: { type: "array" } },
   gitCheckout: { ref: stringField }, gitPlanMerge: { ref: stringField }, gitMerge: { ref: stringField, name: stringField, email: stringField },
+  gitResolveMerge: { ref: stringField, name: stringField, email: stringField, oursOid: stringField, theirsOid: stringField, resolutions: { type: "string", maxLength: 2097152 } },
   workspace: {}, read: { path: stringField }, search: { query: stringField }, dependencies: {}, configureDependencies: { packages: { type: "array" } }, resolveDependencies: {}, changes: {}, build: {}, buildEntries: { entries: { type: "array" } }, diagnostics: {},
   write: { path: stringField, content: { type: "string", maxLength: 2097152 } },
   mkdir: { path: stringField }, move: { path: stringField, destination: stringField }, copy: { path: stringField, destination: stringField }, delete: { path: stringField, recursive: { type: "boolean" } },
@@ -71,6 +73,7 @@ const outputTypes: Record<keyof typeof AGENT_OPERATIONS, object> = {
   gitBranches: { type: "array", items: { type: "string" } }, gitBranch: { type: "object", required: ["ref"] }, gitUnstage: { type: "object", required: ["paths"] },
   gitCheckout: { type: "object", required: ["ref"] }, gitPlanMerge: { type: "object", required: ["ours", "theirs", "oursOid", "theirsOid", "conflicts"] },
   gitMerge: { type: "object", required: ["alreadyMerged"] },
+  gitResolveMerge: { type: "object", required: ["resolved"] },
   workspace: { type: "object", required: ["id", "name", "files", "folders"] },
   read: { type: "object", required: ["path", "content"] },
   search: { type: "array", items: { type: "object", required: ["path", "line"] } },
@@ -106,7 +109,7 @@ export type AgentReply = { ok: true; value: unknown } | { ok: false; error: { co
 export interface AgentActivity { time: number; operation: string; outcome: "allowed" | "denied" | "error" }
 
 export interface AgentEnvironment {
-  git?(operation: "gitStatus" | "gitHistory" | "gitDiff" | "gitStage" | "gitCommit" | "gitBranches" | "gitBranch" | "gitUnstage" | "gitCheckout" | "gitPlanMerge" | "gitMerge", args: Record<string, unknown>): Promise<unknown>;
+  git?(operation: "gitStatus" | "gitHistory" | "gitDiff" | "gitStage" | "gitCommit" | "gitBranches" | "gitBranch" | "gitUnstage" | "gitCheckout" | "gitPlanMerge" | "gitMerge" | "gitResolveMerge", args: Record<string, unknown>): Promise<unknown>;
   project(): SandboxProject;
   update(project: SandboxProject): void;
   run(): void;
@@ -193,13 +196,20 @@ export class CodeStudioAgent {
           }); break;
         }
         case "cancelOperation": { const id = string("id"); this.operations.cancel(project.id, id); value = { cancelled: id }; break; }
-        case "gitStatus": case "gitHistory": case "gitDiff": case "gitStage": case "gitCommit": case "gitBranches": case "gitBranch": case "gitUnstage": case "gitCheckout": case "gitPlanMerge": case "gitMerge": {
+        case "gitStatus": case "gitHistory": case "gitDiff": case "gitStage": case "gitCommit": case "gitBranches": case "gitBranch": case "gitUnstage": case "gitCheckout": case "gitPlanMerge": case "gitMerge": case "gitResolveMerge": {
           if (!environment.git) throw new Error("Local Git is unavailable.");
           if (op === "gitStage" && (!Array.isArray(args.paths) || !args.paths.length || args.paths.length > 100 || args.paths.some(path => typeof path !== "string" || !path.length || path.length > 4096))) throw new Error("Invalid Git paths.");
           if (op === "gitDiff") { const path = projectPath(string("path")).slice(1); if (!path || path.split("/").includes(".git")) throw new Error("Invalid Git path."); }
           if (op === "gitCommit") { string("message"); string("name"); if (!string("email").includes("@")) throw new Error("Invalid author email."); }
-          if (op === "gitMerge") { string("name"); if (!string("email").includes("@")) throw new Error("Invalid author email."); }
-          if (op === "gitBranch" || op === "gitCheckout" || op === "gitPlanMerge" || op === "gitMerge") {
+          if (op === "gitMerge" || op === "gitResolveMerge") { string("name"); if (!string("email").includes("@")) throw new Error("Invalid author email."); }
+          if (op === "gitResolveMerge") {
+            string("oursOid"); string("theirsOid");
+            const resolutions: unknown = JSON.parse(args.resolutions as string);
+            if (!Array.isArray(resolutions) || !resolutions.length || resolutions.length > 100 || resolutions.some(item =>
+              !item || typeof item.path !== "string" || typeof item.content !== "string" || !item.path.length || item.path.length > 4096 ||
+              projectPath(item.path).split("/").some(part => part.toLowerCase() === ".git"))) throw new Error("Invalid merge resolutions.");
+          }
+          if (op === "gitBranch" || op === "gitCheckout" || op === "gitPlanMerge" || op === "gitMerge" || op === "gitResolveMerge") {
             const ref = string("ref", 200);
             if (!/^[a-zA-Z0-9][a-zA-Z0-9._/-]*$/.test(ref) || ref.includes("..") || ref.includes("//") || ref.endsWith("/") || ref.endsWith(".lock")) throw new Error("Invalid branch name.");
           }

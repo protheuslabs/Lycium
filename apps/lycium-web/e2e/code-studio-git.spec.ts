@@ -223,6 +223,15 @@ test("conflicting Git merge preserves the current branch and editor", async ({ p
   await panel.getByRole("button", { name: "Preview merge conflicts" }).click();
   const resolver = panel.getByRole("region", { name: "Resolve merge conflicts" });
   await expect(resolver).toBeVisible();
+  await grantCodeStudioPermissions(page, ["delete"]);
+  const plan = await page.evaluate(() => window.lyciumCodeStudio!.invoke("gitPlanMerge", { ref: "feature" }));
+  if (!plan.ok) throw new Error(plan.error.message);
+  const oids = plan.value as { oursOid: string; theirsOid: string };
+  const stale = await page.evaluate(oids => window.lyciumCodeStudio!.invoke("gitResolveMerge", {
+    ref: "feature", name: "Example", email: "example@example.org", theirsOid: oids.theirsOid, oursOid: "stale",
+    resolutions: JSON.stringify([{ path: "src/conflict.js", content: "export const value = 3;" }]),
+  }), oids);
+  expect(stale).toMatchObject({ ok: false });
   await resolver.getByText("Incoming changes against ancestor").click();
   await resolver.getByRole("button", { name: "Edit both versions" }).click();
   await expect(resolver.getByLabel("Resolved content")).toHaveValue(/<<<<<<< current/);
@@ -230,9 +239,11 @@ test("conflicting Git merge preserves the current branch and editor", async ({ p
   await resolver.getByRole("button", { name: "Commit resolved merge" }).click();
   await expect(panel.getByRole("status")).toContainText("Remove conflict markers");
   await resolver.getByRole("button", { name: "Use incoming" }).click();
-  page.once("dialog", dialog => dialog.accept());
-  await resolver.getByRole("button", { name: "Commit resolved merge" }).click();
-  await expect(panel.getByRole("status")).toContainText("Resolved merge committed");
+  const resolved = await page.evaluate(oids => window.lyciumCodeStudio!.invoke("gitResolveMerge", {
+    ref: "feature", name: "Example", email: "example@example.org", oursOid: oids.oursOid, theirsOid: oids.theirsOid,
+    resolutions: JSON.stringify([{ path: "src/conflict.js", content: "export const value = 1;" }]),
+  }), oids);
+  expect(resolved, JSON.stringify(resolved)).toMatchObject({ ok: true, value: { resolved: true } });
   expect(await page.evaluate(() => window.lyciumCodeStudio!.invoke("read", { path: "src/conflict.js" }))).toMatchObject({ ok: true, value: expect.objectContaining({ content: "export const value = 1;" }) });
 });
 

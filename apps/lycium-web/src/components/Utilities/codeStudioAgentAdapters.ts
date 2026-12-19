@@ -8,12 +8,25 @@ export function studioAgentAdapters(context: {
   replaceProject(expected: SandboxProject, next: SandboxProject): Promise<void>;
 }) {
   return {
-    git: async (operation: "gitStatus" | "gitHistory" | "gitDiff" | "gitStage" | "gitCommit" | "gitBranches" | "gitBranch" | "gitUnstage" | "gitCheckout" | "gitPlanMerge" | "gitMerge", args: Record<string, unknown>) => {
+    git: async (operation: "gitStatus" | "gitHistory" | "gitDiff" | "gitStage" | "gitCommit" | "gitBranches" | "gitBranch" | "gitUnstage" | "gitCheckout" | "gitPlanMerge" | "gitMerge" | "gitResolveMerge", args: Record<string, unknown>) => {
       const project = context.currentProject();
       const repo = await (await import("../../runtime/codeStudioGit")).openStudioGit(project);
       if (!context.isCurrent(project.id)) throw new Error("Active project changed.");
       if (operation === "gitStatus") return { branch: await repo.currentBranch(), rows: await repo.status() };
       if (operation === "gitBranches") return repo.branches();
+      if (operation === "gitResolveMerge") {
+        const ref = args.ref as string;
+        if (!(await repo.branches()).includes(ref)) throw new Error("Local branch not found.");
+        await repo.sync(project);
+        const plan = await repo.planMerge(ref);
+        if (plan.oursOid !== args.oursOid || plan.theirsOid !== args.theirsOid) throw new Error("Branches changed. Preview the merge again.");
+        if (!context.isCurrent(project.id) || context.currentProject() !== project) throw new Error("Active project changed.");
+        const resolutions = JSON.parse(args.resolutions as string) as { path: string; content: string }[];
+        await context.replaceProject(project, project);
+        const result = await repo.resolveMerge(plan, resolutions, { name: args.name as string, email: args.email as string });
+        await context.replaceProject(project, await repo.readWorkingTree(project));
+        return { resolved: true, ...result };
+      }
       if (operation === "gitMerge") {
         const ref = args.ref as string;
         if (!(await repo.branches()).includes(ref)) throw new Error("Local branch not found.");
