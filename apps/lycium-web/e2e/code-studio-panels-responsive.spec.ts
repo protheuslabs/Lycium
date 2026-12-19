@@ -6,7 +6,7 @@ test("dockable IDE panels stay usable from 200 to 900px and in short layouts", a
   await page.clock.setFixedTime(new Date("2026-12-13T12:00:00.000Z"));
   await page.setViewportSize({ width: 1600, height: 900 });
   await page.goto("/Lycium/utilities/code-playground");
-  await page.getByRole("button", { name: "IDE", exact: true }).click();
+  await page.getByRole("button", { name: "Advanced", exact: true }).click();
   await page.getByRole("button", { name: "Templates", exact: true }).click();
   await page.getByRole("button", { name: /Interactive Counter/ }).click();
 

@@ -58,9 +58,9 @@ test("Playground edits, preserves CSS-only runtime state, switches modes and exp
   await expect(css).toContainText("rgb(12, 34, 56)");
   await expect(preview.locator("body")).toHaveCSS("color", "rgb(12, 34, 56)");
   await expect(preview.getByText("1", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "IDE", exact: true }).click();
+  await page.getByRole("button", { name: "Advanced", exact: true }).click();
   await expect(page.getByLabel("Workspace layout")).toBeVisible();
-  await page.getByRole("button", { name: "Playground", exact: true }).click();
+  await page.getByRole("button", { name: "Simple", exact: true }).click();
   await expect(page.getByRole("region", { name: "Playground" })).toBeVisible();
   await page.getByRole("button", { name: "Project Options" }).click();
   const downloadPromise = page.waitForEvent("download");
@@ -308,7 +308,7 @@ test("Code block handoff opens the full IDE for a reviewed copy", async ({ page,
   const opened = context.waitForEvent("page");
   await page.getByRole("button", { name: "Open in Code Studio" }).click();
   const ide = await opened;
-  await expect(ide.getByRole("button", { name: "IDE", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(ide.getByRole("button", { name: "Advanced", exact: true })).toHaveAttribute("aria-pressed", "true");
   await expect(ide.getByRole("button", { name: "Save Copy & Run" })).toBeVisible();
   await ide.close();
 });

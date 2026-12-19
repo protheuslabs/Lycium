@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test("preview console evaluates expressions and rejected promises", async ({ page }) => {
   test.setTimeout(120_000);
   await page.goto("/Lycium/utilities/code-playground");
-  await page.getByRole("button", { name: "IDE", exact: true }).click();
+  await page.getByRole("button", { name: "Advanced", exact: true }).click();
   await page.getByLabel("Workspace layout").selectOption("debugging");
   await expect(page.frameLocator(".cp-iframe").getByRole("heading", { name: "Counter" })).toBeVisible({ timeout: 60_000 });
   const input = page.getByLabel("Debug Console input");
@@ -23,7 +23,7 @@ test("preview console evaluates expressions and rejected promises", async ({ pag
 test("preview console throttles excessive output and remains usable", async ({ page }) => {
   test.setTimeout(120_000);
   await page.goto("/Lycium/utilities/code-playground");
-  await page.getByRole("button", { name: "IDE", exact: true }).click();
+  await page.getByRole("button", { name: "Advanced", exact: true }).click();
   await page.getByLabel("Workspace layout").selectOption("debugging");
   await expect(page.frameLocator(".cp-iframe").getByRole("heading", { name: "Counter" })).toBeVisible({ timeout: 60_000 });
   const input = page.getByLabel("Debug Console input");

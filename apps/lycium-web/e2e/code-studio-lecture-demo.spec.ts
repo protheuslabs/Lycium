@@ -7,7 +7,7 @@ test("publish Code Studio changes into a live Slideshow demonstration", async ({
   const typecheckWorkerResponse = page.waitForResponse((response) => new URL(response.url()).pathname.endsWith("/code-studio/typecheck-worker.js"));
   const standardLibraryResponse = page.waitForResponse((response) => new URL(response.url()).pathname.endsWith("/code-studio/typescript-libs.json"));
   await page.goto("/Lycium/utilities/code-playground");
-  await page.getByRole("button", { name: "IDE", exact: true }).click();
+  await page.getByRole("button", { name: "Advanced", exact: true }).click();
   await page.getByRole("button", { name: "Templates", exact: true }).click();
   await page.getByRole("button", { name: /Interactive Counter/ }).click();
   expect((await typecheckWorkerResponse).status()).toBe(200);

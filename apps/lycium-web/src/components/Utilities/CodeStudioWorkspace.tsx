@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { AlignLeft, Bug, Command, Copy, Download, ExternalLink, FileCode2, FileJson, FileText, Folder, FolderDown, History, Maximize2, Minimize2, Monitor, MoreHorizontal, MoreVertical, Network, PanelLeft, Pencil, Play, Plus, RefreshCw, ScanSearch, Search, Settings, Share2, Smartphone, Square, Tablet, Trash2, Upload } from "lucide-react";
 import { strFromU8, strToU8, zipSync } from "fflate";
 import { readCodeArchive } from "./codeStudioArchive";
@@ -25,7 +26,9 @@ import { browserPathForRoute } from "../../utils/courseRouting";
 import { publishArtifact } from "../../runtime/artifactHandoff";
 import { buildCodeStudioLectureDemo } from "../../runtime/codeStudioLectureDemo";
 import { compileSandboxProject, mapCompiledSourceLocation } from "./codePlaygroundCompiler";
-import { DockableWorkbench } from "../Workbench/DockableWorkbench";
+const DockableWorkbench = dynamic(() => import("../Workbench/DockableWorkbench").then(module => module.DockableWorkbench), {
+  loading: () => <div role="status">Loading advanced workspace…</div>,
+});
 import { CODE_STUDIO_PANEL_DEFINITIONS, CODE_STUDIO_WORKBENCH_PRESETS, DEFAULT_CODE_STUDIO_WORKBENCH_PRESET } from "./codeStudioWorkbenchConfig";
 import { inspectStudioDependencies } from "../../runtime/codeStudioDependencies";
 import { runStudioTests } from "./codeStudioTests";
@@ -1536,8 +1539,8 @@ export function CodeStudioWorkspace() {
       <div className={`cp-toolbar ${playgroundMode ? "cp-playground-toolbar" : ""}`}>
         <div className="cp-toolbar-group">
           <div className="cp-segmented" role="group" aria-label="Workspace mode">
-            <button type="button" className={playgroundMode ? "is-active" : ""} aria-pressed={playgroundMode} onClick={() => setPlaygroundMode(true)}>Playground</button>
-            <button type="button" className={!playgroundMode ? "is-active" : ""} aria-pressed={!playgroundMode} onClick={() => setPlaygroundMode(false)}>IDE</button>
+            <button type="button" className={playgroundMode ? "is-active" : ""} aria-pressed={playgroundMode} onClick={() => setPlaygroundMode(true)}>Simple</button>
+            <button type="button" className={!playgroundMode ? "is-active" : ""} aria-pressed={!playgroundMode} onClick={() => setPlaygroundMode(false)}>Advanced</button>
           </div>
           <button type="button" className="cp-btn" onClick={() => setShowStartScreen(true)}>Templates</button>
           <button type="button" className="cp-btn" onClick={() => playgroundImportRef.current?.click()}>Import</button>
@@ -1689,6 +1692,7 @@ export function CodeStudioWorkspace() {
       {showCompiledSource && <CodeStudioCompiledSource project={activeProject} onClose={() => setShowCompiledSource(false)} />}
       {lectureDemoStatus && <div className="cp-status-toast" role="status"><span>{lectureDemoStatus}</span><button type="button" onClick={() => setLectureDemoStatus("")} aria-label="Dismiss status">×</button></div>}
 
+      {playgroundMode && (["html", "css", "js"] as const).some(lang => activeProject.files.filter(file => file.lang === lang && !file.content.startsWith("data:")).length > 1) && <div className="cp-status-toast" role="status"><span>Simple mode shows one file per language. Switch to Advanced to edit the full project; all files are preserved.</span><button type="button" onClick={() => setPlaygroundMode(false)}>Open Advanced</button></div>}
       {playgroundMode ? <CodeStudioPlayground resourceStates={resourceStates} project={activeProject} update={updateProject} renderEditor={renderEditor}
         error={previewError} onDismissError={() => setPreviewError("")}
         preview={renderWorkbenchPanel({ type: "preview", instanceId: "playground-preview", visible: true, onClose: () => undefined })}

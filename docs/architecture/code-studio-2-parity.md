@@ -1,0 +1,43 @@
+# Code Studio 2.0 development record
+
+## Baseline and release gate
+
+The Classic release was merged at aeb192b1. At the start of this checkpoint, Pages last deployed 1507b3bc; the main-branch Pages, CI and visual workflows were pending or queued. A merge is not a deployment. Recheck the workflow and deployed SHA before declaring Classic production verification complete.
+
+The last local static-export browser run passed 53 desktop/mobile tests, with one desktop-only test skipped on mobile. This is not a hosted production test.
+
+## Comparison
+
+Reference: [CodePen 2.0 launch](https://blog.codepen.io/2026/07/23/two-point-oh/), [editor migration](https://blog.codepen.io/docs/what-changed/), [documentation](https://blog.codepen.io/docs/), [embeds](https://blog.codepen.io/docs/embeds/). This compares local development, not hosted community features.
+
+| Capability | Status | Evidence or limitation |
+| --- | --- | --- |
+| Multi-file projects | Partial | Advanced workbench and compiler; framework coverage remains uneven |
+| Filesystem | Partial | Nested paths, explorer and project operations; bulk operations need coverage |
+| Assets | Partial | Binary imports and preview URLs; reference discovery and cleanup incomplete |
+| Dependencies | Partial | Declared CDN modules, not npm installation |
+| Package resolution | Partial | Explicit versions; no transitive lockfile |
+| HTML/CSS/JS | Verified locally | Classic static-export browser suite and compiler tests |
+| Frameworks | Partial | React browser-tested; Vue and Svelte adapters not established |
+| Editor intelligence | Partial | CodeMirror and TypeScript project service; package types limited |
+| Configuration | Partial | Shared project configuration; no general build config execution |
+| Preview | Verified locally | Isolated iframe, CSS-only updates and full rebuilds, not HMR |
+| Debugging | Partial | Console, mapped errors and network inspection; no suspendable debugger |
+| Templates | Partial | Local templates and Classic examples |
+| Import/export | Verified locally | Bounded ZIP and portable HTML workflows |
+| Embedding | Verified locally | Shared and instructional artifacts reuse Playground |
+| Sharing | Partial | Size-limited links; no hosted collaboration |
+| Responsive workflows | Verified locally | Chromium desktop and emulated mobile |
+| Persistence | Verified locally | IndexedDB, snapshots and restore; browser eviction possible |
+| Workspace | Partial | Simple/Advanced share project state; Advanced uses dockable layout |
+| Performance | Partial | Local measurements only, not physical devices |
+| Accessibility | Partial | Keyboard and labeled controls; comprehensive audit outstanding |
+| Hosted deployment and collaboration | Excluded | Requires separate hosting, identity and collaboration decisions |
+| Node processes and npm install | Missing | Browser bundling is not Node execution |
+| Git | Missing | Snapshots are not Git commits |
+
+## Workspace checkpoint
+
+Simple defaults for new users; Advanced opens the existing workbench on the same project. Legacy playground/IDE preferences remain compatible. Simple warns when multiple files of one language cannot be edited there; it does not delete them. The advanced workbench loads on demand.
+
+Next: verify the hosted release, then improve filesystem transactions and assets, deterministic dependency metadata, framework compilation and package-aware types. Evaluate isomorphic-git for local Git and WebContainers licensing, isolation headers and hosting before any Node runtime integration. No paid services or hosting changes are assumed.

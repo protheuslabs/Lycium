@@ -6,7 +6,7 @@ test("Code Studio workspace stays visually consistent", async ({ page }) => {
   test.setTimeout(120_000);
   await page.clock.setFixedTime(new Date("2026-12-13T10:00:00.000Z"));
   await page.goto("/Lycium/utilities/code-playground");
-  await page.getByRole("button", { name: "IDE", exact: true }).click();
+  await page.getByRole("button", { name: "Advanced", exact: true }).click();
   await page.getByRole("button", { name: "Templates", exact: true }).click();
   await page.getByRole("button", { name: /Interactive Counter/ }).click();
   await page.mouse.move(0, 0);
@@ -67,7 +67,7 @@ test("Code Studio workspace stays visually consistent", async ({ page }) => {
 
 test("file action controls align to the row and own their hover highlight", async ({ page }) => {
   await page.goto("/Lycium/utilities/code-playground");
-  await page.getByRole("button", { name: "IDE", exact: true }).click();
+  await page.getByRole("button", { name: "Advanced", exact: true }).click();
   await page.getByRole("button", { name: "Templates", exact: true }).click();
   await page.getByRole("button", { name: /Interactive Counter/ }).click();
 
