@@ -65,7 +65,7 @@ export function CodeStudioDebugConsole({
       </div>
       <PanelIconButton label={searchOpen ? "Close console search" : "Search console"} onClick={() => { setSearchOpen((open) => !open); if (!searchOpen) window.setTimeout(() => searchRef.current?.focus(), 0); }} className="cp-console-search-toggle"><Search size={14} /></PanelIconButton>
       <select aria-label="Filter console severity" value={level} onChange={(event) => setLevel(event.target.value as typeof level)}>
-        <option value="all">All levels</option><option value="log">Info</option><option value="warn">Warnings</option><option value="error">Errors</option>
+        <option value="all">All levels</option><option value="log">Logs</option><option value="info">Info</option><option value="warn">Warnings</option><option value="error">Errors</option>
       </select>
       <PanelIconButton label="Copy console output" onClick={copy} disabled={!entries.length} className="cp-console-copy"><Copy size={14} /></PanelIconButton>
       <PanelOverflowMenu label="Console settings and actions">
