@@ -2,10 +2,9 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { AlignLeft, Bug, Command, Copy, Download, ExternalLink, FileCode2, FileJson, FileText, Folder, FolderDown, History, Maximize2, Minimize2, Monitor, MoreHorizontal, MoreVertical, Network, PanelLeft, Pencil, Play, Plus, RefreshCw, ScanSearch, Search, Settings, Share2, Smartphone, Square, Tablet, Trash2, Upload } from "lucide-react";
-import { strFromU8 } from "fflate";
-import { studioArchive } from "../../runtime/codeStudioExport";
-import { readCodeArchive } from "./codeStudioArchive";
+import { AlignLeft, Bug, Command, Copy, Download, ExternalLink, FileCode2, Folder, FolderDown, History, Maximize2, Minimize2, Monitor, MoreHorizontal, MoreVertical, Network, PanelLeft, Pencil, Play, Plus, RefreshCw, ScanSearch, Search, Settings, Share2, Smartphone, Square, Tablet, Trash2, Upload } from "lucide-react";
+import { downloadFile, downloadArchive } from "./codeStudioDownloads";
+import { readStudioUploads, readStudioArchive, mergeStudioImports, mimeTypeForFile, type ImportChoice } from "./codeStudioProjectImports";
 import { loadProjectSnapshots, loadSandboxProjects, saveProjectSnapshot, saveSandboxProjects, type SandboxSnapshot } from "./codePlaygroundStorage";
 import "./codePlayground.css";
 import { CodeStudioEditor } from "./CodeStudioEditor";
@@ -20,7 +19,6 @@ import { CodeStudioDiffReview } from "./CodeStudioDiffReview";
 import { CODE_STUDIO_AGENT_MANIFEST, AGENT_PERMISSIONS, CodeStudioAgent, type AgentReply } from "../../runtime/codeStudioAgent";
 import { CodeStudioExecutionHistory, type CodeStudioExecution } from "../../runtime/codeStudioExecutions";
 import { transferProjectPath, projectPath, createProjectDirectory, writeProjectText, editProjectSelection } from "../../runtime/codeStudioFilesystem";
-import { inspectProjectAssets, moveReferencedAsset, removeUnreferencedAsset } from "../../runtime/codeStudioAssets";
 import { CODE_STUDIO_CAPABILITIES, MAX_PREVIEW_SESSION_MS, MAX_PREVIEW_SOURCE_BYTES } from "./codeStudioCapabilities";
 import { analyzeProjectImports, type ProjectLanguageDiagnostic } from "./codeStudioLanguageIntelligence";
 import { analyzeCodeStudioProject, findCodeStudioDefinition, queryCodeStudioLanguage } from "./codeStudioTypecheckClient";
@@ -40,8 +38,8 @@ import { inspectStudioDependencies } from "../../runtime/codeStudioDependencies"
 import { runStudioTests } from "./codeStudioTests";
 import { CodeStudioTestsPanel } from "./CodeStudioTestsPanel";
 import { CodeStudioPythonPanel } from "./CodeStudioPythonPanel";
-import { CodeStudioPythonAgent, type PythonAgentHandle } from "./CodeStudioPythonAgent";
-import { CodeStudioAssetPreview } from "./CodeStudioAssetPreview";
+import { CodeStudioPythonAgentHost, type PythonAgentHandle } from "./CodeStudioPythonAgent";
+import { CodeStudioAssetsPanel } from "./CodeStudioAssetsPanel";
 import { CodeStudioTerminal } from "./CodeStudioTerminal";
 import { CodeStudioEditorGroup, type EditorNavigationRequest } from "./CodeStudioEditorGroup";
 import { CodeStudioDebugConsole } from "./CodeStudioDebugConsole";
@@ -88,49 +86,12 @@ declare global {
   }
 }
 
-function FileIcon({ name }: { name: string }) {
-  const lower = name.toLowerCase();
-  const color = lower.endsWith(".html") || lower.endsWith(".htm") ? "#e34c26" : lower.endsWith(".css") ? "#3b82f6" : lower.endsWith(".json") ? "#eab308" : "#a3a3a3";
-  const Icon = lower.endsWith(".json") ? FileJson : /\.(html?|css|js|mjs|ts|tsx|jsx)$/.test(lower) ? FileCode2 : FileText;
-  return <Icon aria-hidden="true" size={14} style={{ flex: "0 0 14px", color }} />;
-}
-
-function mimeTypeForFile(name: string) {
-  const extension = name.split(".").at(-1)?.toLowerCase();
-  const types: Record<string, string> = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", webp: "image/webp", avif: "image/avif", svg: "image/svg+xml", mp3: "audio/mpeg", wav: "audio/wav", ogg: "audio/ogg", mp4: "video/mp4", webm: "video/webm", pdf: "application/pdf", woff: "font/woff", woff2: "font/woff2", ttf: "font/ttf", ico: "image/x-icon" };
-  return types[extension ?? ""] ?? "application/octet-stream";
-}
-
-function downloadFile(file: SandboxProject["files"][number]) {
-  const blob = file.content.startsWith("data:") ? null : new Blob([file.content], { type: "text/plain;charset=utf-8" });
-  const url = blob ? URL.createObjectURL(blob) : file.content;
-  const anchor = document.createElement("a");
-  anchor.href = url;
-  anchor.download = file.name.split("/").at(-1) ?? file.name;
-  anchor.click();
-  if (blob) window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
-function downloadArchive(name: string, files: SandboxProject["files"], folderPaths: string[] = []) {
-  const blob = new Blob([studioArchive(files, folderPaths)], { type: "application/zip" });
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
-  anchor.href = url;
-  anchor.download = `${name.replace(/[^a-z0-9-_]+/gi, "-") || "sandbox"}.zip`;
-  anchor.click();
-  URL.revokeObjectURL(url);
-}
+import { FileIcon } from "./CodeStudioFileIcon";
 
 export function CodeStudioWorkspace() {
   const [projects, setProjects] = useState<SandboxProject[]>(() => [makeProject("My Sandbox", "counter")]);
   const [projectsLoaded, setProjectsLoaded] = useState(false);
-  const [pythonAgentMounted, setPythonAgentMounted] = useState(false);
-  const pythonAgent = useRef<PythonAgentHandle | null>(null);
-  const pythonAgentReady = useRef<(() => void) | null>(null);
-  const attachPythonAgent = useCallback((handle: PythonAgentHandle | null) => {
-    pythonAgent.current = handle;
-    if (handle) pythonAgentReady.current?.();
-  }, []);
+  const pythonAgent = useRef<PythonAgentHandle>(null);
   const [deletedProjects, setDeletedProjects] = useState<SandboxProject[]>([]);
   const [trashLoaded, setTrashLoaded] = useState(false);
   useEffect(() => {
@@ -394,21 +355,10 @@ export function CodeStudioWorkspace() {
             },
             run: () => { api.runPreview(); },
             diagnostics: () => analyzeCodeStudioProject(currentProject().files, browserPathForRoute("/code-studio/typescript-libs.json")),
-            python: async (path, test, signal) => {
-              const projectId = currentProject().id;
-              if (!pythonAgent.current) {
-                if (pythonAgentReady.current) throw new Error("Python kernel is starting.");
-                await new Promise<void>((resolve, reject) => {
-                  const abort = () => { pythonAgentReady.current = null; reject(new Error("Python execution cancelled.")); };
-                  signal.addEventListener("abort", abort, { once: true });
-                  pythonAgentReady.current = () => { signal.removeEventListener("abort", abort); pythonAgentReady.current = null; resolve(); };
-                  setPythonAgentMounted(true);
-                  if (signal.aborted) abort();
-                });
-              }
-              signal.throwIfAborted();
-              if (currentProject().id !== projectId || !agent.current.authorize(projectId, ["execute", "network"])) throw new Error("Python access changed.");
-              return pythonAgent.current!.run(currentProject(), path, test, signal);
+            python: (path, test, signal) => {
+              if (!pythonAgent.current) throw new Error("Python host unavailable.");
+              if (!agent.current.authorize(currentProject().id, ["execute", "network"])) throw new Error("Python access changed.");
+              return pythonAgent.current.run(currentProject(), path, test, signal);
             },
             test: async (path, id, signal) => {
               if (activeTest) throw new Error("A test execution is already active.");
@@ -1141,111 +1091,24 @@ export function CodeStudioWorkspace() {
       { id: "download", label: "Download Project ZIP", detail: "Export project files and folders", run: () => downloadArchive(activeProject.name, files, activeProject.folders ?? []) },
     ].filter((command) => `${command.label} ${command.detail}`.toLowerCase().includes(quickOpenQuery.trim().toLowerCase()));
 
+  const importFiles = (incoming: SandboxProject["files"], folders: string[], defaultChoice: ImportChoice) => {
+    const conflicts = incoming.filter(file => files.some(existing => existing.name === file.name)).length;
+    const choice = conflicts ? window.prompt(conflicts + " path(s) already exist. Type replace, skip, or keep-both.", defaultChoice)?.trim().toLowerCase() : defaultChoice;
+    if (choice !== "replace" && choice !== "skip" && choice !== "keep-both") return;
+    const merged = mergeStudioImports(activeProject, incoming, folders, choice);
+    setUndoProject(structuredClone(activeProject));
+    updateProject(() => merged.project);
+    if (merged.firstId) setActiveFileId(merged.firstId);
+  };
   const uploadFiles = async (uploaded: FileList | null) => {
     if (!uploaded?.length) return;
-    const selectedFiles = Array.from(uploaded);
-    const firstPath = selectedFiles[0].webkitRelativePath;
-    const folderRoot = firstPath ? firstPath.split("/")[0] : "";
-    const imported = await Promise.all(Array.from(uploaded).map(async (file) => {
-      const relativePath = (file.webkitRelativePath || file.name).replace(/^\/+/, "");
-      const name = folderRoot && relativePath.startsWith(`${folderRoot}/`) ? relativePath.slice(folderRoot.length + 1) : relativePath;
-      const isText = file.type.startsWith("text/") || /\.(html?|css|[cm]?js|tsx?|jsx?|json|md|txt|csv|svg|xml|ya?ml|toml)$/i.test(name);
-      const content = isText ? await file.text() : await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result));
-        reader.onerror = () => reject(reader.error);
-        reader.readAsDataURL(file);
-      });
-      return { id: `${Date.now()}-${crypto.randomUUID()}`, name, lang: inferLang(name), content };
-    }));
-    const importedFolders = imported.flatMap((file) => {
-      const segments = file.name.split("/");
-      return segments.slice(0, -1).map((_, index) => segments.slice(0, index + 1).join("/"));
-    });
-    const conflicts = imported.filter((incoming) => files.some((existing) => existing.name === incoming.name));
-    const choice = conflicts.length ? window.prompt(`${conflicts.length} path(s) already exist. Type replace, skip, or keep-both.`, "keep-both")?.trim().toLowerCase() : "replace";
-    if (!choice || !["replace", "skip", "keep-both"].includes(choice)) return;
-    const existingNames = new Set(files.map((file) => file.name));
-    const resolvedImports = imported.flatMap((incoming) => {
-      const conflict = existingNames.has(incoming.name);
-      if (conflict && choice === "skip") return [];
-      if (conflict && choice === "keep-both") {
-        const dot = incoming.name.lastIndexOf(".");
-        const stem = dot > incoming.name.lastIndexOf("/") ? incoming.name.slice(0, dot) : incoming.name;
-        const extension = stem === incoming.name ? "" : incoming.name.slice(dot);
-        let suffix = 2;
-        let name = `${stem} (${suffix})${extension}`;
-        while (existingNames.has(name)) name = `${stem} (${++suffix})${extension}`;
-        existingNames.add(name);
-        return [{ ...incoming, id: crypto.randomUUID(), name }];
-      }
-      existingNames.add(incoming.name);
-      return [incoming];
-    });
-    setUndoProject(structuredClone(activeProject));
-    updateProject((project) => {
-      const byName = new Map(project.files.map((file) => [file.name, file]));
-      for (const file of resolvedImports) byName.set(file.name, { ...byName.get(file.name), ...file, id: byName.get(file.name)?.id ?? file.id });
-      return { ...project, files: [...byName.values()], folders: [...new Set([...(project.folders ?? []), ...importedFolders])] };
-    });
-    const first = resolvedImports[0];
-    if (first) {
-      const firstId = files.find((file) => file.name === first.name)?.id ?? first.id;
-      setActiveFileId(firstId);
-    }
+    try { importFiles(await readStudioUploads(uploaded), [], "replace"); }
+    catch (error) { window.alert(error instanceof Error ? error.message : "Import failed."); }
   };
-
   const importArchive = async (archive: File | undefined) => {
     if (!archive) return;
-    const entries = await readCodeArchive(archive);
-    const imported: SandboxProject["files"] = [];
-    const importedFolders = new Set<string>();
-    for (const [entryName, bytes] of Object.entries(entries)) {
-      const name = entryName.replace(/\\/g, "/").replace(/^\/+/, "");
-      const segments = name.split("/").filter((segment) => segment && segment !== "." && segment !== "..");
-      if (!segments.length) continue;
-      const safeName = segments.join("/");
-      if (name.endsWith("/")) {
-        for (let index = 1; index <= segments.length; index += 1) importedFolders.add(segments.slice(0, index).join("/"));
-        continue;
-      }
-      for (let index = 1; index < segments.length; index += 1) importedFolders.add(segments.slice(0, index).join("/"));
-      const textFile = /\.(html?|css|[cm]?js|tsx?|jsx?|json|md|txt|csv|svg|xml|ya?ml|toml)$/i.test(safeName);
-      const base64 = textFile ? "" : Array.from({ length: Math.ceil(bytes.length / 0x8000) }, (_, index) => String.fromCharCode(...bytes.subarray(index * 0x8000, (index + 1) * 0x8000))).join("");
-      const content = textFile ? strFromU8(bytes) : `data:${mimeTypeForFile(safeName)};base64,${btoa(base64)}`;
-      imported.push({ id: `${Date.now()}-${crypto.randomUUID()}`, name: safeName, lang: inferLang(safeName), content });
-    }
-    if (!imported.length && !importedFolders.size) return;
-    const conflicts = imported.filter((incoming) => files.some((existing) => existing.name === incoming.name));
-    const choice = conflicts.length ? window.prompt(`${conflicts.length} path(s) already exist. Type replace, skip, or keep-both.`, "keep-both")?.trim().toLowerCase() : "keep-both";
-    if (!choice || !["replace", "skip", "keep-both"].includes(choice)) return;
-    const existingNames = new Set(files.map((file) => file.name));
-    const merged = imported.flatMap((incoming) => {
-      const conflict = existingNames.has(incoming.name);
-      if (conflict && choice === "skip") return [];
-      if (conflict && choice === "keep-both") {
-        const dot = incoming.name.lastIndexOf(".");
-        const stem = dot > incoming.name.lastIndexOf("/") ? incoming.name.slice(0, dot) : incoming.name;
-        const extension = stem === incoming.name ? "" : incoming.name.slice(dot);
-        let suffix = 2;
-        let name = `${stem} (${suffix})${extension}`;
-        while (existingNames.has(name)) name = `${stem} (${++suffix})${extension}`;
-        existingNames.add(name);
-        return [{ ...incoming, id: crypto.randomUUID(), name }];
-      }
-      existingNames.add(incoming.name);
-      return [incoming];
-    });
-    setUndoProject(structuredClone(activeProject));
-    updateProject((project) => {
-      const byName = new Map(project.files.map((file) => [file.name, file]));
-      for (const file of merged) byName.set(file.name, { ...byName.get(file.name), ...file, id: byName.get(file.name)?.id ?? file.id });
-      return { ...project, files: [...byName.values()], folders: [...new Set([...(project.folders ?? []), ...importedFolders])] };
-    });
-    if (merged[0]) {
-      const targetId = files.find((file) => file.name === merged[0].name)?.id ?? merged[0].id;
-      setActiveFileId(targetId);
-    }
+    const result = await readStudioArchive(archive);
+    importFiles(result.files, result.folders, "keep-both");
   };
 
   const folderChildren = (folder: string) => (activeProject.folders ?? []).filter((candidate) => {
@@ -1456,27 +1319,7 @@ export function CodeStudioWorkspace() {
           <button type="button" onClick={() => { setShowAddMenu(false); archiveUploadRef.current?.click(); }}><FolderDown size={13} />Import ZIP</button>
         </div>}
       </div>
-      <details className="cp-asset-inspector">
-        <summary>Assets and references</summary>
-        <p>Literal references only. Dynamic references may not be detected; review before deleting.</p>
-        {inspectProjectAssets(activeProject).assets.map(asset => <div key={asset.name}>
-          <strong>{asset.name}</strong> · {asset.bytes} bytes
-          <small>{asset.references.length ? "Used by " + asset.references.join(", ") : "No literal references found"}</small>
-          <CodeStudioAssetPreview name={asset.name} content={activeProject.files.find(file => file.name === asset.name)?.content ?? ""} />
-          <button type="button" onClick={() => {
-            const destination = window.prompt("Move asset to project path (references will be updated)", asset.name);
-            if (!destination || destination === asset.name) return;
-            try { const next = moveReferencedAsset(activeProject, asset.name, destination); updateProject(() => next); }
-            catch (error) { window.alert(error instanceof Error ? error.message : "Move failed."); }
-          }}>Move</button>
-          {!asset.references.length && <button type="button" onClick={() => {
-            if (!window.confirm("No literal references were found. Dynamic references may still exist. Delete " + asset.name + "?")) return;
-            try { const next = removeUnreferencedAsset(activeProject, asset.name); updateProject(() => next); }
-            catch (error) { window.alert(error instanceof Error ? error.message : "Delete failed."); }
-          }}>Delete</button>}
-        </div>)}
-        {inspectProjectAssets(activeProject).missing.map(ref => <p key={ref.from + ref.start}>Missing: {ref.literal} in {ref.from}</p>)}
-      </details>
+      <CodeStudioAssetsPanel activeProject={activeProject} updateProject={updateProject} />
       <div className="cp-explorer-toolbar">
         <button type="button" className="cp-btn" onClick={() => { setSelectionMode(!selectionMode); setSelectedPaths([]); }}>{selectionMode ? "Finish selection" : "Select paths"}</button>
         {selectionMode && <><button type="button" disabled={!selectedPaths.length} onClick={() => applySelection("copy")}>Copy</button><button type="button" disabled={!selectedPaths.length} onClick={() => applySelection("move")}>Move</button><button type="button" disabled={!selectedPaths.length} onClick={() => applySelection("delete")}>Delete</button></>}
@@ -1704,7 +1547,7 @@ export function CodeStudioWorkspace() {
 
   return (
     <div className="cp-ide">
-      {pythonAgentMounted && <CodeStudioPythonAgent ref={attachPythonAgent} />}
+      <CodeStudioPythonAgentHost ref={pythonAgent} />
       {pendingShared && (
         <div className="cp-toolbar" style={{ background: "#1e293b", borderBottom: "1px solid #3b82f6" }}>
           <span style={{ fontSize: "12px" }}>Shared project detected ({pendingShared.files.length} files). Review before running untrusted code.</span>

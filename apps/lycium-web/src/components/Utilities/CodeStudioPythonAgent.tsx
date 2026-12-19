@@ -1,6 +1,6 @@
 "use client";
 
-import { forwardRef, useImperativeHandle, useRef } from "react";
+import { forwardRef, useCallback, useImperativeHandle, useRef, useState } from "react";
 import { NotebookKernelFrame, type NotebookKernelHandle } from "./NotebookKernelFrame";
 import type { NotebookDataFile } from "./notebookModel";
 import type { SandboxProject } from "./codePlaygroundHelpers";
@@ -10,6 +10,34 @@ const NO_FILES: NotebookDataFile[] = [];
 export type PythonAgentHandle = {
   run: (project: SandboxProject, path: string, test: boolean, signal: AbortSignal) => Promise<ReturnType<PythonResultCollector["result"]>>;
 };
+
+/** Lazy host: mounting the workspace alone never downloads Pyodide. */
+export const CodeStudioPythonAgentHost = forwardRef<PythonAgentHandle>(function CodeStudioPythonAgentHost(_, ref) {
+  const [mounted, setMounted] = useState(false);
+  const agent = useRef<PythonAgentHandle | null>(null);
+  const ready = useRef<(() => void) | null>(null);
+  const attach = useCallback((handle: PythonAgentHandle | null) => {
+    agent.current = handle;
+    if (handle) ready.current?.();
+  }, []);
+  useImperativeHandle(ref, () => ({
+    run: async (project, path, test, signal) => {
+      signal.throwIfAborted();
+      if (!agent.current) {
+        if (ready.current) throw new Error("Python kernel is starting.");
+        await new Promise<void>((resolve, reject) => {
+          const abort = () => { ready.current = null; reject(new Error("Python execution cancelled.")); };
+          signal.addEventListener("abort", abort, { once: true });
+          ready.current = () => { signal.removeEventListener("abort", abort); ready.current = null; resolve(); };
+          setMounted(true);
+        });
+      }
+      signal.throwIfAborted();
+      return agent.current!.run(project, path, test, signal);
+    },
+  }), []);
+  return mounted ? <CodeStudioPythonAgent ref={attach} /> : null;
+});
 
 /** Mounted only on an explicitly authorized Python request. */
 export const CodeStudioPythonAgent = forwardRef<PythonAgentHandle>(function CodeStudioPythonAgent(_, ref) {
