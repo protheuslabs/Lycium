@@ -15,8 +15,12 @@ describe("Vue SFC compilation", () => {
     expect(result.styles).toContain("color: red");
     expect(result.styles).toContain("[data-v-");
   });
-  it("rejects missing blocks and external scripts", async () => {
+  it("imports local scripts without executing them in the compiler", async () => {
+    const result = await compileVueComponent('<script src="./logic.ts"></script><template><p>Hello</p></template>', "View.vue");
+    expect(result.code).toContain('import __component from "./logic.ts"');
+  });
+  it("rejects missing blocks and remote scripts", async () => {
     await expect(compileVueComponent('<template src="./external.html"></template>', "Bad.vue")).rejects.toThrow("not found");
-    await expect(compileVueComponent('<script src="./external.js"></script>', "Bad.vue")).rejects.toThrow("External scripts");
+    await expect(compileVueComponent('<script src="https://example.com/external.js"></script>', "Bad.vue")).rejects.toThrow("Remote scripts");
   });
 });

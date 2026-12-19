@@ -5,8 +5,8 @@ export async function compileVueComponent(source: string, filename: string, reso
   const parsed = parse(source, { filename });
   if (parsed.errors.length) throw new Error(parsed.errors.map(String).join("\n"));
   const { descriptor } = parsed;
-  if (descriptor.script?.src || descriptor.styles.some(style => style.module || style.lang && style.lang !== "css")) {
-    throw new Error("External scripts, CSS modules and style preprocessors are not supported: " + filename);
+  if (descriptor.script?.src && !/^\.\.?\//.test(descriptor.script.src) || descriptor.styles.some(style => style.module || style.lang && style.lang !== "css")) {
+    throw new Error("Remote scripts, CSS modules and style preprocessors are not supported: " + filename);
   }
   const blockContent = (block: { src?: string; content: string }) => {
     if (!block.src) return block.content;
@@ -15,8 +15,8 @@ export async function compileVueComponent(source: string, filename: string, reso
     return content;
   };
   if (descriptor.template?.src) descriptor.template.content = blockContent(descriptor.template);
-  const script = descriptor.script || descriptor.scriptSetup ? compileScript(descriptor, { id, inlineTemplate: Boolean(descriptor.scriptSetup) }) : null;
-  let code = script ? rewriteDefault(script.content, "__component") : "const __component = {};";
+  const script = descriptor.script?.src ? null : descriptor.script || descriptor.scriptSetup ? compileScript(descriptor, { id, inlineTemplate: Boolean(descriptor.scriptSetup) }) : null;
+  let code = descriptor.script?.src ? "import __component from " + JSON.stringify(descriptor.script.src) + ";" : script ? rewriteDefault(script.content, "__component") : "const __component = {};";
   if (descriptor.template && !descriptor.scriptSetup) {
     const template = compileTemplate({ source: blockContent(descriptor.template), filename, id, scoped: descriptor.styles.some(style => style.scoped) });
     if (template.errors.length) throw new Error(template.errors.map(String).join("\n"));
