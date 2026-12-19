@@ -5,6 +5,18 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
+for (const framework of ["Vue", "Svelte"]) {
+  test(framework + " component template renders and responds to input", async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.goto("/Lycium/utilities/code-playground");
+    await page.getByRole("button", { name: "Templates", exact: true }).click();
+    await page.getByRole("button", { name: new RegExp(framework + " component counter") }).click();
+    const preview = page.frameLocator('iframe[title="Code Studio Preview"]');
+    await preview.getByRole("button", { name: "Count: 0" }).click({ timeout: 90_000 });
+    await expect(preview.getByRole("button", { name: "Count: 1" })).toBeVisible();
+  });
+}
+
 async function cssEditor(page: import("@playwright/test").Page) {
   const tabs = page.getByRole("group", { name: "Editor tabs" });
   if (await tabs.isVisible()) {

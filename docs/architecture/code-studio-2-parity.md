@@ -1,5 +1,13 @@
 # Code Studio 2.0 development record
 
+## Latest editor and educational checkpoint
+
+The TypeScript service invalidates changed content even when file lengths match. Explicitly downloading locked package declaration snapshots enables package-aware diagnostics and signature inspection. Snapshots are bounded to 100 files / 2 MB, read-only, and separate from editable source. Package export maps and transitive type acquisition are not fully supported.
+
+Lecture artifacts retain supported base64 image/font assets and declared dependencies per stage, within the existing 2 MiB artifact limit. Slideshow compiles these inputs through the existing preview pipeline. The artifact does not carry installed packages or guarantee external CDN availability.
+
+Vue and Svelte interactive browser acceptance cases have been added; execution requires a working local static export or deployed build. Their presence is not a passing browser result.
+
 ## Baseline and release gate
 
 The Classic release was merged at aeb192b1. At the start of this checkpoint, Pages last deployed 1507b3bc; the main-branch Pages, CI and visual workflows were pending or queued. A merge is not a deployment. Recheck the workflow and deployed SHA before declaring Classic production verification complete.
