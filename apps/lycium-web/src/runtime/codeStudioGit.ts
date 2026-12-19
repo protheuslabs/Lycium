@@ -1,5 +1,7 @@
 import type { SandboxProject } from "../components/Utilities/codePlaygroundHelpers";
 import { projectPath } from "./codeStudioFilesystem";
+import { strToU8, zipSync } from "fflate";
+import { readCodeArchive } from "../components/Utilities/codeStudioArchive";
 
 /** Local Git repository per project. Explicit snapshots never overwrite the editor implicitly. */
 export async function openStudioGit(project: SandboxProject) {
@@ -39,6 +41,57 @@ export async function openStudioGit(project: SandboxProject) {
     }
   };
   return {
+    exportRepository: async () => {
+      if (!(await exists(dir + "/.git/HEAD"))) throw new Error("Initialize the repository first.");
+      const entries: Record<string, Uint8Array> = {};
+      let size = 0;
+      const collect = async (path: string) => {
+        for (const name of await p.readdir(dir + "/.git/" + path)) {
+          const relative = path ? path + "/" + name : name;
+          if (!/^(HEAD|packed-refs|index|objects(?:\/.*)?|refs(?:\/.*)?|logs(?:\/.*)?)$/.test(relative)) continue;
+          const full = dir + "/.git/" + relative;
+          const stat = await p.stat(full);
+          if (stat.isDirectory()) { await collect(relative); continue; }
+          const data = await p.readFile(full);
+          const bytes = typeof data === "string" ? strToU8(data) : data;
+          size += bytes.length;
+          if (size > 10 * 1024 * 1024 || Object.keys(entries).length >= 512) throw new Error("Repository exceeds archive limits.");
+          entries[".git/" + relative] = bytes;
+        }
+      };
+      await collect("");
+      return zipSync(entries);
+    },
+    importRepository: async (file: File) => {
+      if (await exists(dir + "/.git")) throw new Error("Import requires a project without an existing Git repository.");
+      const entries = await readCodeArchive(file);
+      const paths = Object.keys(entries);
+      if (!entries[".git/HEAD"] || !paths.some(path => /^\.git\/objects\/(?:[a-f0-9]{2}\/|pack\/)/.test(path))) throw new Error("Archive lacks Git history.");
+      if (paths.some(path => !/^\.git\/(?:HEAD|packed-refs|index|objects\/(?:[a-f0-9]{2}\/[a-f0-9]{38}|pack\/pack-[a-f0-9]{40}\.(?:pack|idx))|refs\/(?:heads|tags)\/[a-zA-Z0-9_./-]+|logs\/(?:HEAD|refs\/(?:heads|tags)\/[a-zA-Z0-9_./-]+))$/.test(path))) throw new Error("Archive contains unsupported Git metadata.");
+      const head = new TextDecoder().decode(entries[".git/HEAD"]).trim();
+      if (!/^ref: refs\/heads\/[a-zA-Z0-9_./-]+$/.test(head) || head.includes("..")) throw new Error("Invalid repository HEAD.");
+      // Initialize trusted config locally; never import configuration, hooks or credentials.
+      const removeTree = async (path: string): Promise<void> => {
+        const stat = await p.stat(path);
+        if (!stat.isDirectory()) { await p.unlink(path); return; }
+        for (const name of await p.readdir(path)) await removeTree(path + "/" + name);
+        await p.rmdir(path);
+      };
+      try {
+        await git.init({ fs, dir, defaultBranch: "main" });
+        for (const path of paths) {
+          const relative = path.slice(".git/".length);
+          const target = dir + "/.git/" + relative;
+          await mkdir(target.slice(0, target.lastIndexOf("/")));
+          await p.writeFile(target, entries[path]!);
+        }
+        await git.resolveRef({ fs, dir, ref: "HEAD" });
+        await git.checkout({ fs, dir, force: true });
+      } catch (error) {
+        if (await exists(dir + "/.git")) await removeTree(dir + "/.git");
+        throw error;
+      }
+    },
     sync,
     status: () => git.statusMatrix({ fs, dir }),
     stage: async (paths: string[]) => {

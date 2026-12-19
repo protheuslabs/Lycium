@@ -1,5 +1,43 @@
 import { expect, test } from "@playwright/test";
 import { grantCodeStudioPermissions } from "./code-studio-permissions";
+import { unzipSync } from "fflate";
+import { readFile } from "node:fs/promises";
+
+test("local Git archive transfers history without repository credentials", async ({ page, browser }) => {
+  test.setTimeout(120_000);
+  const open = async (target: typeof page) => {
+    await target.goto(target === page ? "/Lycium/utilities/code-playground" : new URL("/Lycium/utilities/code-playground", page.url()).href);
+    await target.getByRole("button", { name: "Advanced", exact: true }).click();
+    await target.getByRole("button", { name: "Git", exact: true }).click();
+    return target.getByRole("region", { name: "Local Git" });
+  };
+  const panel = await open(page);
+  await panel.getByRole("button", { name: "Initialize local repository" }).click();
+  for (const checkbox of await panel.getByRole("checkbox").all()) await checkbox.check();
+  await panel.getByRole("button", { name: "Stage selected", exact: true }).click();
+  await panel.getByLabel("Commit message").fill("Archive initial");
+  await panel.getByLabel("Author", { exact: true }).fill("Example");
+  await panel.getByLabel("Email").fill("example@example.org");
+  await panel.getByRole("button", { name: "Commit staged files" }).click();
+  await expect(panel.getByRole("status")).toContainText("Committed");
+  const downloadPromise = page.waitForEvent("download");
+  await panel.getByRole("button", { name: "Export local Git archive" }).click();
+  const download = await downloadPromise;
+  const archive = await readFile((await download.path())!);
+  const entries = Object.keys(unzipSync(archive));
+  expect(entries).toContain(".git/HEAD");
+  expect(entries).not.toContain(".git/config");
+  const context = await browser.newContext();
+  try {
+    const other = await context.newPage();
+    other.on("dialog", dialog => dialog.accept());
+    const imported = await open(other);
+    await imported.getByLabel("Import local Git archive").setInputFiles({ name: "repo.zip", mimeType: "application/zip", buffer: archive });
+    await expect(imported.getByRole("status")).toContainText("Repository imported");
+    await imported.getByRole("button", { name: "Show history" }).click();
+    await expect(imported.getByRole("status")).toContainText("Archive initial");
+  } finally { await context.close(); }
+});
 
 test("local Git commits, branches and fast-forward merges restore editor files", async ({ page }) => {
   test.setTimeout(120_000);

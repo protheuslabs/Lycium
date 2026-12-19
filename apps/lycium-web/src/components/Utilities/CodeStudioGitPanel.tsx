@@ -28,11 +28,28 @@ export function CodeStudioGitPanel({ project, onCheckout }: { project: SandboxPr
   return <section className="cp-dock-panel cp-history-panel" aria-label="Local Git">
     <header><strong>Local Git</strong></header>
     <p>Browser-local repository. Refresh copies the current editor files into Git; commits never push to a remote.</p>
+    {!repo && <label>Import local Git archive <input type="file" accept=".zip,application/zip" disabled={busy} onChange={event => {
+      const file = event.target.files?.[0]; event.target.value = "";
+      if (!file || !window.confirm("Import repository history and replace editor files? A snapshot will be saved first.")) return;
+      void action(async () => {
+        const current = await (await import("../../runtime/codeStudioGit")).openStudioGit(project);
+        await current.importRepository(file);
+        await onCheckout(await current.readWorkingTree(project));
+        setRows(await current.status()); setBranches(await current.branches()); setRepo(current);
+        setNotice("Repository imported without remote configuration.");
+      });
+    }} /></label>}
     <button className="cp-btn" disabled={busy} onClick={() => void action(async () => {
       const current = repo ?? await (await import("../../runtime/codeStudioGit")).openStudioGit(project);
       await refresh(current); setRepo(current);
     })}>{repo ? "Refresh working tree" : "Initialize local repository"}</button>
     {repo && <>
+      <button disabled={busy} onClick={() => void action(async () => {
+        const bytes = await repo.exportRepository();
+        const url = URL.createObjectURL(new Blob([bytes], { type: "application/zip" }));
+        const anchor = document.createElement("a"); anchor.href = url; anchor.download = "code-studio-git.zip"; anchor.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      })}>Export local Git archive</button>
       {rows.map(([path, head, work, stage]) => <label key={path}><input type="checkbox" checked={selected.includes(path)} onChange={() => setSelected(old => old.includes(path) ? old.filter(p => p !== path) : [...old, path])} /> {path} · {head === work && work === stage ? "clean" : stage === work ? "staged" : "changed"}</label>)}
       <button disabled={busy || selected.length !== 1} onClick={() => void action(async () => {
         const path = selected[0]!;
