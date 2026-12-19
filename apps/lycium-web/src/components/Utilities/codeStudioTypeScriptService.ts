@@ -80,6 +80,10 @@ export function createCodeStudioTypeScriptService(ts: typeof TypeScript, standar
       return scriptNames.has(path) || virtualFiles.has(path) || (path.startsWith("/typescript/lib/") && standardLibraries[toLibName(path)] !== undefined);
     },
     resolveModuleNames: (moduleNames, containingFile) => moduleNames.map((moduleName) => {
+      // Let TypeScript interpret package exports, conditional types and subpaths.
+      // The host is virtual and cannot access the filesystem or network.
+      const resolved = ts.resolveModuleName(moduleName, containingFile, languageServiceHost.getCompilationSettings(), languageServiceHost).resolvedModule;
+      if (resolved) return resolved;
       if (!moduleName.startsWith(".")) {
         for (const alias of studioAliasPaths(moduleName, buildConfig)) {
           const base = projectPath(alias);

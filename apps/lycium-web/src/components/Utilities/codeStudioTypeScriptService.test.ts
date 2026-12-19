@@ -10,6 +10,14 @@ const libraries = Object.fromEntries(readdirSync(libraryDirectory)
   .map((name) => [name, readFileSync(join(libraryDirectory, name), "utf8")]));
 
 describe("Code Studio TypeScript language service", () => {
+  it("resolves package export subpaths from declaration snapshots", () => {
+    const service = createCodeStudioTypeScriptService(ts, libraries);
+    const app = { id: "app", name: "app.ts", content: 'import { scale } from "math-kit/vector"; scale("bad");' };
+    service.update([app,
+      { id: "manifest", name: "node_modules/math-kit/package.json", content: '{"exports":{"./vector":{"types":"./types/vector.d.ts"}}}' },
+      { id: "types", name: "node_modules/math-kit/types/vector.d.ts", content: "export declare function scale(value: number): number;" }]);
+    expect(service.diagnostics()).toEqual(expect.arrayContaining([expect.objectContaining({ fileId: "app", code: 2345 })]));
+  });
   it("organizes imports without changing unrelated files", () => {
     const service = createCodeStudioTypeScriptService(ts, libraries);
     const app = { id: "app", name: "app.ts", content: "import { unused, used } from './lib';\nused();" };
