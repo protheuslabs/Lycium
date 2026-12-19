@@ -23,6 +23,15 @@ const project: SandboxProject = {
 };
 
 describe("Code Studio browser project bundler", () => {
+  it("resolves root imports only with an explicit root baseUrl", async () => {
+    const fixture: SandboxProject = { id: "root-url", name: "Root", packages: [], files: [
+      { id: "main", name: "main.ts", lang: "js", content: 'import { value } from "value"; console.log(value);' },
+      { id: "value", name: "value.ts", lang: "js", content: 'export const value = "root resolved";' },
+      { id: "config", name: "tsconfig.json", lang: "js", content: '{"compilerOptions":{"baseUrl":"."}}' },
+    ] };
+    expect((await compileSandboxProject(fixture)).files.find(file => file.id === "main")?.content).toContain("root resolved");
+    await expect(compileSandboxProject({ ...fixture, files: fixture.files.filter(file => file.id !== "config") })).rejects.toThrow(/Undeclared/);
+  });
   it("lowers syntax to the configured target", async () => {
     const fixture: SandboxProject = { id: "target", name: "Target", packages: [], files: [
       { id: "main", name: "main.ts", lang: "js", content: 'const value = globalThis.example?.field; console.log(value);' },

@@ -9,7 +9,7 @@ function parseConfigJson(text: string): unknown {
 export function studioBuildConfig(project: { files: Pick<SandboxProject["files"][number], "name" | "content">[] }) {
   const file = project.files.find(item => item.name === "tsconfig.json");
   const defaults: Record<string, unknown> = { jsx: "react-jsx", target: "ES2022", useDefineForClassFields: true };
-  if (!file) return { compilerOptions: defaults, aliases: [] as [string, string[]][], baseUrl: "" };
+  if (!file) return { compilerOptions: defaults, aliases: [] as [string, string[]][], baseUrl: "", hasBaseUrl: false };
   let config: { compilerOptions?: Record<string, unknown>; extends?: unknown };
   try { config = parseConfigJson(file.content) as typeof config; }
   catch { throw new Error("tsconfig.json must contain valid JSON or JSON with comments."); }
@@ -30,7 +30,7 @@ export function studioBuildConfig(project: { files: Pick<SandboxProject["files"]
   const baseUrl = typeof options.baseUrl === "string" ? options.baseUrl.replace(/^\.\//, "").replace(/\/$/, "").replace(/^\.$/, "") : "";
   const aliases = options.paths && typeof options.paths === "object" ? Object.entries(options.paths).flatMap(([key, value]): [string, string[]][] =>
     Array.isArray(value) && value.every(item => typeof item === "string") && (key.match(/\*/g)?.length ?? 0) <= 1 ? [[key, value]] : []) : [];
-  return { compilerOptions, aliases, baseUrl };
+  return { compilerOptions, aliases, baseUrl, hasBaseUrl: typeof options.baseUrl === "string" };
 }
 
 export function studioAliasPaths(specifier: string, config: ReturnType<typeof studioBuildConfig>) {
@@ -46,7 +46,7 @@ export function studioAliasPaths(specifier: string, config: ReturnType<typeof st
   }
   if (!specifier.startsWith("/") && !specifier.split("/").includes("..")) {
     const basePath = config.baseUrl.replace(/^\.\//, "");
-    if (basePath && !basePath.startsWith("/") && !basePath.split("/").includes("..")) paths.push(basePath + "/" + specifier);
+    if (config.hasBaseUrl && !basePath.startsWith("/") && !basePath.split("/").includes("..")) paths.push(basePath ? basePath + "/" + specifier : specifier);
   }
   return paths;
 }
