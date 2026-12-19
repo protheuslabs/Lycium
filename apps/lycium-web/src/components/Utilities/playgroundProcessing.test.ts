@@ -4,6 +4,11 @@ import { DEFAULT_PLAYGROUND_CONFIG, preparePlaygroundProject, resourceTags, reso
 import { processPlaygroundCss } from "./playgroundCssProcessing";
 
 describe("Playground processing", () => {
+  it("rejects duplicate enabled resources even after URL edits", () => {
+    const resource = { id: "one", kind: "script" as const, enabled: true, url: "https://example.com/lib.js" };
+    expect(() => resourceTags([resource, { ...resource, id: "two" }])).toThrow("Duplicate external script resource");
+    expect(() => resourceTags([resource, { ...resource, id: "two", enabled: false }])).not.toThrow();
+  });
   it("identifies pinned CDN versions without guessing unversioned URLs", () => {
     expect(resourceVersion("https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.js")).toBe("4.4.9");
     expect(resourceVersion("https://unpkg.com/@scope/pkg@2.1.0/index.js")).toBe("2.1.0");

@@ -69,9 +69,13 @@ export const PLAYGROUND_LIBRARIES: { name: string; kind: PlaygroundResource["kin
 ];
 
 export function resourceTags(resources: PlaygroundResource[]): string {
+  const seen = new Set<string>();
   return resources.filter(r => r.enabled).map(resource => {
     const url = safeResourceUrl(resource.url);
     if (!url) throw new Error("External resources must use an HTTPS URL without credentials.");
+    const key = `${resource.kind}:${url}`;
+    if (seen.has(key)) throw new Error(`Duplicate external ${resource.kind} resource: ${url}`);
+    seen.add(key);
     const escaped = escapeAttribute(url);
     if (resource.kind === "css") return `<link data-lycium-resource="${escapeAttribute(resource.id)}" rel="stylesheet" href="${escaped}">`;
     if (resource.kind === "script") return `<script data-lycium-resource="${escapeAttribute(resource.id)}" src="${escaped}"></script>`;
