@@ -2,6 +2,7 @@ import type { SandboxProject } from "../components/Utilities/codePlaygroundHelpe
 import { projectPath } from "./codeStudioFilesystem";
 import { strToU8, zipSync } from "fflate";
 import { readCodeArchive } from "../components/Utilities/codeStudioArchive";
+import { isStudioTextFile, studioBytesToDataUrl, studioDataUrlToBytes, studioMimeType } from "./codeStudioFileContent";
 
 /** Local Git repository per project. Explicit snapshots never overwrite the editor implicitly. */
 export async function openStudioGit(project: SandboxProject) {
@@ -37,7 +38,7 @@ export async function openStudioGit(project: SandboxProject) {
     for (const file of currentProject.files) {
       const path = safePath(file.name);
       await mkdir(dir + "/" + path.split("/").slice(0, -1).join("/"));
-      const content = file.content.startsWith("data:") ? Uint8Array.from(atob(file.content.split(",")[1] ?? ""), c => c.charCodeAt(0)) : file.content;
+      const content = file.content.startsWith("data:") ? studioDataUrlToBytes(file.content) : file.content;
       await p.writeFile(dir + "/" + path, content);
     }
     const matrix = await git.statusMatrix({ fs, dir });
@@ -153,13 +154,11 @@ export async function openStudioGit(project: SandboxProject) {
       const files = await Promise.all(paths.map(async name => {
         const bytes = await p.readFile(dir + "/" + safePath(name));
         const old = base.files.find(file => file.name === name);
-        const binary = /\.(?:png|jpe?g|gif|webp|avif|woff2?|ttf|mp[34]|wav|webm|ico|pdf)$/i.test(name);
+        const binary = !isStudioTextFile(name);
         let content: string;
         if (binary) {
           const data = typeof bytes === "string" ? new TextEncoder().encode(bytes) : bytes;
-          let encoded = "";
-          for (const byte of data) encoded += String.fromCharCode(byte);
-          content = "data:application/octet-stream;base64," + btoa(encoded);
+          content = studioBytesToDataUrl(data, studioMimeType(name));
         } else content = typeof bytes === "string" ? bytes : new TextDecoder().decode(bytes);
         const lang = /\.html?$/i.test(name) ? "html" as const : /\.css$/i.test(name) ? "css" as const : "js" as const;
         return { id: old?.id ?? crypto.randomUUID(), name, lang, content };

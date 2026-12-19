@@ -3,6 +3,33 @@ import { grantCodeStudioPermissions } from "./code-studio-permissions";
 import { unzipSync } from "fflate";
 import { readFile } from "node:fs/promises";
 
+test("Git checkout preserves unknown binary assets", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "Advanced", exact: true }).click();
+  await grantCodeStudioPermissions(page, ["read", "write"]);
+  await page.locator('input[type="file"][multiple]:not([webkitdirectory])').setInputFiles({ name: "model.glb", mimeType: "model/gltf-binary", buffer: Buffer.from([0, 255, 128, 1]) });
+  await page.getByRole("button", { name: "Git", exact: true }).click();
+  const panel = page.getByRole("region", { name: "Local Git" });
+  await panel.getByRole("button", { name: "Initialize local repository" }).click();
+  await expect(panel.getByRole("checkbox").first()).toBeVisible();
+  for (const checkbox of await panel.getByRole("checkbox").all()) await checkbox.check();
+  await panel.getByRole("button", { name: "Stage selected", exact: true }).click();
+  await panel.getByLabel("Commit message").fill("Binary asset");
+  await panel.getByLabel("Author", { exact: true }).fill("Example");
+  await panel.getByLabel("Email").fill("example@example.org");
+  await panel.getByRole("button", { name: "Commit staged files" }).click();
+  await expect(panel.getByRole("status")).toContainText("Committed");
+  await panel.getByLabel("New branch").fill("asset-branch");
+  await panel.getByRole("button", { name: "Create branch" }).click();
+  await panel.getByLabel("Checkout branch").selectOption("asset-branch");
+  page.once("dialog", dialog => dialog.accept());
+  await panel.getByRole("button", { name: "Checkout branch" }).click();
+  await expect(panel.getByRole("status")).toContainText("Checked out asset-branch");
+  const result = await page.evaluate(() => window.lyciumCodeStudio!.invoke("read", { path: "model.glb" }));
+  expect(result).toMatchObject({ ok: true, value: { content: "data:application/octet-stream;base64,AP+AAQ==" } });
+});
+
 test("local Git archive transfers history without repository credentials", async ({ page, browser }) => {
   test.setTimeout(120_000);
   const open = async (target: typeof page) => {

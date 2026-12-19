@@ -1,12 +1,9 @@
 import { strFromU8 } from "fflate";
 import { readCodeArchive } from "./codeStudioArchive";
 import { inferLang, type SandboxProject } from "./codePlaygroundHelpers";
+import { isStudioTextFile, studioBytesToDataUrl, studioMimeType } from "../../runtime/codeStudioFileContent";
 
-export function mimeTypeForFile(name: string) {
-  const extension = name.split(".").at(-1)?.toLowerCase();
-  const types: Record<string, string> = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", webp: "image/webp", avif: "image/avif", svg: "image/svg+xml", mp3: "audio/mpeg", wav: "audio/wav", ogg: "audio/ogg", mp4: "video/mp4", webm: "video/webm", pdf: "application/pdf", woff: "font/woff", woff2: "font/woff2", ttf: "font/ttf", ico: "image/x-icon" };
-  return types[extension ?? ""] ?? "application/octet-stream";
-}
+export { studioMimeType as mimeTypeForFile };
 
 
 type Imported = SandboxProject["files"][number];
@@ -21,7 +18,7 @@ export async function readStudioUploads(uploaded: FileList | File[]): Promise<Im
     const relative = (file.webkitRelativePath || file.name).replace(/^\/+/, "");
     const name = root && relative.startsWith(root + "/") ? relative.slice(root.length + 1) : relative;
     if (name.split("/").some(part => !part || part === "." || part === ".." || part.includes("\\"))) throw new Error("Unsafe import path.");
-    const isText = file.type.startsWith("text/") || /\.(html?|css|[cm]?js|tsx?|jsx?|json|md|txt|csv|svg|xml|ya?ml|toml)$/i.test(name);
+    const isText = file.type.startsWith("text/") || isStudioTextFile(name);
     const content = isText ? await file.text() : await new Promise<string>((resolve, reject) => {
       const reader = new FileReader();
       reader.onload = () => resolve(String(reader.result));
@@ -43,9 +40,7 @@ export async function readStudioArchive(archive: File): Promise<{ files: Importe
     const count = name.endsWith("/") ? parts.length : parts.length - 1;
     for (let i = 1; i <= count; i++) folders.add(parts.slice(0, i).join("/"));
     if (name.endsWith("/")) continue;
-    const text = /\.(html?|css|[cm]?js|tsx?|jsx?|json|md|txt|csv|svg|xml|ya?ml|toml)$/i.test(path);
-    const encoded = text ? "" : Array.from({ length: Math.ceil(bytes.length / 0x8000) }, (_, i) => String.fromCharCode(...bytes.subarray(i * 0x8000, (i + 1) * 0x8000))).join("");
-    files.push({ id: crypto.randomUUID(), name: path, lang: inferLang(path), content: text ? strFromU8(bytes) : `data:${mimeTypeForFile(path)};base64,${btoa(encoded)}` });
+    files.push({ id: crypto.randomUUID(), name: path, lang: inferLang(path), content: isStudioTextFile(path) ? strFromU8(bytes) : studioBytesToDataUrl(bytes, studioMimeType(path)) });
   }
   return { files, folders: [...folders] };
 }
