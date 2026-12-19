@@ -273,13 +273,18 @@ export function buildSandboxedSrcDoc(project: SandboxProject, sessionToken: stri
   const entryFile = jsFiles.find((file) => file.name === project.entryFile) ?? jsFiles[0];
   const sourceLabel = project.sourceMapBase64 ? "__lycium_bundle.js" : entryFile?.name ? `lycium-sandbox/${encodeURIComponent(entryFile.name)}` : "";
   const entryUsesModules = Boolean(entryFile && /^\s*(?:import|export)\b/m.test(entryFile.content));
-  const entryScript = !entryFile?.name ? "" : entryUsesModules
+  const hotEntry = Boolean(entryFile && /\bonStudioUpdate\b/.test(entryFile.content) && entryUsesModules);
+  const entryScript = !entryFile?.name ? "" : hotEntry
+    ? `<script type="module">import(${JSON.stringify("data:text/javascript;charset=utf-8," + encodeURIComponent(entryFile.content + "\n//# sourceURL=" + sourceLabel)).replace(/</g, "\\u003c")}).then(module => { window.__lyciumStudioHotUpdate = module.onStudioUpdate; });</script>`
+    : entryUsesModules
     ? `<script type="module">${entryFile.content.replace(/<\/script/gi, "<\\/script")}\n//# sourceURL=${sourceLabel}</script>`
     : `<script>${entryFile.content.replace(/<\/script/gi, "<\\/script")}\n//# sourceURL=${sourceLabel}</script>`;
   const tailwindTag = project.tailwind ? `<script src="https://cdn.tailwindcss.com"></script>` : "";
   const consoleBridge = `<script>
     (function(){
       const token = ${JSON.stringify(sessionToken)};
+      const hotEnabled = ${JSON.stringify(hotEntry)};
+      let hotRevision = 0;
       const lyciumOrigin = ${JSON.stringify(lyciumOrigin)};
       const previewBaseUrl = ${JSON.stringify(previewBaseUrl)};
       const fmt = a => { if (a instanceof Error) return a.stack || a.message; if (typeof a === "string") return a; const seen = new WeakSet(); try { return JSON.stringify(a, (_key, value) => { if (typeof value === "bigint") return value.toString() + "n"; if (value && typeof value === "object") { if (seen.has(value)) return "[Circular]"; seen.add(value); } return value; }, 2) ?? String(a); } catch { return String(a); } };
@@ -333,6 +338,23 @@ export function buildSandboxedSrcDoc(project: SandboxProject, sessionToken: stri
       window.addEventListener("message", (ev) => {
         if (ev.source !== parent) return;
         if (ev.data && ev.data.token === token && ev.data.type === "lycium-preview-style") { const style = document.getElementById("lycium-project-style"); if (style) style.textContent = String(ev.data.css); }
+        if (hotEnabled && ev.data && ev.data.token === token && ev.data.type === "lycium-preview-hot" && typeof ev.data.code === "string") {
+          const revision = ++hotRevision;
+          (async () => {
+            try {
+              if (typeof window.__lyciumStudioHotUpdate !== "function") throw new Error("Hot update handler is not ready.");
+              const url = URL.createObjectURL(new Blob([ev.data.code], { type: "text/javascript" }));
+              let module;
+              try { module = await import(url); } finally { URL.revokeObjectURL(url); }
+              if (revision !== hotRevision) return;
+              if (typeof module.onStudioUpdate !== "function") throw new Error("Updated module has no hot handler.");
+              const accepted = await window.__lyciumStudioHotUpdate(module);
+              if (accepted === false) throw new Error("Hot update declined.");
+              window.__lyciumStudioHotUpdate = module.onStudioUpdate;
+              parent.postMessage({ source: "lycium-playground", token, type: "hot-result", id: ev.data.id, ok: true }, "*");
+            } catch { parent.postMessage({ source: "lycium-playground", token, type: "hot-result", id: ev.data.id, ok: false }, "*"); }
+          })();
+        }
         if (ev.data && ev.data.token === token && ev.data.type === "lycium-inspect-mode") { inspectMode = Boolean(ev.data.enabled); document.documentElement.style.cursor = inspectMode ? "crosshair" : ""; }
         if (ev.data && ev.data.token === token && ev.data.type === "lycium-preview-inspect") { let element = null; try { element = ev.data.selector ? document.querySelector(ev.data.selector) : document.activeElement; } catch (error) { element = null; } parent.postMessage({ source: "lycium-playground", token, type: "inspection", requestId: ev.data.requestId, result: element ? summarizeElement(element) : { error: ev.data.selector ? "Selector did not match an element or was invalid." : "No active preview element. Use Inspect and click an element." } }, "*"); }
         if (ev.data && ev.data.type === "lycium-preview-navigate" && ev.data.token === token) {

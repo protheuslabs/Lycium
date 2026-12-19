@@ -211,6 +211,29 @@ test("nested project asset URLs render in the actual preview", async ({ page }) 
   await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBeGreaterThan(0);
 });
 
+test("opt-in module updates preserve preview state", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "Advanced", exact: true }).click();
+  await grantCodeStudioPermissions(page, ["read", "write"]);
+  const setup = await page.evaluate(async () => {
+    const api = window.lyciumCodeStudio!;
+    const project = api.getProject();
+    const html = project?.files.find(file => file.lang === "html");
+    const js = project?.files.find(file => file.lang === "js" && /\.[cm]?[jt]sx?$/.test(file.name));
+    if (!html || !js) throw new Error("Missing starter files");
+    await api.invoke("write", { path: html.name, content: '<button id="count">0</button>' });
+    await api.invoke("write", { path: js.name, content: `let count = 0; const button = document.querySelector('#count'); button.onclick = () => button.textContent = String(++count); export function onStudioUpdate(next) { return next.onStudioUpdate(); }` });
+    return js.name;
+  });
+  const preview = page.frameLocator('iframe[title="Code Studio Preview"]');
+  const count = preview.getByRole("button", { name: "0" });
+  await count.click({ timeout: 60_000 });
+  const update = `export function onStudioUpdate() { document.querySelector('#count').dataset.updated = 'yes'; }`;
+  expect(await page.evaluate(({ content, path }) => window.lyciumCodeStudio!.invoke("write", { path, content }), { content: update, path: setup })).toMatchObject({ ok: true });
+  await expect(preview.getByRole("button", { name: "1" })).toHaveAttribute("data-updated", "yes", { timeout: 60_000 });
+});
+
 test("agent exports an authorized portable source archive", async ({ page }) => {
   await page.goto("/Lycium/utilities/code-playground");
   await page.getByRole("button", { name: "Advanced", exact: true }).click();

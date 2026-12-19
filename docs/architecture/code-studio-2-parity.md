@@ -185,3 +185,7 @@ The static production export and TypeScript check passed locally. The initial de
 ### Interactive demonstration checkpoint
 
 Standalone Slideshow presentation playback supports stage-local source experiments, explicit run and reset without modifying the authored artifact. Course lecture playback remains passive and reconstructs authored stages on seek. A desktop browser test covers publishing a Code Studio artifact, experimenting and resetting, narration cues, and backward playback navigation. TypeScript and the static production export passed locally.
+
+### Opt-in browser module updates
+
+An entry module may export `function onStudioUpdate(nextModule)` to accept a newly compiled module in the existing preview. The current handler owns state migration and DOM updates; returning `false`, throwing, or timing out falls back to a full reload. New module top-level code executes during import, so keep it side-effect-free for updates. This is an explicit application-level accept protocol, not framework HMR or automatic state preservation. CSS updates remain separate. Desktop and mobile browser tests verify a counter retains its state across an accepted update.

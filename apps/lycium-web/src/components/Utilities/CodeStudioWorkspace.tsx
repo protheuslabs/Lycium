@@ -12,6 +12,7 @@ import { CodeStudioPlayground } from "./CodeStudioPlayground";
 import { CodeStudioGitPanel } from "./CodeStudioGitPanel";
 import { playgroundConfig, preparePlaygroundProject } from "./playgroundPipeline";
 import { isStudioStyleOnlyUpdate } from "./codeStudioStyleUpdate";
+import { isStudioHotUpdate } from "./codeStudioHotUpdate";
 import { CodeStudioCompiledSource } from "./CodeStudioCompiledSource";
 import { buildPlaygroundExport } from "./playgroundExport";
 import { createCodeStudioArtifact } from "./codeStudioArtifact";
@@ -631,7 +632,28 @@ export function CodeStudioWorkspace() {
     const t = setTimeout(() => {
       const previous = lastPreviewProject.current;
       const cssOnly = !previewStopped && isStudioStyleOnlyUpdate(previous, activeProject);
-      if (cssOnly && iframeRef.current?.contentWindow) {
+      if (!previewStopped && isStudioHotUpdate(previous, activeProject) && iframeRef.current?.contentWindow) {
+        const frame = iframeRef.current.contentWindow;
+        void (async () => {
+          try {
+            const compiled = await compileSandboxProject(await preparePlaygroundProject(activeProject));
+            if (cancelledStyleUpdate) return;
+            const entry = compiled.files.find(file => file.name === compiled.entryFile);
+            if (!entry) throw new Error("Missing hot entry.");
+            const id = crypto.randomUUID();
+            const accepted = await new Promise<boolean>(resolve => {
+              const finish = (ok: boolean) => { clearTimeout(timeout); window.removeEventListener("message", receive); resolve(ok); };
+              const receive = (event: MessageEvent) => { if (event.source === frame && event.data?.token === sessionToken && event.data?.type === "hot-result" && event.data.id === id) finish(event.data.ok === true); };
+              const timeout = window.setTimeout(() => finish(false), 5000);
+              window.addEventListener("message", receive);
+              frame.postMessage({ type: "lycium-preview-hot", token: sessionToken, id, code: entry.content }, "*");
+            });
+            if (cancelledStyleUpdate) return;
+            if (accepted) lastPreviewProject.current = structuredClone(activeProject);
+            else setRunProject(activeProject);
+          } catch (error) { if (!cancelledStyleUpdate) setPreviewError(error instanceof Error ? error.message : "Hot build failed."); }
+        })();
+      } else if (cssOnly && iframeRef.current?.contentWindow) {
         // Compile styles through the same pipeline as a full preview, including imported CSS.
         void preparePlaygroundProject(activeProject).then(project => compileSandboxProject(project)).then(compiled => {
           if (cancelledStyleUpdate) return;
