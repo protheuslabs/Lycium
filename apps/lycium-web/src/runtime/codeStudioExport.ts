@@ -28,12 +28,13 @@ export function studioArchiveBase64(bytes: Uint8Array): string {
   return btoa(text);
 }
 
-export async function studioBuildArchive(project: SandboxProject) {
-  const { buildPlaygroundExport } = await import("../components/Utilities/playgroundExport");
-  const { html, readme } = await buildPlaygroundExport(project);
+export async function studioBuildArchive(project: SandboxProject, signal?: AbortSignal) {
+  const { buildPlaygroundPages } = await import("../components/Utilities/playgroundExport");
+  const pages = await buildPlaygroundPages(project, signal);
+  const readme = `# ${project.name}\n\nServe the dist directory with a static HTTP server. Open the desired HTML entry page.\n\nEditable source is in src/. External CDN dependencies require network access.\n`;
   return studioArchive([
     ...project.files.map(file => ({ ...file, name: `src/${file.name}` })),
-    { id: "dist", name: "dist/index.html", lang: "html", content: html },
+    ...pages.map(page => ({ id: "dist:" + page.name, name: `dist/${page.name}`, lang: "html" as const, content: page.html })),
     { id: "config", name: "playground.json", lang: "js", content: JSON.stringify(project, null, 2) },
     { id: "readme", name: "README.md", lang: "html", content: readme },
   ]);

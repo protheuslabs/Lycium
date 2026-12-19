@@ -191,7 +191,7 @@ export class CodeStudioAgent {
           value = await this.operations.run(project.id, op, async signal => {
             const { studioArchive, studioArchiveBase64, studioBuildArchive } = await import("./codeStudioExport");
             signal.throwIfAborted();
-            const bytes = op === "exportSource" ? studioArchive(project.files, project.folders) : await studioBuildArchive(project);
+            const bytes = op === "exportSource" ? studioArchive(project.files, project.folders) : await studioBuildArchive(project, signal);
             return { encoding: "base64", mediaType: "application/zip", data: studioArchiveBase64(bytes) };
           }); break;
         }

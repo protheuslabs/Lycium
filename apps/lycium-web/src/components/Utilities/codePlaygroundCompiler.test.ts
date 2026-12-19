@@ -3,6 +3,7 @@ import { compileSandboxProject, mapCompiledSourceLocation } from "./codePlaygrou
 import { buildSandboxedSrcDoc, type SandboxProject } from "./codePlaygroundHelpers";
 import * as esbuild from "esbuild-wasm";
 import { buildStudioTestFrame } from "./codeStudioTests";
+import { buildPlaygroundPages } from "./playgroundExport";
 
 vi.mock("esbuild-wasm", async () => {
   const esbuild = await import("esbuild");
@@ -18,6 +19,22 @@ it("rejects cancelled builds without affecting an independent build", async () =
   const active = new AbortController();
   const compiled = await compileSandboxProject(project, "main.js", active.signal);
   expect(compiled.files.find(file => file.name === "main.js")?.content).toContain("ready");
+});
+
+it("exports separate nested HTML pages with their own scripts", async () => {
+  const project: SandboxProject = { id: "pages", name: "Pages", packages: [], files: [
+    { id: "home", name: "index.html", lang: "html", content: '<a href="pages/about.html">About</a><script type="module" src="home.js"></script>' },
+    { id: "about", name: "pages/about.html", lang: "html", content: '<h1>About page</h1><script type="module" src="./about.js"></script>' },
+    { id: "h", name: "home.js", lang: "js", content: 'console.log("home-only")' },
+    { id: "a", name: "pages/about.js", lang: "js", content: 'console.log("about-only")' },
+  ] };
+  const pages = await buildPlaygroundPages(project);
+  expect(pages.map(page => page.name)).toEqual(["index.html", "pages/about.html"]);
+  expect(pages[0]?.html).toContain('href="pages/about.html"');
+  expect(pages[0]?.html).toContain("home-only");
+  expect(pages[0]?.html).not.toContain("about-only");
+  expect(pages[1]?.html).toContain("about-only");
+  expect(pages[1]?.html).not.toContain("home-only");
 });
 
 const project: SandboxProject = {

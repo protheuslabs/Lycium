@@ -37,10 +37,13 @@ export function portablePlaygroundHtml(compiled: SandboxProject): string {
     const versioned = pinned?.split("?")[0] ?? `https://esm.sh/${pkg}`;
     imports[`${name}/`] = `${versioned}/`;
   }
-  const html = compiled.files.filter(f => f.lang === "html" && !f.content.startsWith("data:")).map(f => {
+  const pages = compiled.files.filter(f => f.lang === "html" && !f.content.startsWith("data:") && /\.html?$/i.test(f.name));
+  const selected = pages.find(f => f.name === compiled.previewDocument) ?? pages.find(f => f.name === "index.html") ?? pages[0];
+  const html = (selected ? [selected] : []).map(f => {
     const content = inlinePortableAssets(f.content, f.name, compiled.files, "html");
     const body = content.match(/<body\b[^>]*>([\s\S]*?)<\/body\s*>/i)?.[1] ?? content.replace(/<!doctype[^>]*>|<\/?(?:html|head|body)\b[^>]*>|<title\b[^>]*>[\s\S]*?<\/title\s*>/gi, "");
-    return body.replace(/<script\b(?=[^>]*\bsrc\s*=)[^>]*>[\s\S]*?<\/script\s*>/gi, "");
+    return body.replace(/<script\b(?=[^>]*\bsrc\s*=)[^>]*>[\s\S]*?<\/script\s*>/gi, "")
+      .replace(/<script\b(?=[^>]*\btype=["']module["'])(?![^>]*\bsrc=)[^>]*>[\s\S]*?<\/script\s*>/gi, match => compiled.compiledDocumentModules ? "" : match);
   }).join("\n");
   const css = compiled.files.filter(f => f.lang === "css").map(f => inlinePortableAssets(f.content, f.name, compiled.files, "css")).join("\n").replace(/<\/style/gi, "<\\/style");
   const js = compiled.files.find(f => f.name === compiled.entryFile && f.lang === "js") ?? compiled.files.find(f => f.lang === "js" && !f.content.startsWith("data:"));
@@ -67,4 +70,20 @@ export async function buildPlaygroundExport(project: SandboxProject) {
     html, compiled,
     readme: `# ${project.name}\n\nOpen dist/index.html in a modern browser.\n\n${external ? "This build uses external CDN resources and requires an internet connection." : "No external dependencies are configured."}\n\nOriginal editable files are in src/. The playground.json file preserves project settings.\n`,
   };
+}
+
+/** Build each authored HTML page independently, retaining its relative path. */
+export async function buildPlaygroundPages(project: SandboxProject, signal?: AbortSignal) {
+  const pages = project.files.filter(file => file.lang === "html" && /\.html?$/i.test(file.name) && !file.content.startsWith("data:"));
+  if (pages.length > 24) throw new Error("Portable builds support up to 24 HTML pages.");
+  if (!pages.length) return [{ name: "index.html", html: (await buildPlaygroundExport(project)).html }];
+  const output: { name: string; html: string }[] = [];
+  for (const page of pages) {
+    signal?.throwIfAborted();
+    const prepared = await preparePlaygroundProject({ ...project, previewDocument: page.name });
+    const compiled = await compileSandboxProject(prepared, undefined, signal);
+    signal?.throwIfAborted();
+    output.push({ name: page.name, html: portablePlaygroundHtml({ ...compiled, previewDocument: page.name }) });
+  }
+  return output;
 }
