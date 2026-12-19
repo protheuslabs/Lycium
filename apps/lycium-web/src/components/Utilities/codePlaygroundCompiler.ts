@@ -75,7 +75,7 @@ function graphInputs(project: SandboxProject, compiled: StudioCompiledProject): 
   if (!compiled.buildGraph || project.files.some(file => /\.(?:vue|svelte|scss|sass)$/i.test(file.name))) return null;
   const paths = new Set(compiled.buildGraph.inputs.map(input => input.path.replace(/^lycium-project:/, "").replace(/^\//, "")));
   // Configuration, HTML entry selection and CSS are also consumed outside the graph.
-  return new Map(project.files.filter(file => paths.has(cleanPath(file.name)) || /(?:\.html?|\.css|(?:^|\/)(?:tsconfig|jsconfig|package)\.json)$/i.test(file.name)).map(file => [file.name, file.content]));
+  return new Map(project.files.filter(file => paths.has(cleanPath(file.name)) || /\.(?:html?|css|json)$/i.test(file.name)).map(file => [file.name, file.content]));
 }
 
 function refreshGraphResult(project: SandboxProject, cached: GraphCacheEntry): StudioCompiledProject {
