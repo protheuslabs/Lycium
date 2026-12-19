@@ -4,6 +4,11 @@ import { projectPath } from "../../runtime/codeStudioFilesystem";
 import { studioTestWorkerDocument } from "../../runtime/codeStudioTestWorker";
 
 export interface StudioTestResult { id?: string; name: string; passed: boolean; durationMs?: number; error?: string; location?: { fileName: string; line: number; column: number } }
+export function createStudioTestReport(projectId: string, results: StudioTestResult[], startedAt: number, finishedAt: number) {
+  return { schemaVersion: 1, projectId, startedAt, finishedAt, durationMs: Math.max(0, finishedAt - startedAt),
+    passed: results.filter(item => item.passed).length, failed: results.filter(item => !item.passed).length,
+    results: structuredClone(results) };
+}
 export const STUDIO_TEST_TIMEOUT_MS = 30_000;
 
 /** Browser-only test harness. A worker inside the opaque iframe makes runaway tests terminable. */

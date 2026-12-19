@@ -22,6 +22,7 @@ export const AGENT_OPERATIONS = {
   delete: { permissions: ["delete"], input: "{ path: string, recursive?: boolean }", output: "removed path" },
   run: { permissions: ["execute", "network"], input: "{}", output: "started" },
   test: { permissions: ["execute"], input: "{ path: string, id?: string }", output: "structured test results" },
+  testReport: { permissions: ["execute"], input: "{ path: string }", output: "versioned test report" },
   stop: { permissions: ["execute"], input: "{}", output: "stopped" },
   executions: { permissions: ["read"], input: "{}", output: "bounded execution records" },
   snapshot: { permissions: ["write"], input: "{}", output: "snapshot saved" },
@@ -33,7 +34,7 @@ const inputFields: Record<keyof typeof AGENT_OPERATIONS, Record<string, { type: 
   workspace: {}, read: { path: stringField }, search: { query: stringField }, dependencies: {}, configureDependencies: { packages: { type: "array" } }, resolveDependencies: {}, changes: {}, build: {}, buildEntries: { entries: { type: "array" } }, diagnostics: {},
   write: { path: stringField, content: { type: "string", maxLength: 2097152 } },
   mkdir: { path: stringField }, move: { path: stringField, destination: stringField }, copy: { path: stringField, destination: stringField }, delete: { path: stringField, recursive: { type: "boolean" } },
-  run: {}, test: { path: stringField, id: stringField }, stop: {}, executions: {}, snapshot: {}, snapshots: {}, restore: { id: stringField },
+  run: {}, test: { path: stringField, id: stringField }, testReport: { path: stringField }, stop: {}, executions: {}, snapshot: {}, snapshots: {}, restore: { id: stringField },
 };
 const outputTypes: Record<keyof typeof AGENT_OPERATIONS, object> = {
   workspace: { type: "object", required: ["id", "name", "files", "folders"] },
@@ -48,6 +49,7 @@ const outputTypes: Record<keyof typeof AGENT_OPERATIONS, object> = {
   move: { type: "object", required: ["path", "destination"] }, copy: { type: "object", required: ["path", "destination"] },
   delete: { type: "object", required: ["path"] }, run: { type: "object", required: ["started"] },
   test: { type: "array", items: { type: "object", required: ["name", "passed"] } },
+  testReport: { type: "object", required: ["schemaVersion", "projectId", "startedAt", "finishedAt", "passed", "failed", "results"] },
   stop: { type: "object", required: ["stopped"] }, executions: { type: "array" },
   snapshot: { type: "object", required: ["saved"] }, snapshots: { type: "array" },
   restore: { type: "object", required: ["restored"] },
@@ -192,6 +194,14 @@ export class CodeStudioAgent {
         }
         case "run": environment.run(); value = { started: true }; break;
         case "test": { if (!environment.test) throw new Error("Test execution unavailable."); value = await environment.test(string("path"), args.id === undefined ? undefined : string("id")); break; }
+        case "testReport": {
+          if (!environment.test) throw new Error("Test execution unavailable.");
+          const started = Date.now();
+          const results = await environment.test(string("path"));
+          if (!Array.isArray(results)) throw new Error("Invalid test results.");
+          const { createStudioTestReport } = await import("../components/Utilities/codeStudioTests");
+          value = createStudioTestReport(project.id, results, started, Date.now()); break;
+        }
         case "stop": environment.stop(); value = { stopped: true }; break;
         case "executions": value = environment.executions(); break;
         case "snapshot": value = await environment.snapshot(); break;

@@ -46,6 +46,8 @@ test("agent corrects a data-driven project, verifies output and snapshots it", a
     return api.invoke("test", { path: "sum.test.ts" });
   });
   expect(tests).toMatchObject({ ok: true, value: [{ name: "total", passed: true }, { name: "failure", passed: false }] });
+  const report = await page.evaluate(() => window.lyciumCodeStudio!.invoke("testReport", { path: "sum.test.ts" }));
+  expect(report).toMatchObject({ ok: true, value: { schemaVersion: 1, passed: 1, failed: 1, results: [{ name: "total" }, { name: "failure" }] } });
   const rerun = await page.evaluate(async () => {
     const api = window.lyciumCodeStudio!;
     const all = await api.invoke("test", { path: "sum.test.ts" });
