@@ -1,3 +1,4 @@
+import { createStudioAssetResolver, studioPreviewCss } from "./codeStudioPreviewAssets";
 import { escapeAttribute, playgroundConfig, resourceTags, type PlaygroundConfig } from "./playgroundPipeline";
 import { studioCdnUrl } from "../../runtime/codeStudioCdnUrl";
 export interface ConsoleEntry {
@@ -241,25 +242,7 @@ export function buildSandboxedSrcDoc(project: SandboxProject, sessionToken: stri
   const config = playgroundConfig(project);
   const lyciumOrigin = typeof window === "undefined" ? "" : window.location.origin;
   const previewBaseUrl = typeof window === "undefined" ? "" : window.location.href;
-  const assets = new Map(project.files.filter(file => file.content.startsWith("data:")).map(file => [file.name.replace(/^\/+/, ""), file.content]));
-  const resolveAssets = (content: string, source: string) => {
-    const resolve = (reference: string) => {
-      if (/^(?:[a-z][a-z\d+.-]*:|\/\/|#)/i.test(reference)) return reference;
-      try {
-        const url = new URL(reference, "https://project.invalid/" + source.replace(/^\/+/, ""));
-        if (url.origin !== "https://project.invalid") return reference;
-        const path = decodeURIComponent(url.pathname.slice(1));
-        const asset = (reference.startsWith("/") ? assets.get("public/" + path) : undefined) ?? assets.get(path);
-        return asset ? asset + url.hash : reference;
-      } catch { return reference; }
-    };
-    return content.replace(/(\bsrcset\s*=\s*)(["'])([^"']*)\2/gi, (original, prefix: string, quote: string, candidates: string) => {
-      // Data URLs contain commas; leave an authored data-URL srcset intact.
-      if (/\bdata:/i.test(candidates)) return original;
-      return prefix + quote + candidates.split(",").map(candidate => candidate.replace(/^(\s*)(\S+)/, (_, space: string, url: string) => space + resolve(url))).join(",") + quote;
-    }).replace(/(\b(?:src|href|poster)\s*=\s*)(["'])([^"']*)\2/gi, (_, prefix: string, quote: string, reference: string) => prefix + quote + resolve(reference) + quote)
-      .replace(/(url\(\s*)(["']?)([^)'"\s]+)\2(\s*\))/gi, (_, prefix: string, quote: string, reference: string, suffix: string) => prefix + quote + resolve(reference) + quote + suffix);
-  };
+  const resolveAssets = createStudioAssetResolver(project);
   const htmlFiles = project.files.filter((f) => f.lang === "html" && !f.content.startsWith("data:"));
   // A preview is one document, not a concatenation of every HTML page.
   // Prefer the page that references the compiled entry, then the root index.
@@ -287,7 +270,7 @@ export function buildSandboxedSrcDoc(project: SandboxProject, sessionToken: stri
     const body = document.match(/<body\b[^>]*>([\s\S]*?)<\/body\s*>/i)?.[1] ?? document.replace(/<!doctype[^>]*>|<\/?(?:html|head|body)\b[^>]*>|<title\b[^>]*>[\s\S]*?<\/title\s*>/gi, "");
     return resolveAssets(removeCompiledModules(body).replace(/<script\b(?=[^>]*\bsrc\s*=)[^>]*>[\s\S]*?<\/script\s*>/gi, ""), f.name);
   }).join("\n");
-  const cssAll = project.files.filter((f) => f.lang === "css" && !f.content.startsWith("data:")).map(f => resolveAssets(f.content, f.name)).join("\n");
+  const cssAll = studioPreviewCss(project);
   const jsFiles = project.files.filter((f) => f.lang === "js" && /\.[cm]?[jt]sx?$/i.test(f.name) && !f.content.startsWith("data:"));
 
   const imports: Record<string, string> = {};

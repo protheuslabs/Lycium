@@ -1,5 +1,6 @@
 "use client";
 
+import { studioPreviewCss } from "./codeStudioPreviewAssets";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { AlignLeft, Bug, Command, Copy, Download, ExternalLink, FileCode2, Folder, FolderDown, History, Maximize2, Minimize2, Monitor, MoreHorizontal, MoreVertical, Network, PanelLeft, Pencil, Play, Plus, RefreshCw, ScanSearch, Search, Settings, Share2, Smartphone, Square, Tablet, Trash2, Upload } from "lucide-react";
@@ -671,7 +672,7 @@ export function CodeStudioWorkspace() {
         // Compile styles through the same pipeline as a full preview, including imported CSS.
         void preparePlaygroundProject(activeProject).then(project => compileSandboxProject(project)).then(compiled => {
           if (cancelledStyleUpdate) return;
-          const css = compiled.files.filter(f => f.lang === "css" && !f.content.startsWith("data:")).map(f => f.content).join("\n");
+          const css = studioPreviewCss(compiled);
           iframeRef.current?.contentWindow?.postMessage({ type: "lycium-preview-style", token: sessionToken, css }, "*");
           lastPreviewProject.current = structuredClone(activeProject);
         }).catch(error => { if (!cancelledStyleUpdate) setPreviewError(error instanceof Error ? error.message : "Style update failed."); });

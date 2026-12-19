@@ -135,6 +135,31 @@ test("imported CSS updates preserve live preview state", async ({ page }) => {
   await expect(counter).toHaveText("1");
 });
 
+test("live CSS edits retain nested asset URLs and preview state", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "Advanced", exact: true }).click();
+  await page.getByRole("button", { name: "Templates", exact: true }).click();
+  await page.getByRole("button", { name: /Interactive Counter/ }).click();
+  await grantCodeStudioPermissions(page, ["write", "execute"]);
+  await page.evaluate(async () => {
+    const api = window.lyciumCodeStudio!;
+    await api.invoke("mkdir", { path: "src/styles" });
+    await api.invoke("write", { path: "src/styles/theme.css", content: 'button { background-image: url("../logo.svg"); color: red }' });
+    await api.invoke("write", { path: "src/logo.svg", content: "data:image/svg+xml;base64," + btoa('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect width="10" height="10" fill="blue"/></svg>') });
+    await api.invoke("write", { path: "script.js", content: 'import "./src/styles/theme.css"; let n = 0; document.querySelector("#result").innerHTML = \'<button id="counter">0</button>\'; document.querySelector("#counter").onclick = e => e.target.textContent = String(++n);' });
+    await api.invoke("write", { path: "index.html", content: '<main id="result"></main><script type="module" src="./script.js"></script>' });
+    await api.invoke("run", {});
+  });
+  const counter = page.frameLocator('iframe[title="Code Studio Preview"]').locator("#counter");
+  await expect(counter).toHaveCSS("color", "rgb(255, 0, 0)", { timeout: 60_000 });
+  await counter.click();
+  await page.evaluate(() => window.lyciumCodeStudio!.invoke("write", { path: "src/styles/theme.css", content: 'button { background-image: url("../logo.svg"); color: blue }' }));
+  await expect(counter).toHaveCSS("color", "rgb(0, 0, 255)", { timeout: 60_000 });
+  await expect(counter).toHaveText("1");
+  await expect(counter).toHaveCSS("background-image", /data:image\/svg\+xml/);
+});
+
 test("falsy thrown values and failed suite setup never pass tests", async ({ page }) => {
   test.setTimeout(120_000);
   await page.goto("/Lycium/utilities/code-playground");

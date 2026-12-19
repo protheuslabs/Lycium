@@ -8,6 +8,12 @@ const project: SandboxProject = { id: "p", name: "Project", packages: [], files:
 ] };
 const edit = (name: string, content: string): SandboxProject => ({ ...project, files: project.files.map(file => file.name === name ? { ...file, content } : file) });
 describe("style-only preview updates", () => {
+  it("preserves state with unchanged binary assets but reloads when assets change", () => {
+    const withAsset = { ...project, files: [...project.files, { id: "asset", name: "logo.png", lang: "js" as const, content: "data:image/png;base64,YQ==" }] };
+    const changed = { ...withAsset, files: withAsset.files.map(file => file.id === "css" ? { ...file, content: "body { color: blue }" } : file) };
+    expect(isStudioStyleOnlyUpdate(withAsset, changed)).toBe(true);
+    expect(isStudioStyleOnlyUpdate(withAsset, { ...changed, files: changed.files.map(file => file.id === "asset" ? { ...file, content: "data:image/png;base64,Yg==" } : file) })).toBe(false);
+  });
   it("allows imported plain CSS without rerunning JavaScript", () => {
     expect(isStudioStyleOnlyUpdate(project, edit("app.css", "body { color: blue }"))).toBe(true);
     expect(isStudioStyleOnlyUpdate(project, edit("main.js", "let count = 1"))).toBe(false);

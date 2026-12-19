@@ -5,7 +5,7 @@ import { playgroundConfig } from "./playgroundPipeline";
 export function isStudioStyleOnlyUpdate(previous: SandboxProject | null, next: SandboxProject): boolean {
   if (!previous || previous.id !== next.id || previous.files.length !== next.files.length) return false;
   const config = playgroundConfig(next);
-  if (config.css !== "css" || config.cssProcessing?.prefixes || config.cssProcessing?.nesting || (config.cssProcessing?.reset && config.cssProcessing.reset !== "none") || next.files.some(file => file.content.startsWith("data:") || /\.module\.css$/i.test(file.name))) return false;
+  if (config.css !== "css" || config.cssProcessing?.prefixes || config.cssProcessing?.nesting || (config.cssProcessing?.reset && config.cssProcessing.reset !== "none") || next.files.some(file => /\.module\.css$/i.test(file.name))) return false;
   let changed = false;
   const files = next.files.map((file, index) => {
     const old = previous.files[index];
