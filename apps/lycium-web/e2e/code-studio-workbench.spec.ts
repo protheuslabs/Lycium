@@ -42,6 +42,38 @@ test("multiple local module scripts run in the same preview", async ({ page }) =
   await expect(body).toHaveAttribute("data-second", "ready", { timeout: 60_000 });
 });
 
+test("selected preview survives moving its folder and deleting the page", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "Advanced", exact: true }).click();
+  await grantCodeStudioPermissions(page, ["read", "write"]);
+  await page.evaluate(async () => {
+    const api = window.lyciumCodeStudio!;
+    await api.invoke("mkdir", { path: "pages" });
+    await api.proposeChanges([
+      { path: "index.html", content: '<body><a href="./pages/about.html">About</a></body>' },
+      { path: "pages/about.html", content: "<body><h1>Selected page</h1></body>" },
+    ]);
+  });
+  const review = page.locator(".cp-change-review-panel");
+  for (let i = 0; i < 2; i++) await review.getByRole("button", { name: "Accept file" }).first().click();
+  await page.getByRole("button", { name: "Open Explorer" }).click();
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  const frame = page.frameLocator(".cp-iframe");
+  await frame.getByRole("link", { name: "About" }).click();
+  await expect(frame.getByRole("heading", { name: "Selected page" })).toBeVisible();
+  await page.getByRole("button", { name: "Folder actions for pages" }).click();
+  page.once("dialog", dialog => dialog.accept("renamed"));
+  await page.getByRole("group", { name: "Actions for pages" }).getByRole("button", { name: "Rename" }).click();
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await expect(frame.getByRole("heading", { name: "Selected page" })).toBeVisible();
+  await page.getByRole("button", { name: "File actions for renamed/about.html" }).click();
+  page.once("dialog", dialog => dialog.accept());
+  await page.getByRole("group", { name: "Actions for renamed/about.html" }).getByRole("button", { name: "Delete" }).click();
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await expect(frame.getByRole("link", { name: "About" })).toBeVisible();
+});
+
 test("Code Studio navigates between imported local HTML documents", async ({ page }) => {
   test.setTimeout(120_000);
   await page.goto("/Lycium/utilities/code-playground");

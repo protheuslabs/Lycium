@@ -21,7 +21,7 @@ import { CodeStudioDiffReview } from "./CodeStudioDiffReview";
 import { CODE_STUDIO_AGENT_MANIFEST, CodeStudioAgent, type AgentReply } from "../../runtime/codeStudioAgent";
 import { CodeStudioExecutionHistory, type CodeStudioExecution } from "../../runtime/codeStudioExecutions";
 import { startExplorerDrag, readExplorerDrop } from "./codeStudioExplorerDrag";
-import { transferProjectPath, projectPath, createProjectDirectory, writeProjectText, editProjectSelection, removeProjectPath } from "../../runtime/codeStudioFilesystem";
+import { transferProjectPath, projectPath, createProjectDirectory, writeProjectText, editProjectSelection, removeProjectPath, projectDirectories } from "../../runtime/codeStudioFilesystem";
 import { searchStudioProject, replaceStudioMatches } from "../../runtime/codeStudioProjectSearch";
 import { CODE_STUDIO_CAPABILITIES, MAX_PREVIEW_SESSION_MS, MAX_PREVIEW_SOURCE_BYTES } from "./codeStudioCapabilities";
 import { analyzeProjectImports, type ProjectLanguageDiagnostic } from "./codeStudioLanguageIntelligence";
@@ -776,7 +776,10 @@ export function CodeStudioWorkspace() {
 
   const triggerRun = () => {
     if (clearOnRun) setLogs([]);
-    setRunProject(activeProject);
+    const selectedPage = runProject?.id === activeProject.id ? runProject.previewDocument : undefined;
+    const selectedId = runProject?.files.find(file => file.name === selectedPage)?.id;
+    const currentPage = activeProject.files.find(file => file.id === selectedId && file.lang === "html");
+    setRunProject({ ...activeProject, previewDocument: currentPage?.name ?? activeProject.previewDocument });
     setPreviewStopped(false);
     setRunKey((k) => k + 1);
     setPreviewPath("/");
@@ -1146,7 +1149,8 @@ export function CodeStudioWorkspace() {
     importFiles(result.files, result.folders, "keep-both");
   };
 
-  const folderChildren = (folder: string) => (activeProject.folders ?? []).filter((candidate) => {
+  const explorerFolders = [...projectDirectories(activeProject)].filter(path => path !== "/").map(path => path.slice(1)).sort();
+  const folderChildren = (folder: string) => explorerFolders.filter((candidate) => {
     const parent = candidate.includes("/") ? candidate.slice(0, candidate.lastIndexOf("/")) : "";
     return parent === folder;
   });
@@ -1392,8 +1396,8 @@ export function CodeStudioWorkspace() {
         const next = event.key === "Home" ? 0 : event.key === "End" ? controls.length - 1 : (current + (event.key === "ArrowDown" ? 1 : -1) + controls.length) % controls.length;
         controls[next]?.focus();
       }}>
-        {(activeProject.folders ?? []).filter((folder) => !folder.includes("/")).map((folder) => renderFolder(folder))}
-        {files.filter((file) => !(activeProject.folders ?? []).some((folder) => file.name.startsWith(`${folder}/`))).map((file) => <div key={file.id} className="cp-file-row" role="treeitem" aria-selected={activeFile.id === file.id}>
+        {explorerFolders.filter((folder) => !folder.includes("/")).map((folder) => renderFolder(folder))}
+        {files.filter((file) => !file.name.includes("/")).map((file) => <div key={file.id} className="cp-file-row" role="treeitem" aria-selected={activeFile.id === file.id}>
           {selectionMode && <input type="checkbox" aria-label={`Select file ${file.name}`} checked={selectedPaths.includes(file.name)} onChange={() => togglePathSelection(file.name)} />}
           <button type="button" draggable onDragStart={(event) => { startExplorerDrag(event, file.name, selectedPaths); }} onClick={() => openFile(file.id)} onDoubleClick={() => renameFile(file)} className={`cp-file-btn ${activeFile.id === file.id ? "is-active" : ""}`} title="Drag to move, double-click to rename"><FileIcon name={file.name} /><span>{file.name}{isFileDirty(file) ? " •" : ""}</span></button>
           {renderFileActions(file)}
