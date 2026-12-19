@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { AlignLeft, Bug, Command, Copy, Download, ExternalLink, FileCode2, FileJson, FileText, Folder, FolderDown, History, Maximize2, Minimize2, Monitor, MoreHorizontal, MoreVertical, Network, PanelLeft, Pencil, Play, Plus, RefreshCw, ScanSearch, Search, Settings, Share2, Smartphone, Square, Tablet, Trash2, Upload } from "lucide-react";
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
-import { deleteProjectSnapshots, loadProjectSnapshots, loadSandboxProjects, saveProjectSnapshot, saveSandboxProjects, type SandboxSnapshot } from "./codePlaygroundStorage";
+import { loadProjectSnapshots, loadSandboxProjects, saveProjectSnapshot, saveSandboxProjects, type SandboxSnapshot } from "./codePlaygroundStorage";
 import "./codePlayground.css";
 import { CodeStudioEditor } from "./CodeStudioEditor";
 import { CodeStudioPlayground } from "./CodeStudioPlayground";
@@ -122,6 +122,20 @@ function downloadArchive(name: string, files: SandboxProject["files"], folderPat
 export function CodeStudioWorkspace() {
   const [projects, setProjects] = useState<SandboxProject[]>(() => [makeProject("My Sandbox", "counter")]);
   const [projectsLoaded, setProjectsLoaded] = useState(false);
+  const [deletedProjects, setDeletedProjects] = useState<SandboxProject[]>([]);
+  const [trashLoaded, setTrashLoaded] = useState(false);
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem("lycium.code-studio.trash.v1") ?? "[]");
+      if (Array.isArray(saved)) setDeletedProjects(saved.filter(p => p && typeof p.id === "string" && Array.isArray(p.files)));
+    } catch { /* Ignore invalid local trash. */ }
+    setTrashLoaded(true);
+  }, []);
+  useEffect(() => {
+    if (!trashLoaded) return;
+    try { localStorage.setItem("lycium.code-studio.trash.v1", JSON.stringify(deletedProjects)); }
+    catch { setSaveState("error"); }
+  }, [deletedProjects, trashLoaded]);
   const [saveState, setSaveState] = useState<"saving" | "saved" | "error">("saved");
   const [activeProjectId, setActiveProjectId] = useState<string>(() => projects[0].id);
   const [activeFileId, setActiveFileId] = useState("html");
@@ -1618,8 +1632,17 @@ export function CodeStudioWorkspace() {
             <button type="button" onClick={() => downloadArchive(activeProject.name, files, activeProject.folders ?? [])} className="cp-btn" disabled={!files.length}>Download Project ZIP</button>
             <button type="button" onClick={() => setShowHistory((visible) => !visible)} className="cp-btn"><History size={13} />Versions ({snapshots.length})</button>
             <button type="button" onClick={() => { void saveSnapshot().catch(() => setSaveState("error")); }} className="cp-btn">Save Snapshot</button>
-            {projects.length > 1 && <button type="button" onClick={() => { if (!window.confirm(`Delete "${activeProject.name}"?`)) return; const deletedProjectId = activeProject.id; const next = projects.filter((p) => p.id !== deletedProjectId); setProjects(next); setActiveProjectId(next[0].id); setActiveFileId(next[0].files[0]?.id ?? ""); setRunProject(next[0]); setShowProjectMenu(false); void deleteProjectSnapshots(deletedProjectId).catch(() => setSaveState("error")); }} className="cp-btn">Delete</button>}
+            {projects.length > 1 && <button type="button" onClick={() => { if (!window.confirm(`Delete "${activeProject.name}"? You can restore it from trash.`)) return; const deletedProjectId = activeProject.id; setDeletedProjects(old => [structuredClone(activeProject), ...old].slice(0, 10)); const next = projects.filter((p) => p.id !== deletedProjectId); setProjects(next); setActiveProjectId(next[0].id); setActiveFileId(next[0].files[0]?.id ?? ""); setRunProject(next[0]); setShowProjectMenu(false); }} className="cp-btn">Delete</button>}
           </div>
+          {deletedProjects.length > 0 && <section aria-label="Deleted projects" className="cp-snapshot-list">
+            <strong>Deleted projects</strong>
+            {deletedProjects.map(p => <div key={p.id}><span>{p.name}</span><button type="button" onClick={() => {
+              if (projects.some(existing => existing.id === p.id)) { setSaveState("error"); return; }
+              setProjects(old => [...old, structuredClone(p)]); setActiveProjectId(p.id);
+              setActiveFileId(p.files[0]?.id ?? ""); setRunProject(p);
+              setDeletedProjects(old => old.filter(item => item.id !== p.id)); setShowProjectMenu(false);
+            }}>Restore project</button></div>)}
+          </section>}
           <button type="button" onClick={() => setShowProjectMenu(false)} className="cp-btn">Close</button>
           {showHistory && <div className="cp-snapshot-list" aria-label="Project versions">
             {snapshots.length ? snapshots.map((snapshot) => <div key={snapshot.id}>
