@@ -1,5 +1,9 @@
 # Code Studio 2.0 development record
 
+## Hosted Classic baseline verification
+
+The deployed Code Studio URL returned HTTP 200 and hydrated in Chromium at desktop and emulated iPhone 13 sizes. Switching to IDE and back, running the default project and clicking the counter produced 1 on both. This verifies the currently hosted Classic experience, not this branch. The latest main SHA at inspection was `aeb192b1`; the Pages workflow for it was pending. PR #68 checks were queued with no assigned runner, so the new workspace has not been deployed or verified on the hosted site. No release checks were bypassed.
+
 ## Portable agent exports
 
 Authorized agents can export source or a compiled portable build as a base64 ZIP. The UI and agent share the archive encoder; build export additionally requires execution and network permission. The export and agent tests, typecheck and static production build passed locally.
