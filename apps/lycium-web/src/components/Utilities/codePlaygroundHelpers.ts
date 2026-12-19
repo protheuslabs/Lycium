@@ -261,7 +261,13 @@ export function buildSandboxedSrcDoc(project: SandboxProject, sessionToken: stri
           try { history.pushState({}, "", ev.data.path); reportLocation(); } catch (err) { send("error", [err.message]); }
         }
         if (ev.data && ev.data.type === "lycium-repl" && ev.data.token === token) {
-          try { send("log", [eval(ev.data.code)]); } catch (err) { send("error", [err.message]); }
+          try {
+            const result = eval(ev.data.code);
+            if (result && typeof result.then === "function") {
+              send("info", ["Promise pending"]);
+              Promise.resolve(result).then(value => send("log", [value]), error => send("error", [error]));
+            } else send("log", [result]);
+          } catch (err) { send("error", [err]); }
         }
       });
     })();
