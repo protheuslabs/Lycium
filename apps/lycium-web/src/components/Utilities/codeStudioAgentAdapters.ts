@@ -7,11 +7,22 @@ export function studioAgentAdapters(context: {
   canDebug(id: string): boolean;
 }) {
   return {
-    git: async (operation: "gitStatus" | "gitHistory" | "gitDiff" | "gitStage" | "gitCommit", args: Record<string, unknown>) => {
+    git: async (operation: "gitStatus" | "gitHistory" | "gitDiff" | "gitStage" | "gitCommit" | "gitBranches" | "gitBranch" | "gitUnstage", args: Record<string, unknown>) => {
       const project = context.currentProject();
       const repo = await (await import("../../runtime/codeStudioGit")).openStudioGit(project);
       if (!context.isCurrent(project.id)) throw new Error("Active project changed.");
       if (operation === "gitStatus") return { branch: await repo.currentBranch(), rows: await repo.status() };
+      if (operation === "gitBranches") return repo.branches();
+      if (operation === "gitBranch") {
+        const ref = args.ref as string;
+        await repo.branch(ref);
+        return { ref };
+      }
+      if (operation === "gitUnstage") {
+        const paths = args.paths as string[];
+        await repo.unstage(paths);
+        return { paths };
+      }
       if (operation === "gitHistory") return (await repo.log()).slice(0, 100).map(({ oid, commit }) => ({ oid, message: commit.message, author: commit.author.name, timestamp: commit.author.timestamp }));
       if (operation === "gitDiff") return (await import("../../runtime/codeStudioGitInspection")).inspectGitDiff(repo, project, args.path as string);
       if (operation === "gitStage") {

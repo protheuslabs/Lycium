@@ -9,6 +9,20 @@ function setup() {
   return { agent: new CodeStudioAgent(), environment, run, project: () => project };
 }
 describe("Code Studio agent permissions", () => {
+  it("separates branch inspection from Git mutations and validates branch and path inputs", async () => {
+    const { agent, environment } = setup();
+    const git = vi.fn(async () => ({ ref: "feature" }));
+    environment.git = git;
+    agent.setPermission("p", "read", true);
+    expect(await agent.invoke("gitBranches", {}, environment)).toMatchObject({ ok: true });
+    expect(await agent.invoke("gitBranch", { ref: "feature" }, environment)).toMatchObject({ error: { code: "PERMISSION_DENIED" } });
+    agent.setPermission("p", "write", true);
+    expect(await agent.invoke("gitBranch", { ref: "../unsafe" }, environment)).toMatchObject({ ok: false });
+    expect(await agent.invoke("gitUnstage", { paths: [".git/config"] }, environment)).toMatchObject({ ok: false });
+    expect(await agent.invoke("gitBranch", { ref: "feature" }, environment)).toMatchObject({ ok: true });
+    expect(await agent.invoke("gitUnstage", { paths: ["src/main.ts"] }, environment)).toMatchObject({ ok: true });
+    expect(git).toHaveBeenCalledTimes(3);
+  });
   it("advertises and enforces bounded string-array contracts", async () => {
     const { agent, environment, project } = setup();
     agent.setPermission("p", "write", true);

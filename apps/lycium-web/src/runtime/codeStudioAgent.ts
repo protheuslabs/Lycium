@@ -22,6 +22,9 @@ export const AGENT_OPERATIONS = {
   gitDiff: { permissions: ["read"], input: "{ path: string }", output: "text difference against HEAD" },
   gitStage: { permissions: ["write"], input: "{ paths: string[] }", output: "staged paths" },
   gitCommit: { permissions: ["write"], input: "{ message: string, name: string, email: string }", output: "commit object id" },
+  gitBranches: { permissions: ["read"], input: "{}", output: "local branch names" },
+  gitBranch: { permissions: ["write"], input: "{ ref: string }", output: "created branch" },
+  gitUnstage: { permissions: ["write"], input: "{ paths: string[] }", output: "unstaged paths" },
   operations: { permissions: ["read"], input: "{}", output: "operation receipts" },
   cancelOperation: { permissions: ["execute"], input: "{ id: string }", output: "cancellation receipt" },
   build: { permissions: ["execute", "network"], input: "{}", output: "structured browser build result" },
@@ -50,6 +53,7 @@ const stringField = { type: "string", maxLength: 4096 } as const;
 const inputFields: Record<keyof typeof AGENT_OPERATIONS, Record<string, { type: string; maxLength?: number }>> = {
   operations: {}, cancelOperation: { id: stringField }, exportSource: {}, exportBuild: {}, watch: { revision: { type: "number" } },
   gitStatus: {}, gitHistory: {}, gitDiff: { path: stringField }, gitStage: { paths: { type: "array" } }, gitCommit: { message: stringField, name: stringField, email: stringField },
+  gitBranches: {}, gitBranch: { ref: stringField }, gitUnstage: { paths: { type: "array" } },
   workspace: {}, read: { path: stringField }, search: { query: stringField }, dependencies: {}, configureDependencies: { packages: { type: "array" } }, resolveDependencies: {}, changes: {}, build: {}, buildEntries: { entries: { type: "array" } }, diagnostics: {},
   write: { path: stringField, content: { type: "string", maxLength: 2097152 } },
   mkdir: { path: stringField }, move: { path: stringField, destination: stringField }, copy: { path: stringField, destination: stringField }, delete: { path: stringField, recursive: { type: "boolean" } },
@@ -60,6 +64,7 @@ const outputTypes: Record<keyof typeof AGENT_OPERATIONS, object> = {
   watch: { type: "object", required: ["revision", "reset", "events"] },
   exportSource: { type: "object", required: ["encoding", "mediaType", "data"] }, exportBuild: { type: "object", required: ["encoding", "mediaType", "data"] },
   gitStatus: { type: "object", required: ["branch", "rows"] }, gitHistory: { type: "array" }, gitDiff: { type: "object", required: ["path", "before", "after"] }, gitStage: { type: "object", required: ["paths"] }, gitCommit: { type: "object", required: ["oid"] },
+  gitBranches: { type: "array", items: { type: "string" } }, gitBranch: { type: "object", required: ["ref"] }, gitUnstage: { type: "object", required: ["paths"] },
   workspace: { type: "object", required: ["id", "name", "files", "folders"] },
   read: { type: "object", required: ["path", "content"] },
   search: { type: "array", items: { type: "object", required: ["path", "line"] } },
@@ -85,7 +90,7 @@ export const CODE_STUDIO_AGENT_MANIFEST = Object.fromEntries(
   (Object.keys(AGENT_OPERATIONS) as (keyof typeof AGENT_OPERATIONS)[]).map(op => [op, {
     ...AGENT_OPERATIONS[op],
     inputSchema: { type: "object", properties: Object.fromEntries(Object.entries(inputFields[op]).map(([key, field]) =>
-      [key, field.type === "array" ? { type: "array", items: { ...stringField, minLength: 1 }, minItems: op === "configureDependencies" ? 0 : 1, maxItems: op === "buildEntries" ? 12 : op === "gitStage" ? 100 : 50 } : field])), additionalProperties: false,
+      [key, field.type === "array" ? { type: "array", items: { ...stringField, minLength: 1 }, minItems: op === "configureDependencies" ? 0 : 1, maxItems: op === "buildEntries" ? 12 : op === "gitStage" || op === "gitUnstage" ? 100 : 50 } : field])), additionalProperties: false,
       required: Object.keys(inputFields[op]).filter(key => key !== "recursive" && !(op === "test" && key === "id")) },
     outputSchema: outputTypes[op],
   }]),
@@ -95,7 +100,7 @@ export type AgentReply = { ok: true; value: unknown } | { ok: false; error: { co
 export interface AgentActivity { time: number; operation: string; outcome: "allowed" | "denied" | "error" }
 
 export interface AgentEnvironment {
-  git?(operation: "gitStatus" | "gitHistory" | "gitDiff" | "gitStage" | "gitCommit", args: Record<string, unknown>): Promise<unknown>;
+  git?(operation: "gitStatus" | "gitHistory" | "gitDiff" | "gitStage" | "gitCommit" | "gitBranches" | "gitBranch" | "gitUnstage", args: Record<string, unknown>): Promise<unknown>;
   project(): SandboxProject;
   update(project: SandboxProject): void;
   run(): void;
@@ -157,7 +162,7 @@ export class CodeStudioAgent {
         if ((key === "recursive" || (op === "test" && key === "id")) && args[key] === undefined) continue;
         if (field.type === "array") {
           const values = args[key];
-          const limit = op === "buildEntries" ? 12 : op === "gitStage" ? 100 : 50;
+          const limit = op === "buildEntries" ? 12 : op === "gitStage" || op === "gitUnstage" ? 100 : 50;
           if (!Array.isArray(values) || values.length > limit || (op !== "configureDependencies" && !values.length)
             || values.some(value => typeof value !== "string" || !value.length || value.length > 4096)) throw new Error("Invalid " + key + ".");
           continue;
@@ -182,11 +187,21 @@ export class CodeStudioAgent {
           }); break;
         }
         case "cancelOperation": { const id = string("id"); this.operations.cancel(project.id, id); value = { cancelled: id }; break; }
-        case "gitStatus": case "gitHistory": case "gitDiff": case "gitStage": case "gitCommit": {
+        case "gitStatus": case "gitHistory": case "gitDiff": case "gitStage": case "gitCommit": case "gitBranches": case "gitBranch": case "gitUnstage": {
           if (!environment.git) throw new Error("Local Git is unavailable.");
           if (op === "gitStage" && (!Array.isArray(args.paths) || !args.paths.length || args.paths.length > 100 || args.paths.some(path => typeof path !== "string" || !path.length || path.length > 4096))) throw new Error("Invalid Git paths.");
           if (op === "gitDiff") { const path = projectPath(string("path")).slice(1); if (!path || path.split("/").includes(".git")) throw new Error("Invalid Git path."); }
           if (op === "gitCommit") { string("message"); string("name"); if (!string("email").includes("@")) throw new Error("Invalid author email."); }
+          if (op === "gitBranch") {
+            const ref = string("ref", 200);
+            if (!/^[a-zA-Z0-9][a-zA-Z0-9._/-]*$/.test(ref) || ref.includes("..") || ref.includes("//") || ref.endsWith("/") || ref.endsWith(".lock")) throw new Error("Invalid branch name.");
+          }
+          if (op === "gitStage" || op === "gitUnstage") {
+            for (const raw of args.paths as string[]) {
+              const path = projectPath(raw).slice(1);
+              if (!path || path.split("/").some(part => part.toLowerCase() === ".git")) throw new Error("Invalid Git path.");
+            }
+          }
           value = await environment.git(op, args); break;
         }
         case "workspace": value = { id: project.id, name: project.name, files: project.files.map(file => file.name), folders: project.folders ?? [], entryFile: project.entryFile }; break;
