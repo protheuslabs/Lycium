@@ -208,3 +208,13 @@ The worker is terminated on stop, file changes, timeout or panel unmount;
 execution has an additional instruction limit. This is a limited interpreter
 for isolated scripts, not a debugger for the DOM preview, ES modules,
 TypeScript or framework applications. Live preview exceptions remain source mapped.
+
+## Release verification checkpoint
+
+The complete Code Studio Playwright suite against the local static production
+export passed 148 tests with 6 skipped on desktop Chromium and emulated mobile
+Chrome. The workspace-size check, TypeScript check and production export also
+passed locally. The focused visual and responsive rerun passed 12 tests after
+refreshing the affected macOS baselines. These are local results, not deployment
+verification. PR #68 remains subject to hosted CI and visual checks; queued jobs
+are not passing checks. Do not promote the branch until those gates complete.
