@@ -5,7 +5,7 @@ import { projectPath } from "../../runtime/codeStudioFilesystem";
 export interface StudioTestResult { name: string; passed: boolean; durationMs?: number; error?: string }
 export const STUDIO_TEST_TIMEOUT_MS = 30_000;
 
-/** Browser-only test harness for local modules. Runs exclusively inside an opaque-origin iframe. */
+/** Browser-only test harness. A worker inside the opaque iframe makes runaway tests terminable. */
 export async function buildStudioTestFrame(project: SandboxProject, entry: string, token: string): Promise<string> {
   const paths = entry === "*" ? project.files.filter(file => /(?:\.test|\.spec)\.[cm]?[jt]sx?$/.test(file.name)).map(file => file.name).sort() : [projectPath(entry).slice(1)];
   if (!paths.length || paths.some(path => !/\.[cm]?[jt]sx?$/.test(path) || !project.files.some(file => file.name === path && !file.content.startsWith("data:")))) throw new Error("Select a JavaScript or TypeScript test file.");
@@ -22,7 +22,7 @@ globalThis.test = (name, run) => { if (typeof name !== "string" || typeof run !=
 const assert = (condition, message = "Assertion failed") => { if (!condition) throw Error(message); };
 assert.equal = (actual, expected) => { if (!Object.is(actual, expected)) throw Error("Expected " + String(expected) + ", received " + String(actual)); };
 globalThis.assert = assert;
-const send = results => parent.postMessage({ type: "lycium-studio-test", token: ${JSON.stringify(token)}, results }, "*");
+const send = results => self.postMessage({ type: "lycium-studio-test", token: ${JSON.stringify(token)}, results });
 try {
   ${paths.map(path => `file = ${JSON.stringify(path)}; await import(${JSON.stringify("/" + path)});`).join("\n")}
   const results = [];
@@ -47,7 +47,17 @@ try {
   let binary = "";
   for (const byte of bytes) binary += String.fromCharCode(byte);
   const data = btoa(binary);
-  return `<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'"></head><body><script type="module" src="data:text/javascript;base64,${data}"></script></body></html>`;
+  // The bootstrap is trusted; user code runs in a disposable module worker.
+  // CSP prevents network access from the worker and the opaque iframe cannot
+  // access the parent application's DOM or storage.
+  const bootstrap = `try {
+    const worker = new Worker("data:text/javascript;base64,${data}", {type: "module"});
+    worker.onmessage = event => { parent.postMessage(event.data, "*"); worker.terminate(); };
+    worker.onerror = event => { parent.postMessage({type: "lycium-studio-test", token: ${JSON.stringify(token)}, results: [{name: "Worker execution", passed: false, error: event.message || "Test worker failed."}]}, "*"); worker.terminate(); };
+  } catch (error) {
+    parent.postMessage({type: "lycium-studio-test", token: ${JSON.stringify(token)}, results: [{name: "Worker initialization", passed: false, error: String(error)}]}, "*");
+  }`;
+  return `<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' data:; worker-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'"></head><body><script>${bootstrap}</script></body></html>`;
 }
 
 export async function runStudioTests(project: SandboxProject, entry: string, signal?: AbortSignal): Promise<StudioTestResult[]> {

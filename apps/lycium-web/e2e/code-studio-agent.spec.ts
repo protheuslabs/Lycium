@@ -37,3 +37,18 @@ test("agent corrects a data-driven project, verifies output and snapshots it", a
   });
   expect(tests).toMatchObject({ ok: true, value: [{ name: "total", passed: true }, { name: "failure", passed: false }] });
 });
+
+test("a runaway test can be cancelled without blocking the workspace", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "Advanced", exact: true }).click();
+  await grantCodeStudioPermissions(page, ["read", "write", "execute"]);
+  await page.evaluate(async () => {
+    await window.lyciumCodeStudio!.invoke("write", { path: "loop.test.js", content: "test('loop', () => { while (true) {} });" });
+    const running = window.lyciumCodeStudio!.invoke("test", { path: "loop.test.js" });
+    await new Promise(resolve => setTimeout(resolve, 3000));
+    await window.lyciumCodeStudio!.invoke("stop", {});
+    await running;
+  });
+  await expect(page.getByRole("button", { name: "Simple", exact: true })).toBeVisible();
+});
