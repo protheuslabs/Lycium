@@ -4,6 +4,7 @@ import { projectPath } from "../../runtime/codeStudioFilesystem";
 import { studioTestWorkerDocument } from "../../runtime/codeStudioTestWorker";
 import { discoverStudioTests } from "../../runtime/codeStudioTestDiscovery";
 import { waitForStudioTask } from "../../runtime/codeStudioAbort";
+import { StudioTestProgressBuffer } from "../../runtime/codeStudioTestProgress";
 
 export interface StudioTestResult { id?: string; name: string; passed: boolean; durationMs?: number; error?: string; location?: { fileName: string; line: number; column: number } }
 export function createStudioTestReport(projectId: string, results: StudioTestResult[], startedAt: number, finishedAt: number) {
@@ -153,7 +154,7 @@ export async function runStudioTests(project: SandboxProject, entry: string, sig
   const doc = await waitForStudioTask(buildStudioTestFrame(project, entry, token, nameFilter), signal);
   if (signal?.aborted) throw new Error("Tests cancelled.");
   return new Promise((resolve, reject) => {
-    const partial = new Map<string, StudioTestResult>();
+    const partial = new StudioTestProgressBuffer();
     const mapResult = (result: StudioTestResult): StudioTestResult => {
       const match = result.error?.match(/lycium-test-bundle\.js:(\d+):(\d+)/);
       const location = match && mapCompiledSourceLocation(doc.sourceMapBase64, Number(match[1]), Number(match[2]));
@@ -173,12 +174,7 @@ export async function runStudioTests(project: SandboxProject, entry: string, sig
     const listener = (event: MessageEvent) => {
       if (event.source === frame.contentWindow && event.origin === "null" && event.data?.type === "lycium-studio-test-progress" && event.data.token === token) {
         const { completed, total, latest } = event.data;
-        const result = event.data.result;
-        if (result && typeof result.id === "string" && result.id.length <= 500 && typeof result.name === "string" && result.name.length <= 200 &&
-          typeof result.passed === "boolean" && (result.error === undefined || typeof result.error === "string" && result.error.length <= 8000)) {
-          // Store only validated, bounded progress records.
-          partial.set(result.id, mapResult(result));
-        }
+        if (Number.isInteger(completed) && Number.isInteger(total) && completed > 0 && completed <= total && total <= 1000) partial.accept(event.data.result);
         if (Number.isInteger(completed) && Number.isInteger(total) && completed >= 0 && completed <= total && total <= 1000 && typeof latest === "string") onProgress?.({ completed, total, latest: latest.slice(0, 200) });
         return;
       }
@@ -190,7 +186,8 @@ export async function runStudioTests(project: SandboxProject, entry: string, sig
     };
     const timer = window.setTimeout(() => {
       cleanup();
-      if (partial.size) resolve([...partial.values(), { name: "Test run timeout", passed: false, error: "Remaining tests exceeded the time limit." }]);
+      const results = partial.timeout(mapResult);
+      if (results.length) resolve(results);
       else reject(new Error("Tests exceeded the time limit."));
     }, STUDIO_TEST_TIMEOUT_MS);
     window.addEventListener("message", listener);
