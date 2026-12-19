@@ -39,6 +39,19 @@ export function portablePlaygroundHtml(compiled: SandboxProject): string {
   }
   const pages = compiled.files.filter(f => f.lang === "html" && !f.content.startsWith("data:") && /\.html?$/i.test(f.name));
   const selected = pages.find(f => f.name === compiled.previewDocument) ?? pages.find(f => f.name === "index.html") ?? pages[0];
+  const portableNavigation = (source: string) => source.replace(/(<a\b[^>]*\bhref\s*=\s*)(["'])(\/(?!\/)[^"']*)\2/gi, (match, prefix: string, quote: string, href: string) => {
+    if (!selected) return match;
+    try {
+      const url = new URL(href, "https://project.invalid");
+      const path = decodeURIComponent(url.pathname.slice(1)) || "index.html";
+      if (!pages.some(page => page.name === path)) return match;
+      const from = selected.name.split("/").slice(0, -1);
+      const to = path.split("/");
+      while (from.length && to.length > 1 && from[0] === to[0]) { from.shift(); to.shift(); }
+      const relative = "../".repeat(from.length) + to.map(part => encodeURIComponent(part)).join("/");
+      return prefix + quote + relative + url.search + url.hash + quote;
+    } catch { return match; }
+  });
   const stripCompiledReferences = (source: string) => source
     .replace(/<script\b(?=[^>]*\bsrc=["']([^"']+)["'])[^>]*>[\s\S]*?<\/script\s*>/gi, (tag, src: string) => /^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(src) ? tag : "")
     .replace(/<link\b(?=[^>]*\brel=["']stylesheet["'])(?=[^>]*\bhref=["']([^"']+)["'])[^>]*>/gi, (tag, href: string) => /^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(href) ? tag : "")
@@ -50,7 +63,7 @@ export function portablePlaygroundHtml(compiled: SandboxProject): string {
   const html = (selected ? [selected] : []).map(f => {
     const content = inlinePortableAssets(f.content, f.name, compiled.files, "html");
     const body = content.match(/<body\b[^>]*>([\s\S]*?)<\/body\s*>/i)?.[1] ?? content.replace(/<!doctype[^>]*>|<\/?(?:html|head|body)\b[^>]*>|<title\b[^>]*>[\s\S]*?<\/title\s*>/gi, "");
-    return stripCompiledReferences(body);
+    return portableNavigation(stripCompiledReferences(body));
   }).join("\n");
   const css = compiled.files.filter(f => f.lang === "css").map(f => inlinePortableAssets(f.content, f.name, compiled.files, "css")).join("\n").replace(/<\/style/gi, "<\\/style");
   const js = compiled.files.find(f => f.name === compiled.entryFile && f.lang === "js") ?? compiled.files.find(f => f.lang === "js" && !f.content.startsWith("data:"));

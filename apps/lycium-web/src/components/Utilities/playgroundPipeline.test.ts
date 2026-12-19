@@ -4,6 +4,16 @@ import { DEFAULT_PLAYGROUND_CONFIG, preparePlaygroundProject, resourceTags, safe
 import { inlinePortableAssets, portablePlaygroundHtml } from "./playgroundExport";
 
 describe("Playground pipeline", () => {
+  it("relativizes root navigation only for known pages", () => {
+    const project = makeProject("Test", "counter");
+    project.files.push({ id: "about", name: "pages/about.html", lang: "html", content: '<a href="/?q=1#top">Home</a><a href="/pages/about.html">Self</a><a href="//example.org">External</a><a href="/unknown">Unknown</a>' });
+    project.previewDocument = "pages/about.html";
+    const html = portablePlaygroundHtml(project);
+    expect(html).toContain('href="../index.html?q=1#top"');
+    expect(html).toContain('href="about.html"');
+    expect(html).toContain('href="//example.org"');
+    expect(html).toContain('href="/unknown"');
+  });
   it("preserves page-specific head metadata and external scripts in portable HTML", () => {
     const project = makeProject("Test", "counter");
     project.files[0]!.content = '<html><head><title>Page &amp; title</title><meta name="description" content="Details"><link rel="stylesheet" href="local.css"><script src="https://example.org/library.js"></script></head><body><h1>Page</h1></body></html>';
