@@ -1,0 +1,32 @@
+import type { SandboxProject } from "./codePlaygroundHelpers";
+import { projectPath } from "../../runtime/codeStudioFilesystem";
+
+export function studioAgentAdapters(context: {
+  currentProject(): SandboxProject;
+  isCurrent(id: string): boolean;
+  canDebug(id: string): boolean;
+}) {
+  return {
+    git: async (operation: "gitStatus" | "gitHistory" | "gitDiff" | "gitStage" | "gitCommit", args: Record<string, unknown>) => {
+      const project = context.currentProject();
+      const repo = await (await import("../../runtime/codeStudioGit")).openStudioGit(project);
+      if (!context.isCurrent(project.id)) throw new Error("Active project changed.");
+      if (operation === "gitStatus") return { branch: await repo.currentBranch(), rows: await repo.status() };
+      if (operation === "gitHistory") return (await repo.log()).slice(0, 100).map(({ oid, commit }) => ({ oid, message: commit.message, author: commit.author.name, timestamp: commit.author.timestamp }));
+      if (operation === "gitDiff") return (await import("../../runtime/codeStudioGitInspection")).inspectGitDiff(repo, project, args.path as string);
+      if (operation === "gitStage") {
+        const paths = args.paths as string[];
+        await repo.sync(project); await repo.stage(paths); return { paths };
+      }
+      return { oid: await repo.commit(args.message as string, { name: args.name as string, email: args.email as string }) };
+    },
+    debug: async (path: string, line: number, signal: AbortSignal) => {
+      const project = context.currentProject();
+      const file = project.files.find(item => item.name === projectPath(path).slice(1));
+      if (!file || file.lang !== "js" || file.content.startsWith("data:")) throw new Error("Select a JavaScript source file.");
+      const { inspectStudioBreakpoint } = await import("../../runtime/codeStudioDebugClient");
+      if (!context.isCurrent(project.id) || !context.canDebug(project.id)) throw new Error("Debug access changed.");
+      return inspectStudioBreakpoint(file.content, line, signal);
+    },
+  };
+}

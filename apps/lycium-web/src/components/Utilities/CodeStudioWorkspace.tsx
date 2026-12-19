@@ -18,7 +18,7 @@ import { buildPlaygroundExport } from "./playgroundExport";
 import { createCodeStudioArtifact } from "./codeStudioArtifact";
 import { importPlayground } from "./playgroundImport";
 import { CodeStudioDiffReview } from "./CodeStudioDiffReview";
-import { CODE_STUDIO_AGENT_MANIFEST, AGENT_PERMISSIONS, CodeStudioAgent, type AgentReply } from "../../runtime/codeStudioAgent";
+import { CODE_STUDIO_AGENT_MANIFEST, CodeStudioAgent, type AgentReply } from "../../runtime/codeStudioAgent";
 import { CodeStudioExecutionHistory, type CodeStudioExecution } from "../../runtime/codeStudioExecutions";
 import { startExplorerDrag, readExplorerDrop } from "./codeStudioExplorerDrag";
 import { transferProjectPath, projectPath, createProjectDirectory, writeProjectText, editProjectSelection } from "../../runtime/codeStudioFilesystem";
@@ -47,6 +47,9 @@ import { CodeStudioAssetsPanel } from "./CodeStudioAssetsPanel";
 import { CodeStudioTerminal } from "./CodeStudioTerminal";
 import { CodeStudioEditorGroup, type EditorNavigationRequest } from "./CodeStudioEditorGroup";
 import { CodeStudioDebugConsole } from "./CodeStudioDebugConsole";
+import { CODE_STUDIO_ACTIVITY_ITEMS } from "./codeStudioActivityItems";
+import { CodeStudioCapabilitiesPanel } from "./CodeStudioCapabilitiesPanel";
+import { studioAgentAdapters } from "./codeStudioAgentAdapters";
 const CodeStudioStepperPanel = dynamic(() => import("./CodeStudioStepperPanel").then(module => module.CodeStudioStepperPanel), { ssr: false });
 import { CodeStudioBuildOutput, type BuildOutputEntry } from "./CodeStudioBuildOutput";
 import { CodeStudioNetworkPanel } from "./CodeStudioNetworkPanel";
@@ -342,19 +345,7 @@ export function CodeStudioWorkspace() {
         try {
           return await agent.current.invoke(operation, input, {
             project: currentProject, update: updateProjectFromAgent,
-            git: async (operation, args) => {
-              const project = currentProject();
-              const repo = await (await import("../../runtime/codeStudioGit")).openStudioGit(project);
-              if (activeId() !== project.id) throw new Error("Active project changed.");
-              if (operation === "gitStatus") return { branch: await repo.currentBranch(), rows: await repo.status() };
-              if (operation === "gitHistory") return (await repo.log()).slice(0, 100).map(({ oid, commit }) => ({ oid, message: commit.message, author: commit.author.name, timestamp: commit.author.timestamp }));
-              if (operation === "gitDiff") return (await import("../../runtime/codeStudioGitInspection")).inspectGitDiff(repo, project, args.path as string);
-              if (operation === "gitStage") {
-                const paths = args.paths as string[];
-                await repo.sync(project); await repo.stage(paths); return { paths };
-              }
-              return { oid: await repo.commit(args.message as string, { name: args.name as string, email: args.email as string }) };
-            },
+            ...studioAgentAdapters({ currentProject, isCurrent: id => activeId() === id, canDebug: id => agent.current.authorize(id, ["read", "execute"]) }),
             baseline: () => {
               const saved = knownProjectsRef.current.get(activeId());
               if (!saved) throw new Error("Save the project to establish a comparison baseline.");
@@ -362,14 +353,6 @@ export function CodeStudioWorkspace() {
             },
             run: () => { api.runPreview(); },
             diagnostics: () => analyzeCodeStudioProject(currentProject().files, browserPathForRoute("/code-studio/typescript-libs.json")),
-            debug: async (path, line, signal) => {
-              const project = currentProject();
-              const file = project.files.find(item => item.name === projectPath(path).slice(1));
-              if (!file || file.lang !== "js" || file.content.startsWith("data:")) throw new Error("Select a JavaScript source file.");
-              const { inspectStudioBreakpoint } = await import("../../runtime/codeStudioDebugClient");
-              if (activeId() !== project.id || !agent.current.authorize(project.id, ["read", "execute"])) throw new Error("Debug access changed.");
-              return inspectStudioBreakpoint(file.content, line, signal);
-            },
             python: (path, test, signal) => {
               if (!pythonAgent.current) throw new Error("Python host unavailable.");
               if (!agent.current.authorize(currentProject().id, ["execute", "network"])) throw new Error("Python access changed.");
@@ -1771,18 +1754,7 @@ export function CodeStudioWorkspace() {
         </div>
       )}
 
-      {showCapabilities && <section className="cp-capability-panel" aria-label="Runtime capabilities">
-        <header><strong>Runtime capabilities</strong><button type="button" className="cp-btn" onClick={() => setShowCapabilities(false)}>Close</button></header>
-        <fieldset><legend>Agent permissions for this project</legend>
-          <p>Execution can access the network. Grants last for this workspace session.</p>
-          {AGENT_PERMISSIONS.map(permission => <label key={permission} style={{ display: "block" }}>
-            <input type="checkbox" checked={agent.current.permissions(activeProject.id).includes(permission)}
-              onChange={event => { agent.current.setPermission(activeProject.id, permission, event.target.checked); setAgentRevision(value => value + 1); }} /> {permission}
-          </label>)}
-          <details><summary>Agent activity</summary>{agent.current.history().map((entry, index) => <p key={index}>{entry.operation} · {entry.outcome} · {new Date(entry.time).toLocaleTimeString()}</p>)}</details>
-        </fieldset>
-        <div><p><b>Runtime</b><span>{CODE_STUDIO_CAPABILITIES.runtime}</span></p><p><b>Browser runtime</b><span>{CODE_STUDIO_CAPABILITIES.languages.browserRuntime.join(" · ")}</span></p><p><b>Transformed</b><span>{CODE_STUDIO_CAPABILITIES.languages.transformed.join(" · ")}</span></p><p><b>Editor only</b><span>{CODE_STUDIO_CAPABILITIES.languages.editorOnly.join(" · ")}</span></p><p><b>Frameworks</b><span>{CODE_STUDIO_CAPABILITIES.frameworks.join(" · ")}</span></p><p><b>Compilation</b><span>{CODE_STUDIO_CAPABILITIES.compilation}</span></p><p><b>Project intelligence</b><span>{CODE_STUDIO_CAPABILITIES.projectIntelligence}</span></p><p><b>Agent interface</b><span>{CODE_STUDIO_CAPABILITIES.agentInterface}</span></p><p><b>Browser APIs</b><span>{CODE_STUDIO_CAPABILITIES.browserApis.join(" · ")}</span></p><p><b>Security</b><span>{CODE_STUDIO_CAPABILITIES.security}</span></p><p><b>Limits</b><span>{CODE_STUDIO_CAPABILITIES.limitations.join(" · ")}</span></p></div>
-      </section>}
+      {showCapabilities && <CodeStudioCapabilitiesPanel agent={agent.current} projectId={activeProject.id} onClose={() => setShowCapabilities(false)} onChange={() => setAgentRevision(value => value + 1)} />}
 
       {languageLocations.length > 0 && <section className="cp-capability-panel" aria-label="Symbol locations">
         <header><strong>Symbol locations</strong><button type="button" className="cp-btn" onClick={() => setLanguageLocations([])}>Close</button></header>
@@ -1812,17 +1784,7 @@ export function CodeStudioWorkspace() {
         popoutUrl={browserPathForRoute("/popout.html")}
         renderPanel={renderWorkbenchPanel}
         onActivePanelChange={handleActiveWorkbenchPanelChange}
-        activityItems={[
-          { type: "explorer", label: "Files", icon: <Folder size={15} /> },
-          { type: "search", label: "Search", icon: <Search size={15} /> },
-          { type: "dependencies", label: "Packages", icon: <FolderDown size={15} /> },
-          { type: "history", label: "History", icon: <History size={15} /> },
-          { type: "git", label: "Git", icon: <FileCode2 size={15} /> },
-          { type: "tests", label: "Tests", icon: <Bug size={15} /> },
-          { type: "step-debugger", label: "JS Debugger", icon: <Bug size={15} /> },
-          { type: "python", label: "Python", icon: <Command size={15} /> },
-          { type: "terminal", label: "Terminal", icon: <Square size={15} /> },
-        ]}
+        activityItems={CODE_STUDIO_ACTIVITY_ITEMS}
       />}
 
       <footer className="cp-statusbar">

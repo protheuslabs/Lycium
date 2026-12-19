@@ -85,7 +85,7 @@ test("dockable IDE panels stay usable from 200 to 900px and in short layouts", a
       }
     }
     await dockContainer.evaluate((element) => { const container = element as HTMLElement; container.style.width = "360px"; container.style.height = "150px"; });
-    await expect.poll(() => panel.evaluate((element) => element.clientHeight)).toBe(150);
+    await expect.poll(() => panel.evaluate((element) => element.clientHeight), { message: `${name} should fill the short panel` }).toBe(150);
     const panelOverflow = await panel.evaluate((element) => element.scrollWidth - element.clientWidth);
     expect(panelOverflow, `${name} content should not force horizontal overflow in a short panel`).toBeLessThanOrEqual(1);
     if (name === "console") await expect(commandInput).toBeVisible();
