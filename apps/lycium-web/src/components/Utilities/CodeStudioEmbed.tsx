@@ -6,7 +6,7 @@ import { buildSandboxedSrcDoc, type SandboxProject } from "./codePlaygroundHelpe
 import { compileSandboxProject } from "./codePlaygroundCompiler";
 import { browserPathForRoute } from "../../utils/courseRouting";
 import { preparePlaygroundProject } from "./playgroundPipeline";
-import { codeStudioArtifactSchema, learnerProject } from "./codeStudioArtifact";
+import { checkCodeStudioOutput, codeStudioArtifactSchema, learnerProject, type CodeStudioArtifact } from "./codeStudioArtifact";
 import "./codePlayground.css";
 import "./codeStudioPlayground.css";
 
@@ -24,6 +24,8 @@ export function CodeStudioEmbed() {
   const [allowHandoff, setAllowHandoff] = useState(true);
   const [staticSource, setStaticSource] = useState(false);
   const [presentation, setPresentation] = useState<"static" | "editable" | "console" | "split" | "results" | "sandbox" | "playground" | null>(null);
+  const [artifact, setArtifact] = useState<CodeStudioArtifact | null>(null);
+  const [checks, setChecks] = useState<ReturnType<typeof checkCodeStudioOutput> | null>(null);
   const [tab, setTab] = useState<"html" | "css" | "js">("html");
   const [srcDoc, setSrcDoc] = useState("");
   const [error, setError] = useState("");
@@ -45,6 +47,7 @@ export function CodeStudioEmbed() {
       const decoded = JSON.parse(decodeURIComponent(atob(encoded)));
       if (decoded.version === 2) {
         const artifact = codeStudioArtifactSchema.parse(decoded);
+        setArtifact(artifact);
         const imported = learnerProject(artifact);
         setPresentation(artifact.mode);
         setView(artifact.mode === "results" ? "results" : artifact.mode === "static" ? "editor" : "split");
@@ -104,9 +107,10 @@ export function CodeStudioEmbed() {
   };
   return <main className="cs-embed" aria-label="Code Studio example">
     {project && <div className="cs-embed-actions" aria-label="Example controls">
-      {allowRun && <button type="button" onClick={() => { setLogs([]); setError(""); setRunProject(structuredClone(project)); setRunning(true); }}>Run</button>}
+      {allowRun && <button type="button" onClick={() => { setLogs([]); setChecks(null); setError(""); setRunProject(structuredClone(project)); setRunning(true); }}>Run</button>}
       <button type="button" onClick={() => { setRunning(false); setSrcDoc(""); }}>Stop</button>
-      {!readOnly && <button type="button" onClick={() => { if (initial) { setProject(structuredClone(initial)); setRunProject(null); setRunning(false); setSrcDoc(""); setLogs([]); } }}>Reset</button>}
+      {!readOnly && <button type="button" onClick={() => { if (initial) { setProject(structuredClone(initial)); setRunProject(null); setRunning(false); setSrcDoc(""); setLogs([]); setChecks(null); } }}>Reset</button>}
+      {allowRun && artifact && (artifact.expectedOutput || artifact.tests?.length) ? <button type="button" disabled={!running || !srcDoc} onClick={() => setChecks(checkCodeStudioOutput(artifact, logs))}>Check output</button> : null}
       <button type="button" onClick={() => { if (file) void navigator.clipboard.writeText(file.content).catch(() => setError("Clipboard unavailable.")); }}>Copy source</button>
       <button type="button" disabled={!file} onClick={downloadSource}>Download source</button>
       <button type="button" onClick={() => { void navigator.clipboard.writeText(logs.join("\n")).catch(() => setError("Clipboard unavailable.")); }}>Copy output</button>
@@ -124,5 +128,6 @@ export function CodeStudioEmbed() {
     {error && <div role="alert" className="cs-playground-error">{error}</div>}
     {view !== "editor" && running && srcDoc && <iframe ref={frame} title="Example result" sandbox="allow-scripts" srcDoc={srcDoc} style={presentation === "console" ? { display: "none" } : undefined} />}
     {logs.length > 0 && <pre className="cs-embed-console" aria-label="Console output">{logs.join("\n")}</pre>}
+    {checks && <ul role="status" aria-label="Output checks" className="cs-embed-console">{checks.map((check, index) => <li key={index}>{check.passed ? "Passed" : "Not matched"}: {check.description}</li>)}</ul>}
   </main>;
 }

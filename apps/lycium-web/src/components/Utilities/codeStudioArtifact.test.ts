@@ -1,8 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { makeProject } from "./codePlaygroundHelpers";
-import { codeStudioArtifactSchema, createCodeStudioArtifact, learnerProject } from "./codeStudioArtifact";
+import { checkCodeStudioOutput, codeStudioArtifactSchema, createCodeStudioArtifact, learnerProject } from "./codeStudioArtifact";
 
 describe("instructional code artifacts", () => {
+  it("checks observed console output without executing supplied test code", () => {
+    const artifact = { ...createCodeStudioArtifact(makeProject("Lesson", "counter")), expectedOutput: "42",
+      tests: [{ description: "Greeting", expectedText: "hello" }] };
+    expect(checkCodeStudioOutput(artifact, ["answer 42"])).toEqual([
+      { description: "Expected output", passed: true }, { description: "Greeting", passed: false },
+    ]);
+  });
   it("keeps learner edits independent of the original artifact", () => {
     const artifact = createCodeStudioArtifact(makeProject("Lesson", "counter"));
     const learner = learnerProject(artifact);

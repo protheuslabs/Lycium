@@ -21,6 +21,16 @@ export const codeStudioArtifactSchema = z.object({
 
 export type CodeStudioArtifact = z.infer<typeof codeStudioArtifactSchema>;
 
+/** Snapshot checks are deliberately textual, not arbitrary executable test code. */
+export function checkCodeStudioOutput(artifact: CodeStudioArtifact, logs: string[]) {
+  const output = logs.join("\n");
+  const checks = [
+    ...(artifact.expectedOutput ? [{ description: "Expected output", expectedText: artifact.expectedOutput }] : []),
+    ...(artifact.tests ?? []),
+  ];
+  return checks.map(check => ({ description: check.description, passed: output.includes(check.expectedText) }));
+}
+
 export function createCodeStudioArtifact(project: SandboxProject): CodeStudioArtifact {
   return codeStudioArtifactSchema.parse({
     version: 2, artifactId: project.id, language: "multifile", runtime: "browser",
