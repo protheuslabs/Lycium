@@ -21,6 +21,8 @@ export const AGENT_OPERATIONS = {
   cancelOperation: { permissions: ["execute"], input: "{ id: string }", output: "cancellation receipt" },
   build: { permissions: ["execute", "network"], input: "{}", output: "structured browser build result" },
   buildEntries: { permissions: ["execute", "network"], input: "{ entries: string[] }", output: "per-entry build results" },
+  exportSource: { permissions: ["read", "export"], input: "{}", output: "base64 source ZIP" },
+  exportBuild: { permissions: ["read", "export", "execute", "network"], input: "{}", output: "base64 portable build ZIP" },
   write: { permissions: ["write"], input: "{ path: string, content: string }", output: "updated path" },
   mkdir: { permissions: ["write"], input: "{ path: string }", output: "created path" },
   move: { permissions: ["write", "delete"], input: "{ path: string, destination: string }", output: "moved path and repaired local references" },
@@ -37,7 +39,7 @@ export const AGENT_OPERATIONS = {
 } as const satisfies Record<string, { permissions: readonly AgentPermission[]; input: string; output: string }>;
 const stringField = { type: "string", maxLength: 4096 } as const;
 const inputFields: Record<keyof typeof AGENT_OPERATIONS, Record<string, { type: string; maxLength?: number }>> = {
-  operations: {}, cancelOperation: { id: stringField },
+  operations: {}, cancelOperation: { id: stringField }, exportSource: {}, exportBuild: {},
   gitStatus: {}, gitStage: { paths: { type: "array" } }, gitCommit: { message: stringField, name: stringField, email: stringField },
   workspace: {}, read: { path: stringField }, search: { query: stringField }, dependencies: {}, configureDependencies: { packages: { type: "array" } }, resolveDependencies: {}, changes: {}, build: {}, buildEntries: { entries: { type: "array" } }, diagnostics: {},
   write: { path: stringField, content: { type: "string", maxLength: 2097152 } },
@@ -46,6 +48,7 @@ const inputFields: Record<keyof typeof AGENT_OPERATIONS, Record<string, { type: 
 };
 const outputTypes: Record<keyof typeof AGENT_OPERATIONS, object> = {
   operations: { type: "array" }, cancelOperation: { type: "object", required: ["cancelled"] },
+  exportSource: { type: "object", required: ["encoding", "mediaType", "data"] }, exportBuild: { type: "object", required: ["encoding", "mediaType", "data"] },
   gitStatus: { type: "object", required: ["branch", "rows"] }, gitStage: { type: "object", required: ["paths"] }, gitCommit: { type: "object", required: ["oid"] },
   workspace: { type: "object", required: ["id", "name", "files", "folders"] },
   read: { type: "object", required: ["path", "content"] },
@@ -142,6 +145,14 @@ export class CodeStudioAgent {
       let value: unknown;
       switch (op) {
         case "operations": value = this.operations.list(project.id); break;
+        case "exportSource": case "exportBuild": {
+          value = await this.operations.run(project.id, op, async signal => {
+            const { studioArchive, studioArchiveBase64, studioBuildArchive } = await import("./codeStudioExport");
+            signal.throwIfAborted();
+            const bytes = op === "exportSource" ? studioArchive(project.files, project.folders) : await studioBuildArchive(project);
+            return { encoding: "base64", mediaType: "application/zip", data: studioArchiveBase64(bytes) };
+          }); break;
+        }
         case "cancelOperation": { const id = string("id"); this.operations.cancel(project.id, id); value = { cancelled: id }; break; }
         case "gitStatus": case "gitStage": case "gitCommit": {
           if (!environment.git) throw new Error("Local Git is unavailable.");

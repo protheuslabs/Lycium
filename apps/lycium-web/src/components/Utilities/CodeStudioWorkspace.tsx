@@ -3,7 +3,8 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { AlignLeft, Bug, Command, Copy, Download, ExternalLink, FileCode2, FileJson, FileText, Folder, FolderDown, History, Maximize2, Minimize2, Monitor, MoreHorizontal, MoreVertical, Network, PanelLeft, Pencil, Play, Plus, RefreshCw, ScanSearch, Search, Settings, Share2, Smartphone, Square, Tablet, Trash2, Upload } from "lucide-react";
-import { strFromU8, strToU8, zipSync } from "fflate";
+import { strFromU8 } from "fflate";
+import { studioArchive } from "../../runtime/codeStudioExport";
 import { readCodeArchive } from "./codeStudioArchive";
 import { loadProjectSnapshots, loadSandboxProjects, saveProjectSnapshot, saveSandboxProjects, type SandboxSnapshot } from "./codePlaygroundStorage";
 import "./codePlayground.css";
@@ -109,18 +110,7 @@ function downloadFile(file: SandboxProject["files"][number]) {
 }
 
 function downloadArchive(name: string, files: SandboxProject["files"], folderPaths: string[] = []) {
-  if (!files.length && !folderPaths.length) folderPaths = [""];
-  const entries = Object.fromEntries(files.map((file) => {
-    const binary = file.content.match(/^data:[^;]+;base64,(.*)$/s);
-    const bytes = binary ? Uint8Array.from(atob(binary[1]), (char) => char.charCodeAt(0)) : strToU8(file.content);
-    return [file.name.replace(/^\/+/, ""), bytes];
-  }));
-  for (const folder of folderPaths) {
-    const path = folder.replace(/^\/+|\/+$/g, "");
-    if (path) entries[`${path}/`] = new Uint8Array();
-    else if (!files.length && folderPaths.length === 1) entries[`${name.replace(/^\/+|\/+$/g, "")}/`] = new Uint8Array();
-  }
-  const blob = new Blob([zipSync(entries)], { type: "application/zip" });
+  const blob = new Blob([studioArchive(files, folderPaths)], { type: "application/zip" });
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement("a");
   anchor.href = url;

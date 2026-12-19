@@ -10,6 +10,14 @@ function setup() {
 }
 describe("Code Studio agent permissions", () => {
   afterEach(() => vi.unstubAllGlobals());
+  it("requires explicit export permission and returns a portable source archive", async () => {
+    const { agent, environment } = setup();
+    agent.setPermission("p", "read", true);
+    expect(await agent.invoke("exportSource", {}, environment)).toMatchObject({ error: { code: "PERMISSION_DENIED" } });
+    agent.setPermission("p", "export", true);
+    expect(await agent.invoke("exportSource", {}, environment)).toMatchObject({ ok: true, value: { encoding: "base64", mediaType: "application/zip", data: expect.any(String) } });
+    expect(await agent.invoke("exportBuild", {}, environment)).toMatchObject({ error: { code: "PERMISSION_DENIED" } });
+  });
   it("cancels report execution and exposes a distinct cancellation error", async () => {
     const { agent, environment } = setup();
     environment.test = async (_path, _id, signal) => new Promise((_resolve, reject) => {
