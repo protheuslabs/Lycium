@@ -117,6 +117,7 @@ async function compileProjectUncached(project: SandboxProject, explicitEntry?: s
   });
   const esbuild = await loadEsbuild();
   const importedCss = new Set<string>();
+  const consumedBlocks = new Set<string>();
   const componentStyles = new Map<string, string>();
   const result = await esbuild.build({
     absWorkingDir: "/project",
@@ -164,6 +165,7 @@ async function compileProjectUncached(project: SandboxProject, explicitEntry?: s
                 const url = new URL(src, "https://project.invalid/" + cleanPath(file.name));
                 const path = decodeURIComponent(url.pathname.slice(1));
                 const block = project.files.find(item => cleanPath(item.name) === path && !item.content.startsWith("data:"));
+                if (block) consumedBlocks.add(path);
                 if (block && /\.css$/i.test(path)) importedCss.add(path);
                 return block?.content;
               });
@@ -206,7 +208,7 @@ async function compileProjectUncached(project: SandboxProject, explicitEntry?: s
   const jsFile = { ...entry, content: js.text };
   const existingCss = project.files.filter((file) => file.lang === "css" && !file.content.startsWith("data:") && !importedCss.has(cleanPath(file.name)));
   const cssContent = [existingCss.map((file) => file.content).join("\n"), css?.text ?? "", ...componentStyles.values()].filter(Boolean).join("\n");
-  const otherFiles = project.files.filter((file) => file.id !== entry.id && !jsLike.test(file.name) && (file.lang !== "css" || file.content.startsWith("data:")));
+  const otherFiles = project.files.filter((file) => file.id !== entry.id && !consumedBlocks.has(cleanPath(file.name)) && !jsLike.test(file.name) && (file.lang !== "css" || file.content.startsWith("data:")));
   const files = [...otherFiles];
   if (cssContent) {
     const cssEntry = existingCss[0] ?? { id: "compiled-css", name: "styles.css", lang: "css" as const, content: "" };
