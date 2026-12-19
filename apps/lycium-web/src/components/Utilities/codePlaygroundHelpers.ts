@@ -258,7 +258,7 @@ export function buildSandboxedSrcDoc(project: SandboxProject, sessionToken: stri
     imports[`${packageName}/`] = `https://esm.sh/${pkg}/`;
   }
   const entryFile = jsFiles.find((file) => file.name === project.entryFile) ?? jsFiles[0];
-  const sourceLabel = entryFile?.name ? `lycium-sandbox/${encodeURIComponent(entryFile.name)}` : "";
+  const sourceLabel = project.sourceMapBase64 ? "__lycium_bundle.js" : entryFile?.name ? `lycium-sandbox/${encodeURIComponent(entryFile.name)}` : "";
   const entryUsesModules = Boolean(entryFile && /^\s*(?:import|export)\b/m.test(entryFile.content));
   const entryScript = !entryFile?.name ? "" : entryUsesModules
     ? `<script type="module">${entryFile.content.replace(/<\/script/gi, "<\\/script")}\n//# sourceURL=${sourceLabel}</script>`

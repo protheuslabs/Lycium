@@ -548,7 +548,7 @@ export function CodeStudioWorkspace() {
         const time = new Date().toLocaleTimeString([], { hour12: false });
         const sourceMatch = String(e.data.fileName ?? "").match(/lycium-sandbox\/(.+)$/);
         const generatedFileName = sourceMatch ? decodeURIComponent(sourceMatch[1]) : undefined;
-        const mapped = e.data.level === "error" && e.data.line
+        const mapped = e.data.level === "error" && e.data.line && String(e.data.fileName ?? "") === "__lycium_bundle.js"
           ? mapCompiledSourceLocation(previewSourceMapRef.current, Number(e.data.line), Number(e.data.column) || 1)
           : null;
         const fileName = mapped?.fileName ?? generatedFileName;
