@@ -142,7 +142,9 @@ test("Browser CSS processing and CoffeeScript execute in preview", async ({ page
   await page.getByLabel("JavaScript preprocessor").selectOption("coffee");
   const tabs = page.getByRole("group", { name: "Editor tabs" });
   if (await tabs.isVisible()) await tabs.getByRole("button", { name: "JavaScript" }).click();
-  const editor = page.locator(".cs-playground-editor").filter({ has: page.getByRole("button", { name: "JavaScript", exact: true }) }).locator(".cm-content");
+  const editor = await tabs.isVisible()
+    ? page.locator(".cs-playground-editor[data-mobile-active=true] .cm-content")
+    : page.locator(".cs-playground-editor").filter({ has: page.getByRole("button", { name: "JavaScript", exact: true }) }).locator(".cm-content");
   await editor.fill('document.querySelector(".card").textContent = "Coffee works"');
   await expect(page.frameLocator('iframe[title="Code Studio Preview"]').getByText("Coffee works")).toBeVisible({ timeout: 60_000 });
 });
