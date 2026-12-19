@@ -28,6 +28,7 @@ export function CodeStudioPlayground({ project, update, renderEditor, preview, c
   const [panelSizes, setPanelSizes] = useState([1, 1, 1]);
   const [collapsed, setCollapsed] = useState<string[]>([]);
   const [mobileEditor, setMobileEditor] = useState<"html" | "css" | "js">("html");
+  const [selectedFiles, setSelectedFiles] = useState<Partial<Record<"html" | "css" | "js", string>>>({});
   const [maximized, setMaximized] = useState<string | null>(null);
   const [settings, setSettings] = useState(false);
   const [consoleOpen, setConsoleOpen] = useState(false);
@@ -141,7 +142,8 @@ export function CodeStudioPlayground({ project, update, renderEditor, preview, c
       </div>}
       {layout !== "preview" && <div className={`cs-playground-editors ${maximized ? "has-max" : ""}`}>
         {(["html", "css", "js"] as const).map((lang, index) => {
-          const file = project.files.find(f => f.lang === lang && !f.content.startsWith("data:"));
+          const files = project.files.filter(f => f.lang === lang && !f.content.startsWith("data:"));
+          const file = files.find(f => f.id === selectedFiles[lang]) ?? files[0];
           const isCollapsed = collapsed.includes(lang);
           if (maximized && maximized !== lang) return null;
           const vertical = layout === "left" || layout === "right";
@@ -149,6 +151,9 @@ export function CodeStudioPlayground({ project, update, renderEditor, preview, c
             <header><button type="button" onClick={() => setCollapsed(old => old.includes(lang) ? old.filter(v => v !== lang) : [...old, lang])} aria-expanded={!isCollapsed}><ChevronDown size={13} />{lang === "js" ? "JavaScript" : lang.toUpperCase()}</button>
               <button type="button" aria-label={maximized === lang ? `Restore ${lang} editor` : `Maximize ${lang} editor`} onClick={() => { setMaximized(maximized === lang ? null : lang); setCollapsed(old => old.filter(v => v !== lang)); }}>{maximized === lang ? <Minimize2 size={13} /> : <Maximize2 size={13} />}</button>
             </header>
+            {!isCollapsed && files.length > 1 && <select className="cs-simple-file-picker" aria-label={`Select ${lang} file`} value={file?.id ?? ""} onChange={event => setSelectedFiles(old => ({ ...old, [lang]: event.target.value }))}>
+              {files.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+            </select>}
             {!isCollapsed && <div className="cs-playground-editor-body">{file ? renderEditor(file, `${project.id}:playground:${file.id}`, true) : !locked ? <button type="button" onClick={() => onAddFile(lang)}>Add {lang.toUpperCase()} file</button> : <p>No source file</p>}</div>}
           </section>{index < 2 && !maximized && !isCollapsed && !collapsed.includes(index === 0 ? "css" : "js") && <div className="cs-editor-divider" role="separator" tabIndex={0} aria-label={`Resize ${lang} editor`} aria-orientation={vertical ? "horizontal" : "vertical"}
             aria-valuemin={25} aria-valuemax={Math.round((panelSizes[index] + panelSizes[index + 1] - 0.25) * 100)}
