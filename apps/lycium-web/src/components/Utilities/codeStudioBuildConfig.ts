@@ -15,6 +15,15 @@ export function studioBuildConfig(project: { files: Pick<SandboxProject["files"]
   catch { throw new Error("tsconfig.json must contain valid JSON or JSON with comments."); }
   if (!config || typeof config !== "object" || config.extends) throw new Error("tsconfig extends is not supported in browser builds.");
   const options = config.compilerOptions ?? {};
+  if (typeof options !== "object" || Array.isArray(options)) throw new Error("tsconfig compilerOptions must be an object.");
+  if (options.paths !== undefined && (!options.paths || typeof options.paths !== "object" || Array.isArray(options.paths))) {
+    throw new Error("tsconfig paths must be an object of path arrays.");
+  }
+  for (const [key, value] of Object.entries(options.paths ?? {})) {
+    if (!key || (key.match(/\*/g)?.length ?? 0) > 1 || !Array.isArray(value) || !value.length || value.some(target => typeof target !== "string" || (target.match(/\*/g)?.length ?? 0) > 1)) {
+      throw new Error("Invalid tsconfig path mapping: " + key);
+    }
+  }
   const allowed = ["jsx", "jsxFactory", "jsxFragmentFactory", "jsxImportSource", "useDefineForClassFields", "experimentalDecorators", "verbatimModuleSyntax", "target", "strict", "noImplicitAny", "noUncheckedIndexedAccess"];
   const compilerOptions = { ...defaults, ...Object.fromEntries(allowed.filter(key => options[key] !== undefined).map(key => [key, options[key]])) };
   const baseUrl = typeof options.baseUrl === "string" ? options.baseUrl.replace(/^\.\//, "").replace(/\/$/, "") : "";

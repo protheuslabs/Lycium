@@ -23,6 +23,13 @@ const project: SandboxProject = {
 };
 
 describe("Code Studio browser project bundler", () => {
+  it("rejects invalid TypeScript path mappings", async () => {
+    const fixture: SandboxProject = { id: "invalid-config", name: "Invalid", packages: [], files: [
+      { id: "main", name: "main.ts", lang: "js", content: "console.log(1)" },
+      { id: "config", name: "tsconfig.json", lang: "js", content: '{"compilerOptions":{"paths":{"@/*/*":["src/*"]}}}' },
+    ] };
+    await expect(compileSandboxProject(fixture)).rejects.toThrow(/Invalid tsconfig path mapping/);
+  });
   it("resolves project tsconfig aliases", async () => {
     const fixture: SandboxProject = { id: "alias", name: "Alias", packages: [], files: [
       { id: "main", name: "main.ts", lang: "js", content: 'import { value } from "@/value"; console.log(value);' },
