@@ -5,6 +5,27 @@ import type { SandboxProject } from "../components/Utilities/codePlaygroundHelpe
 const project: SandboxProject = { id: "p", name: "Test", packages: ["@scope/pkg@^2.0.0"], files: [] };
 afterEach(() => vi.unstubAllGlobals());
 describe("browser package resolution", () => {
+  it("recovers from transient registry failures without caching failures", async () => {
+    const fetcher = vi.fn()
+      .mockResolvedValueOnce({ ok: false, status: 503 })
+      .mockRejectedValueOnce(new TypeError("offline"))
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ versions: { "2.1.0": {} } }) });
+    vi.stubGlobal("fetch", fetcher);
+    expect((await resolveBrowserPackages(project))["@scope/pkg"]?.version).toBe("2.1.0");
+    expect(fetcher).toHaveBeenCalledTimes(3);
+    await resolveBrowserPackages(project);
+    expect(fetcher).toHaveBeenCalledTimes(3);
+  });
+  it("does not retry permanent registry errors or cancelled work", async () => {
+    const fetcher = vi.fn(async () => ({ ok: false, status: 404 }));
+    vi.stubGlobal("fetch", fetcher);
+    await expect(resolveBrowserPackages(project)).rejects.toThrow("404");
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    const controller = new AbortController();
+    controller.abort();
+    await expect(resolveBrowserPackages(project, controller.signal)).rejects.toThrow();
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
   it("audits exact locked registry metadata and rejects changed integrity", async () => {
     const registry: Record<string, object> = {
       root: { name: "root", version: "1.2.0", dist: { integrity: "sha512-YWJj" }, dependencies: { child: "^2" } },

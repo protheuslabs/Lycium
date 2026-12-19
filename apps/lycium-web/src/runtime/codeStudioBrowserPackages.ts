@@ -14,6 +14,31 @@ function metadataCache() {
 }
 export function clearBrowserPackageCache() { metadataCaches.delete(fetch); }
 
+/** Retry transient registry failures only. Aborts and permanent HTTP errors remain final. */
+async function fetchRegistryMetadata(url: string, signal?: AbortSignal) {
+  for (let attempt = 0; ; attempt++) {
+    signal?.throwIfAborted();
+    let response: Response | undefined;
+    try {
+      response = await fetch(url, {
+        signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(15_000)]) : AbortSignal.timeout(15_000),
+        redirect: "error", headers: { Accept: "application/vnd.npm.install-v1+json" },
+      });
+    } catch (error) {
+      signal?.throwIfAborted();
+      if (attempt >= 2) throw error;
+    }
+    if (response && (![429, 502, 503, 504].includes(response.status) || attempt >= 2)) return response;
+    await response?.body?.cancel();
+    await new Promise<void>((resolve, reject) => {
+      const onAbort = () => { clearTimeout(timer); reject(signal?.reason); };
+      const timer = setTimeout(() => { signal?.removeEventListener("abort", onAbort); resolve(); }, 150 * 2 ** attempt);
+      signal?.addEventListener("abort", onAbort, { once: true });
+      if (signal?.aborted) onAbort();
+    });
+  }
+}
+
 /** Validate a saved browser lock without contacting the registry or changing versions. */
 export function validateFrozenBrowserLock(project: SandboxProject): NonNullable<SandboxProject["browserPackageLock"]> {
   const report = inspectStudioDependencies(project);
@@ -123,9 +148,7 @@ export async function resolveBrowserPackages(project: SandboxProject, signal?: A
       if (saved && saved.expires > Date.now()) metadata = saved.value;
       else {
         shared.delete(name);
-        const response = await fetch("https://registry.npmjs.org/" + encodeURIComponent(name), {
-          signal, redirect: "error", headers: { Accept: "application/vnd.npm.install-v1+json" },
-        });
+        const response = await fetchRegistryMetadata("https://registry.npmjs.org/" + encodeURIComponent(name), signal);
         if (!response.ok) throw new Error("Registry lookup failed for " + name + " (" + response.status + ")");
         metadata = await response.json() as PackageMetadata;
         signal?.throwIfAborted();
