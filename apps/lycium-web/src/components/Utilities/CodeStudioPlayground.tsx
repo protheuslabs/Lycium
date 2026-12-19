@@ -10,9 +10,10 @@ type Layout = "top" | "left" | "right" | "preview" | "editors";
 const layouts: [Layout, string][] = [["top", "Editors above"], ["left", "Editors left"], ["right", "Editors right"], ["preview", "Preview only"], ["editors", "Editors only"]];
 const storageKey = "lycium.code-studio.playground.layout.v1";
 
-export function CodeStudioPlayground({ project, update, renderEditor, preview, consolePanel, onAddFile, fullscreen, error, onDismissError, resourceStates }: {
+export function CodeStudioPlayground({ project, update, renderEditor, preview, consolePanel, onAddFile, fullscreen, error, onDismissError, resourceStates, locked = false }: {
   project: SandboxProject;
   resourceStates: Record<string,string>;
+  locked?: boolean;
   update: (fn: (p: SandboxProject) => SandboxProject) => void;
   renderEditor: (file: SandboxProject["files"][number], id: string, active: boolean) => React.ReactNode;
   preview: React.ReactNode;
@@ -85,10 +86,10 @@ export function CodeStudioPlayground({ project, update, renderEditor, preview, c
       <strong>Playground</strong>
       <label>Layout <select value={layout} onChange={e => { setLayout(e.target.value as Layout); setMaximized(null); }}>{layouts.map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select></label>
       <button type="button" onClick={() => { setLayout("top"); setRatio(50); setPanelSizes([1, 1, 1]); setCollapsed([]); setMaximized(null); }} title="Reset layout" aria-label="Reset layout"><RotateCcw size={14} /></button>
-      <button type="button" onClick={() => setSettings(!settings)} aria-expanded={settings}><Settings size={14} /> Settings</button>
+      {!locked && <button type="button" onClick={() => setSettings(!settings)} aria-expanded={settings}><Settings size={14} /> Settings</button>}
       <button type="button" onClick={fullscreen} title="Fullscreen preview" aria-label="Fullscreen preview"><Maximize2 size={14} /></button>
     </header>
-    {settings && <section className="cs-playground-settings" aria-label="Playground settings">
+    {settings && !locked && <section className="cs-playground-settings" aria-label="Playground settings">
       <header><strong>Playground settings</strong><button type="button" onClick={() => setSettings(false)} aria-label="Close settings"><X size={15} /></button></header>
       <div className="cs-playground-fields">
         <label>HTML <select aria-label="HTML preprocessor" value={config.html} onChange={e => change({ html: e.target.value as PlaygroundConfig["html"] })}><option value="html">HTML</option><option value="markdown">Markdown</option><option value="pug">Pug</option></select></label>
@@ -145,7 +146,7 @@ export function CodeStudioPlayground({ project, update, renderEditor, preview, c
             <header><button type="button" onClick={() => setCollapsed(old => old.includes(lang) ? old.filter(v => v !== lang) : [...old, lang])} aria-expanded={!isCollapsed}><ChevronDown size={13} />{lang === "js" ? "JavaScript" : lang.toUpperCase()}</button>
               <button type="button" aria-label={maximized === lang ? `Restore ${lang} editor` : `Maximize ${lang} editor`} onClick={() => { setMaximized(maximized === lang ? null : lang); setCollapsed(old => old.filter(v => v !== lang)); }}>{maximized === lang ? <Minimize2 size={13} /> : <Maximize2 size={13} />}</button>
             </header>
-            {!isCollapsed && <div className="cs-playground-editor-body">{file ? renderEditor(file, `${project.id}:playground:${file.id}`, true) : <button type="button" onClick={() => onAddFile(lang)}>Add {lang.toUpperCase()} file</button>}</div>}
+            {!isCollapsed && <div className="cs-playground-editor-body">{file ? renderEditor(file, `${project.id}:playground:${file.id}`, true) : !locked ? <button type="button" onClick={() => onAddFile(lang)}>Add {lang.toUpperCase()} file</button> : <p>No source file</p>}</div>}
           </section>{index < 2 && !maximized && !isCollapsed && !collapsed.includes(index === 0 ? "css" : "js") && <div className="cs-editor-divider" role="separator" tabIndex={0} aria-label={`Resize ${lang} editor`} aria-orientation={vertical ? "horizontal" : "vertical"}
             onKeyDown={e => { const negative = vertical ? "ArrowUp" : "ArrowLeft"; const positive = vertical ? "ArrowDown" : "ArrowRight"; if (e.key === negative || e.key === positive) { e.preventDefault(); resizePanels(index, e.key === negative ? -0.15 : 0.15); } }}
             onPointerDown={e => { const rect = e.currentTarget.parentElement!.getBoundingClientRect(); panelDrag.current = { coordinate: vertical ? e.clientY : e.clientX, size: vertical ? rect.height : rect.width }; e.currentTarget.setPointerCapture(e.pointerId); }}

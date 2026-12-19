@@ -243,6 +243,23 @@ test("Instructional authors can hide optional block actions", async ({ page }) =
   await expect(page.getByLabel("Console output")).toContainText("42", { timeout: 60_000 });
 });
 
+test("Playground artifacts reuse the workspace and execute isolated edits", async ({ page }) => {
+  const artifact = { version: 2, artifactId: "playground", language: "multifile", runtime: "browser", mode: "playground",
+    execution: { autoRun: false }, permissions: { edit: true, run: true, handoff: false },
+    project: { id: "pg", name: "Playground", packages: [], files: [
+      { id: "html", name: "index.html", lang: "html", content: "<h1>Original</h1>" },
+      { id: "css", name: "styles.css", lang: "css", content: "h1 { color: red }" },
+      { id: "js", name: "script.js", lang: "js", content: "console.log('ready')" },
+    ] } };
+  const encoded = Buffer.from(encodeURIComponent(JSON.stringify(artifact))).toString("base64");
+  await page.goto(`/Lycium/embed/code-studio#code=${encoded}`);
+  await expect(page.getByRole("region", { name: "Playground" })).toBeVisible();
+  const html = page.locator('.cs-playground-editor').first().locator('.cm-content');
+  await html.fill("<h1>Edited</h1>");
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await expect(page.frameLocator('iframe[title="Example result"]').getByRole("heading", { name: "Edited" })).toBeVisible({ timeout: 60_000 });
+});
+
 test("Code block handoff opens the full IDE for a reviewed copy", async ({ page, context }) => {
   const artifact = { version: 2, artifactId: "handoff", language: "javascript", runtime: "browser", mode: "split",
     execution: { autoRun: false }, permissions: { edit: false, run: true, handoff: true },
