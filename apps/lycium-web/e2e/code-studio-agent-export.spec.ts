@@ -54,6 +54,31 @@ test("project replacement confirms and retains a recovery snapshot", async ({ pa
   expect(snapshots).toMatchObject({ ok: true, value: expect.arrayContaining([expect.objectContaining({ id: expect.any(String) })]) });
 });
 
+test("project search can replace one file without changing other matches", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "Advanced", exact: true }).click();
+  await page.getByRole("button", { name: "Templates", exact: true }).click();
+  await page.getByRole("button", { name: /Interactive Counter/ }).click();
+  await grantCodeStudioPermissions(page, ["read", "write"]);
+  await page.evaluate(async () => {
+    const api = window.lyciumCodeStudio!;
+    await api.invoke("write", { path: "one.js", content: "needle" });
+    await api.invoke("write", { path: "two.js", content: "needle" });
+  });
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+  const panel = page.getByRole("region", { name: "Project Search" });
+  await panel.getByLabel("Search all project files").fill("needle");
+  await panel.getByLabel("Replace with").fill("changed");
+  await panel.getByText("Replace in one file").click();
+  page.once("dialog", dialog => dialog.accept());
+  await panel.getByRole("button", { name: "Replace in one.js" }).click();
+  await expect.poll(() => page.evaluate(() => window.lyciumCodeStudio!.invoke("read", { path: "one.js" })))
+    .toMatchObject({ ok: true, value: expect.objectContaining({ content: "changed" }) });
+  expect(await page.evaluate(() => window.lyciumCodeStudio!.invoke("read", { path: "two.js" })))
+    .toMatchObject({ ok: true, value: expect.objectContaining({ content: "needle" }) });
+});
+
 test("imported CSS updates preserve live preview state", async ({ page }) => {
   test.setTimeout(120_000);
   await page.goto("/Lycium/utilities/code-playground");

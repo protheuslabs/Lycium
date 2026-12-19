@@ -32,10 +32,10 @@ export function searchStudioProject(project: SandboxProject, options: StudioSear
   return results;
 }
 
-export function replaceStudioMatches(project: SandboxProject, options: StudioSearchOptions, replacement: string): SandboxProject {
+export function replaceStudioMatches(project: SandboxProject, options: StudioSearchOptions, replacement: string, fileIds?: ReadonlySet<string>): SandboxProject {
   const pattern = matcher(options);
   if (!pattern) throw new Error("Invalid search expression.");
-  return { ...project, files: project.files.map(file => file.content.startsWith("data:") ? file : {
+  return { ...project, files: project.files.map(file => file.content.startsWith("data:") || (fileIds && !fileIds.has(file.id)) ? file : {
     ...file, content: file.content.split("\n").map(line => {
       pattern.lastIndex = 0;
       // Literal search also treats dollar signs in the replacement literally.

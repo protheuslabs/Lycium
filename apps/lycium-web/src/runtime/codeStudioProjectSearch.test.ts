@@ -7,6 +7,12 @@ const project: SandboxProject = { id: "p", name: "P", packages: [], files: [
   { id: "b", name: "image.png", lang: "js", content: "data:image/png;base64,Zm9v" },
 ] };
 describe("project search", () => {
+  it("restricts replacement to selected files", () => {
+    const other = { id: "c", name: "other.js", lang: "js" as const, content: "foo.bar" };
+    const result = replaceStudioMatches({ ...project, files: [...project.files, other] }, { query: "foo.bar", caseSensitive: false, regex: false }, "new", new Set(["c"]));
+    expect(result.files[0]).toBe(project.files[0]);
+    expect(result.files[2]?.content).toBe("new");
+  });
   it("uses literal matching and replacement by default, excluding binary files", () => {
     const options = { query: "foo.bar", caseSensitive: false, regex: false };
     expect(searchStudioProject(project, options).map(r => [r.line, r.from, r.to])).toEqual([[1, 0, 7], [2, 8, 15]]);

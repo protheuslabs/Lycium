@@ -1,5 +1,7 @@
 # Code Studio 2.0 development record
 
+The advanced project search panel also supports replacing matches in a selected file, with confirmation and a recovery snapshot. Scoped replacement passed unit and desktop/mobile browser tests.
+
 ## Cancellation during compilation
 
 Build and test callers can stop waiting for shared compilation promptly on cancellation. The underlying esbuild task may continue; this is not hard compiler termination. Shared work remains usable by other callers. Focused cancellation tests and TypeScript passed locally.

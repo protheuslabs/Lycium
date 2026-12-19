@@ -1045,11 +1045,11 @@ export function CodeStudioWorkspace() {
       .catch((error: unknown) => setLanguageServiceError(error instanceof Error ? error.message : "Symbol navigation could not start."));
   };
 
-  const replaceAllSearchResults = () => {
+  const replaceAllSearchResults = (fileId?: string) => {
     if (!searchQuery.trim() || !searchResults.length) return;
-    if (!window.confirm("Replace all matching text across this project?")) return;
+    if (!window.confirm(fileId ? "Replace matching text in this file?" : "Replace all matching text across this project?")) return;
     void saveProjectSnapshot(activeProject).then(() => {
-      updateProject(project => replaceStudioMatches(project, searchOptions, replaceQuery));
+      updateProject(project => replaceStudioMatches(project, searchOptions, replaceQuery, fileId ? new Set([fileId]) : undefined));
     }).catch(() => setSaveState("error"));
   };
 
@@ -1323,7 +1323,7 @@ export function CodeStudioWorkspace() {
       {showSearch && <section className="cp-project-search" aria-label="Search project files">
         <input autoFocus type="search" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Search files…" aria-label="Search project files" />
         <div className="cp-search-options"><label><input type="checkbox" checked={searchCaseSensitive} onChange={(event) => setSearchCaseSensitive(event.target.checked)} />Match case</label><label><input type="checkbox" checked={searchRegex} onChange={(event) => setSearchRegex(event.target.checked)} />Regex</label></div>
-        <div className="cp-search-replace"><input type="text" value={replaceQuery} onChange={(event) => setReplaceQuery(event.target.value)} placeholder="Replace with…" aria-label="Replace with" /><button type="button" disabled={!searchResults.length} onClick={replaceAllSearchResults}>Replace all</button></div>
+        <div className="cp-search-replace"><input type="text" value={replaceQuery} onChange={(event) => setReplaceQuery(event.target.value)} placeholder="Replace with…" aria-label="Replace with" /><button type="button" disabled={!searchResults.length} onClick={() => replaceAllSearchResults()}>Replace all</button></div>
         <div className="cp-project-search-results" role="list" aria-live="polite">{searchResults.slice(0, 100).map((result) => <button type="button" role="listitem" key={`${result.file.id}-${result.from}`} onClick={() => openSearchResult(result)}><strong>{result.file.name}:{result.line}</strong><span>{result.snippet}</span></button>)}{searchQuery.trim() && !searchResults.length && <small>No matches</small>}</div>
       </section>}
       <input ref={fileUploadRef} hidden type="file" multiple onChange={(event) => { void uploadFiles(event.currentTarget.files); event.currentTarget.value = ""; }} />
@@ -1516,7 +1516,8 @@ export function CodeStudioWorkspace() {
     </section>;
 
     if (type === "search") return <section className="cp-search-panel cp-dock-panel" aria-label="Project Search"><header><strong>Project Search</strong><label><input type="checkbox" checked={searchCaseSensitive} onChange={(event) => setSearchCaseSensitive(event.target.checked)} />Match case</label><label><input type="checkbox" checked={searchRegex} onChange={(event) => setSearchRegex(event.target.checked)} />Regex</label></header>
-      <input type="search" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Search all project files…" aria-label="Search all project files" /><div className="cp-search-replace"><input type="text" value={replaceQuery} onChange={(event) => setReplaceQuery(event.target.value)} placeholder="Replace with…" aria-label="Replace with" /><button type="button" disabled={!searchResults.length} onClick={replaceAllSearchResults}>Replace all</button></div>
+      <input type="search" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Search all project files…" aria-label="Search all project files" /><div className="cp-search-replace"><input type="text" value={replaceQuery} onChange={(event) => setReplaceQuery(event.target.value)} placeholder="Replace with…" aria-label="Replace with" /><button type="button" disabled={!searchResults.length} onClick={() => replaceAllSearchResults()}>Replace all</button></div>
+      {searchResults.length > 0 && <details><summary>Replace in one file</summary>{[...new Map(searchResults.map(result => [result.file.id, result.file])).values()].map(file => <button type="button" key={file.id} onClick={() => replaceAllSearchResults(file.id)}>Replace in {file.name}</button>)}</details>}
       <div className="cp-project-search-results" role="list" aria-live="polite">{searchResults.slice(0, 200).map((result) => <button type="button" role="listitem" key={`${result.file.id}-${result.from}`} onClick={() => openSearchResult(result)}><strong>{result.file.name}:{result.line}</strong><span>{result.snippet}</span></button>)}{searchQuery.trim() && !searchResults.length && <small>No matches</small>}</div>
     </section>;
 
