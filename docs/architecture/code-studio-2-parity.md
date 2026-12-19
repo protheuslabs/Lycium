@@ -144,7 +144,7 @@ Reference: [CodePen 2.0 launch](https://blog.codepen.io/2026/07/23/two-point-oh/
 | Accessibility | Partial | Keyboard and labeled controls; comprehensive audit outstanding |
 | Hosted deployment and collaboration | Excluded | Requires separate hosting, identity and collaboration decisions |
 | Node processes and npm install | Missing | Browser bundling is not Node execution |
-| Git | Partial | Local isomorphic-git and LightningFS support working-tree sync, staging, commits, history, branch checkout and conflict-detecting merges. Browser tested locally; remote operations are unsupported. |
+| Git | Partial | isomorphic-git and LightningFS support working-tree sync, staging, commits, history, branches, merges and public HTTPS clone/fetch/fast-forward pull where CORS permits. Remote push and authentication are unsupported. |
 
 ## Workspace checkpoint
 
@@ -165,6 +165,8 @@ The lazy Vue SFC adapter uses @vue/compiler-sfc 3.5.22 (MIT) for script, templat
 The isolated test harness supports multiple test files, nested suites, async tests, per-file setup/teardown, suite lifecycle hooks and durations. It is a small compatible API, not Vitest or Jest; external test dependencies are not installed.
 
 Local Git uses isomorphic-git 1.34.2 (MIT) and LightningFS 4.6.2 (MIT), loaded on demand. Its IndexedDB repository is separate from project snapshots and is not included in source exports. No credentials or remote write operations are supported. Branch checkout saves an editor snapshot before replacing the working files.
+
+Public HTTPS clone, fetch and fast-forward pull use a bounded browser transport. Redirects, credentials and private endpoints are rejected; servers must allow browser CORS. GitHub and GitLab public endpoints did not expose the required CORS access in the deployed-origin probe. Local smart-HTTP fixture tests passed on desktop and mobile; this does not establish compatibility with every public host.
 
 ## Browser Node feasibility
 

@@ -1,10 +1,10 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { SandboxProject } from "./codePlaygroundHelpers";
 import type { openStudioGit, StudioMergePlan } from "../../runtime/codeStudioGit";
 import { compareStudioText } from "../../runtime/codeStudioDiff";
 
-export function CodeStudioGitPanel({ project, getProject, onCheckout }: { project: SandboxProject; getProject: () => SandboxProject; onCheckout: (project: SandboxProject) => Promise<void> }) {
+export function CodeStudioGitPanel({ project, getProject, onCheckout, onClone }: { project: SandboxProject; getProject: () => SandboxProject; onCheckout: (project: SandboxProject) => Promise<void>; onClone: (project: SandboxProject) => void }) {
   const [repo, setRepo] = useState<Awaited<ReturnType<typeof openStudioGit>> | null>(null);
   const [rows, setRows] = useState<[string, number, number, number][]>([]);
   const [selected, setSelected] = useState<string[]>([]);
@@ -19,6 +19,16 @@ export function CodeStudioGitPanel({ project, getProject, onCheckout }: { projec
   const [diff, setDiff] = useState<{ path: string; before: string; after: string } | null>(null);
   const [mergePlan, setMergePlan] = useState<StudioMergePlan | null>(null);
   const [resolutions, setResolutions] = useState<Record<string, string>>({});
+  const [remoteUrl, setRemoteUrl] = useState("");
+  useEffect(() => {
+    let live = true;
+    void import("../../runtime/codeStudioGit").then(({ openStudioGit }) => openStudioGit(project)).then(async current => {
+      if (!await current.isRepository()) return;
+      const [status, refs] = await Promise.all([current.status(), current.branches()]);
+      if (live) { setRepo(current); setRows(status); setBranches(refs); }
+    }).catch(() => undefined);
+    return () => { live = false; };
+  }, [project.id]);
   const action = async (fn: () => Promise<void>) => {
     setBusy(true); setNotice("");
     try { await fn(); } catch (error) { setNotice(error instanceof Error ? error.message : "Git operation failed."); }
@@ -30,6 +40,17 @@ export function CodeStudioGitPanel({ project, getProject, onCheckout }: { projec
   return <section className="cp-dock-panel cp-history-panel" aria-label="Local Git">
     <header><strong>Local Git</strong></header>
     <p>Browser-local repository. Refresh copies the current editor files into Git; commits never push to a remote.</p>
+    <details><summary>Clone public repository</summary>
+      <p>Direct HTTPS and browser CORS are required. Creates a separate project; private repositories and proxies are unsupported.</p>
+      <label>Public repository URL <input type="url" value={remoteUrl} onChange={event => setRemoteUrl(event.target.value)} placeholder="https://host/owner/repo.git" /></label>
+      <button disabled={busy || !remoteUrl.trim()} onClick={() => void action(async () => {
+        if (!window.confirm("Download this public repository into a new local project?")) return;
+        const copy = { ...structuredClone(getProject()), id: crypto.randomUUID(), name: "Cloned repository", files: [], folders: [], entryFile: undefined };
+        const current = await (await import("../../runtime/codeStudioGit")).openStudioGit(copy);
+        await current.clonePublic(remoteUrl.trim());
+        onClone(await current.readWorkingTree(copy));
+      })}>Clone into new project</button>
+    </details>
     {!repo && <label>Import local Git archive <input type="file" accept=".zip,application/zip" disabled={busy} onChange={event => {
       const file = event.target.files?.[0]; event.target.value = "";
       if (!file || !window.confirm("Import repository history and replace editor files? A snapshot will be saved first.")) return;
@@ -46,6 +67,16 @@ export function CodeStudioGitPanel({ project, getProject, onCheckout }: { projec
       await refresh(current); setRepo(current);
     })}>{repo ? "Refresh working tree" : "Initialize local repository"}</button>
     {repo && <>
+      <button disabled={busy} onClick={() => void action(async () => {
+        if (!window.confirm("Fetch updates from this repository's public origin?")) return;
+        await repo.fetchPublic(); setNotice("Public origin fetched.");
+      })}>Fetch public origin</button>
+      <button disabled={busy} onClick={() => void action(async () => {
+        if (!window.confirm("Pull public origin using fast-forward only? Commit local changes first.")) return;
+        await repo.pullPublic(getProject());
+        await onCheckout(await repo.readWorkingTree(getProject()));
+        setRows(await repo.status()); setNotice("Public origin pulled.");
+      })}>Pull public origin</button>
       <button disabled={busy} onClick={() => void action(async () => {
         const bytes = await repo.exportRepository();
         const url = URL.createObjectURL(new Blob([bytes], { type: "application/zip" }));

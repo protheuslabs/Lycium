@@ -3,6 +3,7 @@ import { projectPath } from "./codeStudioFilesystem";
 import { strToU8, zipSync } from "fflate";
 import { readCodeArchive } from "../components/Utilities/codeStudioArchive";
 import { isStudioTextFile, studioBytesToDataUrl, studioDataUrlToBytes, studioMimeType } from "./codeStudioFileContent";
+import { boundedGitHttp, publicGitUrl } from "./codeStudioGitTransport";
 
 export type StudioMergeConflict = { path: string; base: string; ours: string; theirs: string };
 export type StudioMergeResolution = { path: string; content: string };
@@ -81,6 +82,45 @@ export async function openStudioGit(project: SandboxProject) {
     }
   };
   return {
+    isRepository: () => exists(dir + "/.git/HEAD"),
+    clonePublic: async (input: string) => {
+      const url = publicGitUrl(input);
+      if (await exists(dir + "/.git")) throw new Error("Clone requires a fresh project.");
+      try {
+        await git.clone({ fs, dir, url, http: boundedGitHttp(url), depth: 1, singleBranch: true, noTags: true });
+        const paths = await git.listFiles({ fs, dir });
+        if (paths.length > 500) throw new Error("Repository exceeds the 500-file limit.");
+        return await git.currentBranch({ fs, dir, fullname: false });
+      } catch (error) {
+        const remove = async (path: string): Promise<void> => {
+          const stat = await p.stat(path);
+          if (!stat.isDirectory()) { await p.unlink(path); return; }
+          for (const name of await p.readdir(path)) await remove(path + "/" + name);
+          await p.rmdir(path);
+        };
+        if (await exists(dir)) for (const name of await p.readdir(dir)) await remove(dir + "/" + name);
+        throw error;
+      }
+    },
+    fetchPublic: async () => {
+      const configured = await git.getConfig({ fs, dir, path: "remote.origin.url" });
+      if (typeof configured !== "string") throw new Error("This repository has no public origin.");
+      const url = publicGitUrl(configured);
+      return git.fetch({ fs, dir, url, remote: "origin", http: boundedGitHttp(url), singleBranch: true, depth: 1, tags: false });
+    },
+    pullPublic: async (currentProject: SandboxProject) => {
+      await sync(currentProject);
+      const matrix = await git.statusMatrix({ fs, dir });
+      if (matrix.some(([, head, work, stage]) => head !== 1 || work !== 1 || stage !== 1)) throw new Error("Commit or remove working changes before pulling.");
+      const configured = await git.getConfig({ fs, dir, path: "remote.origin.url" });
+      if (typeof configured !== "string") throw new Error("This repository has no public origin.");
+      const url = publicGitUrl(configured);
+      const branch = await git.currentBranch({ fs, dir, fullname: false });
+      if (!branch) throw new Error("Select a local branch before pulling.");
+      await git.fetch({ fs, dir, url, remote: "origin", ref: branch, http: boundedGitHttp(url), singleBranch: true, depth: 1, tags: false });
+      await git.merge({ fs, dir, ours: branch, theirs: `refs/remotes/origin/${branch}`, fastForwardOnly: true, abortOnConflict: true });
+      await materializeMerge(branch);
+    },
     exportRepository: async () => {
       if (!(await exists(dir + "/.git/HEAD"))) throw new Error("Initialize the repository first.");
       const entries: Record<string, Uint8Array> = {};
