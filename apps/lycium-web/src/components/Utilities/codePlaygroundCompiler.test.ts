@@ -36,6 +36,13 @@ describe("Code Studio browser project bundler", () => {
     expect(frame.sourceMapBase64).toBeTruthy();
     expect(fixture.previewDocument).toBe("about.html");
   });
+  it("reports external test dependencies rather than failing inside the isolated worker", async () => {
+    const fixture: SandboxProject = { id: "external-test", name: "Tests", packages: ["example-package@1.0.0"], files: [
+      { id: "test", name: "example.test.js", lang: "js", content: 'import { value } from "example-package"; test("value", () => assert.equal(value, 1));' }
+    ] };
+    await expect(buildStudioTestFrame(fixture, "example.test.js", "token")).rejects.toThrow(/External browser packages/);
+    expect(fixture.packages).toEqual(["example-package@1.0.0"]);
+  });
   it("preserves the selected document head without loading bundled scripts twice", async () => {
     const fixture: SandboxProject = { id: "page-head", name: "Pages", packages: [], previewDocument: "pages/about.html", files: [
       { id: "index", name: "index.html", lang: "html", content: "<head><title>Home</title></head><body>Home</body>" },

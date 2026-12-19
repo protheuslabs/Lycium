@@ -139,11 +139,13 @@ try {
 `;
   // Test execution has its own entry, independent of the selected preview page.
   // Otherwise a static HTML preview can short-circuit compilation entirely.
-  const compiled = await compileSandboxProject({ ...project, packages: [], previewDocument: undefined, entryFile: harness,
-    files: [...project.files.filter(file => !/\.html?$/i.test(file.name) && file.name !== "package.json"),
+  const compiled = await compileSandboxProject({ ...project, previewDocument: undefined, entryFile: harness,
+    files: [...project.files.filter(file => !/\.html?$/i.test(file.name)),
       { id: "test-harness", name: harness, lang: "js", content },
       { id: "test-vitest-shim", name: "__lycium_vitest_shim__.js", lang: "js",
         content: "export const { describe, test, expect, beforeEach, afterEach, beforeAll, afterAll } = globalThis;" }] });
+  const external = compiled.buildGraph?.inputs.flatMap(input => input.imports.filter(item => item.external).map(item => item.path)) ?? [];
+  if (external.length) throw new Error("Tests run without network access. External browser packages cannot be loaded in the test worker: " + [...new Set(external)].join(", "));
   const bundle = compiled.files.find(file => file.name === harness)?.content;
   if (!bundle) throw new Error("Could not compile test entry.");
   return { document: studioTestWorkerDocument(bundle, token), sourceMapBase64: compiled.sourceMapBase64 };
