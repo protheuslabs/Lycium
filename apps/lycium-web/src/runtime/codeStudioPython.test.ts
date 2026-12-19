@@ -11,6 +11,20 @@ const project: SandboxProject = { id: "p", name: "Science", packages: [], files:
   { id: "helper", name: "helper.py", lang: "js", content: "def square(n): return n*n" },
 ] };
 describe("Python project adapter", () => {
+  it("reports individual unittest outcomes and durations", () => {
+    const temporary = mkdtempSync(join(tmpdir(), "lycium-python-test-"));
+    try {
+      const input = { ...project, files: [{ id: "test", name: "test_math.py", lang: "js" as const,
+        content: "import unittest\nclass MathTest(unittest.TestCase):\n def test_good(self): self.assertEqual(2+2, 4)\n def test_bad(self): self.assertEqual(2, 3)" }] };
+      const code = buildPythonProjectCode(input, "test_math.py", [], true).replace('"/tmp/lycium-code-project"', JSON.stringify(join(temporary, "project")));
+      const collector = new PythonResultCollector();
+      collector.add(execFileSync("python3", ["-c", code], { encoding: "utf8" }));
+      expect(collector.result().tests).toEqual([
+        expect.objectContaining({ passed: false, error: expect.any(String) }),
+        expect.objectContaining({ passed: true }),
+      ]);
+    } finally { rmSync(temporary, { recursive: true, force: true }); }
+  });
   it("executes a multifile project and retrieves a generated artifact", () => {
     const temporary = mkdtempSync(join(tmpdir(), "lycium-python-test-"));
     try {

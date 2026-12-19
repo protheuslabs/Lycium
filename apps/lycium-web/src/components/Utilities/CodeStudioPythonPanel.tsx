@@ -19,10 +19,12 @@ export function CodeStudioPythonPanel({ project, onChange }: { project: SandboxP
   const [running, setRunning] = useState(false);
   const [result, setResult] = useState<PythonProjectResult | null>(null);
   const [error, setError] = useState("");
-  const run = async () => {
+  const run = async (testMode = false) => {
     setError(""); setResult(null); setRunning(true);
     try {
-      const code = buildPythonProjectCode(project, entry || entries[0]?.name || "", packages);
+      const selected = testMode ? (entries.find(file => file.name === entry && /(?:^|\/)test.*\.py$/.test(file.name)) ?? entries.find(file => /(?:^|\/)test.*\.py$/.test(file.name)))?.name : entry || entries[0]?.name;
+      if (!selected) throw new Error("Create a test*.py file containing unittest cases first.");
+      const code = buildPythonProjectCode(project, selected, packages, testMode);
       original.current = structuredClone(project);
       collector.current = new PythonResultCollector();
       const output = await kernel.current!.run(crypto.randomUUID(), code, "python");
@@ -44,9 +46,11 @@ export function CodeStudioPythonPanel({ project, onChange }: { project: SandboxP
     </label>)}</fieldset>
     <p role="status">{status}</p>
     <button type="button" className="cp-btn" disabled={!ready || running || !entries.length} onClick={() => { void run(); }}>Run Python</button>
+    <button type="button" className="cp-btn" disabled={!ready || running || !entries.some(file => /(?:^|\/)test.*\.py$/.test(file.name))} onClick={() => { void run(true); }}>Run unittest</button>
     <button type="button" className="cp-btn" disabled={!running} onClick={() => { kernel.current?.restart("Execution cancelled."); }}>Cancel</button>
     {error && <p role="alert">{error}</p>}
     {result && <><pre>{result.stdout}{result.stderr}{result.error}</pre>
+      {result.tests?.map(test => <p key={test.name}>{test.passed ? "PASS" : "FAIL"} · {test.name} · {test.durationMs}ms{test.error && <pre>{test.error}</pre>}</p>)}
       {result.artifacts.map(artifact => <p key={artifact.path}><code>{artifact.path}</code></p>)}
       {result.artifacts.length > 0 && <button type="button" className="cp-btn" onClick={() => {
         try { onChange(applyPythonArtifacts(project, original.current, result.artifacts)); setResult(null); }

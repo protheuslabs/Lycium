@@ -4,10 +4,10 @@ import { createProjectDirectory, projectPath, writeProjectText } from "./codeStu
 export const PYTHON_SCIENCE_PACKAGES = ["numpy", "pandas", "scipy", "matplotlib", "sympy"] as const;
 export const PYTHON_RESULT_MARKER = "__LYCIUM_PROJECT__";
 export interface PythonArtifact { path: string; base64: string }
-export interface PythonProjectResult { stdout: string; stderr: string; error: string | null; artifacts: PythonArtifact[] }
+export interface PythonProjectResult { stdout: string; stderr: string; error: string | null; artifacts: PythonArtifact[]; tests?: { name: string; passed: boolean; durationMs: number; error?: string }[] }
 
 /** Builds a project entry point for the existing isolated Notebook Pyodide kernel. */
-export function buildPythonProjectCode(project: SandboxProject, entry: string, packages: readonly string[] = []): string {
+export function buildPythonProjectCode(project: SandboxProject, entry: string, packages: readonly string[] = [], testMode = false): string {
   const path = projectPath(entry).slice(1);
   if (!path.endsWith(".py") || !project.files.some(file => file.name === path && !file.content.startsWith("data:"))) throw new Error("Select an existing Python entry file.");
   if (packages.some(name => !(PYTHON_SCIENCE_PACKAGES as readonly string[]).includes(name))) throw new Error("Unsupported Python package.");
@@ -46,7 +46,26 @@ def __lycium_project_run():
     sys.path.insert(0, root)
     try:
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            runpy.run_path(os.path.join(root, payload["entry"]), run_name="__main__")
+            tests = []
+            if ${testMode ? "True" : "False"}:
+                import unittest, time
+                class Result(unittest.TestResult):
+                    def startTest(self, test):
+                        super().startTest(test)
+                        self.started = time.perf_counter()
+                    def stopTest(self, test):
+                        errors = [message for item, message in self.errors + self.failures if item is test]
+                        tests.append({"name": test.id(), "passed": not errors and not any(item is test for item, _ in self.skipped), "durationMs": round((time.perf_counter() - self.started) * 1000), **({"error": errors[0][-8000:]} if errors else {})})
+                        super().stopTest(test)
+                namespace = runpy.run_path(os.path.join(root, payload["entry"]), run_name="lycium_test_module")
+                import types
+                module = types.ModuleType("lycium_test_module")
+                module.__dict__.update(namespace)
+                suite = unittest.defaultTestLoader.loadTestsFromModule(module)
+                result = Result()
+                suite.run(result)
+            else:
+                runpy.run_path(os.path.join(root, payload["entry"]), run_name="__main__")
     except BaseException:
         failure = traceback.format_exc()[-16000:]
     finally:
@@ -70,7 +89,7 @@ def __lycium_project_run():
             if total + len(data) > 262144 or len(artifacts) >= 100: continue
             total += len(data)
             artifacts.append({"path": relative, "base64": base64.b64encode(data).decode("ascii")})
-    result = {"stdout": out.getvalue(), "stderr": err.getvalue(), "error": failure, "artifacts": artifacts}
+    result = {"stdout": out.getvalue(), "stderr": err.getvalue(), "error": failure, "artifacts": artifacts, "tests": tests}
     encoded = base64.b64encode(json.dumps(result).encode()).decode("ascii")
     chunks = [encoded[i:i+8000] for i in range(0, len(encoded), 8000)]
     for i, chunk in enumerate(chunks):
