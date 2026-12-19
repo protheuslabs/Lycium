@@ -106,9 +106,12 @@ test("Shared examples render in a read-only or results-only embed without local 
   await page.goto(`/Lycium/embed/code-studio?view=split&readonly=1#code=${encoded}`);
   await expect(page.getByRole("main", { name: "Code Studio example" })).toBeVisible();
   await expect(page.locator(".cm-content")).toHaveAttribute("contenteditable", "false");
+  await expect(page.locator('iframe[title="Example result"]')).toHaveCount(0);
+  await page.getByRole("button", { name: "Run", exact: true }).click();
   await expect(page.frameLocator('iframe[title="Example result"]').getByRole("heading", { name: "Embedded example" })).toHaveCSS("color", "rgb(12, 34, 56)", { timeout: 60_000 });
   await page.goto(`/Lycium/embed/code-studio?view=results#code=${encoded}`);
   await expect(page.locator(".cm-content")).toHaveCount(0);
+  await page.getByRole("button", { name: "Run", exact: true }).click();
   await expect(page.frameLocator('iframe[title="Example result"]').getByRole("heading", { name: "Embedded example" })).toBeVisible({ timeout: 60_000 });
 });
 
