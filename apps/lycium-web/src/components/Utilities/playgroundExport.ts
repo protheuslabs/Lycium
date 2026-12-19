@@ -123,7 +123,11 @@ export async function buildPlaygroundPages(project: SandboxProject, signal?: Abo
   for (const page of pages) {
     signal?.throwIfAborted();
     const prepared = await preparePlaygroundProject({ ...project, previewDocument: page.name });
-    const compiled = await compileSandboxProject(prepared, undefined, signal);
+    // The Classic workspace implicitly attaches script.js even for projects
+    // created before playground configuration was persisted.
+    const classicEntry = pages.length === 1 && !/<script\b[^>]*(?:\bsrc=["']([^"']+)["']|\btype\s*=\s*["']module["'])[^>]*>/i.test(page.content)
+      ? prepared.files.find(file => file.name === (prepared.entryFile ?? "script.js") && file.lang === "js")?.name : undefined;
+    const compiled = await compileSandboxProject(prepared, classicEntry, signal);
     signal?.throwIfAborted();
     output.push({ name: page.name, html: portablePlaygroundHtml({ ...compiled, previewDocument: page.name }) });
   }

@@ -225,3 +225,12 @@ emulated-mobile browser checks covering workspace modes, visual baselines and
 multi-file React. Subsequent config, JSX, HTML and module-asset changes also
 passed focused compiler/service tests and typechecking. These checks do not
 establish a hosted deployment or genuine Node process support.
+# Production-export acceptance checkpoint
+
+Local static export with the /Lycium base path compiled successfully. Chromium
+desktop and Pixel 7 emulation ran the Playground, workspace mode and debugger
+scenarios: 63 passed, one skipped, two failed on standalone export. The Classic
+export omitted the implicit script; the fix was rebuilt and both failing browser
+cases passed. The complete suite has not been rerun after this fix. These are
+local results, not evidence of a deployed release or physical-device testing.
+
