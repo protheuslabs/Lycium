@@ -4,6 +4,16 @@ import { StudioStepper, type InterpreterConstructor } from "./codeStudioStepper"
 
 const create = () => new StudioStepper(Interpreter as InterpreterConstructor);
 describe("isolated JavaScript stepping", () => {
+  it("maps multi-file breakpoints and steps across classic scripts", () => {
+    const debuggerInstance = create();
+    const result = debuggerInstance.run({ command: "start", scripts: [
+      { fileName: "a.js", source: "var count = 2;" },
+      { fileName: "b.js", source: "count += 3;\nconsole.log(count);" },
+    ], fileBreakpoints: [{ fileName: "b.js", line: 1 }] });
+    expect(result).toMatchObject({ state: "paused", fileName: "b.js", line: 1, scope: { count: "2" } });
+    expect(debuggerInstance.run({ command: "over" })).toMatchObject({ state: "paused", fileName: "b.js", line: 2 });
+    expect(debuggerInstance.run({ command: "continue" })).toMatchObject({ state: "finished", output: ["5"] });
+  });
   it("pauses at a breakpoint and inspects actual variables", () => {
     const debuggerInstance = create();
     const result = debuggerInstance.run({ command: "start", source: "var count = 2;\ncount += 3;\nconsole.log(count);", breakpoints: [2] });

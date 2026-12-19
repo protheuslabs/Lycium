@@ -9,6 +9,7 @@ export function CodeStudioStepperPanel({ project, onLocation }: {
   const files = project.files.filter(file => file.lang === "js" && !file.content.startsWith("data:"));
   const [selected, setSelected] = useState("");
   const file = files.find(item => item.name === selected) ?? files[0];
+  const [allFiles, setAllFiles] = useState(false);
   const [points, setPoints] = useState("");
   const [condition, setCondition] = useState("");
   const [result, setResult] = useState<StepResult | null>(null);
@@ -21,7 +22,8 @@ export function CodeStudioStepperPanel({ project, onLocation }: {
     setBusy(false); setResult(null);
   };
   useEffect(() => () => { worker.current?.terminate(); if (timeout.current) clearTimeout(timeout.current); }, []);
-  useEffect(() => { stop(); }, [file?.id, file?.content]);
+  const sourceSignature = JSON.stringify(files.map(item => [item.name, item.content]));
+  useEffect(() => { stop(); }, [file?.id, sourceSignature, allFiles]);
   const run = (command: StepCommand) => {
     if (!file) return;
     if (command === "start") { worker.current?.terminate(); worker.current = null; }
@@ -39,25 +41,34 @@ export function CodeStudioStepperPanel({ project, onLocation }: {
       worker.current?.terminate(); worker.current = null; setBusy(false);
       setResult({ state: "limit", error: "Debug worker timed out." });
     }, 5000);
-    worker.current.postMessage({ command, source: command === "start" ? file.content : undefined,
-      breakpoints: points.split(",").map(Number).filter(n => Number.isInteger(n) && n > 0), condition });
+    const lines = points.split(",").map(value => value.trim()).filter(Boolean);
+    const fileBreakpoints = lines.flatMap(value => {
+      const match = value.match(/^(.*):(\d+)$/);
+      const line = Number(match ? match[2] : value);
+      return Number.isInteger(line) && line > 0 ? [{ fileName: match ? match[1] : file.name, line }] : [];
+    });
+    worker.current.postMessage({ command, source: command === "start" && !allFiles ? file.content : undefined,
+      scripts: command === "start" && allFiles ? files.map(item => ({ fileName: item.name, source: item.content })) : undefined,
+      breakpoints: allFiles ? [] : fileBreakpoints.filter(point => point.fileName === file.name).map(point => point.line),
+      fileBreakpoints: allFiles ? fileBreakpoints : [], condition });
   };
   const paused = result?.state === "paused";
   return <section className="cp-dock-panel cp-history-panel" aria-label="JavaScript step debugger">
     <header><strong>JavaScript step debugger</strong></header>
-    <p>Isolated single-file JavaScript interpreter. No DOM, imports, or browser APIs. This does not pause the live preview.</p>
+    <p>Isolated classic scripts, executed in file order when debugging all files. No DOM, imports, or browser APIs. This does not pause the live preview.</p>
+    <label><input type="checkbox" checked={allFiles} onChange={event => setAllFiles(event.target.checked)} /> Debug all JavaScript files</label>
     <label>Source <select value={file?.name ?? ""} onChange={event => setSelected(event.target.value)}>
       {!files.length && <option value="">No JavaScript files</option>}
       {files.map(item => <option key={item.id} value={item.name}>{item.name}</option>)}
     </select></label>
-    <label>Breakpoint lines <input value={points} onChange={event => setPoints(event.target.value)} placeholder="3, 8" /></label>
+    <label>Breakpoint lines <input value={points} onChange={event => setPoints(event.target.value)} placeholder={allFiles ? "main.js:3, utils.js:8" : "3, 8"} /></label>
     <label>Condition <input value={condition} onChange={event => setCondition(event.target.value)} placeholder="count >= 3" /></label>
     <p>Optional condition: one variable compared with a literal.</p>
     <div>{(["start", "continue", "into", "over", "out"] as const).map(command => <button className="cp-btn" key={command} type="button" disabled={busy || !file || (command !== "start" && !paused)}
       onClick={() => run(command)}>{({ start: "Start debugging", continue: "Continue", into: "Step into", over: "Step over", out: "Step out" })[command]}</button>)}
       <button className="cp-btn" type="button" onClick={stop}>Stop</button></div>
-    {result && <><p role="status">{result.state}{result.line ? ` · Line ${result.line}` : ""}{result.error ? ` · ${result.error}` : ""}</p>
-      {result.line && file && <button type="button" className="cp-btn" onClick={() => onLocation({ fileName: file.name, line: result.line!, column: result.column ?? 1 })}>Open source location</button>}
+    {result && <><p role="status">{result.state}{result.line ? ` · ${result.fileName ? `${result.fileName} · ` : ""}Line ${result.line}` : ""}{result.error ? ` · ${result.error}` : ""}</p>
+      {result.line && file && <button type="button" className="cp-btn" onClick={() => onLocation({ fileName: result.fileName ?? file.name, line: result.line!, column: result.column ?? 1 })}>Open source location</button>}
       {paused && <><strong>Scope</strong><pre>{JSON.stringify(result.scope, null, 2)}</pre></>}
       <strong>Console</strong><pre>{result.output?.join("\n")}</pre></>}
   </section>;

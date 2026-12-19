@@ -1,8 +1,9 @@
 export type StepCommand = "start" | "continue" | "into" | "over" | "out";
-export type StepRequest = { command: StepCommand; source?: string; breakpoints?: number[]; condition?: string };
+export type StepScript = { fileName: string; source: string };
+export type StepRequest = { command: StepCommand; source?: string; scripts?: StepScript[]; breakpoints?: number[]; fileBreakpoints?: { fileName: string; line: number }[]; condition?: string };
 export type StepResult = {
   state: "paused" | "finished" | "error" | "limit";
-  line?: number; column?: number; depth?: number;
+  fileName?: string; line?: number; column?: number; depth?: number;
   scope?: Record<string, string>; output?: string[]; error?: string;
 };
 
@@ -26,6 +27,7 @@ export class StudioStepper {
   private output: string[] = [];
   private total = 0;
   private points = new Set<number>();
+  private files: { fileName: string; start: number; end: number }[] = [];
   private seen = new WeakSet<State>();
   private Interpreter: InterpreterConstructor;
   constructor(Interpreter: InterpreterConstructor) { this.Interpreter = Interpreter; }
@@ -33,8 +35,23 @@ export class StudioStepper {
     try {
       if (request.command === "start") {
         this.output = []; this.total = 0; this.seen = new WeakSet();
+        this.files = [];
+        let source = request.source ?? "";
+        if (request.scripts) {
+          let line = 1;
+          source = request.scripts.map(script => {
+            const lines = script.source.split("\n").length;
+            this.files.push({ fileName: script.fileName, start: line, end: line + lines - 1 });
+            line += lines + 1;
+            return script.source + "\n;";
+          }).join("\n");
+        }
         this.points = new Set(request.breakpoints ?? []);
-        this.interpreter = new this.Interpreter(request.source ?? "", (i, global) => {
+        for (const point of request.fileBreakpoints ?? []) {
+          const file = this.files.find(item => item.fileName === point.fileName);
+          if (file && point.line > 0 && point.line <= file.end - file.start + 1) this.points.add(file.start + point.line - 1);
+        }
+        this.interpreter = new this.Interpreter(source, (i, global) => {
           const consoleObject = i.createObjectProto(null);
           i.setProperty(consoleObject, "log", i.createNativeFunction((...args) => {
             if (this.output.length < 200) this.output.push(args.map(value => typeof value === "object" ? "[object]" : String(value)).join(" ").slice(0, 1000));
@@ -50,7 +67,7 @@ export class StudioStepper {
       for (let count = 0; count < 250000; count++) {
         const state = i.stateStack[i.stateStack.length - 1];
         const loc = state?.node.loc?.start;
-        const boundary = Boolean(loc && /(?:Statement|Declaration)$/.test(state.node.type) && state.node.type !== "BlockStatement");
+        const boundary = Boolean(loc && /(?:Statement|Declaration)$/.test(state.node.type) && state.node.type !== "BlockStatement" && state.node.type !== "EmptyStatement");
         const changed = boundary && !this.seen.has(state);
         if (boundary) this.seen.add(state);
         if (progressed && changed) {
@@ -58,7 +75,8 @@ export class StudioStepper {
           const hit = this.points.has(loc!.line) && this.conditionMatches(request.condition, i);
           const step = request.command === "into" || (request.command === "over" && depth <= startingDepth) || (request.command === "out" && depth < startingDepth);
           if (hit || step || (request.command === "start" && !this.points.size)) {
-            return { state: "paused", line: loc!.line, column: loc!.column + 1, depth, scope: this.scope(i), output: [...this.output] };
+            const file = this.files.find(item => loc!.line >= item.start && loc!.line <= item.end);
+            return { state: "paused", ...(file ? { fileName: file.fileName } : {}), line: file ? loc!.line - file.start + 1 : loc!.line, column: loc!.column + 1, depth, scope: this.scope(i), output: [...this.output] };
           }
         }
         if (!i.step()) return { state: "finished", output: [...this.output] };
