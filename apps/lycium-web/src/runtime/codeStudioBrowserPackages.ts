@@ -76,13 +76,26 @@ export async function fetchBrowserTypeFiles(lock: NonNullable<SandboxProject["br
   const files: Record<string, string> = {};
   let total = 0;
   let count = 0;
-  for (const [name, entry] of Object.entries(lock)) {
-    if (!/^(?:@[a-z0-9._-]+\/)?[a-z0-9._-]+$/i.test(name) || !valid(entry.version)) throw new Error("Invalid locked package.");
-    const base = "https://unpkg.com/" + name + "@" + entry.version;
+  const queue = Object.entries(lock).map(([name, entry]) => ({ name, version: entry.version, fallback: false }));
+  const visited = new Set<string>();
+  for (let index = 0; index < queue.length; index++) {
+    const { name, version, fallback } = queue[index]!;
+    if (visited.has(name)) continue;
+    visited.add(name);
+    if (!/^(?:@[a-z0-9._-]+\/)?[a-z0-9._-]+$/i.test(name) || !valid(version)) throw new Error("Invalid locked package.");
+    const base = "https://unpkg.com/" + name + "@" + version;
     const response = await fetch(base + "/?meta", { signal, redirect: "error" });
     if (!response.ok) throw new Error("Declaration inventory unavailable for " + name);
     const inventory = await response.json() as { files?: { path: string; size: number }[] };
     const selected = (inventory.files ?? []).filter(file => /(?:\.d\.[cm]?ts|\/package\.json)$/.test(file.path) && !file.path.includes("..") && !file.path.includes("\\"));
+    if (!fallback && !name.startsWith("@types/") && !selected.some(file => /\.d\.[cm]?ts$/.test(file.path))) {
+      const typeName = "@types/" + name.replace(/^@/, "").replace("/", "__");
+      const response = await fetch("https://registry.npmjs.org/" + encodeURIComponent(typeName) + "/latest", { signal, redirect: "error" });
+      if (response.ok) {
+        const metadata = await response.json() as { version?: string };
+        if (metadata.version && valid(metadata.version)) queue.push({ name: typeName, version: metadata.version, fallback: true });
+      } else if (response.status !== 404) throw new Error("Type package lookup failed for " + name);
+    }
     if (selected.length + count > 100 || selected.reduce((sum, file) => sum + file.size, 0) + total > 2_000_000) throw new Error("Declaration snapshot exceeds the 100-file / 2 MB limit.");
     for (const file of selected) {
       if (!/^\/[a-zA-Z0-9_@./-]+$/.test(file.path)) continue;

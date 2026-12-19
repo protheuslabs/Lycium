@@ -1,10 +1,21 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { lockedBrowserSpecifier, resolveBrowserPackages } from "./codeStudioBrowserPackages";
+import { fetchBrowserTypeFiles, lockedBrowserSpecifier, resolveBrowserPackages } from "./codeStudioBrowserPackages";
 import type { SandboxProject } from "../components/Utilities/codePlaygroundHelpers";
 
 const project: SandboxProject = { id: "p", name: "Test", packages: ["@scope/pkg@^2.0.0"], files: [] };
 afterEach(() => vi.unstubAllGlobals());
 describe("browser package resolution", () => {
+  it("downloads DefinitelyTyped declarations when a package has no bundled types", async () => {
+    const fetcher = vi.fn(async (url: string) => {
+      if (url.includes("registry.npmjs.org")) return { ok: true, json: async () => ({ version: "1.2.3" }) };
+      if (url.endsWith("/?meta")) return { ok: true, json: async () => ({ files: url.includes("@types/") ? [{ path: "/index.d.ts", size: 20 }] : [{ path: "/package.json", size: 2 }] }) };
+      return { ok: true, text: async () => url.endsWith(".d.ts") ? "export const value: number;" : "{}" };
+    });
+    vi.stubGlobal("fetch", fetcher);
+    const files = await fetchBrowserTypeFiles({ example: { requested: "1.0.0", version: "1.0.0" } });
+    expect(files["node_modules/@types/example/index.d.ts"]).toContain("number");
+    expect(files["node_modules/example/package.json"]).toBe("{}");
+  });
   it("locks the highest matching direct version and records licensing", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, json: async () => ({ versions: { "1.9.0": {}, "2.1.0": { license: "MIT" }, "3.0.0": {} } }) })));
     const lock = await resolveBrowserPackages(project);
