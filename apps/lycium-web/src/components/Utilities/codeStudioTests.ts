@@ -6,10 +6,11 @@ import { discoverStudioTests } from "../../runtime/codeStudioTestDiscovery";
 import { waitForStudioTask } from "../../runtime/codeStudioAbort";
 import { StudioTestProgressBuffer } from "../../runtime/codeStudioTestProgress";
 
-export interface StudioTestResult { id?: string; name: string; passed: boolean; durationMs?: number; error?: string; location?: { fileName: string; line: number; column: number } }
+export interface StudioTestResult { id?: string; name: string; passed: boolean; skipped?: boolean; durationMs?: number; error?: string; location?: { fileName: string; line: number; column: number } }
 export function createStudioTestReport(projectId: string, results: StudioTestResult[], startedAt: number, finishedAt: number) {
   return { schemaVersion: 1, projectId, startedAt, finishedAt, durationMs: Math.max(0, finishedAt - startedAt),
-    passed: results.filter(item => item.passed).length, failed: results.filter(item => !item.passed).length,
+    passed: results.filter(item => item.passed && !item.skipped).length, failed: results.filter(item => !item.passed && !item.skipped).length,
+    skipped: results.filter(item => item.skipped).length,
     results: structuredClone(results) };
 }
 export const STUDIO_TEST_TIMEOUT_MS = 30_000;
@@ -24,13 +25,20 @@ export async function buildStudioTestFrame(project: SandboxProject, entry: strin
 const cases = [];
 let suite = [], file = "";
 const before = [], after = [], beforeAll = [], afterAll = [];
+let suiteMode = "run";
 globalThis.describe = (name, run) => { suite.push(name); try { run(); } finally { suite.pop(); } };
+for (const mode of ["skip", "only"]) globalThis.describe[mode] = (name, run) => {
+  const previous = suiteMode;
+  suiteMode = previous === "skip" ? previous : mode;
+  try { globalThis.describe(name, run); } finally { suiteMode = previous; }
+};
 globalThis.beforeEach = run => before.push({ file, suite: [...suite], run });
 globalThis.afterEach = run => after.push({ file, suite: [...suite], run });
 globalThis.beforeAll = run => beforeAll.push({ file, suite: [...suite], run });
 globalThis.afterAll = run => afterAll.push({ file, suite: [...suite], run });
-globalThis.test = (name, run) => { if (typeof name !== "string" || typeof run !== "function") throw Error("Invalid test"); cases.push({id: JSON.stringify([file, cases.length]), name: [${paths.length > 1 ? "file" : '""'}, ...suite, name].filter(Boolean).join(" › "), suite: [...suite], file, run}); };
-globalThis.test.each = rows => {
+globalThis.test = (name, run, mode = suiteMode) => { if (typeof name !== "string" || typeof run !== "function") throw Error("Invalid test"); cases.push({id: JSON.stringify([file, cases.length]), name: [${paths.length > 1 ? "file" : '""'}, ...suite, name].filter(Boolean).join(" › "), suite: [...suite], file, run, mode: suiteMode === "skip" ? "skip" : mode}); };
+for (const mode of ["skip", "only"]) globalThis.test[mode] = (name, run = () => {}) => globalThis.test(name, run, mode);
+const each = mode => rows => {
   if (!Array.isArray(rows) || rows.length > 1000) throw Error("Parameterized tests require at most 1,000 rows.");
   return (name, run) => {
     if (typeof name !== "string" || typeof run !== "function") throw Error("Invalid parameterized test.");
@@ -42,11 +50,16 @@ globalThis.test.each = rows => {
         if (token === "%%") return "%";
         return position < args.length ? String(args[position++]) : token;
       }).replace(/%#/g, String(index));
-      globalThis.test(label === name && rows.length > 1 ? name + " [" + index + "]" : label, () => run(...args));
+      globalThis.test(label === name && rows.length > 1 ? name + " [" + index + "]" : label, () => run(...args), mode ?? suiteMode);
     }
   };
 };
+globalThis.test.each = each();
+globalThis.test.skip.each = each("skip");
+globalThis.test.only.each = each("only");
 globalThis.it = globalThis.test;
+globalThis.xit = globalThis.test.skip;
+globalThis.xdescribe = globalThis.describe.skip;
 const assert = (condition, message = "Assertion failed") => { if (!condition) throw Error(message); };
 assert.equal = (actual, expected) => { if (!Object.is(actual, expected)) throw Error("Expected " + String(expected) + ", received " + String(actual)); };
 const equivalent = (a, b, seen = new WeakMap()) => {
@@ -138,11 +151,17 @@ try {
   if (${JSON.stringify(nameFilter)} && !cases.some(item => item.id === ${JSON.stringify(nameFilter)})) throw Error("Selected test no longer exists. Run the suite again.");
   if (!cases.length) throw Error("No tests were registered by the selected files.");
   const results = [];
+  const focused = cases.some(item => item.mode === "only");
   const progress = () => self.postMessage({ type: "lycium-studio-test-progress", token: ${JSON.stringify(token)}, completed: results.length, total: cases.filter(item => !${JSON.stringify(nameFilter)} || item.id === ${JSON.stringify(nameFilter)}).length, latest: results.at(-1)?.name ?? "", result: results.at(-1) });
   progress();
   const startedSuites = new Map();
   for (const item of cases.slice(0, 1000)) {
     if (${JSON.stringify(nameFilter)} && item.id !== ${JSON.stringify(nameFilter)}) continue;
+    if (item.mode === "skip" || focused && item.mode !== "only") {
+      results.push({ id: item.id, name: item.name.slice(0, 200), passed: false, skipped: true });
+      progress();
+      continue;
+    }
     const started = performance.now();
     const applies = hook => hook.file === item.file && hook.suite.every((part, i) => item.suite[i] === part);
     let failure, failed = false;
@@ -177,7 +196,7 @@ try {
     files: [...project.files.filter(file => !/\.html?$/i.test(file.name)),
       { id: "test-harness", name: harness, lang: "js", content },
       { id: "test-vitest-shim", name: "__lycium_vitest_shim__.js", lang: "js",
-        content: "export const { describe, test, it, expect, beforeEach, afterEach, beforeAll, afterAll } = globalThis;" }] });
+        content: "export const { describe, test, it, xit, xdescribe, expect, beforeEach, afterEach, beforeAll, afterAll } = globalThis;" }] });
   const external = compiled.buildGraph?.inputs.flatMap(input => input.imports.filter(item => item.external).map(item => item.path)) ?? [];
   if (external.length) throw new Error("Tests run without network access. External browser packages cannot be loaded in the test worker: " + [...new Set(external)].join(", "));
   const bundle = compiled.files.find(file => file.name === harness)?.content;

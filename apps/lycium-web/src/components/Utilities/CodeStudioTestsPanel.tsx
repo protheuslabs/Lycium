@@ -59,14 +59,14 @@ export function CodeStudioTestsPanel({ project, onLocation }: { project: Sandbox
     <button type="button" className="cp-btn" disabled={!busy && !watch} onClick={() => { setWatch(false); controller.current?.abort(); }}>Cancel tests</button>
     {busy && <p role="status">{progress ? `Running ${progress.completed} of ${progress.total}${progress.latest ? ` · ${progress.latest}` : ""}` : "Preparing tests…"}</p>}
     {error && <p role="alert">{error}</p>}
-    {results && <><p role="status">{results.filter(item => item.passed).length} passed · {results.filter(item => !item.passed).length} failed</p>
+    {results && <><p role="status">{results.filter(item => item.passed && !item.skipped).length} passed · {results.filter(item => !item.passed && !item.skipped).length} failed{results.some(item => item.skipped) ? ` · ${results.filter(item => item.skipped).length} skipped` : ""}</p>
       {report && <button type="button" className="cp-btn" onClick={() => {
         const url = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2)], { type: "application/json" }));
         const link = document.createElement("a"); link.href = url; link.download = "code-studio-test-report.json"; link.click();
         window.setTimeout(() => URL.revokeObjectURL(url), 1000);
       }}>Export JSON report</button>}
-      {results.map((item, index) => <div key={index}>{item.passed ? "PASS" : "FAIL"} · {item.name} · {item.durationMs ?? 0}ms
-        <button type="button" disabled={busy || !item.id} onClick={() => { void run(item.id); }}>Rerun test</button>
+      {results.map((item, index) => <div key={index}>{item.skipped ? "SKIP" : item.passed ? "PASS" : "FAIL"} · {item.name} · {item.durationMs ?? 0}ms
+        <button type="button" disabled={busy || !item.id || item.skipped} onClick={() => { void run(item.id); }}>Rerun test</button>
         {item.location && <button type="button" onClick={() => item.location && onLocation(item.location)}>{item.location.fileName}:{item.location.line}:{item.location.column}</button>}
         {item.error && <pre>{item.error}</pre>}</div>)}</>}
   </section>;
