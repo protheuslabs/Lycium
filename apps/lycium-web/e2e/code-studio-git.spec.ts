@@ -252,3 +252,30 @@ test("agent stages and commits through permission-scoped local Git", async ({ pa
   expect(await page.evaluate(paths => window.lyciumCodeStudio!.invoke("gitStage", { paths }), paths)).toMatchObject({ ok: true });
   expect(await page.evaluate(() => window.lyciumCodeStudio!.invoke("gitCommit", { message: "Agent commit", name: "Example", email: "example@example.org" }))).toMatchObject({ ok: true, value: { oid: expect.any(String) } });
 });
+
+test("agent merges a local branch with explicit permissions", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "Advanced", exact: true }).click();
+  await grantCodeStudioPermissions(page, ["read", "write", "delete"]);
+  await page.getByRole("button", { name: "Git", exact: true }).click();
+  const panel = page.getByRole("region", { name: "Local Git" });
+  await panel.getByRole("button", { name: "Initialize local repository" }).click();
+  await expect(panel.getByRole("checkbox").first()).toBeVisible();
+  const status = await page.evaluate(() => window.lyciumCodeStudio!.invoke("gitStatus", {}));
+  if (!status.ok) throw new Error(status.error.message);
+  const paths = (status.value as { rows: [string, number, number, number][] }).rows.map(row => row[0]);
+  const invoke = (operation: string, input: Record<string, unknown>) =>
+    page.evaluate(({ operation, input }) => window.lyciumCodeStudio!.invoke(operation, input), { operation, input });
+  expect(await invoke("gitStage", { paths })).toMatchObject({ ok: true });
+  const author = { name: "Example", email: "example@example.org" };
+  expect(await invoke("gitCommit", { ...author, message: "Base" })).toMatchObject({ ok: true });
+  expect(await invoke("gitBranch", { ref: "feature" })).toMatchObject({ ok: true });
+  expect(await invoke("gitCheckout", { ref: "feature" })).toMatchObject({ ok: true });
+  expect(await invoke("write", { path: "feature.js", content: "export const feature = 1;" })).toMatchObject({ ok: true });
+  expect(await invoke("gitStage", { paths: ["feature.js"] })).toMatchObject({ ok: true });
+  expect(await invoke("gitCommit", { ...author, message: "Feature" })).toMatchObject({ ok: true });
+  expect(await invoke("gitCheckout", { ref: "main" })).toMatchObject({ ok: true });
+  expect(await invoke("gitMerge", { ...author, ref: "feature" })).toMatchObject({ ok: true, value: { alreadyMerged: false } });
+  expect(await invoke("read", { path: "feature.js" })).toMatchObject({ ok: true, value: { content: "export const feature = 1;" } });
+});

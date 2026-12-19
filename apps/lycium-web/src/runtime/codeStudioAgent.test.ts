@@ -24,7 +24,11 @@ describe("Code Studio agent permissions", () => {
     expect(await agent.invoke("gitCheckout", { ref: "feature" }, environment)).toMatchObject({ ok: true });
     expect(await agent.invoke("gitPlanMerge", { ref: "../bad" }, environment)).toMatchObject({ ok: false });
     expect(await agent.invoke("gitPlanMerge", { ref: "feature" }, environment)).toMatchObject({ ok: true });
-    expect(git).toHaveBeenCalledTimes(5);
+    expect(await agent.invoke("gitMerge", { ref: "feature", name: "Test", email: "test@example.org" }, environment)).toMatchObject({ error: { code: "PERMISSION_DENIED" } });
+    agent.setPermission("p", "delete", true);
+    expect(await agent.invoke("gitMerge", { ref: "feature", name: "Test", email: "invalid" }, environment)).toMatchObject({ ok: false });
+    expect(await agent.invoke("gitMerge", { ref: "feature", name: "Test", email: "test@example.org" }, environment)).toMatchObject({ ok: true });
+    expect(git).toHaveBeenCalledTimes(6);
   });
   it("advertises and enforces bounded string-array contracts", async () => {
     const { agent, environment, project } = setup();
