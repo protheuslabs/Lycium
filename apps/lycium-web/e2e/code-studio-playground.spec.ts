@@ -161,3 +161,17 @@ test("jQuery template performs its interaction and reports resource loading", as
   await page.getByRole("button", { name: "Settings", exact: true }).click();
   await expect(page.locator(".cs-resource-state").first()).toHaveText("loaded");
 });
+
+test("Chart.js template draws a chart in the isolated preview", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "Templates", exact: true }).click();
+  await page.getByRole("button", { name: /Chart.js chart/ }).click();
+  const canvas = page.frameLocator('iframe[title="Code Studio Preview"]').locator("canvas#chart");
+  await expect(canvas).toBeVisible({ timeout: 60_000 });
+  await expect.poll(() => canvas.evaluate((element: HTMLCanvasElement) => {
+    const context = element.getContext("2d");
+    if (!context) return false;
+    return context.getImageData(0, 0, element.width, element.height).data.some((value, index) => index % 4 === 3 && value > 0);
+  }), { timeout: 60_000 }).toBe(true);
+});
