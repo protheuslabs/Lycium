@@ -612,7 +612,7 @@ export function CodeStudioWorkspace() {
     const t = setTimeout(() => {
       const previous = lastPreviewProject.current;
       const config = playgroundConfig(activeProject);
-      const cssOnly = !config.cssProcessing?.prefixes && (!config.cssProcessing?.reset || config.cssProcessing.reset === "none") && previous && previous.id === activeProject.id && !previewStopped && config.css === "css"
+      const cssOnly = !config.cssProcessing?.prefixes && !config.cssProcessing?.nesting && (!config.cssProcessing?.reset || config.cssProcessing.reset === "none") && previous && previous.id === activeProject.id && !previewStopped && config.css === "css"
         && !activeProject.files.some(file => file.content.startsWith("data:") || (file.lang === "js" && /\bimport\b/.test(file.content)))
         && JSON.stringify({ ...previous, files: previous.files.map(f => f.lang === "css" ? { ...f, content: "" } : f) })
           === JSON.stringify({ ...activeProject, files: activeProject.files.map(f => f.lang === "css" ? { ...f, content: "" } : f) })
