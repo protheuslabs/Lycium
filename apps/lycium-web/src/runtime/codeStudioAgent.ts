@@ -15,6 +15,7 @@ export const AGENT_OPERATIONS = {
   dependencies: { permissions: ["read"], input: "{}", output: "declared packages" },
   configureDependencies: { permissions: ["dependencies", "write"], input: "{ packages: string[] }", output: "updated packages" },
   resolveDependencies: { permissions: ["dependencies", "write", "network"], input: "{}", output: "resolved direct browser package lock" },
+  validateDependencyLock: { permissions: ["read"], input: "{}", output: "validated saved browser lock" },
   changes: { permissions: ["read"], input: "{}", output: "changes relative to a supplied workspace baseline" },
   watch: { permissions: ["read"], input: "{ revision: number }", output: "bounded session change journal" },
   gitStatus: { permissions: ["read"], input: "{}", output: "local Git status and branch" },
@@ -60,7 +61,7 @@ const inputFields: Record<keyof typeof AGENT_OPERATIONS, Record<string, { type: 
   gitBranches: {}, gitBranch: { ref: stringField }, gitUnstage: { paths: { type: "array" } },
   gitCheckout: { ref: stringField }, gitPlanMerge: { ref: stringField }, gitMerge: { ref: stringField, name: stringField, email: stringField },
   gitResolveMerge: { ref: stringField, name: stringField, email: stringField, oursOid: stringField, theirsOid: stringField, resolutions: { type: "string", maxLength: 2097152 } },
-  workspace: {}, read: { path: stringField }, search: { query: stringField }, dependencies: {}, configureDependencies: { packages: { type: "array" } }, resolveDependencies: {}, changes: {}, build: {}, buildEntries: { entries: { type: "array" } }, diagnostics: {},
+  workspace: {}, read: { path: stringField }, search: { query: stringField }, dependencies: {}, configureDependencies: { packages: { type: "array" } }, resolveDependencies: {}, validateDependencyLock: {}, changes: {}, build: {}, buildEntries: { entries: { type: "array" } }, diagnostics: {},
   write: { path: stringField, content: { type: "string", maxLength: 2097152 } },
   mkdir: { path: stringField }, move: { path: stringField, destination: stringField }, copy: { path: stringField, destination: stringField }, delete: { path: stringField, recursive: { type: "boolean" } },
   run: {}, discoverTests: {}, test: { path: stringField, id: stringField }, testReport: { path: stringField }, debugInspect: { path: stringField, line: { type: "number" } }, pythonRun: { path: stringField }, pythonTest: { path: stringField }, stop: {}, executions: {}, snapshot: {}, snapshots: {}, restore: { id: stringField },
@@ -80,6 +81,7 @@ const outputTypes: Record<keyof typeof AGENT_OPERATIONS, object> = {
   dependencies: { type: "object", required: ["packages", "errors"] }, diagnostics: { type: "array" },
   configureDependencies: { type: "object", required: ["packages"] }, changes: { type: "array" },
   resolveDependencies: { type: "object" },
+  validateDependencyLock: { type: "object" },
   build: { type: "object", required: ["buildId", "inputRevision", "status", "durationMs", "diagnostics", "generatedFiles"] },
   buildEntries: { type: "array" },
   write: { type: "object", required: ["path"] }, mkdir: { type: "object", required: ["path"] },
@@ -248,6 +250,10 @@ export class CodeStudioAgent {
           const report = inspectStudioDependencies(next);
           if (report.errors.length) throw new Error(report.errors.join(" "));
           environment.update(next); value = { packages: next.packages }; break;
+        }
+        case "validateDependencyLock": {
+          const { validateFrozenBrowserLock } = await import("./codeStudioBrowserPackages");
+          value = validateFrozenBrowserLock(project); break;
         }
         case "resolveDependencies": {
           value = await this.operations.run(project.id, op, async signal => {

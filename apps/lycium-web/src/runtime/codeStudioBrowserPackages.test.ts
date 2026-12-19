@@ -1,10 +1,21 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { clearBrowserPackageCache, fetchBrowserTypeFiles, lockedBrowserSpecifier, resolveBrowserPackages } from "./codeStudioBrowserPackages";
+import { clearBrowserPackageCache, fetchBrowserTypeFiles, lockedBrowserSpecifier, resolveBrowserPackages, validateFrozenBrowserLock } from "./codeStudioBrowserPackages";
 import type { SandboxProject } from "../components/Utilities/codePlaygroundHelpers";
 
 const project: SandboxProject = { id: "p", name: "Test", packages: ["@scope/pkg@^2.0.0"], files: [] };
 afterEach(() => vi.unstubAllGlobals());
 describe("browser package resolution", () => {
+  it("validates frozen versions offline and rejects stale or incomplete pins", () => {
+    const fetcher = vi.fn();
+    vi.stubGlobal("fetch", fetcher);
+    const locked: SandboxProject = { ...project, packages: ["root@^1.0.0"], browserPackageLock: {
+      root: { requested: "^1.0.0", version: "1.2.0", dependencies: { child: "^2.0.0" }, resolvedDependencies: { child: "2.1.0" } }
+    } };
+    expect(validateFrozenBrowserLock(locked)).toEqual(locked.browserPackageLock);
+    expect(() => validateFrozenBrowserLock({ ...locked, packages: ["root@^3.0.0"] })).toThrow(/stale/i);
+    expect(() => validateFrozenBrowserLock({ ...locked, browserPackageLock: { root: { ...locked.browserPackageLock!.root!, resolvedDependencies: {} } } })).toThrow(/locked dependency/i);
+    expect(fetcher).not.toHaveBeenCalled();
+  });
   it("reuses successful registry metadata and supports explicit cache invalidation", async () => {
     const fetcher = vi.fn(async () => ({ ok: true, json: async () => ({ versions: { "2.1.0": { license: "MIT" } } }) }));
     vi.stubGlobal("fetch", fetcher);

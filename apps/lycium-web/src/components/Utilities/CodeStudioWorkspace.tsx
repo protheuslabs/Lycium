@@ -1583,6 +1583,13 @@ export function CodeStudioWorkspace() {
           }).catch((error: unknown) => setPackageResolution(error instanceof Error ? error.message : "Resolution failed."))
           .finally(() => setResolvingPackages(false));
       }}>{resolvingPackages ? "Resolving…" : "Resolve and lock browser versions"}</button>
+      <button type="button" onClick={() => {
+        setPackageResolution("");
+        void import("../../runtime/codeStudioBrowserPackages").then(({ validateFrozenBrowserLock }) => {
+          validateFrozenBrowserLock(activeProject);
+          setPackageResolution("Saved browser lock is valid. No registry requests made.");
+        }).catch((error: unknown) => setPackageResolution(error instanceof Error ? error.message : "Lock validation failed."));
+      }}>Validate saved lock</button>
       <button type="button" disabled={resolvingPackages || !Object.keys(activeProject.browserPackageLock ?? {}).length} onClick={() => {
         const project = activeProject;
         setResolvingPackages(true); setPackageResolution("");

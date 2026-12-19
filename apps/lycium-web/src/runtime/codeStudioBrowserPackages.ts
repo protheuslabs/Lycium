@@ -13,6 +13,33 @@ function metadataCache() {
 }
 export function clearBrowserPackageCache() { metadataCaches.delete(fetch); }
 
+/** Validate a saved browser lock without contacting the registry or changing versions. */
+export function validateFrozenBrowserLock(project: SandboxProject): NonNullable<SandboxProject["browserPackageLock"]> {
+  const report = inspectStudioDependencies(project);
+  if (report.errors.length) throw new Error(report.errors.join(" "));
+  const lock = project.browserPackageLock ?? {};
+  const declared = new Map(report.packages.map(item => [item.name, item.requested]));
+  for (const name of Object.keys(lock)) if (!declared.has(name)) throw new Error("Stale browser lock entry: " + name);
+  for (const [name, requested] of declared) {
+    const entry = lock[name];
+    const range = requested === "latest" ? "*" : requested;
+    if (!entry || entry.requested !== requested || !valid(entry.version) || !validRange(range) || !satisfies(entry.version, range)) {
+      throw new Error("Missing or stale browser lock entry: " + name);
+    }
+    const pins = entry.resolvedDependencies ?? {};
+    for (const [dependency, requirement] of Object.entries(entry.dependencies ?? {})) {
+      const version = pins[dependency];
+      if (!version || !valid(version) || !validRange(requirement) || !satisfies(version, requirement)) {
+        throw new Error("Missing or incompatible locked dependency " + dependency + " in " + name);
+      }
+    }
+    for (const [dependency, version] of Object.entries(pins)) {
+      if (!/^(?:@[a-z0-9._-]+\/)?[a-z0-9._-]+$/i.test(dependency) || !valid(version)) throw new Error("Invalid browser dependency pin in " + name);
+    }
+  }
+  return structuredClone(lock);
+}
+
 export async function discoverBrowserPackages(query: string, signal?: AbortSignal) {
   const term = query.trim().slice(0, 100);
   if (!term) return [];
