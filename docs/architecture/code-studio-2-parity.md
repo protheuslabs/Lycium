@@ -1,5 +1,9 @@
 # Code Studio 2.0 development record
 
+## Portable agent exports
+
+Authorized agents can export source or a compiled portable build as a base64 ZIP. The UI and agent share the archive encoder; build export additionally requires execution and network permission. The export and agent tests, typecheck and static production build passed locally.
+
 ## Operation lifecycle and debugging boundary
 
 Agent builds, multi-entry builds, test reports, tests and dependency resolution now share bounded operation receipts. Cancellation aborts network and test work; compilation already inside esbuild may continue until it returns, but its result is discarded. Dependency state is checked again before applying a resolved lock. The local static export, focused agent browser tests and TypeScript check passed.
@@ -44,7 +48,7 @@ Local Chromium passed the Preact nested-component interaction, agent correction/
 
 Dependency discovery queries npm explicitly. Direct locks record declared dependencies and peer requirements; reports flag missing or incompatible peers. This is not a transitive npm lock. Asset reference discovery is limited to literal paths; dynamic references require review before deletion. Git offers line comparison and text-file restoration from HEAD.
 
-Production deployment and hosted CI remain unverified: PR #68 checks were queued at the latest inspection. Local static export previously ran out of disk space. No release gate was bypassed.
+Production deployment and hosted CI remain unverified: PR #68 checks were queued at the latest inspection. Local static export subsequently passed. No release gate was bypassed.
 
 ## Latest editor and educational checkpoint
 
@@ -58,9 +62,9 @@ Vue and Svelte interactive counter acceptance cases passed in local Chromium aga
 
 The Vitest synthetic benchmark (`vitest bench --run src/runtime/codeStudioFilesystem.bench.ts`) measured mean edit/copy times of 0.011/0.023 ms for 10 files, 0.095/0.204 ms for 100 files, and 0.912/2.058 ms for 1,000 files. This measures in-memory project operations on the local Node runtime, not IndexedDB, UI rendering, or physical devices. Re-run on the same machine for comparisons.
 
-Local Git additionally supports fast-forward-only merges into the current branch with a clean working tree. Divergent merges and remote operations are not supported.
+Local Git supports three-way merges with a clean working tree; conflicts are reported without changing the editor. Remote operations are not supported.
 
-The Git browser acceptance test is present but its local run was interrupted before execution by development-server compilation and disk exhaustion. It remains unverified.
+Git browser acceptance tests passed against the local static export.
 
 ## Baseline and release gate
 
