@@ -70,10 +70,12 @@ export class StudioStepper {
         const boundary = Boolean(loc && /(?:Statement|Declaration)$/.test(state.node.type) && state.node.type !== "BlockStatement" && state.node.type !== "EmptyStatement");
         const changed = boundary && !this.seen.has(state);
         if (boundary) this.seen.add(state);
-        if (progressed && changed) {
+        // Starting at a statement is a valid pause point too. On subsequent
+        // commands advance first so resuming cannot immediately re-hit it.
+        if (changed && (progressed || request.command === "start")) {
           const depth = depthOf();
           const hit = this.points.has(loc!.line) && this.conditionMatches(request.condition, i);
-          const step = request.command === "into" || (request.command === "over" && depth <= startingDepth) || (request.command === "out" && depth < startingDepth);
+          const step = progressed && (request.command === "into" || (request.command === "over" && depth <= startingDepth) || (request.command === "out" && depth < startingDepth));
           if (hit || step || (request.command === "start" && !this.points.size)) {
             const file = this.files.find(item => loc!.line >= item.start && loc!.line <= item.end);
             return { state: "paused", ...(file ? { fileName: file.fileName } : {}), line: file ? loc!.line - file.start + 1 : loc!.line, column: loc!.column + 1, depth, scope: this.scope(i), watches: this.watch(i, request.watches), output: [...this.output] };

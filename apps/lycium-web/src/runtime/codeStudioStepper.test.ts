@@ -4,6 +4,13 @@ import { StudioStepper, type InterpreterConstructor } from "./codeStudioStepper"
 
 const create = () => new StudioStepper(Interpreter as InterpreterConstructor);
 describe("isolated JavaScript stepping", () => {
+  it("hits the first statement before executing it and advances on resume", () => {
+    const debuggerInstance = create();
+    expect(debuggerInstance.run({ command: "start", source: "var count = 1;\ncount++;\nconsole.log(count);", breakpoints: [1] }))
+      .toMatchObject({ state: "paused", line: 1, output: [] });
+    expect(debuggerInstance.run({ command: "over" })).toMatchObject({ state: "paused", line: 2, scope: { count: "1" } });
+    expect(debuggerInstance.run({ command: "continue" })).toMatchObject({ state: "finished", output: ["2"] });
+  });
   it("refreshes watches at each pause without evaluating expressions", () => {
     const debuggerInstance = create();
     const watches = ["count", "count++", "(count + 2) * 3"];
