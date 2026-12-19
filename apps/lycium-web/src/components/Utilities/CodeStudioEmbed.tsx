@@ -7,6 +7,7 @@ import { compileSandboxProject } from "./codePlaygroundCompiler";
 import { browserPathForRoute } from "../../utils/courseRouting";
 import { preparePlaygroundProject } from "./playgroundPipeline";
 import { checkCodeStudioOutput, codeStudioArtifactSchema, learnerProject, type CodeStudioArtifact } from "./codeStudioArtifact";
+import { MAX_PREVIEW_SESSION_MS } from "./codeStudioCapabilities";
 import "./codePlayground.css";
 import "./codeStudioPlayground.css";
 
@@ -30,11 +31,19 @@ export function CodeStudioEmbed() {
   const [artifact, setArtifact] = useState<CodeStudioArtifact | null>(null);
   const [checks, setChecks] = useState<ReturnType<typeof checkCodeStudioOutput> | null>(null);
   const [pythonRun, setPythonRun] = useState(0);
+  const [runId, setRunId] = useState(0);
   const [tab, setTab] = useState<"html" | "css" | "js">("html");
   const [srcDoc, setSrcDoc] = useState("");
   const [error, setError] = useState("");
   const frame = useRef<HTMLIFrameElement>(null);
   const token = useRef("");
+  useEffect(() => {
+    if (!running) return;
+    const timer = window.setTimeout(() => {
+      setRunning(false); setSrcDoc(""); setError("Example stopped after its 30-minute session limit. Run it again to continue.");
+    }, MAX_PREVIEW_SESSION_MS);
+    return () => window.clearTimeout(timer);
+  }, [running, runId]);
   useEffect(() => {
     token.current = crypto.randomUUID();
     try {
@@ -114,7 +123,7 @@ export function CodeStudioEmbed() {
   };
   return <main className="cs-embed" aria-label="Code Studio example">
     {project && <div className="cs-embed-actions" aria-label="Example controls">
-      {allowRun && <button type="button" onClick={() => { setLogs([]); setChecks(null); setError(""); setRunProject(structuredClone(project)); setPythonRun(n => n + 1); setRunning(true); }}>Run</button>}
+      {allowRun && <button type="button" onClick={() => { setLogs([]); setChecks(null); setError(""); setRunProject(structuredClone(project)); setPythonRun(n => n + 1); setRunId(n => n + 1); setRunning(true); }}>Run</button>}
       <button type="button" onClick={() => { setRunning(false); setSrcDoc(""); }}>Stop</button>
       {!readOnly && <button type="button" onClick={() => { if (initial) { setProject(structuredClone(initial)); setRunProject(null); setRunning(false); setSrcDoc(""); setLogs([]); setChecks(null); } }}>Reset</button>}
       {allowRun && artifact && (artifact.expectedOutput || artifact.tests?.length) ? <button type="button" disabled={!running || (artifact.runtime !== "pyodide" && !srcDoc)} onClick={() => setChecks(checkCodeStudioOutput(artifact, logs))}>Check output</button> : null}
@@ -133,7 +142,7 @@ export function CodeStudioEmbed() {
         onLanguageQuery={async () => ({})} onLanguageAction={() => undefined} /> : <p>No source for this tab.</p>}
     </section>}
     {error && <div role="alert" className="cs-playground-error">{error}</div>}
-    {view !== "editor" && running && srcDoc && <iframe ref={frame} title="Example result" sandbox="allow-scripts" srcDoc={srcDoc} style={presentation === "console" ? { display: "none" } : undefined} />}
+    {view !== "editor" && running && srcDoc && <iframe key={runId} ref={frame} title="Example result" sandbox="allow-scripts" srcDoc={srcDoc} style={presentation === "console" ? { display: "none" } : undefined} />}
     {running && artifact?.runtime === "pyodide" && runProject && <Suspense fallback={<p role="status">Loading Python runner</p>}>
       <PythonEmbed source={runProject.files[0].content} runId={pythonRun || 1} onOutput={(text, failed) => {
         setLogs(old => [...old.slice(-99), text.slice(0, 4000)]); if (failed) setError(text.slice(0, 1000));
