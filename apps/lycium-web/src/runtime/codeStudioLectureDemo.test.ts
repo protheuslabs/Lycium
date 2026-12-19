@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { buildCodeStudioLectureDemo, parseCodeStudioLectureDemo } from "./codeStudioLectureDemo";
+import { buildCodeStudioLectureDemo, compareDemoStageFiles, parseCodeStudioLectureDemo } from "./codeStudioLectureDemo";
+
+it("compares added, removed and modified source files between lecture steps", () => {
+  const file = (name: string, content: string) => ({ name, content, lang: "js" });
+  expect(compareDemoStageFiles([file("a.js", "old"), file("b.js", "gone")], [file("a.js", "new"), file("c.js", "added")])).toEqual([
+    { name: "a.js", kind: "modified", before: "old", after: "new" },
+    { name: "b.js", kind: "removed", before: "gone", after: "" },
+    { name: "c.js", kind: "added", before: "", after: "added" },
+  ]);
+});
 
 describe("Code Studio lecture demos", () => {
   it("preserves approved binary assets and dependencies in each lecture stage", () => {

@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, Code2 } from "lucide-react";
 import { getArtifact } from "../../runtime/artifactHandoff";
-import { parseCodeStudioLectureDemo, type CodeStudioLectureDemo } from "../../runtime/codeStudioLectureDemo";
+import { compareDemoStageFiles, parseCodeStudioLectureDemo, type CodeStudioLectureDemo } from "../../runtime/codeStudioLectureDemo";
 import { MAX_PREVIEW_RUNTIME_MS, MAX_PREVIEW_SOURCE_BYTES } from "../Utilities/codeStudioCapabilities";
 import { buildSandboxedSrcDoc, inferLang, type SandboxProject } from "../Utilities/codePlaygroundHelpers";
 
@@ -14,6 +14,7 @@ export function CodeStudioDemoSlide({ artifactId, title, stageCount, stageIndex,
   const [error, setError] = useState("");
   const [step, setStep] = useState(stageIndex);
   const [selectedFile, setSelectedFile] = useState("");
+  const [showChanges, setShowChanges] = useState(false);
   const [preview, setPreview] = useState("");
   const [previewExpired, setPreviewExpired] = useState(false);
   // Live presenter mode may run the authored demo even when timeline cues make
@@ -35,6 +36,7 @@ export function CodeStudioDemoSlide({ artifactId, title, stageCount, stageIndex,
   useEffect(() => { setStep(Math.max(0, Math.min(stageCount - 1, stageIndex))); }, [stageCount, stageIndex]);
   const activeStage = demo?.stages[step];
   const sourceFile = useMemo(() => activeStage?.files.find((file) => file.name === selectedFile) ?? activeStage?.files.find((file) => file.name === demo?.entryFile) ?? activeStage?.files[0], [activeStage, demo?.entryFile, selectedFile]);
+  const changes = useMemo(() => step > 0 && demo && activeStage ? compareDemoStageFiles(demo.stages[step - 1]?.files ?? [], activeStage.files) : [], [demo, activeStage, step]);
 
   useEffect(() => {
     if (!demo || !activeStage) return;
@@ -89,6 +91,12 @@ export function CodeStudioDemoSlide({ artifactId, title, stageCount, stageIndex,
       <div className="code-demo-source">
         {canControlSteps && <select aria-label="Demo source file" value={sourceFile.name} onChange={(event) => setSelectedFile(event.target.value)}>{activeStage.files.map((file) => <option key={file.name} value={file.name}>{file.name}</option>)}</select>}
         <div className="code-demo-source-title">{sourceFile.name}</div>
+        {step > 0 && <button type="button" aria-expanded={showChanges} onClick={() => setShowChanges(value => !value)}>Changes from previous step ({changes.length})</button>}
+        {showChanges && step > 0 && <div aria-label="Source changes">{changes.length ? changes.map(change => <details key={change.name}>
+          <summary>{change.name} · {change.kind}</summary>
+          <strong>Before</strong><pre><code>{change.before || "(empty)"}</code></pre>
+          <strong>After</strong><pre><code>{change.after || "(empty)"}</code></pre>
+        </details>) : <p>No source changes.</p>}</div>}
         <pre><code>{stageSource}</code></pre>
       </div>
       <div className="code-demo-preview">

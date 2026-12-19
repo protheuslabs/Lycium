@@ -4,6 +4,19 @@ export type CodeStudioDemoStage = { id: string; title: string; files: CodeStudio
 export type CodeStudioLectureDemo = { version: 1; projectName: string; entryFile?: string; stages: CodeStudioDemoStage[] };
 
 type DemoProject = { name: string; entryFile?: string; packages?: string[]; browserPackageLock?: DemoPackageLock; files: CodeStudioDemoFile[] };
+
+/** Compare authored snapshots without running learner code. */
+export function compareDemoStageFiles(previous: CodeStudioDemoFile[], current: CodeStudioDemoFile[]) {
+  const before = new Map(previous.map(file => [file.name, file.content]));
+  const after = new Map(current.map(file => [file.name, file.content]));
+  return [...new Set([...before.keys(), ...after.keys()])].sort().flatMap(name => {
+    const oldContent = before.get(name);
+    const newContent = after.get(name);
+    if (oldContent === newContent) return [];
+    return [{ name, kind: oldContent === undefined ? "added" as const : newContent === undefined ? "removed" as const : "modified" as const,
+      before: oldContent ?? "", after: newContent ?? "" }];
+  });
+}
 function demoInputs(project: DemoProject) {
   return {
     files: project.files.filter(file => !file.content.startsWith("data:")).map(({ name, lang, content }) => ({ name, lang, content })),
