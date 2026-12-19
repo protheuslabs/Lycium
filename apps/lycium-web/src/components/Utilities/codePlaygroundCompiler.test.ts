@@ -134,6 +134,19 @@ describe("Code Studio browser project bundler", () => {
     preview.blobUrls.forEach(URL.revokeObjectURL);
   });
 
+  it("scopes nested CSS modules and emits matching class names", async () => {
+    const compiled = await compileSandboxProject({ ...project, packages: [], entryFile: "src/main.ts", files: [
+      { id: "main", name: "src/main.ts", lang: "js", content: 'import styles from "./components/Card.module.css"; console.log(styles.title);' },
+      { id: "css", name: "src/components/Card.module.css", lang: "css", content: ".title { color: rebeccapurple }" },
+    ] });
+    const js = compiled.files.find(file => file.id === "main")?.content ?? "";
+    const css = compiled.files.find(file => file.lang === "css")?.content ?? "";
+    expect(js).toContain("title:");
+    expect(js).toContain("Card_title");
+    expect(css).toContain("Card_title");
+    expect(css).toContain("rebeccapurple");
+  });
+
   it("reports a missing nested import with the original importing file", async () => {
     const broken = { ...project, files: project.files.map((file) => file.id === "entry" ? { ...file, content: "import './components/Missing';" } : file) };
     await expect(compileSandboxProject(broken)).rejects.toThrow(/Cannot resolve '\.\/components\/Missing' imported by 'src\/main\.tsx'/);

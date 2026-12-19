@@ -186,7 +186,8 @@ async function compileProjectUncached(project: SandboxProject, explicitEntry?: s
             try { contents = Uint8Array.from(atob(match[1]), char => char.charCodeAt(0)); }
             catch { return { errors: [{ text: `Invalid binary asset: ${file.name}` }] }; }
           }
-          return { contents, loader: (loaders[extension] ?? assetLoader[extension] ?? "file") as import("esbuild-wasm").Loader, resolveDir: cleanPath(file.name).split("/").slice(0, -1).join("/") };
+          const loader = /\.module\.css$/i.test(file.name) ? "local-css" : loaders[extension] ?? assetLoader[extension] ?? "file";
+          return { contents, loader: loader as import("esbuild-wasm").Loader, resolveDir: cleanPath(file.name).split("/").slice(0, -1).join("/") };
         });
       },
     }],

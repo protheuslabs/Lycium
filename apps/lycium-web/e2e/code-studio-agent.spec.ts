@@ -60,6 +60,16 @@ test("agent corrects a data-driven project, verifies output and snapshots it", a
   });
   expect(hooks).toMatchObject({ ok: true, value: [{ name: "suite › first", passed: true }, { name: "suite › second", passed: true }] });
   expect((hooks as { value: unknown[] }).value).toHaveLength(2);
+  const modules = await page.evaluate(async () => {
+    const api = window.lyciumCodeStudio!;
+    await api.invoke("mkdir", { path: "src" });
+    await api.invoke("write", { path: "src/Card.module.css", content: ".title { color: rgb(12, 34, 56); }" });
+    await api.invoke("write", { path: "script.js", content: 'import styles from "./src/Card.module.css"; const el = document.querySelector("#result"); el.className = styles.title; el.textContent = "Scoped card";' });
+    return api.invoke("run", {});
+  });
+  expect(modules).toMatchObject({ ok: true });
+  const card = page.frameLocator(".cp-iframe").getByText("Scoped card");
+  await expect(card).toHaveCSS("color", "rgb(12, 34, 56)", { timeout: 60_000 });
 });
 
 test("a runaway test can be cancelled without blocking the workspace", async ({ page }) => {

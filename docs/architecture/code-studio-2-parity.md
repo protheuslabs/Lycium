@@ -58,7 +58,7 @@ Reference: [CodePen 2.0 launch](https://blog.codepen.io/2026/07/23/two-point-oh/
 | Dependencies | Partial | Declared CDN modules, not npm installation |
 | Package resolution | Partial | Explicit versions; no transitive lockfile |
 | HTML/CSS/JS | Verified locally | Classic static-export browser suite and compiler tests |
-| Frameworks | Partial | React, Vue, Svelte and Preact counter interactions passed local browser tests. Vue external blocks, CSS modules and preprocessors remain unsupported. |
+| Frameworks | Partial | React, Vue, Svelte and Preact counter interactions passed local browser tests. Imported `.module.css` is scoped by esbuild; Vue external blocks, SFC CSS modules and preprocessors remain unsupported. |
 | Editor intelligence | Partial | CodeMirror and TypeScript project service; package types limited |
 | Configuration | Partial | Shared project configuration; no general build config execution |
 | Preview | Verified locally | Isolated iframe, CSS-only updates and full rebuilds, not HMR |
@@ -90,7 +90,7 @@ The agent build operation requires execute and network permission and returns a 
 
 The lazy Vue SFC adapter uses @vue/compiler-sfc 3.5.22 (MIT) for script, template and scoped CSS. External SFC blocks, CSS modules and style preprocessors are rejected. Svelte 5.39.6 (MIT) compiles client components with injected CSS. Both have reactive counter templates and compiler unit tests; browser execution remains unverified. Runtime packages are separately declared browser dependencies. Binary assets imported by the compiler are decoded from project data URLs.
 
-The isolated test harness supports multiple test files, nested suites, async tests, per-file setup/teardown and durations. It is a small compatible API, not Vitest or Jest; external test dependencies are not installed.
+The isolated test harness supports multiple test files, nested suites, async tests, per-file setup/teardown, suite lifecycle hooks and durations. It is a small compatible API, not Vitest or Jest; external test dependencies are not installed.
 
 Local Git uses isomorphic-git 1.34.2 (MIT) and LightningFS 4.6.2 (MIT), loaded on demand. Its IndexedDB repository is separate from project snapshots and is not included in source exports. No credentials or remote write operations are supported. Branch checkout saves an editor snapshot before replacing the working files.
 
