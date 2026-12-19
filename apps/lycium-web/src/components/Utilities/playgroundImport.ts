@@ -30,8 +30,8 @@ export async function importPlayground(file: File): Promise<SandboxProject> {
     for (const [raw, bytes] of Object.entries(archive)) {
       if (raw.endsWith("/") || raw.startsWith("/") || raw.split(/[\\/]/).some(part => part === "..")) continue;
       const path = raw.replace(/\\/g, "/");
-      if (hasSrc && !path.startsWith("src/")) continue;
-      const clean = hasSrc ? path.slice(4) : path;
+      if (hasSrc && !path.startsWith("src/") && path !== "package.json") continue;
+      const clean = hasSrc && path.startsWith("src/") ? path.slice(4) : path;
       if (!/\.(html?|css|scss|sass|less|styl|[cm]?js|tsx?|jsx|coffee|json|md|markdown|pug|svg|txt)$/i.test(clean)) continue;
       const normalized = clean.toLowerCase();
       if (importedPaths.has(normalized)) throw new Error(`Conflicting archive path: ${clean}`);
@@ -51,8 +51,11 @@ export async function importPlayground(file: File): Promise<SandboxProject> {
     if (coffeeFile) config.javascript = "coffee";
     const manifest = files.find(f => f.name === "package.json");
     if (manifest) {
-      const json = JSON.parse(manifest.content) as { dependencies?: Record<string, string> };
-      packages = Object.entries(json.dependencies ?? {}).map(([key, version]) => `${key}@${version}`);
+      const json = JSON.parse(manifest.content) as { dependencies?: Record<string, unknown> };
+      packages = Object.entries(json.dependencies ?? {}).flatMap(([key, version]) => {
+        if (!/^(?:@[a-z0-9._-]+\/)?[a-z0-9._-]+$/i.test(key) || typeof version !== "string" || !/^[\d~^*xX.<>|= +a-z-]+$/i.test(version)) return [];
+        return [`${key}@${version}`];
+      });
     }
   } else if (/\.html?$/i.test(file.name)) {
     files.push({ id: crypto.randomUUID(), name: "index.html", lang: "html", content: await file.text() });
