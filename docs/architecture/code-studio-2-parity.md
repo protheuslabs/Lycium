@@ -1,5 +1,13 @@
 # Code Studio 2.0 development record
 
+## Operation lifecycle and debugging boundary
+
+Agent builds, multi-entry builds, test reports, tests and dependency resolution now share bounded operation receipts. Cancellation aborts network and test work; compilation already inside esbuild may continue until it returns, but its result is discarded. Dependency state is checked again before applying a resolved lock. The local static export, focused agent browser tests and TypeScript check passed.
+
+The preview console provides mapped exception frames, event history and request inspection, not a debugger protocol. A sandboxed iframe cannot reliably suspend synchronous code or inspect lexical scopes from its parent. The disposable test worker can be terminated but does not provide DOM access. Chrome DevTools Protocol requires a privileged external debugging endpoint; exposing it to arbitrary projects is not appropriate for the static deployment. A future debugger would need an isolated execution target with an actual debugger engine and verified pause/step/scope semantics. No simulated breakpoints are offered.
+
+The Primitive Value catalog records local package, Git and operation services without claiming independent adoption or native process execution.
+
 ## Final local release checkpoint
 
 At 8820c42c, the static export and 105 focused unit tests passed. The full Code Studio Playwright run against that export passed 100 cases with 6 skipped across Chromium desktop and emulated mobile. Visual build-output snapshots mask the nondeterministic log while separately asserting build completion. This is local evidence, not a hosted deployment. The PR's hosted checks remain queued.
