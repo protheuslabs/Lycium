@@ -25,6 +25,14 @@ const project: SandboxProject = {
 };
 
 describe("Code Studio browser project bundler", () => {
+  it("rejects a missing HTML script even when another entry exists", async () => {
+    const fixture: SandboxProject = { id: "missing-page-script", name: "Missing", packages: [], previewDocument: "pages/index.html", files: [
+      { id: "html", name: "pages/index.html", lang: "html", content: '<script type="module" src="./missing.ts"></script>' },
+      { id: "other", name: "other.js", lang: "js", content: 'console.log("unrelated");' }
+    ] };
+    await expect(compileSandboxProject(fixture)).rejects.toThrow("HTML script not found or unsupported: pages/missing.ts");
+    await expect(compileSandboxProject({ ...fixture, files: fixture.files.slice(0, 1) })).rejects.toThrow(/HTML script not found/);
+  });
   it("bundles every local script in the selected HTML document in order", async () => {
     const fixture: SandboxProject = { id: "multi-script", name: "Scripts", packages: [], previewDocument: "pages/index.html", files: [
       { id: "html", name: "pages/index.html", lang: "html", content: '<body><script type="module" src="./first.ts"></script><script type="module" src="./second.ts"></script></body>' },

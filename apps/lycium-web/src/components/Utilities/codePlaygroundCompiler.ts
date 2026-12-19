@@ -133,6 +133,13 @@ async function compileProjectUncached(project: SandboxProject, explicitEntry?: s
     throw new Error("Browser previews support jsx react, react-jsx or react-jsxdev; this mode requires an additional transform.");
   }
   if (explicitEntry && !entries.some(file => cleanPath(file.name) === cleanPath(explicitEntry))) throw new Error("Unknown JavaScript or TypeScript entry: " + explicitEntry);
+  const page = previewPage ?? project.files.find(file => file.lang === "html" && file.name === "index.html");
+  const scripts = !explicitEntry && page ? [...page.content.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)]
+    .map(match => match[1]!).filter(src => !/^(?:[a-z]+:|\/\/)/i.test(src))
+    .map(src => cleanPath(decodeURIComponent(new URL(src, "https://project.invalid/" + cleanPath(page.name)).pathname.slice(1)))) : [];
+  for (const script of scripts) {
+    if (!entries.some(file => cleanPath(file.name) === script)) throw new Error("HTML script not found or unsupported: " + script);
+  }
   if (!entries.length) return project;
   const htmlEntry = project.files
     .filter((file) => /\.html?$/i.test(file.name) && !file.content.startsWith("data:") && (!previewPage || file.name === previewPage.name))
@@ -146,11 +153,7 @@ async function compileProjectUncached(project: SandboxProject, explicitEntry?: s
     ?? entries.find((file) => ["index.tsx", "index.ts", "index.jsx", "index.js"].includes(cleanPath(file.name)))
     ?? entries[0];
   const filesByPath = new Map(sourceFiles.map((file) => [cleanPath(file.name), file]));
-  const page = previewPage ?? project.files.find(file => file.lang === "html" && file.name === "index.html");
   if (!explicitEntry && page) {
-    const scripts = [...page.content.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)]
-      .map(match => match[1]!).filter(src => !/^(?:[a-z]+:|\/\/)/i.test(src))
-      .map(src => cleanPath(decodeURIComponent(new URL(src, "https://project.invalid/" + cleanPath(page.name)).pathname.slice(1))));
     if (scripts.length > 1) {
       for (const script of scripts) {
         if (!filesByPath.has(script) || !jsLike.test(script)) throw new Error("HTML script not found or unsupported: " + script);
