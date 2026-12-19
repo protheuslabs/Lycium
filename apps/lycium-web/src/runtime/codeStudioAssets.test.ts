@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { inspectProjectAssets, moveReferencedAsset, removeUnreferencedAsset } from "./codeStudioAssets";
+import { assetPreviewKind, inspectProjectAssets, moveReferencedAsset, removeUnreferencedAsset } from "./codeStudioAssets";
 import type { SandboxProject } from "../components/Utilities/codePlaygroundHelpers";
 
 const project: SandboxProject = { id: "p", name: "Assets", packages: [], files: [
@@ -7,6 +7,14 @@ const project: SandboxProject = { id: "p", name: "Assets", packages: [], files: 
   { id: "img", name: "img/a.png", lang: "js", content: "data:image/png;base64,YWJj" },
   { id: "other", name: "img/b.png", lang: "js", content: "data:image/png;base64,YWJj" },
 ] };
+it("only permits supported passive asset previews", () => {
+  expect(assetPreviewKind("data:image/png;base64,YWJj")).toBe("image");
+  expect(assetPreviewKind("data:audio/ogg;base64,YWJj")).toBe("audio");
+  expect(assetPreviewKind("data:video/mp4;base64,YWJj")).toBe("video");
+  expect(assetPreviewKind("data:font/woff2;base64,YWJj")).toBe("font");
+  expect(assetPreviewKind("data:text/html;base64,YWJj")).toBeNull();
+  expect(assetPreviewKind("https://example.com/image.png")).toBeNull();
+});
 it("repairs multiple references once even when the filesystem also rewrites them", () => {
   const source = { ...project, files: [
     { id: "html", name: "index.html", lang: "html" as const, content: '<img src="./img/a.png?v=1"><img src="./img/a.png#icon">' },

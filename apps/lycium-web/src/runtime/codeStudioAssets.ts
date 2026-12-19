@@ -2,7 +2,18 @@ import type { SandboxProject } from "../components/Utilities/codePlaygroundHelpe
 import { projectPath, removeProjectPath, transferProjectPath } from "./codeStudioFilesystem";
 
 export type AssetReference = { from: string; target: string; literal: string; start: number; end: number };
-const assetPattern = /\.(?:png|jpe?g|gif|webp|avif|svg|woff2?|ttf|otf|mp[34]|wav|webm|ico|pdf|csv|json)(?:[?#].*)?$/i;
+const assetPattern = /\.(?:png|jpe?g|gif|webp|avif|svg|woff2?|ttf|otf|mp[34]|wav|ogg|m4a|webm|ico|pdf|csv|json)(?:[?#].*)?$/i;
+
+/** Only passive media types may be previewed; never embed arbitrary HTML. */
+export function assetPreviewKind(content: string): "image" | "audio" | "video" | "font" | null {
+  const mime = content.match(/^data:([^;,]+);base64,[a-z0-9+/=]+$/i)?.[1]?.toLowerCase();
+  if (!mime) return null;
+  if (["image/png", "image/jpeg", "image/gif", "image/webp", "image/avif", "image/svg+xml", "image/x-icon", "image/vnd.microsoft.icon"].includes(mime)) return "image";
+  if (["audio/mpeg", "audio/wav", "audio/x-wav", "audio/ogg", "audio/mp4", "audio/webm"].includes(mime)) return "audio";
+  if (["video/mp4", "video/webm", "video/ogg"].includes(mime)) return "video";
+  if (["font/woff", "font/woff2", "font/ttf", "font/otf", "application/font-woff", "application/x-font-ttf", "application/vnd.ms-fontobject"].includes(mime)) return "font";
+  return null;
+}
 
 /** Conservative literal references only; dynamic expressions cannot be proven unused. */
 export function findAssetReferences(project: SandboxProject) {

@@ -40,6 +40,7 @@ import { inspectStudioDependencies } from "../../runtime/codeStudioDependencies"
 import { runStudioTests } from "./codeStudioTests";
 import { CodeStudioTestsPanel } from "./CodeStudioTestsPanel";
 import { CodeStudioPythonPanel } from "./CodeStudioPythonPanel";
+import { CodeStudioAssetPreview } from "./CodeStudioAssetPreview";
 import { CodeStudioTerminal } from "./CodeStudioTerminal";
 import { CodeStudioEditorGroup, type EditorNavigationRequest } from "./CodeStudioEditorGroup";
 import { CodeStudioDebugConsole } from "./CodeStudioDebugConsole";
@@ -1437,6 +1438,7 @@ export function CodeStudioWorkspace() {
         {inspectProjectAssets(activeProject).assets.map(asset => <div key={asset.name}>
           <strong>{asset.name}</strong> · {asset.bytes} bytes
           <small>{asset.references.length ? "Used by " + asset.references.join(", ") : "No literal references found"}</small>
+          <CodeStudioAssetPreview name={asset.name} content={activeProject.files.find(file => file.name === asset.name)?.content ?? ""} />
           <button type="button" onClick={() => {
             const destination = window.prompt("Move asset to project path (references will be updated)", asset.name);
             if (!destination || destination === asset.name) return;

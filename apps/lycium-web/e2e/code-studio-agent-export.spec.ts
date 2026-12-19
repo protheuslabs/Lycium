@@ -55,3 +55,17 @@ test("root explorer rename repairs references", async ({ page }) => {
   const consumer = await page.evaluate(() => window.lyciumCodeStudio!.invoke("read", { path: "consumer.js" }));
   expect(consumer).toMatchObject({ ok: true, value: { content: expect.stringContaining("./renamed.js") } });
 });
+
+test("imported image previews only on request", async ({ page }) => {
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "Advanced", exact: true }).click();
+  await page.locator('input[type="file"][multiple]:not([webkitdirectory])').setInputFiles({
+    name: "sample.svg", mimeType: "image/svg+xml", buffer: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect width="10" height="10" fill="red"/></svg>'),
+  });
+  await page.getByText("Assets and references", { exact: true }).click();
+  await expect(page.getByAltText("Preview of sample.svg")).toHaveCount(0);
+  await page.getByRole("button", { name: "Preview", exact: true }).click();
+  await expect(page.getByAltText("Preview of sample.svg")).toBeVisible();
+  await page.getByRole("button", { name: "Hide preview" }).click();
+  await expect(page.getByAltText("Preview of sample.svg")).toHaveCount(0);
+});
