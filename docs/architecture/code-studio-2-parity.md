@@ -1,5 +1,9 @@
 # Code Studio 2.0 development record
 
+## Local Git conflict resolution
+
+The Git panel can preview conflicting text versions, accept edited or side-selected resolutions, and create a real two-parent merge commit. Preview does not modify the working tree. Resolution checks branch IDs and clean status again. Binary, ambiguous-path and delete conflicts remain unsupported and abort. A nested-file conflict was resolved in desktop and mobile browser tests; TypeScript passed.
+
 ## Imported CSS live preview
 
 Plain CSS edits, including imported stylesheets, can update the preview without restarting its JavaScript state. Styles are compiled through the existing pipeline. CSS modules, preprocessors, binary assets and structural changes still use full reloads. Focused unit tests and desktop/mobile browser tests verified state preservation locally. This is CSS replacement, not JavaScript HMR.

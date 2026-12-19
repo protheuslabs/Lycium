@@ -4,6 +4,10 @@ import { strToU8, zipSync } from "fflate";
 import { readCodeArchive } from "../components/Utilities/codeStudioArchive";
 import { isStudioTextFile, studioBytesToDataUrl, studioDataUrlToBytes, studioMimeType } from "./codeStudioFileContent";
 
+export type StudioMergeConflict = { path: string; base: string; ours: string; theirs: string };
+export type StudioMergeResolution = { path: string; content: string };
+export type StudioMergePlan = { ours: string; theirs: string; oursOid: string; theirsOid: string; conflicts: StudioMergeConflict[] };
+
 /** Local Git repository per project. Explicit snapshots never overwrite the editor implicitly. */
 export async function openStudioGit(project: SandboxProject) {
   // isomorphic-git expects Buffer in browser builds. Load it only for Git.
@@ -31,6 +35,17 @@ export async function openStudioGit(project: SandboxProject) {
     const path = projectPath(name).slice(1);
     if (!path || path.split("/").some(part => part.toLowerCase() === ".git")) throw new Error("Reserved Git path.");
     return path;
+  };
+  // isomorphic-git's merge driver can receive only a basename. Never guess
+  // between identically named files in different directories.
+  const mergePaths = async (ours: string, theirs: string) => {
+    const paths = new Set([...(await git.listFiles({ fs, dir, ref: ours })), ...(await git.listFiles({ fs, dir, ref: theirs }))]);
+    return (name: string) => {
+      if (name.includes("/") && paths.has(name)) return safePath(name);
+      const matches = [...paths].filter(path => path.split("/").at(-1) === name);
+      if (matches.length !== 1) throw new Error("Ambiguous merge driver path: " + name);
+      return safePath(matches[0]!);
+    };
   };
   const sync = async (currentProject: SandboxProject) => {
     if (!initialized && !(await exists(dir + "/.git"))) await git.init({ fs, dir, defaultBranch: "main" });
@@ -145,6 +160,52 @@ export async function openStudioGit(project: SandboxProject) {
       const result = await git.merge({ fs, dir, ours, theirs, abortOnConflict: true, author,
         message: `Merge ${theirs} into ${ours}` });
       await git.checkout({ fs, dir, ref: ours, force: true });
+      return result;
+    },
+    planMerge: async (theirs: string): Promise<StudioMergePlan> => {
+      const ours = await git.currentBranch({ fs, dir, fullname: false });
+      if (!ours || !theirs || ours === theirs) throw new Error("Select a different local branch.");
+      const matrix = await git.statusMatrix({ fs, dir });
+      if (matrix.some(([, head, work, stage]) => head !== 1 || work !== 1 || stage !== 1)) throw new Error("Commit or remove working changes before merging.");
+      const oursOid = await git.resolveRef({ fs, dir, ref: ours });
+      const theirsOid = await git.resolveRef({ fs, dir, ref: theirs });
+      const conflicts: StudioMergeConflict[] = [];
+      const resolvePath = await mergePaths(ours, theirs);
+      // The library's built-in driver handles clean text merges; use a dry run to
+      // collect conflicts without changing the index, worktree or branch.
+      try {
+        await git.merge({ fs, dir, ours, theirs, dryRun: true, abortOnConflict: true,
+          author: { name: "Merge preview", email: "preview@localhost" },
+          mergeDriver: ({ path, contents }) => {
+            if (!isStudioTextFile(path)) throw new Error("Binary merge conflicts require manual external resolution: " + path);
+            conflicts.push({ path: resolvePath(path), base: contents[0] ?? "", ours: contents[1] ?? "", theirs: contents[2] ?? "" });
+            return { cleanMerge: false, mergedText: contents[1] ?? "" };
+          },
+        });
+      } catch (error) {
+        const data = (error as { data?: { deleteByUs?: string[]; deleteByTheirs?: string[] } })?.data;
+        if (!conflicts.length || !(error instanceof Error) || error.name !== "MergeConflictError" || data?.deleteByUs?.length || data?.deleteByTheirs?.length) throw error;
+      }
+      return { ours, theirs, oursOid, theirsOid, conflicts };
+    },
+    resolveMerge: async (plan: StudioMergePlan, resolutions: StudioMergeResolution[], author: { name: string; email: string }) => {
+      if (!author.name.trim() || !author.email.includes("@")) throw new Error("Merge author identity is required.");
+      if (await git.currentBranch({ fs, dir, fullname: false }) !== plan.ours ||
+        await git.resolveRef({ fs, dir, ref: plan.ours }) !== plan.oursOid || await git.resolveRef({ fs, dir, ref: plan.theirs }) !== plan.theirsOid) throw new Error("Branches changed. Preview the merge again.");
+      const matrix = await git.statusMatrix({ fs, dir });
+      if (matrix.some(([, head, work, stage]) => head !== 1 || work !== 1 || stage !== 1)) throw new Error("Commit or remove working changes before merging.");
+      const choices = new Map(resolutions.map(item => [safePath(item.path), item.content]));
+      if (!plan.conflicts.length || choices.size !== plan.conflicts.length || plan.conflicts.some(item => !choices.has(item.path))) throw new Error("Resolve every conflict before merging.");
+      const resolvePath = await mergePaths(plan.ours, plan.theirs);
+      const result = await git.merge({ fs, dir, ours: plan.ours, theirs: plan.theirs, abortOnConflict: true, author,
+        message: `Merge ${plan.theirs} into ${plan.ours}`,
+        mergeDriver: ({ path }) => {
+          const content = choices.get(resolvePath(path));
+          if (content === undefined) throw new Error("Unexpected merge conflict: " + path);
+          return { cleanMerge: true, mergedText: content };
+        },
+      });
+      await git.checkout({ fs, dir, ref: plan.ours, force: true });
       return result;
     },
     branches: () => git.listBranches({ fs, dir }),

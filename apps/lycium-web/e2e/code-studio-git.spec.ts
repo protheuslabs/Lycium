@@ -195,7 +195,8 @@ test("conflicting Git merge preserves the current branch and editor", async ({ p
     await expect(panel.getByRole("status")).toContainText("Checked out " + branch);
   };
   const write = async (content: string) => {
-    expect(await page.evaluate(content => window.lyciumCodeStudio!.invoke("write", { path: "conflict.js", content }), content)).toMatchObject({ ok: true });
+    await page.evaluate(() => window.lyciumCodeStudio!.invoke("mkdir", { path: "src" }));
+    expect(await page.evaluate(content => window.lyciumCodeStudio!.invoke("write", { path: "src/conflict.js", content }), content)).toMatchObject({ ok: true });
     await panel.getByRole("button", { name: "Refresh working tree" }).click();
   };
   await write("export const value = 0;"); await commit("Base");
@@ -210,12 +211,21 @@ test("conflicting Git merge preserves the current branch and editor", async ({ p
   await panel.getByRole("button", { name: "Merge selected branch" }).click();
   await expect(panel.getByRole("status")).toBeVisible();
   await expect(panel.getByRole("status")).not.toContainText("merge completed");
-  expect(await page.evaluate(() => window.lyciumCodeStudio!.invoke("read", { path: "conflict.js" }))).toMatchObject({ ok: true, value: expect.objectContaining({ content: "export const value = 2;" }) });
+  expect(await page.evaluate(() => window.lyciumCodeStudio!.invoke("read", { path: "src/conflict.js" }))).toMatchObject({ ok: true, value: expect.objectContaining({ content: "export const value = 2;" }) });
   await checkout("feature");
   await checkout("main");
   await panel.getByRole("button", { name: "Show history" }).click();
   await expect(panel.getByRole("status")).toContainText("Main");
   await expect(panel.getByRole("status")).not.toContainText("Feature");
+  await panel.getByLabel("Checkout branch").selectOption("feature");
+  await panel.getByRole("button", { name: "Preview merge conflicts" }).click();
+  const resolver = panel.getByRole("region", { name: "Resolve merge conflicts" });
+  await expect(resolver).toBeVisible();
+  await resolver.getByRole("button", { name: "Use incoming" }).click();
+  page.once("dialog", dialog => dialog.accept());
+  await resolver.getByRole("button", { name: "Commit resolved merge" }).click();
+  await expect(panel.getByRole("status")).toContainText("Resolved merge committed");
+  expect(await page.evaluate(() => window.lyciumCodeStudio!.invoke("read", { path: "src/conflict.js" }))).toMatchObject({ ok: true, value: expect.objectContaining({ content: "export const value = 1;" }) });
 });
 
 test("agent stages and commits through permission-scoped local Git", async ({ page }) => {

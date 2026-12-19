@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import type { SandboxProject } from "./codePlaygroundHelpers";
-import type { openStudioGit } from "../../runtime/codeStudioGit";
+import type { openStudioGit, StudioMergePlan } from "../../runtime/codeStudioGit";
 import { compareStudioText } from "../../runtime/codeStudioDiff";
 
 export function CodeStudioGitPanel({ project, onCheckout }: { project: SandboxProject; onCheckout: (project: SandboxProject) => Promise<void> }) {
@@ -17,6 +17,8 @@ export function CodeStudioGitPanel({ project, onCheckout }: { project: SandboxPr
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
   const [diff, setDiff] = useState<{ path: string; before: string; after: string } | null>(null);
+  const [mergePlan, setMergePlan] = useState<StudioMergePlan | null>(null);
+  const [resolutions, setResolutions] = useState<Record<string, string>>({});
   const action = async (fn: () => Promise<void>) => {
     setBusy(true); setNotice("");
     try { await fn(); } catch (error) { setNotice(error instanceof Error ? error.message : "Git operation failed."); }
@@ -115,6 +117,31 @@ export function CodeStudioGitPanel({ project, onCheckout }: { project: SandboxPr
         setRows(await repo.status()); setSelected([]);
         setNotice(result.alreadyMerged ? "Already up to date." : "Branch merge completed.");
       })}>Merge selected branch</button>
+      <button disabled={busy || !checkoutBranch} onClick={() => void action(async () => {
+        await repo.sync(project);
+        const plan = await repo.planMerge(checkoutBranch);
+        setMergePlan(plan); setResolutions({});
+        setNotice(plan.conflicts.length ? "Review both versions and resolve each file." : "No overlapping text changes found. Use Merge selected branch.");
+      })}>Preview merge conflicts</button>
+      {mergePlan && mergePlan.conflicts.length > 0 && <section aria-label="Resolve merge conflicts">
+        <p>Choose or edit a resolution for each file. The branch is unchanged until you commit.</p>
+        {mergePlan.conflicts.map(conflict => <fieldset key={conflict.path}><legend>{conflict.path}</legend>
+          <details><summary>Common ancestor</summary><pre>{conflict.base}</pre></details>
+          <details><summary>Current branch</summary><pre>{conflict.ours}</pre></details>
+          <details><summary>Incoming branch</summary><pre>{conflict.theirs}</pre></details>
+          <button onClick={() => setResolutions(old => ({ ...old, [conflict.path]: conflict.ours }))}>Use current</button>
+          <button onClick={() => setResolutions(old => ({ ...old, [conflict.path]: conflict.theirs }))}>Use incoming</button>
+          <label>Resolved content <textarea value={resolutions[conflict.path] ?? ""} onChange={e => setResolutions(old => ({ ...old, [conflict.path]: e.target.value }))} /></label>
+        </fieldset>)}
+        <button disabled={busy || !name.trim() || !email.includes("@") || mergePlan.conflicts.some(item => !(item.path in resolutions))} onClick={() => void action(async () => {
+          if (!window.confirm("Commit the resolved merge and update the editor?")) return;
+          await repo.sync(project);
+          await repo.resolveMerge(mergePlan, mergePlan.conflicts.map(item => ({ path: item.path, content: resolutions[item.path]! })), { name, email });
+          await onCheckout(await repo.readWorkingTree(project));
+          setRows(await repo.status()); setSelected([]); setMergePlan(null); setNotice("Resolved merge committed.");
+        })}>Commit resolved merge</button>
+      </section>}
+      {mergePlan && <button disabled={busy} onClick={() => { setMergePlan(null); setResolutions({}); }}>Dismiss merge preview</button>}
     </>}
     {notice && <pre role="status">{notice}</pre>}
   </section>;
