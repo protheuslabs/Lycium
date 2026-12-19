@@ -7,9 +7,9 @@ import { compareDemoStageFiles, parseCodeStudioLectureDemo, restrictLecturePrevi
 import { MAX_PREVIEW_RUNTIME_MS, MAX_PREVIEW_SOURCE_BYTES } from "../Utilities/codeStudioCapabilities";
 import { buildSandboxedSrcDoc, inferLang, type SandboxProject } from "../Utilities/codePlaygroundHelpers";
 
-type Props = { artifactId: string; title: string; stageCount: number; stageIndex: number; passivePresentation: boolean; allowInteraction: boolean; allowPreviewExecution: boolean };
+type Props = { artifactId: string; title: string; stageCount: number; stageIndex: number; passivePresentation: boolean; allowInteraction: boolean; allowPreviewExecution: boolean; authorWorkspace?: boolean };
 
-export function CodeStudioDemoSlide({ artifactId, title, stageCount, stageIndex, passivePresentation, allowInteraction, allowPreviewExecution }: Props) {
+export function CodeStudioDemoSlide({ artifactId, title, stageCount, stageIndex, passivePresentation, allowInteraction, allowPreviewExecution, authorWorkspace = false }: Props) {
   const [demo, setDemo] = useState<CodeStudioLectureDemo | null>(null);
   const [error, setError] = useState("");
   const [step, setStep] = useState(stageIndex);
@@ -19,10 +19,13 @@ export function CodeStudioDemoSlide({ artifactId, title, stageCount, stageIndex,
   const [previewExpired, setPreviewExpired] = useState(false);
   const [authorPreview, setAuthorPreview] = useState(false);
   const [previewRevision, setPreviewRevision] = useState(0);
+  const [editing, setEditing] = useState(false);
+  const [drafts, setDrafts] = useState<Record<string, Record<string, string>>>({});
+  const [applied, setApplied] = useState<Record<string, Record<string, string>>>({});
   // Authored stages execute in an opaque-origin sandbox in playback as well.
   // The parent owns playback and prevents learner input reaching the frame.
   const canExecute = allowPreviewExecution || passivePresentation || authorPreview;
-  const canControlSteps = !passivePresentation && allowInteraction;
+  const canControlSteps = !passivePresentation && (allowInteraction || authorWorkspace);
 
   useEffect(() => {
     let live = true;
@@ -39,6 +42,7 @@ export function CodeStudioDemoSlide({ artifactId, title, stageCount, stageIndex,
   const activeStage = demo?.stages[step];
   const sourceFile = useMemo(() => activeStage?.files.find((file) => file.name === selectedFile) ?? activeStage?.files.find((file) => file.name === demo?.entryFile) ?? activeStage?.files[0], [activeStage, demo?.entryFile, selectedFile]);
   const changes = useMemo(() => step > 0 && demo && activeStage ? compareDemoStageFiles(demo.stages[step - 1]?.files ?? [], activeStage.files) : [], [demo, activeStage, step]);
+  const draftText = sourceFile && activeStage ? drafts[activeStage.id]?.[sourceFile.name] ?? sourceFile.content : "";
 
   useEffect(() => {
     if (!canExecute) { setPreview(""); setPreviewExpired(false); return; }
@@ -55,7 +59,7 @@ export function CodeStudioDemoSlide({ artifactId, title, stageCount, stageIndex,
           entryFile: demo.entryFile,
           packages: activeStage.packages ?? [],
           browserPackageLock: activeStage.packageLock,
-          files: [...activeStage.files, ...(activeStage.assets ?? [])].map((file, index) => ({ id: `${step}-${index}`, name: file.name, lang: inferLang(file.name), content: file.content })),
+          files: [...activeStage.files, ...(activeStage.assets ?? [])].map((file, index) => ({ id: `${step}-${index}`, name: file.name, lang: inferLang(file.name), content: !passivePresentation ? applied[activeStage.id]?.[file.name] ?? file.content : file.content })),
         };
         const sourceBytes = project.files.reduce((total, file) => total + new Blob([file.content]).size, 0);
         if (sourceBytes > MAX_PREVIEW_SOURCE_BYTES) throw new Error("This demonstration exceeds the 2 MiB preview source limit.");
@@ -70,7 +74,7 @@ export function CodeStudioDemoSlide({ artifactId, title, stageCount, stageIndex,
       }
     })();
     return () => { cancelled = true; createdBlobUrls.forEach((url) => URL.revokeObjectURL(url)); };
-  }, [activeStage, artifactId, demo, step, passivePresentation, canExecute, previewRevision]);
+  }, [activeStage, artifactId, demo, step, passivePresentation, canExecute, previewRevision, applied]);
 
   useEffect(() => {
     if (!canExecute || !preview || previewExpired) return;
@@ -100,7 +104,12 @@ export function CodeStudioDemoSlide({ artifactId, title, stageCount, stageIndex,
           <strong>Before</strong><pre><code>{change.before || "(empty)"}</code></pre>
           <strong>After</strong><pre><code>{change.after || "(empty)"}</code></pre>
         </details>) : <p>No source changes.</p>}</div>}
-        <pre><code>{stageSource}</code></pre>
+        {canControlSteps && <div className="code-demo-experiment" onPointerDown={event => event.stopPropagation()}>
+          <button type="button" aria-pressed={editing} onClick={() => setEditing(value => !value)}>{editing ? "View original source" : "Experiment with source"}</button>
+          {editing && <><button type="button" onClick={() => { setApplied(old => ({ ...old, [activeStage.id]: { ...drafts[activeStage.id] } })); setAuthorPreview(true); setPreviewRevision(value => value + 1); }}>Run changes</button>
+            <button type="button" onClick={() => { setDrafts(old => ({ ...old, [activeStage.id]: {} })); setApplied(old => ({ ...old, [activeStage.id]: {} })); }}>Reset step</button></>}
+        </div>}
+        {canControlSteps && editing ? <textarea aria-label="Experiment source" spellCheck={false} value={draftText} onPointerDown={event => event.stopPropagation()} onChange={event => { const value = event.target.value; if (value.length <= MAX_PREVIEW_SOURCE_BYTES) setDrafts(old => ({ ...old, [activeStage.id]: { ...old[activeStage.id], [sourceFile.name]: value } })); }} /> : <pre><code>{stageSource}</code></pre>}
       </div>
       <div className="code-demo-preview" onPointerDown={event => event.stopPropagation()}>
         {!canExecute && <button type="button" onClick={() => setAuthorPreview(true)}>Run demo preview</button>}

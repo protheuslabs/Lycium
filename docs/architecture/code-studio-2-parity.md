@@ -181,3 +181,7 @@ Next: verify the hosted release, then improve filesystem transactions and assets
 ## Release verification checkpoint
 
 The static production export and TypeScript check passed locally. The initial desktop/mobile browser run had 133 passes, 6 skips and 3 failures. Follow-up runs passed the PostCSS mobile regression and both divergent-merge cases after fixing stale project synchronization. The Git panel now reads the latest project on refresh and merge, and explicitly materializes the merged tree. Hosted CI remains queued; local success is not a deployment confirmation. Node processes, npm lifecycle execution and remote Git remain unsupported.
+
+### Interactive demonstration checkpoint
+
+Standalone Slideshow presentation playback supports stage-local source experiments, explicit run and reset without modifying the authored artifact. Course lecture playback remains passive and reconstructs authored stages on seek. A desktop browser test covers publishing a Code Studio artifact, experimenting and resetting, narration cues, and backward playback navigation. TypeScript and the static production export passed locally.
