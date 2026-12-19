@@ -2,6 +2,7 @@ import type { SandboxProject } from "./codePlaygroundHelpers";
 import { compileSandboxProject, mapCompiledSourceLocation } from "./codePlaygroundCompiler";
 import { projectPath } from "../../runtime/codeStudioFilesystem";
 import { studioTestWorkerDocument } from "../../runtime/codeStudioTestWorker";
+import { discoverStudioTests } from "../../runtime/codeStudioTestDiscovery";
 
 export interface StudioTestResult { id?: string; name: string; passed: boolean; durationMs?: number; error?: string; location?: { fileName: string; line: number; column: number } }
 export function createStudioTestReport(projectId: string, results: StudioTestResult[], startedAt: number, finishedAt: number) {
@@ -13,7 +14,7 @@ export const STUDIO_TEST_TIMEOUT_MS = 30_000;
 
 /** Browser-only test harness. A worker inside the opaque iframe makes runaway tests terminable. */
 export async function buildStudioTestFrame(project: SandboxProject, entry: string, token: string, nameFilter = ""): Promise<{ document: string; sourceMapBase64?: string }> {
-  const paths = entry === "*" ? project.files.filter(file => /(?:\.test|\.spec)\.[cm]?[jt]sx?$/.test(file.name)).map(file => file.name).sort() : [projectPath(entry).slice(1)];
+  const paths = entry === "*" ? discoverStudioTests(project).map(file => file.path) : [projectPath(entry).slice(1)];
   if (!paths.length || paths.some(path => !/\.[cm]?[jt]sx?$/.test(path) || !project.files.some(file => file.name === path && !file.content.startsWith("data:")))) throw new Error("Select a JavaScript or TypeScript test file.");
   const harness = "__lycium_test_entry__.js";
   if (project.files.some(file => file.name === harness)) throw new Error("Reserved test entry name already exists.");

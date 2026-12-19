@@ -3,6 +3,7 @@ import { inspectStudioDependencies } from "./codeStudioDependencies";
 import { createProjectDirectory, projectPath, removeProjectPath, transferProjectPath, writeProjectText } from "./codeStudioFilesystem";
 import { StudioOperations } from "./codeStudioOperations";
 import { StudioWatch } from "./codeStudioWatch";
+import { discoverStudioTests } from "./codeStudioTestDiscovery";
 
 export const AGENT_PERMISSIONS = ["read", "write", "delete", "execute", "network", "dependencies", "export"] as const;
 export type AgentPermission = typeof AGENT_PERMISSIONS[number];
@@ -34,6 +35,7 @@ export const AGENT_OPERATIONS = {
   delete: { permissions: ["delete"], input: "{ path: string, recursive?: boolean }", output: "removed path" },
   run: { permissions: ["execute", "network"], input: "{}", output: "started" },
   test: { permissions: ["execute"], input: "{ path: string, id?: string }", output: "structured test results" },
+  discoverTests: { permissions: ["read"], input: "{}", output: "test file paths" },
   testReport: { permissions: ["execute"], input: "{ path: string }", output: "versioned test report" },
   pythonRun: { permissions: ["execute", "network"], input: "{ path: string }", output: "Python execution result" },
   pythonTest: { permissions: ["execute", "network"], input: "{ path: string }", output: "Python unittest result" },
@@ -50,7 +52,7 @@ const inputFields: Record<keyof typeof AGENT_OPERATIONS, Record<string, { type: 
   workspace: {}, read: { path: stringField }, search: { query: stringField }, dependencies: {}, configureDependencies: { packages: { type: "array" } }, resolveDependencies: {}, changes: {}, build: {}, buildEntries: { entries: { type: "array" } }, diagnostics: {},
   write: { path: stringField, content: { type: "string", maxLength: 2097152 } },
   mkdir: { path: stringField }, move: { path: stringField, destination: stringField }, copy: { path: stringField, destination: stringField }, delete: { path: stringField, recursive: { type: "boolean" } },
-  run: {}, test: { path: stringField, id: stringField }, testReport: { path: stringField }, pythonRun: { path: stringField }, pythonTest: { path: stringField }, stop: {}, executions: {}, snapshot: {}, snapshots: {}, restore: { id: stringField },
+  run: {}, discoverTests: {}, test: { path: stringField, id: stringField }, testReport: { path: stringField }, pythonRun: { path: stringField }, pythonTest: { path: stringField }, stop: {}, executions: {}, snapshot: {}, snapshots: {}, restore: { id: stringField },
 };
 const outputTypes: Record<keyof typeof AGENT_OPERATIONS, object> = {
   operations: { type: "array" }, cancelOperation: { type: "object", required: ["cancelled"] },
@@ -68,6 +70,7 @@ const outputTypes: Record<keyof typeof AGENT_OPERATIONS, object> = {
   write: { type: "object", required: ["path"] }, mkdir: { type: "object", required: ["path"] },
   move: { type: "object", required: ["path", "destination"] }, copy: { type: "object", required: ["path", "destination"] },
   delete: { type: "object", required: ["path"] }, run: { type: "object", required: ["started"] },
+  discoverTests: { type: "array", items: { type: "object", required: ["path", "fileId"] } },
   test: { type: "array", items: { type: "object", required: ["name", "passed"] } },
   testReport: { type: "object", required: ["schemaVersion", "projectId", "startedAt", "finishedAt", "passed", "failed", "results"] },
   pythonRun: { type: "object", required: ["stdout", "stderr", "error", "artifacts"] },
@@ -247,6 +250,7 @@ export class CodeStudioAgent {
           environment.update(removeProjectPath(project, path, args.recursive === true)); value = { path }; break;
         }
         case "run": environment.run(); value = { started: true }; break;
+        case "discoverTests": value = discoverStudioTests(project); break;
         case "test": {
           if (!environment.test) throw new Error("Test execution unavailable.");
           value = await this.operations.run(project.id, op, signal => environment.test!(string("path"), args.id === undefined ? undefined : string("id"), signal));

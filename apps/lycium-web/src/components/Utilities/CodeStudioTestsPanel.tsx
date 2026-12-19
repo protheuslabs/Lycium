@@ -3,9 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import type { SandboxProject } from "./codePlaygroundHelpers";
 import { createStudioTestReport, runStudioTests, type StudioTestResult } from "./codeStudioTests";
+import { discoverStudioTests } from "../../runtime/codeStudioTestDiscovery";
 
 export function CodeStudioTestsPanel({ project, onLocation }: { project: SandboxProject; onLocation: (location: { fileName: string; line: number; column: number }) => void }) {
-  const entries = project.files.filter(file => /(?:\.test|\.spec)\.[cm]?[jt]sx?$/.test(file.name));
+  const entries = discoverStudioTests(project);
   const [entry, setEntry] = useState("");
   const [results, setResults] = useState<StudioTestResult[] | null>(null);
   const [report, setReport] = useState<ReturnType<typeof createStudioTestReport> | null>(null);
@@ -48,7 +49,7 @@ export function CodeStudioTestsPanel({ project, onLocation }: { project: Sandbox
     <p>Local JS and TS tests support <code>describe</code>, <code>test</code>, <code>beforeEach</code>, <code>afterEach</code> and <code>assert.equal</code>. Network access is disabled.</p>
     <label>Test file <select value={entry} onChange={event => setEntry(event.target.value)}>
       <option value="">{entries.length ? "All test files" : "Create a .test.ts or .spec.js file"}</option>
-      {entries.map(file => <option key={file.id} value={file.name}>{file.name}</option>)}
+      {entries.map(file => <option key={file.fileId} value={file.path}>{file.path}</option>)}
     </select></label>
     <button type="button" className="cp-btn" disabled={busy || !entries.length} onClick={() => { void run(); }}>Run tests</button>
     <label><input type="checkbox" checked={watch} disabled={!entries.length} onChange={event => setWatch(event.target.checked)} />Watch project changes</label>

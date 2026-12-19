@@ -2,6 +2,18 @@ import { expect, test } from "@playwright/test";
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import { grantCodeStudioPermissions } from "./code-studio-permissions";
 
+test("agent discovers project test files without executing them", async ({ page }) => {
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "Advanced", exact: true }).click();
+  await grantCodeStudioPermissions(page, ["read", "write"]);
+  const result = await page.evaluate(async () => {
+    const api = window.lyciumCodeStudio!;
+    await api.invoke("write", { path: "sample.test.js", content: 'throw new Error("must not run during discovery");' });
+    return api.invoke("discoverTests", {});
+  });
+  expect(result).toMatchObject({ ok: true, value: [{ path: "sample.test.js", fileId: expect.any(String) }] });
+});
+
 test("dragging a selected file moves the complete explorer selection", async ({ page }) => {
   await page.goto("/Lycium/utilities/code-playground");
   await page.getByRole("button", { name: "Advanced", exact: true }).click();
