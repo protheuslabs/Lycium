@@ -1,5 +1,11 @@
 # Code Studio 2.0 development record
 
+## Final local release checkpoint
+
+At 8820c42c, the static export and 105 focused unit tests passed. The full Code Studio Playwright run against that export passed 100 cases with 6 skipped across Chromium desktop and emulated mobile. Visual build-output snapshots mask the nondeterministic log while separately asserting build completion. This is local evidence, not a hosted deployment. The PR's hosted checks remain queued.
+
+Local Git supports three-way merges, with browser coverage for conflicts and agent staging/commits. Agent test operations expose cancellable receipts. Passive lecture demos run authored scripts in an opaque-origin iframe with input interception and a restrictive network policy; they are not a general-purpose process runtime.
+
 ## Local Git merge checkpoint
 
 The local Git panel supports three-way merges with an explicit author and refuses dirty working trees. Conflicts abort rather than silently changing the editor; interactive conflict resolution remains unimplemented. Three Chromium static-export tests passed for archive transfer, fast-forward and divergent merges. Terminal command/path completion retains the original filesystem regression suite.
