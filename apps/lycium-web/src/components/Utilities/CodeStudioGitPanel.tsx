@@ -4,7 +4,7 @@ import type { SandboxProject } from "./codePlaygroundHelpers";
 import type { openStudioGit, StudioMergePlan } from "../../runtime/codeStudioGit";
 import { compareStudioText } from "../../runtime/codeStudioDiff";
 
-export function CodeStudioGitPanel({ project, onCheckout }: { project: SandboxProject; onCheckout: (project: SandboxProject) => Promise<void> }) {
+export function CodeStudioGitPanel({ project, getProject, onCheckout }: { project: SandboxProject; getProject: () => SandboxProject; onCheckout: (project: SandboxProject) => Promise<void> }) {
   const [repo, setRepo] = useState<Awaited<ReturnType<typeof openStudioGit>> | null>(null);
   const [rows, setRows] = useState<[string, number, number, number][]>([]);
   const [selected, setSelected] = useState<string[]>([]);
@@ -25,7 +25,7 @@ export function CodeStudioGitPanel({ project, onCheckout }: { project: SandboxPr
     finally { setBusy(false); }
   };
   const refresh = async (current: NonNullable<typeof repo>) => {
-    await current.sync(project); setRows(await current.status()); setBranches(await current.branches()); setSelected([]);
+    await current.sync(getProject()); setRows(await current.status()); setBranches(await current.branches()); setSelected([]);
   };
   return <section className="cp-dock-panel cp-history-panel" aria-label="Local Git">
     <header><strong>Local Git</strong></header>
@@ -102,7 +102,7 @@ export function CodeStudioGitPanel({ project, onCheckout }: { project: SandboxPr
       }}>Checkout branch</button>
       <button disabled={busy || !checkoutBranch} onClick={() => void action(async () => {
         if (!window.confirm("Fast-forward the current branch to the selected branch? Commit editor changes first.")) return;
-        await repo.sync(project);
+        await repo.sync(getProject());
         const result = await repo.mergeFastForward(checkoutBranch);
         const next = await repo.readWorkingTree(project);
         await onCheckout(next);
@@ -111,14 +111,14 @@ export function CodeStudioGitPanel({ project, onCheckout }: { project: SandboxPr
       })}>Fast-forward selected branch</button>
       <button disabled={busy || !checkoutBranch || !name.trim() || !email.includes("@")} onClick={() => void action(async () => {
         if (!window.confirm("Merge the selected branch into the current branch? Commit editor changes first.")) return;
-        await repo.sync(project);
+        await repo.sync(getProject());
         const result = await repo.mergeBranch(checkoutBranch, { name, email });
         await onCheckout(await repo.readWorkingTree(project));
         setRows(await repo.status()); setSelected([]);
         setNotice(result.alreadyMerged ? "Already up to date." : "Branch merge completed.");
       })}>Merge selected branch</button>
       <button disabled={busy || !checkoutBranch} onClick={() => void action(async () => {
-        await repo.sync(project);
+        await repo.sync(getProject());
         const plan = await repo.planMerge(checkoutBranch);
         setMergePlan(plan); setResolutions({});
         setNotice(plan.conflicts.length ? "Review both versions and resolve each file." : "No overlapping text changes found. Use Merge selected branch.");
@@ -135,7 +135,7 @@ export function CodeStudioGitPanel({ project, onCheckout }: { project: SandboxPr
         </fieldset>)}
         <button disabled={busy || !name.trim() || !email.includes("@") || mergePlan.conflicts.some(item => !(item.path in resolutions))} onClick={() => void action(async () => {
           if (!window.confirm("Commit the resolved merge and update the editor?")) return;
-          await repo.sync(project);
+        await repo.sync(getProject());
           await repo.resolveMerge(mergePlan, mergePlan.conflicts.map(item => ({ path: item.path, content: resolutions[item.path]! })), { name, email });
           await onCheckout(await repo.readWorkingTree(project));
           setRows(await repo.status()); setSelected([]); setMergePlan(null); setNotice("Resolved merge committed.");

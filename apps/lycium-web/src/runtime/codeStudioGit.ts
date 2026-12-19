@@ -47,6 +47,25 @@ export async function openStudioGit(project: SandboxProject) {
       return safePath(matches[0]!);
     };
   };
+  const materializeMerge = async (branch: string) => {
+    const tracked = await git.listFiles({ fs, dir });
+    const oid = await git.resolveRef({ fs, dir, ref: branch });
+    const committed = await git.listFiles({ fs, dir, ref: oid });
+    await git.checkout({ fs, dir, ref: branch, force: true });
+    for (const path of tracked) {
+      if (committed.includes(path)) continue;
+      const target = dir + "/" + safePath(path);
+      if (await exists(target)) await p.unlink(target);
+      await git.remove({ fs, dir, filepath: path });
+    }
+    for (const path of committed) {
+      const target = dir + "/" + safePath(path);
+      await mkdir(target.slice(0, target.lastIndexOf("/")));
+      const { blob } = await git.readBlob({ fs, dir, oid, filepath: path });
+      await p.writeFile(target, blob);
+      await git.add({ fs, dir, filepath: path });
+    }
+  };
   const sync = async (currentProject: SandboxProject) => {
     if (!initialized && !(await exists(dir + "/.git"))) await git.init({ fs, dir, defaultBranch: "main" });
     const names = new Set(currentProject.files.map(file => safePath(file.name)));
@@ -146,7 +165,7 @@ export async function openStudioGit(project: SandboxProject) {
       }
       const result = await git.merge({ fs, dir, ours, theirs, fastForwardOnly: true, abortOnConflict: true });
       // Merge advances the ref; refresh the index and worktree from that ref.
-      await git.checkout({ fs, dir, ref: ours, force: true });
+      await materializeMerge(ours);
       return result;
     },
     mergeBranch: async (theirs: string, author: { name: string; email: string }) => {
@@ -159,7 +178,7 @@ export async function openStudioGit(project: SandboxProject) {
       }
       const result = await git.merge({ fs, dir, ours, theirs, abortOnConflict: true, author,
         message: `Merge ${theirs} into ${ours}` });
-      await git.checkout({ fs, dir, ref: ours, force: true });
+      await materializeMerge(ours);
       return result;
     },
     planMerge: async (theirs: string): Promise<StudioMergePlan> => {
@@ -205,7 +224,7 @@ export async function openStudioGit(project: SandboxProject) {
           return { cleanMerge: true, mergedText: content };
         },
       });
-      await git.checkout({ fs, dir, ref: plan.ours, force: true });
+      await materializeMerge(plan.ours);
       return result;
     },
     branches: () => git.listBranches({ fs, dir }),

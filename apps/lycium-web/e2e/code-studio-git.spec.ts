@@ -154,6 +154,7 @@ test("local Git merges divergent branches without losing either change", async (
   const add = async (path: string) => {
     expect(await page.evaluate(path => window.lyciumCodeStudio!.invoke("write", { path, content: "export const value = 1;" }), path)).toMatchObject({ ok: true });
     await panel.getByRole("button", { name: "Refresh working tree" }).click();
+    await expect(panel.getByRole("checkbox", { name: new RegExp(path.replaceAll(".", "\\.")) })).toBeVisible();
   };
   await commit("Initial");
   await panel.getByLabel("New branch").fill("feature");
@@ -166,6 +167,7 @@ test("local Git merges divergent branches without losing either change", async (
   page.once("dialog", dialog => dialog.accept());
   await panel.getByRole("button", { name: "Merge selected branch" }).click();
   await expect(panel.getByRole("status")).toContainText("Branch merge completed");
+  await page.getByRole("button", { name: "Files", exact: true }).click();
   await expect(page.getByRole("button", { name: "feature.js", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "main-only.js", exact: true })).toBeVisible();
 });

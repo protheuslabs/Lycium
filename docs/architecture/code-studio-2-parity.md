@@ -177,3 +177,7 @@ The existing esbuild WASM pipeline compiles browser modules; it does not execute
 WASI alone does not supply Node's APIs, npm installation, or server networking. A self-hosted alternative must independently demonstrate process termination, filesystem isolation, browser networking, npm compatibility and license provenance before integration. Preserve the current sandbox and do not label static bundling as Node execution. Revisit a separately hosted isolated origin only with explicit authorization.
 
 Next: verify the hosted release, then improve filesystem transactions and assets, deterministic dependency metadata, framework compilation and package-aware types. Evaluate isomorphic-git for local Git and WebContainers licensing, isolation headers and hosting before any Node runtime integration. No paid services or hosting changes are assumed.
+
+## Release verification checkpoint
+
+The static production export and TypeScript check passed locally. The initial desktop/mobile browser run had 133 passes, 6 skips and 3 failures. Follow-up runs passed the PostCSS mobile regression and both divergent-merge cases after fixing stale project synchronization. The Git panel now reads the latest project on refresh and merge, and explicitly materializes the merged tree. Hosted CI remains queued; local success is not a deployment confirmation. Node processes, npm lifecycle execution and remote Git remain unsupported.

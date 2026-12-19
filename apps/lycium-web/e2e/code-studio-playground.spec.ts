@@ -17,19 +17,20 @@ for (const framework of ["Vue", "Svelte", "Preact"]) {
   });
 }
 
-async function cssEditor(page: import("@playwright/test").Page) {
+async function cssEditor(page: import("@playwright/test").Page, mobile = false) {
   const tabs = page.getByRole("group", { name: "Editor tabs" });
-  if (await tabs.isVisible()) {
+  if (mobile || await tabs.isVisible()) {
+    await expect(tabs).toBeVisible();
     await tabs.getByRole("button", { name: "CSS" }).click();
     return page.locator(".cs-playground-editor[data-mobile-active=true] .cm-content");
   }
   return page.locator(".cs-playground-editor").filter({ has: page.getByRole("button", { name: "CSS", exact: true }) }).locator(".cm-content");
 }
 
-test("PostCSS nesting transforms preview without changing authored CSS", async ({ page }) => {
+test("PostCSS nesting transforms preview without changing authored CSS", async ({ page, isMobile }) => {
   test.setTimeout(90_000);
   await page.goto("/Lycium/utilities/code-playground");
-  const editor = await cssEditor(page);
+  const editor = await cssEditor(page, isMobile);
   await editor.fill("body { & #count { color: rgb(12, 34, 56); } }");
   await page.getByRole("button", { name: "Settings", exact: true }).click();
   await page.getByLabel("PostCSS nesting").check();

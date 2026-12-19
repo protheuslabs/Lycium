@@ -1454,7 +1454,7 @@ export function CodeStudioWorkspace() {
       const from = file.content.split("\n").slice(0, location.line - 1).reduce((total, line) => total + line.length + 1, 0) + location.column - 1;
       setSearchSelection({ from, to: from, id: Date.now() });
     }} />;
-    if (type === "git") return <CodeStudioGitPanel key={activeProject.id} project={activeProject} onCheckout={async next => {
+    if (type === "git") return <CodeStudioGitPanel key={activeProject.id} project={activeProject} getProject={() => projectsRef.current.find(p => p.id === activeProject.id) ?? activeProject} onCheckout={async next => {
       await saveProjectSnapshot(activeProject);
       updateProject(() => next); setActiveFileId(next.files[0].id); setRunProject(next);
       setPreviewStopped(false); setRunKey(key => key + 1);
