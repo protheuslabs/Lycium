@@ -60,3 +60,9 @@ Inspect the actual desktop and mobile tool, light and dark themes, primary inter
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
 - [x] Color-code significant and nonsignificant digits, clearly explaining ambiguous trailing zeros.
+
+## 2026-12-19 correctness pass
+
+- [CalculatorSoup Significant Figures Calculator](https://www.calculatorsoup.com/calculators/math/significant-figures.php) (competitive benchmark): accepts decimal and scientific operands and rounds sums to the least precise place. Preserve Lycium's digit breakdown without treating paste padding as measurement precision.
+- [OpenStax, Significant Figures](https://openstax.org/books/university-physics-volume-1/pages/1-6-significant-figures) (mathematical reference): addition and subtraction use the least precise decimal place, distinct from multiplication/division rules.
+- Before: pasting `1.2 ` then adding `2.34` yielded `3.54` because a trailing space counted as a decimal digit. Now: `3.5`, matching unpadded input. Added model and standalone browser regressions. No dependency or upstream source adopted. Next: audit integer trailing-zero/rounding conventions separately. Quality score unchanged.
