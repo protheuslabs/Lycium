@@ -7,7 +7,7 @@ test("agent corrects a data-driven project, verifies output and snapshots it", a
   await page.getByRole("button", { name: "Advanced", exact: true }).click();
   await page.getByRole("button", { name: "Templates", exact: true }).click();
   await page.getByRole("button", { name: /Interactive Counter/ }).click();
-  await grantCodeStudioPermissions(page, ["read", "write", "execute", "network", "dependencies"]);
+  await grantCodeStudioPermissions(page, ["read", "write", "delete", "execute", "network", "dependencies"]);
   const initial = await page.evaluate(async () => {
     const api = window.lyciumCodeStudio!;
     const workspace = await api.invoke("workspace", {});
@@ -18,6 +18,16 @@ test("agent corrects a data-driven project, verifies output and snapshots it", a
     return [workspace, html, data, source, run];
   });
   expect(initial.every(reply => reply.ok)).toBe(true);
+  const refactor = await page.evaluate(async () => {
+    const api = window.lyciumCodeStudio!;
+    await api.invoke("mkdir", { path: "data" });
+    await api.invoke("write", { path: "values.js", content: "export const value = 1;" });
+    await api.invoke("write", { path: "consumer.js", content: 'import { value } from "./values";' });
+    const moved = await api.invoke("move", { path: "values.js", destination: "data/values.js" });
+    return [moved, await api.invoke("read", { path: "consumer.js" })];
+  });
+  expect(refactor[0]).toMatchObject({ ok: true, value: { path: "data/values.js" } });
+  expect(refactor[1]).toMatchObject({ ok: true, value: { content: expect.stringContaining("./data/values") } });
   await expect.poll(() => page.evaluate(() => window.lyciumCodeStudio!.getConsole().some(entry => entry.text.includes("deliberate failure"))), { timeout: 60_000 }).toBe(true);
   const correction = await page.evaluate(async () => {
     const api = window.lyciumCodeStudio!;

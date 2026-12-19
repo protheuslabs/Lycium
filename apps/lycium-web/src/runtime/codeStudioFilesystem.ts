@@ -24,6 +24,44 @@ export function projectDirectories(project: SandboxProject): Set<string> {
   return directories;
 }
 
+/** Resolve only existing local paths; leave bare packages and unknown URLs untouched. */
+function resolveReference(importer: string, specifier: string, paths: Set<string>): string | undefined {
+  if (!specifier.startsWith(".")) return;
+  const base = projectPath(specifier, projectPath(importer).split("/").slice(0, -1).join("/") || "/");
+  return [base, ...[".ts", ".tsx", ".js", ".jsx", ".json", ".css", ".vue", ".svelte", ".scss"].map(ext => base + ext),
+    ...["index.ts", "index.tsx", "index.js", "index.jsx"].map(name => base + "/" + name)].find(path => paths.has(path));
+}
+
+function relativeReference(importer: string, target: string): string {
+  const from = projectPath(importer).split("/").filter(Boolean).slice(0, -1);
+  const to = projectPath(target).split("/").filter(Boolean);
+  while (from.length && from[0] === to[0]) { from.shift(); to.shift(); }
+  const result = [...from.map(() => ".."), ...to].join("/");
+  return result.startsWith(".") ? result : "./" + result;
+}
+
+function repairLocalReferences(project: SandboxProject, files: SandboxProject["files"], rewrite: (path: string) => string) {
+  const paths = new Set(project.files.map(file => projectPath(file.name)));
+  const originalById = new Map(project.files.map(file => [file.id, file.name]));
+  return files.map(file => {
+    const oldName = originalById.get(file.id);
+    if (!oldName || file.content.startsWith("data:")) return file;
+    // Match module specifiers and stylesheet imports, not arbitrary quoted strings.
+    const pattern = /(\b(?:from\s*|import\s*\(?\s*|require\s*\(\s*)|@import\s*(?:url\(\s*)?)(["'])(\.[^"'\n]+)\2/g;
+    const content = file.content.replace(pattern, (full, prefix: string, quote: string, specifier: string) => {
+      let resolved: string | undefined;
+      try { resolved = resolveReference(oldName, specifier, paths); } catch { return full; }
+      if (!resolved) return full;
+      const target = rewrite(resolved);
+      if (oldName === file.name && target === resolved) return full;
+      let next = relativeReference(file.name, target);
+      if (!/\.[^/]+$/.test(specifier)) next = next.replace(/\.[^/.]+$/, "");
+      return prefix + quote + next + quote;
+    });
+    return content === file.content ? file : { ...file, content };
+  });
+}
+
 export function transferProjectPath(project: SandboxProject, from: string, to: string, mode: "copy" | "move"): SandboxProject {
   const source = projectPath(from), destination = projectPath(to);
   const directories = projectDirectories(project);
@@ -48,7 +86,7 @@ export function transferProjectPath(project: SandboxProject, from: string, to: s
     return mode === "copy" ? [path.slice(1), rewrite(path).slice(1)] : [rewrite(path).slice(1)];
   });
   const entry = project.entryFile && projectPath(project.entryFile);
-  return { ...project, files: nextFiles, folders: [...new Set(nextFolders)].sort(),
+  return { ...project, files: mode === "move" ? repairLocalReferences(project, nextFiles, path => selected(path) ? rewrite(path) : path) : nextFiles, folders: [...new Set(nextFolders)].sort(),
     entryFile: mode === "move" && entry && selected(entry) ? rewrite(entry).slice(1) : project.entryFile };
 }
 

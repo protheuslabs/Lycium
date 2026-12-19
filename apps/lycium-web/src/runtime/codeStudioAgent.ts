@@ -1,6 +1,6 @@
 import type { SandboxProject } from "../components/Utilities/codePlaygroundHelpers";
 import { inspectStudioDependencies } from "./codeStudioDependencies";
-import { createProjectDirectory, projectPath, removeProjectPath, writeProjectText } from "./codeStudioFilesystem";
+import { createProjectDirectory, projectPath, removeProjectPath, transferProjectPath, writeProjectText } from "./codeStudioFilesystem";
 
 export const AGENT_PERMISSIONS = ["read", "write", "delete", "execute", "network", "dependencies", "export"] as const;
 export type AgentPermission = typeof AGENT_PERMISSIONS[number];
@@ -17,6 +17,8 @@ export const AGENT_OPERATIONS = {
   buildEntries: { permissions: ["execute", "network"], input: "{ entries: string[] }", output: "per-entry build results" },
   write: { permissions: ["write"], input: "{ path: string, content: string }", output: "updated path" },
   mkdir: { permissions: ["write"], input: "{ path: string }", output: "created path" },
+  move: { permissions: ["write", "delete"], input: "{ path: string, destination: string }", output: "moved path and repaired local references" },
+  copy: { permissions: ["write"], input: "{ path: string, destination: string }", output: "copied path" },
   delete: { permissions: ["delete"], input: "{ path: string, recursive?: boolean }", output: "removed path" },
   run: { permissions: ["execute", "network"], input: "{}", output: "started" },
   test: { permissions: ["execute"], input: "{ path: string, id?: string }", output: "structured test results" },
@@ -30,7 +32,7 @@ const stringField = { type: "string", maxLength: 4096 } as const;
 const inputFields: Record<keyof typeof AGENT_OPERATIONS, Record<string, { type: string; maxLength?: number }>> = {
   workspace: {}, read: { path: stringField }, search: { query: stringField }, dependencies: {}, configureDependencies: { packages: { type: "array" } }, resolveDependencies: {}, changes: {}, build: {}, buildEntries: { entries: { type: "array" } }, diagnostics: {},
   write: { path: stringField, content: { type: "string", maxLength: 2097152 } },
-  mkdir: { path: stringField }, delete: { path: stringField, recursive: { type: "boolean" } },
+  mkdir: { path: stringField }, move: { path: stringField, destination: stringField }, copy: { path: stringField, destination: stringField }, delete: { path: stringField, recursive: { type: "boolean" } },
   run: {}, test: { path: stringField, id: stringField }, stop: {}, executions: {}, snapshot: {}, snapshots: {}, restore: { id: stringField },
 };
 const outputTypes: Record<keyof typeof AGENT_OPERATIONS, object> = {
@@ -43,6 +45,7 @@ const outputTypes: Record<keyof typeof AGENT_OPERATIONS, object> = {
   build: { type: "object", required: ["buildId", "inputRevision", "status", "durationMs", "diagnostics", "generatedFiles"] },
   buildEntries: { type: "array" },
   write: { type: "object", required: ["path"] }, mkdir: { type: "object", required: ["path"] },
+  move: { type: "object", required: ["path", "destination"] }, copy: { type: "object", required: ["path", "destination"] },
   delete: { type: "object", required: ["path"] }, run: { type: "object", required: ["started"] },
   test: { type: "array", items: { type: "object", required: ["name", "passed"] } },
   stop: { type: "object", required: ["stopped"] }, executions: { type: "array" },
@@ -136,6 +139,12 @@ export class CodeStudioAgent {
           value = project.files.filter(file => !file.content.startsWith("data:")).flatMap(file =>
             file.content.split("\n").flatMap((line, index) => line.includes(query) ? [{ path: file.name, line: index + 1 }] : [])).slice(0, 1000);
           break;
+        }
+        case "move": case "copy": {
+          const path = projectPath(string("path")).slice(1);
+          const destination = projectPath(string("destination")).slice(1);
+          environment.update(transferProjectPath(project, path, destination, op));
+          value = { path: destination, destination }; break;
         }
         case "dependencies": value = inspectStudioDependencies(project); break;
         case "configureDependencies": {

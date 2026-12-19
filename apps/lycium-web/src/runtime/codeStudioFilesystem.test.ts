@@ -21,6 +21,17 @@ const project: SandboxProject = {
   ],
 };
 describe("project filesystem", () => {
+  it("repairs incoming and outgoing local imports when moving a module", () => {
+    const source: SandboxProject = { ...project, files: [
+      { id: "app", name: "src/main.ts", lang: "js", content: 'import { n } from "./value";' },
+      { id: "value", name: "src/value.ts", lang: "js", content: 'import { x } from "./other"; export const n = x;' },
+      { id: "other", name: "src/other.ts", lang: "js", content: 'export const x = 1;' },
+    ] };
+    const moved = transferProjectPath(source, "src/value.ts", "assets/value.ts", "move");
+    expect(moved.files.find(file => file.id === "app")?.content).toContain('"../assets/value"');
+    expect(moved.files.find(file => file.id === "value")?.content).toContain('"../src/other"');
+    expect(source.files[0]!.content).toContain('"./value"');
+  });
   it("applies selections atomically and ignores children of selected folders", () => {
     const copied = editProjectSelection(project, ["src", "src/main.ts"], "copy", "assets");
     expect(copied.files.some(file => file.name === "assets/src/main.ts")).toBe(true);

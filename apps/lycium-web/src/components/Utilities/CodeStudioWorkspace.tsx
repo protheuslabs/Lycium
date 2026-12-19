@@ -1238,12 +1238,7 @@ export function CodeStudioWorkspace() {
       window.alert(`A file named "${path}" already exists.`);
       return;
     }
-    setUndoProject(structuredClone(activeProject));
-    updateProject((project) => ({
-      ...project,
-      entryFile: project.entryFile === file.name ? path : project.entryFile,
-      files: project.files.map((candidate) => candidate.id === file.id ? { ...candidate, name: path, lang: inferLang(path) } : candidate),
-    }));
+    transferInExplorer(file.name, path, "move");
   };
   const duplicateFile = (file: SandboxProject["files"][number]) => {
     const slash = file.name.lastIndexOf("/");
