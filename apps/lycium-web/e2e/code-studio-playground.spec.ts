@@ -79,6 +79,23 @@ test("Project duplication is independent and deleted copies can be restored afte
   await expect(page.frameLocator('iframe[title="Code Studio Preview"]').locator("body")).toHaveCSS("color", "rgb(12, 34, 56)", { timeout: 60_000 });
 });
 
+test("Pug renders expressions and reports unsupported includes", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await page.getByLabel("HTML preprocessor").selectOption("pug");
+  const tabs = page.getByRole("group", { name: "Editor tabs" });
+  if (await tabs.isVisible()) await tabs.getByRole("button", { name: "HTML" }).click();
+  const editor = page.locator(".cs-playground-editor").filter({ has: page.getByRole("button", { name: "HTML", exact: true }) }).locator(".cm-content");
+  const source = await editor.count() ? editor : page.locator('.cs-playground-editor[data-mobile-active="true"] .cm-content');
+  await source.fill("- const total = 6 * 7\nh1.answer= total");
+  await expect(page.frameLocator('iframe[title="Code Studio Preview"]').getByRole("heading", { name: "42" })).toBeVisible({ timeout: 60_000 });
+  await source.fill("include missing.pug");
+  await expect(page.getByText(/Pug includes and inheritance require a filesystem/).first()).toBeVisible({ timeout: 60_000 });
+  await source.fill("h1 Recovered");
+  await expect(page.frameLocator('iframe[title="Code Studio Preview"]').getByRole("heading", { name: "Recovered" })).toBeVisible({ timeout: 60_000 });
+});
+
 test("Playground compiles SCSS and reports invalid resources", async ({ page }) => {
   test.setTimeout(90_000);
   await page.goto("/Lycium/utilities/code-playground");

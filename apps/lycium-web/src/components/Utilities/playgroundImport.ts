@@ -5,7 +5,7 @@ import { DEFAULT_PLAYGROUND_CONFIG, safeResourceUrl, type PlaygroundConfig } fro
 const MAX_IMPORT_BYTES = 10 * 1024 * 1024;
 
 function language(name: string): "html" | "css" | "js" {
-  if (/\.(html?|md|markdown)$/i.test(name)) return "html";
+  if (/\.(html?|md|markdown|pug)$/i.test(name)) return "html";
   if (/\.(css|scss|sass|less)$/i.test(name)) return "css";
   return "js";
 }
@@ -31,14 +31,14 @@ export async function importPlayground(file: File): Promise<SandboxProject> {
       return { ...saved, id: crypto.randomUUID(), name: saved.name || name, packages: Array.isArray(saved.packages) ? saved.packages : [], files: saved.files.map(f => ({ ...f, id: crypto.randomUUID() })) };
     }
     const names = Object.keys(archive);
-    const hasSrc = names.some(n => /^src\/.*\.(html?|md|markdown)$/i.test(n));
+    const hasSrc = names.some(n => /^src\/.*\.(html?|md|markdown|pug)$/i.test(n));
     const importedPaths = new Set<string>();
     for (const [raw, bytes] of Object.entries(archive)) {
       if (raw.endsWith("/") || raw.startsWith("/") || raw.split(/[\\/]/).some(part => part === "..")) continue;
       const path = raw.replace(/\\/g, "/");
       if (hasSrc && !path.startsWith("src/")) continue;
       const clean = hasSrc ? path.slice(4) : path;
-      if (!/\.(html?|css|scss|sass|less|[cm]?js|tsx?|jsx|coffee|json|md|markdown|svg|txt)$/i.test(clean)) continue;
+      if (!/\.(html?|css|scss|sass|less|[cm]?js|tsx?|jsx|coffee|json|md|markdown|pug|svg|txt)$/i.test(clean)) continue;
       const normalized = clean.toLowerCase();
       if (importedPaths.has(normalized)) throw new Error(`Conflicting archive path: ${clean}`);
       importedPaths.add(normalized);
@@ -49,6 +49,7 @@ export async function importPlayground(file: File): Promise<SandboxProject> {
     if (cssExt === "scss" || cssExt === "sass" || cssExt === "less") config.css = cssExt;
     const htmlFile = files.find(f => f.lang === "html");
     if (htmlFile && /\.(md|markdown)$/i.test(htmlFile.name)) config.html = "markdown";
+    if (htmlFile && /\.pug$/i.test(htmlFile.name)) config.html = "pug";
     const jsFile = files.find(f => /\.(tsx?|jsx)$/i.test(f.name));
     if (jsFile) entryFile = jsFile.name;
     const coffeeFile = files.find(f => /\.coffee$/i.test(f.name));
@@ -63,7 +64,7 @@ export async function importPlayground(file: File): Promise<SandboxProject> {
   } else throw new Error("Choose an HTML file or ZIP archive.");
   if (!files.length) throw new Error("No supported source files found.");
   const html = files.find(f => f.lang === "html");
-  if (html && config.html !== "markdown" && typeof DOMParser !== "undefined") {
+  if (html && config.html === "html" && typeof DOMParser !== "undefined") {
     const doc = new DOMParser().parseFromString(html.content, "text/html");
     config.title = doc.title;
     config.language = doc.documentElement.lang || "en";

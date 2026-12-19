@@ -9,6 +9,11 @@ function archive(files: Record<string, string>) {
 }
 
 describe("portable playground imports", () => {
+  it("recognizes Pug source without parsing it as HTML", async () => {
+    const project = await importPlayground(archive({ "src/index.pug": "h1 Hello\n  span world" }));
+    expect(project.playground?.html).toBe("pug");
+    expect(project.files.find(f => f.name === "index.pug")?.content).toBe("h1 Hello\n  span world");
+  });
   it("preserves authored Markdown and CoffeeScript while compiling a preview", async () => {
     const project = await importPlayground(archive({ "src/index.md": "# Hello", "src/main.coffee": "square = (x) -> x * x" }));
     expect(project.playground?.html).toBe("markdown");

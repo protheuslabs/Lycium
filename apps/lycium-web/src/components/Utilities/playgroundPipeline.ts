@@ -9,7 +9,7 @@ export interface PlaygroundResource {
 }
 
 export interface PlaygroundConfig {
-  html: "html" | "markdown";
+  html: "html" | "markdown" | "pug";
   css: "css" | "scss" | "sass" | "less";
   javascript: "javascript" | "typescript" | "jsx" | "tsx" | "coffee";
   title: string;
@@ -86,6 +86,10 @@ export async function preparePlaygroundProject(project: SandboxProject): Promise
   if (!project.playground) return project;
   const files = await Promise.all(project.files.map(async file => {
     if (file.content.startsWith("data:")) return file;
+    if (file.lang === "html" && config.html === "pug") {
+      const { compilePlaygroundPug } = await import("./playgroundPug");
+      return { ...file, name: file.name.replace(/\.[^.]+$/, ".html"), content: await compilePlaygroundPug(file.content) };
+    }
     if (file.lang === "html" && config.html === "markdown") {
       const { marked } = await import("marked");
       return { ...file, content: await marked.parse(file.content) };
