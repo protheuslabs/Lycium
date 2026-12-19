@@ -216,6 +216,9 @@ export function CodeStudioWorkspace() {
   const [previewError, setPreviewError] = useState("");
   const [buildOutput, setBuildOutput] = useState<BuildOutputEntry[]>([]);
   const [buildState, setBuildState] = useState<"building" | "complete" | "failed" | "idle">("idle");
+  const [selectedBuildEntries, setSelectedBuildEntries] = useState<string[]>([]);
+  const [entryBuildResults, setEntryBuildResults] = useState<{ entry: string; status: string; durationMs: number; diagnostics: string[] }[]>([]);
+  const [buildingEntries, setBuildingEntries] = useState(false);
   const [resourceStates, setResourceStates] = useState<Record<string,string>>({});
   const [networkEntries, setNetworkEntries] = useState<{ method: string; url: string; status?: number; durationMs: number; contentType?: string; error?: string; time: string }[]>([]);
   const [performanceEntries, setPerformanceEntries] = useState<{ metric: string; name: string; durationMs: number; startMs: number }[]>([]);
@@ -1489,6 +1492,21 @@ export function CodeStudioWorkspace() {
     if (type === "debug-console") return <CodeStudioDebugConsole entries={logs} clearOnRun={clearOnRun} onClearOnRunChange={setClearOnRun} onClear={() => setLogs([])} onOpenLocation={openConsoleLocation} onCommand={submitDebugCommand} />;
 
     if (type === "build-output") return <><CodeStudioBuildOutput entries={buildOutput} buildState={buildState} onClear={() => setBuildOutput([])} onOpenLocation={(entry) => openConsoleLocation({ ...entry, level: "error" })} />
+      <details className="cp-history-panel"><summary>Multiple entry builds</summary>
+        {activeProject.files.filter(file => /\.[cm]?[jt]sx?$/.test(file.name) && !file.content.startsWith("data:")).map(file => <label key={file.id}>
+          <input type="checkbox" checked={selectedBuildEntries.includes(file.name)} onChange={event => {
+            const checked = event.target.checked;
+            setSelectedBuildEntries(previous => checked ? [...previous, file.name] : previous.filter(name => name !== file.name));
+          }} />{file.name}
+        </label>)}
+        <button type="button" disabled={buildingEntries || !selectedBuildEntries.length || selectedBuildEntries.length > 12} onClick={() => {
+          setBuildingEntries(true); setEntryBuildResults([]);
+          void import("../../runtime/codeStudioBuild").then(({ buildStudioEntries }) => buildStudioEntries(activeProject, selectedBuildEntries))
+            .then(setEntryBuildResults).catch((error: unknown) => setEntryBuildResults([{ entry: "Build", status: "failed", durationMs: 0, diagnostics: [String(error)] }]))
+            .finally(() => setBuildingEntries(false));
+        }}>Build selected entries</button>
+        {entryBuildResults.map(result => <p key={result.entry}>{result.entry} · {result.status} · {result.durationMs} ms {result.diagnostics.join("; ")}</p>)}
+      </details>
       <details className="cp-history-panel"><summary>Execution history ({executions.length})</summary>
         {executions.map(record => <details key={record.id}><summary>{new Date(record.startedAt).toLocaleTimeString()} · {record.entryPoint} · {record.state}</summary>
           <p>{record.id} · {record.reason ?? record.environment}</p>{record.error && <p>{record.error}</p>}
