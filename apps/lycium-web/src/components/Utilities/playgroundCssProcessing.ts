@@ -24,9 +24,15 @@ export async function processPlaygroundCss(source: string, options: CssProcessin
   const css = (options.order === "reset-last" ? [source, reset] : [reset, source]).filter(Boolean).join("\n");
   if (!options.prefixes) return css;
   const lightning = await loadLightning();
-  const result = lightning.transform({
-    filename, code: new TextEncoder().encode(css),
-    targets: { chrome: 109 << 16, firefox: 115 << 16, safari: (16 << 16) | (4 << 8) },
-  });
-  return new TextDecoder().decode(result.code);
+  try {
+    const result = lightning.transform({
+      filename, code: new TextEncoder().encode(css),
+      targets: { chrome: 109 << 16, firefox: 115 << 16, safari: (16 << 16) | (4 << 8) },
+    });
+    return new TextDecoder().decode(result.code);
+  } catch (error) {
+    const diagnostic = error as { message?: string; loc?: { line?: number; column?: number } };
+    const location = diagnostic.loc?.line ? `:${diagnostic.loc.line}:${diagnostic.loc.column ?? 1}` : "";
+    throw new Error(`${filename}${location}: ${diagnostic.message ?? "CSS processing failed"}`);
+  }
 }

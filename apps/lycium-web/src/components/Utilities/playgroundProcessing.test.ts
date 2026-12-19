@@ -4,6 +4,10 @@ import { DEFAULT_PLAYGROUND_CONFIG, preparePlaygroundProject, resourceTags } fro
 import { processPlaygroundCss } from "./playgroundCssProcessing";
 
 describe("Playground processing", () => {
+  it("reports CSS processing errors with the source filename", async () => {
+    await expect(processPlaygroundCss("a { color red; }", { reset: "none", order: "reset-first", prefixes: true }, "styles.css"))
+      .rejects.toThrow("styles.css");
+  });
   it("shares initialization across concurrent prefix requests", async () => {
     const results = await Promise.all(["a", "b", "c"].map(selector =>
       processPlaygroundCss(`${selector}{user-select:none}`, { reset: "none", order: "reset-first", prefixes: true }, "styles.css")
