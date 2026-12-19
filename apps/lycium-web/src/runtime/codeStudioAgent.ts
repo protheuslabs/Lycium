@@ -4,10 +4,12 @@ import { createProjectDirectory, projectPath, removeProjectPath, transferProject
 import { StudioOperations } from "./codeStudioOperations";
 import { StudioWatch } from "./codeStudioWatch";
 import { discoverStudioTests } from "./codeStudioTestDiscovery";
+import { inspectStudioRuntimeEnvironment } from "./codeStudioRuntimeEnvironment";
 
 export const AGENT_PERMISSIONS = ["read", "write", "delete", "execute", "network", "dependencies", "export"] as const;
 export type AgentPermission = typeof AGENT_PERMISSIONS[number];
 export const AGENT_OPERATIONS = {
+  runtimeEnvironment: { permissions: ["read"], input: "{}", output: "Observed browser prerequisites and runtime availability" },
   workspace: { permissions: ["read"], input: "{}", output: "project metadata and paths" },
   read: { permissions: ["read"], input: "{ path: string }", output: "file content" },
   search: { permissions: ["read"], input: "{ query: string }", output: "matching paths and line numbers" },
@@ -57,6 +59,7 @@ export const AGENT_OPERATIONS = {
 } as const satisfies Record<string, { permissions: readonly AgentPermission[]; input: string; output: string }>;
 const stringField = { type: "string", maxLength: 4096 } as const;
 const inputFields: Record<keyof typeof AGENT_OPERATIONS, Record<string, { type: string; maxLength?: number }>> = {
+  runtimeEnvironment: {},
   operations: {}, cancelOperation: { id: stringField }, exportSource: {}, exportBuild: {}, watch: { revision: { type: "number" } },
   gitStatus: {}, gitHistory: {}, gitDiff: { path: stringField }, gitStage: { paths: { type: "array" } }, gitCommit: { message: stringField, name: stringField, email: stringField },
   gitBranches: {}, gitBranch: { ref: stringField }, gitUnstage: { paths: { type: "array" } },
@@ -68,6 +71,7 @@ const inputFields: Record<keyof typeof AGENT_OPERATIONS, Record<string, { type: 
   run: {}, discoverTests: {}, test: { path: stringField, id: stringField }, testReport: { path: stringField }, debugInspect: { path: stringField, line: { type: "number" } }, pythonRun: { path: stringField }, pythonTest: { path: stringField }, stop: {}, executions: {}, snapshot: {}, snapshots: {}, restore: { id: stringField },
 };
 const outputTypes: Record<keyof typeof AGENT_OPERATIONS, object> = {
+  runtimeEnvironment: { type: "object", required: ["crossOriginIsolated", "isolationPrerequisitesMet", "nodeRuntimeAvailable", "blockers"] },
   operations: { type: "array" }, cancelOperation: { type: "object", required: ["cancelled"] },
   watch: { type: "object", required: ["revision", "reset", "events"] },
   exportSource: { type: "object", required: ["encoding", "mediaType", "data"] }, exportBuild: { type: "object", required: ["encoding", "mediaType", "data"] },
@@ -189,6 +193,7 @@ export class CodeStudioAgent {
       };
       let value: unknown;
       switch (op) {
+        case "runtimeEnvironment": value = inspectStudioRuntimeEnvironment(); break;
         case "operations": value = this.operations.list(project.id); break;
         case "watch": value = this.watch.since(project.id, args.revision as number); break;
         case "exportSource": case "exportBuild": {

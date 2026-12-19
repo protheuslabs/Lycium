@@ -31,6 +31,18 @@ Reviewed 2026-12-17. Existing decisions and pinned revisions are recorded in [Co
 
 ## Verification and remaining work
 
+The Runtime panel now reports live secure-context, isolation, shared-memory,
+worker and storage feature availability. The read-scoped `runtimeEnvironment`
+agent operation returns the same observations. Passing prerequisite checks does
+not establish Node compatibility or grant a runtime license. WebContainers
+requires COOP/COEP headers and SharedArrayBuffer; its [commercial terms](https://webcontainers.io/enterprise)
+allow prototypes but require a license for commercial production. Its
+[browser support](https://webcontainers.io/guides/browser-support) varies by engine.
+No WebContainer SDK is loaded or production runtime enabled. A separately
+authorized prototype should test actual npm install, dev server, cancellation,
+port forwarding, resource limits and cleanup on an isolated origin before any
+deployment decision.
+
 The deterministic suite covers path traversal, recursive transfers, binary preservation, execution history, permission denial and Python project artifact handling. Browser workflows cover multifile React compilation, preview stop/restart, Python execution and artifact application, agent corrections and snapshots. The project test harness is also exercised through the agent interface.
 
 Further work includes package integrity locking, source-level breakpoint debugging, full language-service package declarations, larger-project persistence benchmarks, stronger resource isolation, and structured Python unittest reporting. Native processes, OS privileges, kernel isolation, package lifecycle scripts and arbitrary device access remain outside the browser runtime.
