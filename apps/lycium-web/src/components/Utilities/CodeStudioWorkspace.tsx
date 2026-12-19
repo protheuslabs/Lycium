@@ -191,6 +191,9 @@ export function CodeStudioWorkspace() {
   const [selectedBuildEntries, setSelectedBuildEntries] = useState<string[]>([]);
   const [entryBuildResults, setEntryBuildResults] = useState<{ entry: string; status: string; durationMs: number; diagnostics: string[] }[]>([]);
   const [buildingEntries, setBuildingEntries] = useState(false);
+  const [entryBuildNotice, setEntryBuildNotice] = useState("");
+  const entryBuildController = useRef<AbortController | null>(null);
+  useEffect(() => () => { entryBuildController.current?.abort(); }, []);
   const [inspectedBuildGraph, setInspectedBuildGraph] = useState<StudioBuildGraph | null>(null);
   const [resourceStates, setResourceStates] = useState<Record<string,string>>({});
   const [networkEntries, setNetworkEntries] = useState<{ method: string; url: string; status?: number; durationMs: number; contentType?: string; error?: string; time: string }[]>([]);
@@ -1492,11 +1495,17 @@ export function CodeStudioWorkspace() {
           }} />{file.name}
         </label>)}
         <button type="button" disabled={buildingEntries || !selectedBuildEntries.length || selectedBuildEntries.length > 12} onClick={() => {
-          setBuildingEntries(true); setEntryBuildResults([]);
-          void import("../../runtime/codeStudioBuild").then(({ buildStudioEntries }) => buildStudioEntries(activeProject, selectedBuildEntries))
-            .then(setEntryBuildResults).catch((error: unknown) => setEntryBuildResults([{ entry: "Build", status: "failed", durationMs: 0, diagnostics: [String(error)] }]))
-            .finally(() => setBuildingEntries(false));
+          entryBuildController.current?.abort();
+          const controller = new AbortController();
+          entryBuildController.current = controller;
+          setBuildingEntries(true); setEntryBuildResults([]); setEntryBuildNotice("");
+          void import("../../runtime/codeStudioBuild").then(({ buildStudioEntries }) => buildStudioEntries(activeProject, selectedBuildEntries, controller.signal))
+            .then(results => { if (!controller.signal.aborted) setEntryBuildResults(results); })
+            .catch((error: unknown) => { if (!controller.signal.aborted) setEntryBuildResults([{ entry: "Build", status: "failed", durationMs: 0, diagnostics: [String(error)] }]); })
+            .finally(() => { if (entryBuildController.current === controller) { entryBuildController.current = null; setBuildingEntries(false); } });
         }}>Build selected entries</button>
+        {buildingEntries && <button type="button" onClick={() => { entryBuildController.current?.abort(); setEntryBuildNotice("Build cancelled."); }}>Cancel entry builds</button>}
+        {entryBuildNotice && <p role="status">{entryBuildNotice}</p>}
         {entryBuildResults.map(result => <p key={result.entry}>{result.entry} · {result.status} · {result.durationMs} ms {result.diagnostics.join("; ")}
           {result.status === "complete" && <button type="button" onClick={() => {
             setRunProject({ ...activeProject, entryFile: result.entry });
