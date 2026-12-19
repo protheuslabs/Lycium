@@ -24,6 +24,16 @@ const project: SandboxProject = {
 };
 
 describe("Code Studio browser project bundler", () => {
+  it("honors classic JSX factory configuration instead of injecting the automatic runtime", async () => {
+    const fixture: SandboxProject = { id: "classic-jsx", name: "Classic JSX", packages: [], entryFile: "main.tsx", files: [
+      { id: "main", name: "main.tsx", lang: "js", content: "const h = (tag: string) => tag; console.log(<div />);" },
+      { id: "config", name: "tsconfig.json", lang: "js", content: '{"compilerOptions":{"jsx":"react","jsxFactory":"h"}}' }
+    ] };
+    const result = await compileSandboxProject(fixture);
+    const output = result.files.find(file => file.id === "main")?.content;
+    expect(output).toContain('h("div"');
+    expect(output).not.toContain("react/jsx-runtime");
+  });
   it("reuses an unchanged module graph without losing unrelated edits", async () => {
     const build = vi.spyOn(esbuild, "build");
     const fixture: SandboxProject = { id: "graph-cache", name: "Graph", packages: [], files: [

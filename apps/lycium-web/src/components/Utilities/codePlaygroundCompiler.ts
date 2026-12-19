@@ -123,6 +123,10 @@ async function compileProjectUncached(project: SandboxProject, explicitEntry?: s
   });
   const entries = sourceFiles.filter((file) => jsLike.test(file.name));
   const config = studioBuildConfig(project);
+  const jsxMode = config.compilerOptions.jsx;
+  if (jsxMode !== undefined && !["react", "react-jsx", "react-jsxdev"].includes(String(jsxMode).toLowerCase())) {
+    throw new Error("Browser previews support jsx react, react-jsx or react-jsxdev; this mode requires an additional transform.");
+  }
   if (explicitEntry && !entries.some(file => cleanPath(file.name) === cleanPath(explicitEntry))) throw new Error("Unknown JavaScript or TypeScript entry: " + explicitEntry);
   if (!entries.length) return project;
   const htmlEntry = project.files
@@ -161,7 +165,8 @@ async function compileProjectUncached(project: SandboxProject, explicitEntry?: s
     outfile: "/__lycium_bundle.js",
     external,
     loader: { ".png": "dataurl", ".jpg": "dataurl", ".jpeg": "dataurl", ".gif": "dataurl", ".webp": "dataurl", ".avif": "dataurl", ".svg": "dataurl", ".woff": "dataurl", ".woff2": "dataurl", ".txt": "text" },
-    jsx: "automatic",
+    jsx: String(jsxMode).toLowerCase() === "react" ? "transform" : "automatic",
+    jsxDev: String(jsxMode).toLowerCase() === "react-jsxdev",
     tsconfigRaw: JSON.stringify({ compilerOptions: config.compilerOptions }),
     plugins: [{
       name: "lycium-project-filesystem",
