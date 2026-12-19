@@ -545,7 +545,7 @@ export function CodeStudioWorkspace() {
           ? mapCompiledSourceLocation(previewSourceMapRef.current, Number(e.data.line), Number(e.data.column) || 1)
           : null;
         const fileName = mapped?.fileName ?? generatedFileName;
-        const entry: ConsoleEntry = { level: e.data.level === "error" || e.data.level === "warn" || e.data.level === "info" ? e.data.level : "log", text: String(e.data.text ?? "").slice(0, 16000), line: mapped?.line ?? e.data.line, fileName, time };
+        const entry: ConsoleEntry = { level: e.data.level === "error" || e.data.level === "warn" || e.data.level === "info" ? e.data.level : "log", text: String(e.data.text ?? "").slice(0, 16000), line: mapped?.line ?? e.data.line, column: mapped?.column ?? (generatedFileName ? e.data.column : undefined), fileName, time };
         if (entry.level === "error") entry.frames = studioStackFrames(entry.text, (line, column) => mapCompiledSourceLocation(previewSourceMapRef.current, line, column));
         if (entry.level === "error") setPreviewError(entry.text);
         executionHistory.current.append(entry);
@@ -1055,9 +1055,11 @@ export function CodeStudioWorkspace() {
     const file = files.find((candidate) => candidate.name === entry.fileName);
     if (!file) return;
     const lines = file.content.split("\n");
-    const from = lines.slice(0, Math.max(0, entry.line - 1)).reduce((offset, line) => offset + line.length + 1, 0);
+    const lineStart = lines.slice(0, Math.max(0, entry.line - 1)).reduce((offset, line) => offset + line.length + 1, 0);
+    const lineLength = lines[entry.line - 1]?.length ?? 0;
+    const from = lineStart + (entry.column ? Math.min(lineLength, Math.max(0, entry.column - 1)) : 0);
     openFile(file.id);
-    setSearchSelection({ from, to: from + (lines[entry.line - 1]?.length ?? 0), id: Date.now() });
+    setSearchSelection({ from, to: entry.column ? from : lineStart + lineLength, id: Date.now() });
   };
   const openSyntaxLocation = (diagnostic: (typeof syntaxDiagnostics)[number]) => {
     const file = files.find((candidate) => candidate.id === diagnostic.fileId);

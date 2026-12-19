@@ -198,9 +198,9 @@ test("Code Studio runs a conventional multi-file React project in its browser WA
   await preview.getByRole("button", { name: "Trigger mapped error" }).click();
   await grantCodeStudioPermissions(page, ["read", "write"]);
   await expect.poll(() => page.evaluate(() => {
-    const api = (window as Window & { lyciumCodeStudio?: { getConsole: () => { fileName?: string; line?: number; text: string }[] } }).lyciumCodeStudio;
+    const api = (window as Window & { lyciumCodeStudio?: { getConsole: () => { fileName?: string; line?: number; column?: number; text: string }[] } }).lyciumCodeStudio;
     return api?.getConsole().find((entry) => entry.text.includes("source-map-runtime-marker"));
-  })).toMatchObject({ fileName: "src/components/App.tsx", line: 1 });
+  })).toMatchObject({ fileName: "src/components/App.tsx", line: 1, column: expect.any(Number) });
   await expect(page.getByRole("button", { name: /src\/components\/App\.tsx:1:/ }).first()).toBeVisible();
 });
 

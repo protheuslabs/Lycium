@@ -4,6 +4,7 @@ export interface ConsoleEntry {
   level: "log" | "info" | "warn" | "error";
   text: string;
   line?: number;
+  column?: number;
   fileName?: string;
   frames?: import("../../runtime/codeStudioStack").StudioStackFrame[];
   time: string;
