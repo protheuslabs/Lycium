@@ -1,6 +1,7 @@
 "use client";
 
 import { studioPreviewCss } from "./codeStudioPreviewAssets";
+import { undoStudioFileOperation, type StudioFileUndo } from "./codeStudioUndo";
 import { prepareStudioLanguageReview } from "./codeStudioLanguageEdits";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
@@ -131,11 +132,10 @@ export function CodeStudioWorkspace() {
     try { setUserTemplates(JSON.parse(localStorage.getItem("lycium.code-studio.templates.v1") ?? "[]")); } catch { /* no saved templates */ }
   }, []);
   const [readOnlySharePreview, setReadOnlySharePreview] = useState<{ srcDoc: string; blobUrls: string[]; name: string } | null>(null);
-  const [undoProject, setUndoProject] = useState<SandboxProject | null>(null);
+  const [undoProject, setUndoProject] = useState<StudioFileUndo | null>(null);
   const pendingUndoCapture = useRef(false);
-  const rememberFileOperation = (project: SandboxProject) => {
+  const rememberFileOperation = (_project: SandboxProject) => {
     pendingUndoCapture.current = true;
-    setUndoProject(structuredClone(project));
   };
   const [tabConflict, setTabConflict] = useState<{ current: SandboxProject; incoming: SandboxProject | null } | null>(null);
   const [quickOpen, setQuickOpen] = useState(false);
@@ -346,7 +346,6 @@ export function CodeStudioWorkspace() {
       return project;
     };
     const updateProjectFromAgent = (project: SandboxProject) => {
-      setUndoProject(null);
       const next = projectsRef.current.map(item => item.id === project.id ? project : item);
       projectsRef.current = next;
       setProjects(next);
@@ -659,12 +658,13 @@ export function CodeStudioWorkspace() {
   }, [activeProject.files, activeProject.browserTypeFiles]);
 
   const updateProject = (updater: (p: SandboxProject) => SandboxProject) => {
-    // The saved whole-project undo is valid only until the next edit.
-    if (pendingUndoCapture.current) pendingUndoCapture.current = false;
-    else setUndoProject(null);
+    const capture = pendingUndoCapture.current;
+    pendingUndoCapture.current = false;
+    const capturedNext = capture ? updater(activeProject) : null;
+    if (capturedNext) setUndoProject({ before: structuredClone(activeProject), after: structuredClone(capturedNext) });
     setProjects((prev) => prev.map((p) => {
       if (p.id !== activeProject.id) return p;
-      const next = updater(p);
+      const next = capturedNext ?? updater(p);
       const manifest = (project: SandboxProject) => project.files.find(file => file.name === "package.json")?.content;
       return manifest(p) !== manifest(next) || JSON.stringify(p.packages) !== JSON.stringify(next.packages)
         ? { ...next, browserPackageLock: undefined, browserTypeFiles: undefined } : next;
@@ -913,10 +913,17 @@ export function CodeStudioWorkspace() {
   };
   const undoLastDelete = () => {
     if (!undoProject) return;
-    setProjects((current) => current.map((project) => project.id === undoProject.id ? undoProject : project));
-    setActiveProjectId(undoProject.id);
-    setActiveFileId(undoProject.files[0]?.id ?? "");
-    setUndoProject(null);
+    const project = projectsRef.current.find(p => p.id === undoProject.before.id);
+    if (!project) return;
+    try {
+      const restored = undoStudioFileOperation(project, undoProject);
+      setProjects(current => current.map(p => p.id === restored.id ? restored : p));
+      setActiveProjectId(restored.id);
+      setActiveFileId(restored.files[0]?.id ?? "");
+      setUndoProject(null);
+    } catch (error) {
+      window.alert(error instanceof Error ? error.message : "Unable to undo file change.");
+    }
   };
   const resolveTabConflict = (useIncoming: boolean) => {
     if (!tabConflict) return;
