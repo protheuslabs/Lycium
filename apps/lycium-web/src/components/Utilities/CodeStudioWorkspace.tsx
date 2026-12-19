@@ -173,6 +173,7 @@ export function CodeStudioWorkspace() {
   const [showProjectMenu, setShowProjectMenu] = useState(false);
   const [embedView, setEmbedView] = useState<"split" | "editor" | "results">("split");
   const [embedReadOnly, setEmbedReadOnly] = useState(true);
+  const [embedSaveWork, setEmbedSaveWork] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
   const [snapshots, setSnapshots] = useState<SandboxSnapshot[]>([]);
   const [compareSnapshotId, setCompareSnapshotId] = useState<string | null>(null);
@@ -1791,10 +1792,12 @@ export function CodeStudioWorkspace() {
             <details className="cp-embed-options"><summary>Embed example</summary>
               <label>View <select value={embedView} onChange={e => setEmbedView(e.target.value as typeof embedView)}><option value="split">Editor and results</option><option value="editor">Editor only</option><option value="results">Results only</option></select></label>
               <label><input type="checkbox" checked={embedReadOnly} onChange={e => setEmbedReadOnly(e.target.checked)} /> Read-only</label>
+              <label><input type="checkbox" checked={!embedReadOnly && embedSaveWork} disabled={embedReadOnly} onChange={e => setEmbedSaveWork(e.target.checked)} /> Save learner work on this device</label>
               <button type="button" className="cp-btn" onClick={() => {
                 const artifact = createCodeStudioArtifact(activeProject);
                 artifact.mode = embedView === "editor" ? "editable" : embedView;
                 artifact.permissions.edit = !embedReadOnly;
+                artifact.persistence = { saveLearnerWork: !embedReadOnly && embedSaveWork };
                 const encoded = btoa(encodeURIComponent(JSON.stringify(artifact)));
                 if (encoded.length > 16000) { setLectureDemoStatus("Project is too large for an embed link. Export a build instead."); return; }
                 const url = new URL(browserPathForRoute("/embed/code-studio"), window.location.origin);

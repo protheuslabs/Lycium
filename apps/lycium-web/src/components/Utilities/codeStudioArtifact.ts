@@ -9,6 +9,7 @@ export const codeStudioArtifactSchema = z.object({
   runtime: z.enum(["browser", "pyodide"]),
   mode: z.enum(["static", "editable", "console", "split", "results", "sandbox", "playground"]),
   execution: z.object({ autoRun: z.boolean().default(false) }),
+  persistence: z.object({ saveLearnerWork: z.boolean().default(false) }).optional(),
   permissions: z.object({ edit: z.boolean(), run: z.boolean(), handoff: z.boolean() }),
   controls: z.object({
     run: z.boolean().default(true), stop: z.boolean().default(true), reset: z.boolean().default(true),
@@ -50,4 +51,20 @@ export function createCodeStudioArtifact(project: SandboxProject): CodeStudioArt
 
 export function learnerProject(artifact: CodeStudioArtifact): SandboxProject {
   return { ...structuredClone(artifact.project), id: crypto.randomUUID(), files: artifact.project.files.map(file => ({ ...file, id: crypto.randomUUID() })) };
+}
+
+/** Restore only known source contents, never paths, permissions or runtime settings. */
+export function restoreLearnerWork(initial: SandboxProject, saved: unknown): SandboxProject {
+  const parsed = z.array(z.object({ name: z.string(), content: z.string().max(1_000_000) })).max(100).safeParse(saved);
+  if (!parsed.success) return initial;
+  const contents = new Map(parsed.data.map(file => [file.name, file.content]));
+  return { ...initial, files: initial.files.map(file => file.content.startsWith("data:") ? file : { ...file, content: contents.get(file.name) ?? file.content }) };
+}
+
+/** Local storage namespace, not a security or integrity hash. */
+export function learnerWorkKey(artifact: CodeStudioArtifact): string {
+  let hash = 2166136261;
+  const source = JSON.stringify(artifact.project.files.map(({ name, content }) => [name, content]));
+  for (let i = 0; i < source.length; i++) hash = Math.imul(hash ^ source.charCodeAt(i), 16777619);
+  return `lycium:code-studio:learner:${artifact.artifactId}:${artifact.version}:${(hash >>> 0).toString(16)}`;
 }

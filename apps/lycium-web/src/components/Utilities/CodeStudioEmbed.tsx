@@ -6,7 +6,7 @@ import { buildSandboxedSrcDoc, type SandboxProject } from "./codePlaygroundHelpe
 import { compileSandboxProject } from "./codePlaygroundCompiler";
 import { browserPathForRoute } from "../../utils/courseRouting";
 import { preparePlaygroundProject } from "./playgroundPipeline";
-import { checkCodeStudioOutput, codeStudioArtifactSchema, learnerProject, type CodeStudioArtifact } from "./codeStudioArtifact";
+import { checkCodeStudioOutput, codeStudioArtifactSchema, learnerProject, learnerWorkKey, restoreLearnerWork, type CodeStudioArtifact } from "./codeStudioArtifact";
 import { MAX_PREVIEW_SESSION_MS } from "./codeStudioCapabilities";
 import { CodeStudioPlayground } from "./CodeStudioPlayground";
 import "./codePlayground.css";
@@ -63,7 +63,13 @@ export function CodeStudioEmbed() {
       if (decoded.version === 2) {
         const artifact = codeStudioArtifactSchema.parse(decoded);
         setArtifact(artifact);
-        const imported = learnerProject(artifact);
+        let imported = learnerProject(artifact);
+        if (artifact.persistence?.saveLearnerWork && artifact.permissions.edit) {
+          try {
+            const saved = window.localStorage.getItem(learnerWorkKey(artifact));
+            if (saved) imported = restoreLearnerWork(imported, JSON.parse(saved));
+          } catch { /* Storage is optional; the original remains available. */ }
+        }
         setPresentation(artifact.mode);
         setTab(artifact.project.files[0].lang);
         setView(artifact.mode === "results" ? "results" : artifact.mode === "static" ? "editor" : "split");
@@ -73,7 +79,7 @@ export function CodeStudioEmbed() {
         setAllowRun(runnable); setAllowHandoff(artifact.permissions.handoff);
         setManual(!artifact.execution.autoRun || !runnable); setRunning(artifact.execution.autoRun && runnable);
         if (artifact.execution.autoRun && runnable && artifact.runtime === "pyodide") setPythonRun(1);
-        setProject(imported); setInitial(structuredClone(imported)); setRunProject(imported);
+        setProject(imported); setInitial(learnerProject(artifact)); setRunProject(imported);
         return;
       }
       const data = decoded as { version?: number; project?: SandboxProject };
@@ -85,6 +91,13 @@ export function CodeStudioEmbed() {
       setProject(imported); setInitial(structuredClone(imported)); setRunProject(imported);
     } catch (e) { setError(e instanceof Error ? e.message : "Invalid shared example."); }
   }, []);
+  useEffect(() => {
+    if (!project || !artifact?.persistence?.saveLearnerWork || !artifact.permissions.edit) return;
+    try {
+      window.localStorage.setItem(learnerWorkKey(artifact),
+        JSON.stringify(project.files.filter(file => !file.content.startsWith("data:")).map(({ name, content }) => ({ name, content }))));
+    } catch { /* Storage quota or browser privacy settings may prevent persistence. */ }
+  }, [project, artifact]);
   useEffect(() => {
     if (!runProject || !running || artifact?.runtime === "pyodide") return;
     let cancelled = false;
