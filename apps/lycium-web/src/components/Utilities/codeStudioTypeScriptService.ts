@@ -36,7 +36,9 @@ export function createCodeStudioTypeScriptService(ts: typeof TypeScript, standar
   const toLibName = (fileName: string) => fileName.split("/").at(-1) ?? fileName;
   const languageServiceHost: TypeScript.LanguageServiceHost = {
     getCompilationSettings: () => ({
-      target: ts.ScriptTarget.ES2022,
+      target: typeof buildConfig.compilerOptions.target === "string"
+        ? (ts.convertCompilerOptionsFromJson({ target: buildConfig.compilerOptions.target }, "/project").options.target ?? ts.ScriptTarget.ES2022)
+        : ts.ScriptTarget.ES2022,
       module: ts.ModuleKind.ESNext,
       moduleResolution: ts.ModuleResolutionKind.Bundler,
       jsx: ts.JsxEmit.ReactJSX,
@@ -47,6 +49,9 @@ export function createCodeStudioTypeScriptService(ts: typeof TypeScript, standar
       checkJs: true,
       allowSyntheticDefaultImports: true,
       esModuleInterop: true,
+      ...(typeof buildConfig.compilerOptions.useDefineForClassFields === "boolean" ? { useDefineForClassFields: buildConfig.compilerOptions.useDefineForClassFields } : {}),
+      ...(typeof buildConfig.compilerOptions.experimentalDecorators === "boolean" ? { experimentalDecorators: buildConfig.compilerOptions.experimentalDecorators } : {}),
+      ...(typeof buildConfig.compilerOptions.verbatimModuleSyntax === "boolean" ? { verbatimModuleSyntax: buildConfig.compilerOptions.verbatimModuleSyntax } : {}),
       skipLibCheck: true,
       noEmit: true,
       resolveJsonModule: true,
