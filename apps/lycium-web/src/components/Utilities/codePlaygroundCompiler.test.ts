@@ -34,6 +34,18 @@ describe("Code Studio browser project bundler", () => {
     expect(result.entryFile).toBe("pages/src/main.ts");
     expect(result.files.find(file => file.id === "main")?.content).toContain("nested-entry");
   });
+  it("previews only the HTML document associated with the selected entry", async () => {
+    const fixture: SandboxProject = { id: "pages", name: "Pages", packages: [], files: [
+      { id: "one", name: "index.html", lang: "html", content: '<body><h1>First page</h1><script src="./one.js"></script></body>' },
+      { id: "two", name: "pages/two.html", lang: "html", content: '<body><h1>Second page</h1><script src="./two.js"></script></body>' },
+      { id: "js1", name: "one.js", lang: "js", content: 'console.log("one");' },
+      { id: "js2", name: "pages/two.js", lang: "js", content: 'console.log("two");' }
+    ] };
+    const compiled = await compileSandboxProject(fixture, "pages/two.js");
+    const { srcDoc } = buildSandboxedSrcDoc(compiled, "pages");
+    expect(srcDoc).toContain("Second page");
+    expect(srcDoc).not.toContain("First page");
+  });
   it("honors classic JSX factory configuration instead of injecting the automatic runtime", async () => {
     const fixture: SandboxProject = { id: "classic-jsx", name: "Classic JSX", packages: [], entryFile: "main.tsx", files: [
       { id: "main", name: "main.tsx", lang: "js", content: "const h = (tag: string) => tag; console.log(<div />);" },

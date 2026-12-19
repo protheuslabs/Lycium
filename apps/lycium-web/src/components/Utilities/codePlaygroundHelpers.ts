@@ -254,7 +254,17 @@ export function buildSandboxedSrcDoc(project: SandboxProject, sessionToken: stri
     }).replace(/(\b(?:src|href|poster)\s*=\s*)(["'])([^"']*)\2/gi, (_, prefix: string, quote: string, reference: string) => prefix + quote + resolve(reference) + quote)
       .replace(/(url\(\s*)(["']?)([^)'"\s]+)\2(\s*\))/gi, (_, prefix: string, quote: string, reference: string, suffix: string) => prefix + quote + resolve(reference) + quote + suffix);
   };
-  const htmlAll = project.files.filter((f) => f.lang === "html" && !f.content.startsWith("data:")).map((f) => {
+  const htmlFiles = project.files.filter((f) => f.lang === "html" && !f.content.startsWith("data:"));
+  // A preview is one document, not a concatenation of every HTML page.
+  // Prefer the page that references the compiled entry, then the root index.
+  const entryPath = project.entryFile?.replace(/^\/+/, "");
+  const htmlPage = htmlFiles.find(file => entryPath && [...file.content.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)].some(match => {
+    try {
+      const url = new URL(match[1]!, "https://project.invalid/" + file.name);
+      return url.origin === "https://project.invalid" && decodeURIComponent(url.pathname.slice(1)) === entryPath;
+    } catch { return false; }
+  })) ?? htmlFiles.find(file => file.name === "index.html") ?? htmlFiles[0];
+  const htmlAll = (htmlPage ? [htmlPage] : []).map((f) => {
     const document = f.content;
     const body = document.match(/<body\b[^>]*>([\s\S]*?)<\/body\s*>/i)?.[1] ?? document.replace(/<!doctype[^>]*>|<\/?(?:html|head|body)\b[^>]*>|<title\b[^>]*>[\s\S]*?<\/title\s*>/gi, "");
     return resolveAssets(body.replace(/<script\b(?=[^>]*\bsrc\s*=)[^>]*>[\s\S]*?<\/script\s*>/gi, ""), f.name);
