@@ -74,6 +74,8 @@
     "normalize.css": "8.0.1",
     "pdf-lib": "1.17.1",
     "pdfjs-dist": "6.2.108",
+    "postcss": "8.5.8",
+    "postcss-nested": "7.0.2",
     "prettier": "3.10.2",
     "pug-code-gen": "3.0.4",
     "pug-lexer": "5.0.1",

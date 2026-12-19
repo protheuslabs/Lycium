@@ -4,6 +4,12 @@ import { DEFAULT_PLAYGROUND_CONFIG, preparePlaygroundProject, resourceTags, reso
 import { processPlaygroundCss } from "./playgroundCssProcessing";
 
 describe("Playground processing", () => {
+  it("runs the optional PostCSS nesting plugin before browser prefixing", async () => {
+    const result = await processPlaygroundCss(".card { & .title { user-select: none } }", { reset: "none", order: "reset-first", nesting: true, prefixes: true }, "styles.css");
+    expect(result).toContain(".card .title");
+    expect(result).toContain("-webkit-user-select");
+    await expect(processPlaygroundCss(".card {", { reset: "none", order: "reset-first", nesting: true, prefixes: false }, "styles.css")).rejects.toThrow("styles.css");
+  });
   it("rejects duplicate enabled resources even after URL edits", () => {
     const resource = { id: "one", kind: "script" as const, enabled: true, url: "https://example.com/lib.js" };
     expect(() => resourceTags([resource, { ...resource, id: "two" }])).toThrow("Duplicate external script resource");
