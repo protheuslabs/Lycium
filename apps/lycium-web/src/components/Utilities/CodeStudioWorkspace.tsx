@@ -556,7 +556,7 @@ export function CodeStudioWorkspace() {
         if (file.content.startsWith("data:")) return file;
         let name = file.name;
         if (file.lang === "html" && config.html !== "html") name = config.html === "markdown" ? "index.md" : "index.pug";
-        if (file.lang === "css" && config.css !== "css") name = `styles.${config.css}`;
+        if (file.lang === "css" && config.css !== "css") name = `styles.${config.css === "stylus" ? "styl" : config.css}`;
         if (file.name === "script.js" && config.javascript !== "javascript" && config.javascript !== "coffee") name = `script.${({ typescript: "ts", jsx: "jsx", tsx: "tsx" })[config.javascript]}`;
         try { return { ...file, content: (await formatCode(file.content, name, 0)).formatted }; }
         catch { return file; }
@@ -1268,7 +1268,7 @@ export function CodeStudioWorkspace() {
       if (!playgroundMode) return undefined;
       const config = playgroundConfig(activeProject);
       if (file.id === files.find(f => f.lang === "html")?.id && config.html !== "html") return config.html === "markdown" ? "index.md" : "index.pug";
-      if (file.id === files.find(f => f.lang === "css")?.id && config.css !== "css") return `styles.${config.css}`;
+      if (file.id === files.find(f => f.lang === "css")?.id && config.css !== "css") return `styles.${config.css === "stylus" ? "styl" : config.css}`;
       if (file.name === "script.js" && config.javascript !== "javascript" && config.javascript !== "coffee") return `script.${({ typescript: "ts", jsx: "jsx", tsx: "tsx" })[config.javascript]}`;
       return undefined;
     })()}

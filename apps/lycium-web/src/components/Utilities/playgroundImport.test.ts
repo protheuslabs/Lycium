@@ -9,6 +9,11 @@ function archive(files: Record<string, string>) {
 }
 
 describe("portable playground imports", () => {
+  it("recognizes Stylus source without changing its content", async () => {
+    const project = await importPlayground(archive({ "src/styles.styl": "accent = red\nbody\n  color accent" }));
+    expect(project.playground?.css).toBe("stylus");
+    expect(project.files.find(f => f.name === "styles.styl")?.content).toContain("color accent");
+  });
   it("recognizes Pug source without parsing it as HTML", async () => {
     const project = await importPlayground(archive({ "src/index.pug": "h1 Hello\n  span world" }));
     expect(project.playground?.html).toBe("pug");

@@ -6,7 +6,7 @@ const MAX_IMPORT_BYTES = 10 * 1024 * 1024;
 
 function language(name: string): "html" | "css" | "js" {
   if (/\.(html?|md|markdown|pug)$/i.test(name)) return "html";
-  if (/\.(css|scss|sass|less)$/i.test(name)) return "css";
+  if (/\.(css|scss|sass|less|styl)$/i.test(name)) return "css";
   return "js";
 }
 
@@ -31,14 +31,14 @@ export async function importPlayground(file: File): Promise<SandboxProject> {
       return { ...saved, id: crypto.randomUUID(), name: saved.name || name, packages: Array.isArray(saved.packages) ? saved.packages : [], files: saved.files.map(f => ({ ...f, id: crypto.randomUUID() })) };
     }
     const names = Object.keys(archive);
-    const hasSrc = names.some(n => /^src\/.*\.(html?|md|markdown|pug)$/i.test(n));
+    const hasSrc = names.some(n => /^src\/.*\.(html?|md|markdown|pug|css|scss|sass|less|styl|[cm]?js|tsx?|jsx|coffee)$/i.test(n));
     const importedPaths = new Set<string>();
     for (const [raw, bytes] of Object.entries(archive)) {
       if (raw.endsWith("/") || raw.startsWith("/") || raw.split(/[\\/]/).some(part => part === "..")) continue;
       const path = raw.replace(/\\/g, "/");
       if (hasSrc && !path.startsWith("src/")) continue;
       const clean = hasSrc ? path.slice(4) : path;
-      if (!/\.(html?|css|scss|sass|less|[cm]?js|tsx?|jsx|coffee|json|md|markdown|pug|svg|txt)$/i.test(clean)) continue;
+      if (!/\.(html?|css|scss|sass|less|styl|[cm]?js|tsx?|jsx|coffee|json|md|markdown|pug|svg|txt)$/i.test(clean)) continue;
       const normalized = clean.toLowerCase();
       if (importedPaths.has(normalized)) throw new Error(`Conflicting archive path: ${clean}`);
       importedPaths.add(normalized);
@@ -47,6 +47,7 @@ export async function importPlayground(file: File): Promise<SandboxProject> {
     const cssFile = files.find(f => f.lang === "css");
     const cssExt = cssFile?.name.split(".").at(-1)?.toLowerCase();
     if (cssExt === "scss" || cssExt === "sass" || cssExt === "less") config.css = cssExt;
+    if (cssExt === "styl") config.css = "stylus";
     const htmlFile = files.find(f => f.lang === "html");
     if (htmlFile && /\.(md|markdown)$/i.test(htmlFile.name)) config.html = "markdown";
     if (htmlFile && /\.pug$/i.test(htmlFile.name)) config.html = "pug";

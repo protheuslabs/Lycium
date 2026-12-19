@@ -22,7 +22,7 @@ Reference [CodePen editor](https://blog.codepen.io/documentation/pen-editor/), [
 | Sharing | Partial | Explicit size-limited self-contained links and existing artifact handoff; no hosted gallery or cloud sharing |
 | Embedding | Implemented | Explicitly copied iframe with split/editor/results views and optional read-only mode; existing Slideshow handoff retained |
 | Community | Excluded | Accounts, social features, collaboration and public hosting need separate infrastructure |
-| Other preprocessors | Partial | CoffeeScript, Pug and browser-target CSS prefixing are implemented. Stylus and arbitrary npm installation are not supported. |
+| Other preprocessors | Implemented with limits | CoffeeScript, Pug, Stylus and browser-target CSS prefixing are supported; arbitrary npm installation is not. |
 
 ## Acceptance projects
 
@@ -61,13 +61,14 @@ CodeStudioWorkspace owns the stateful IDE and Playground interface, including ex
 | Compiled inspection | Implemented, browser test added | Read-only HTML, CSS, JS and portable document; copy/download. Uses the export pipeline and existing JS source maps. HTML view is transformed body source, not a separate HTML bundle. |
 | CSS processing | Unit verified | Optional normalize.css 8.0.1 (MIT), minimal reset, ordering and Lightning CSS WASM 1.33.0 (MPL-2.0) browser target prefixing. Shared preview/export pipeline; no arbitrary PostCSS plugins. |
 | CoffeeScript and Pug | Verified | CoffeeScript 2.7.1 (MIT) compiles scripts. Pug lexer 5, parser 6 and code generator 3 (MIT) compile in a disposable worker; expressions execute in an opaque, network-disabled frame. Browser tests cover expression rendering, include rejection and recovery. |
+| Stylus | Browser verified | Lazy `stylus-lang-bundle` 0.64.0 (MIT) runs in a disposable worker. Browser tests cover variables, nesting, rejected filesystem imports and recovery. |
 | Resource diagnostics | Partial | Duplicate insertion prevented, URL copying, ordered enable/reorder controls and observed iframe load/error status. Module execution errors may still require the console; load does not prove correct behavior. CDN references are not package installs. |
 | Embedded execution | Partial | Existing sandbox embed supports read-only/editable, split/results views, run/stop/reset, source download and IDE handoff. Versioned Zod artifact contract supports explicit permissions and isolated learner copies. Editable run/reset and lazy Pyodide execution have browser coverage. Textual console output checks are supported. Static mode avoids editor initialization. |
 | Console and lifecycle | Existing, partial verification | Existing isolated console and project snapshots remain in use; exhaustive runaway-script, archive and external library interaction coverage remains outstanding. |
 
 CodePen's [Classic editor](https://blog.codepen.io/documentation/pen-editor/) is the interaction reference. [Lightning CSS](https://lightningcss.dev/) supplies browser-target prefixing instead of loading Node-oriented PostCSS plugins. [Normalize.css](https://github.com/necolas/normalize.css) is bundled only when selected. Browser execution remains in the opaque-origin iframe. No paid compute or hosted project service is introduced.
 
-Pug's [upstream browser guidance](https://github.com/pugjs/pug#browser-support) recommends precompilation. Its templates can execute JavaScript; the worker generates code and a network-disabled sandbox renders it, with a five-second timeout. Filesystem includes and inheritance are rejected. Stylus's [documented installation](https://stylus-lang.com/docs/executable.html) targets Node and includes filesystem-oriented features; it remains unavailable pending a tested browser-safe adapter.
+Pug's [upstream browser guidance](https://github.com/pugjs/pug#browser-support) recommends precompilation. Its templates can execute JavaScript; the worker generates code and a network-disabled sandbox renders it, with a five-second timeout. Filesystem includes and inheritance are rejected. The MIT [Stylus browser bundle](https://github.com/openstyles/stylus-lang-bundle) runs in a disposable worker with a five-second timeout; filesystem imports and file functions are rejected.
 
 Release gate: run focused pipeline tests, the compiled inspection browser test, existing Playground/IDE/Python regressions and a production build. Production latency and memory measurements, comprehensive CDN behavior tests, and full CodePen parity are not yet established. Prioritize those before CodePen 2.0 or StackBlitz work.
 

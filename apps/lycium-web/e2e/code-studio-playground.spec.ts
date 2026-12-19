@@ -79,6 +79,22 @@ test("Project duplication is independent and deleted copies can be restored afte
   await expect(page.frameLocator('iframe[title="Code Studio Preview"]').locator("body")).toHaveCSS("color", "rgb(12, 34, 56)", { timeout: 60_000 });
 });
 
+test("Stylus compiles variables and nesting, rejects file imports and recovers", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await page.getByLabel("CSS preprocessor").selectOption("stylus");
+  const source = await cssEditor(page);
+  await source.fill("accent = #123456\nbody\n  color accent\n  h1\n    color accent");
+  const preview = page.frameLocator('iframe[title="Code Studio Preview"]');
+  await expect(preview.locator("body")).toHaveCSS("color", "rgb(18, 52, 86)", { timeout: 60_000 });
+  await expect(preview.getByRole("heading", { name: "Counter" })).toHaveCSS("color", "rgb(18, 52, 86)");
+  await source.fill('@import "private"');
+  await expect(page.getByText(/Filesystem imports and file functions are unavailable/).first()).toBeVisible({ timeout: 60_000 });
+  await source.fill("body\n  color red");
+  await expect(preview.locator("body")).toHaveCSS("color", "rgb(255, 0, 0)", { timeout: 60_000 });
+});
+
 test("Pug renders expressions and reports unsupported includes", async ({ page }) => {
   test.setTimeout(120_000);
   await page.goto("/Lycium/utilities/code-playground");

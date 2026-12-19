@@ -10,7 +10,7 @@ export interface PlaygroundResource {
 
 export interface PlaygroundConfig {
   html: "html" | "markdown" | "pug";
-  css: "css" | "scss" | "sass" | "less";
+  css: "css" | "scss" | "sass" | "less" | "stylus";
   javascript: "javascript" | "typescript" | "jsx" | "tsx" | "coffee";
   title: string;
   language: string;
@@ -95,6 +95,10 @@ export async function preparePlaygroundProject(project: SandboxProject): Promise
       return { ...file, content: await marked.parse(file.content) };
     }
     if (file.lang === "css" && config.css !== "css") {
+      if (config.css === "stylus") {
+        const { compilePlaygroundStylus } = await import("./playgroundStylus");
+        return { ...file, name: file.name.replace(/\.[^.]+$/, ".css"), content: await compilePlaygroundStylus(file.content) };
+      }
       if (config.css === "less") {
         if (/@(?:import|plugin)\b/i.test(file.content)) throw new Error("Less imports and plugins are unavailable in the browser playground.");
         const less = (await import("less")).default;
