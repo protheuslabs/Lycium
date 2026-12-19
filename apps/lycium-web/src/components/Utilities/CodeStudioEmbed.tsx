@@ -6,6 +6,7 @@ import { buildSandboxedSrcDoc, type SandboxProject } from "./codePlaygroundHelpe
 import { compileSandboxProject } from "./codePlaygroundCompiler";
 import { browserPathForRoute } from "../../utils/courseRouting";
 import { preparePlaygroundProject } from "./playgroundPipeline";
+import { codeStudioArtifactSchema, learnerProject } from "./codeStudioArtifact";
 import "./codePlayground.css";
 import "./codeStudioPlayground.css";
 
@@ -19,6 +20,8 @@ export function CodeStudioEmbed() {
   const [logs, setLogs] = useState<string[]>([]);
   const [view, setView] = useState<"split" | "editor" | "results">("split");
   const [readOnly, setReadOnly] = useState(true);
+  const [allowRun, setAllowRun] = useState(true);
+  const [allowHandoff, setAllowHandoff] = useState(true);
   const [tab, setTab] = useState<"html" | "css" | "js">("html");
   const [srcDoc, setSrcDoc] = useState("");
   const [error, setError] = useState("");
@@ -37,7 +40,18 @@ export function CodeStudioEmbed() {
       if (!window.location.hash.startsWith("#code=")) throw new Error("No shared example was supplied.");
       const encoded = window.location.hash.slice(6);
       if (encoded.length > 16000) throw new Error("This example exceeds the embed size limit.");
-      const data = JSON.parse(decodeURIComponent(atob(encoded))) as { version?: number; project?: SandboxProject };
+      const decoded = JSON.parse(decodeURIComponent(atob(encoded)));
+      if (decoded.version === 2) {
+        const artifact = codeStudioArtifactSchema.parse(decoded);
+        const imported = learnerProject(artifact);
+        setView(artifact.mode === "results" ? "results" : artifact.mode === "static" || artifact.mode === "editable" ? "editor" : "split");
+        setReadOnly(!artifact.permissions.edit);
+        setAllowRun(artifact.permissions.run); setAllowHandoff(artifact.permissions.handoff);
+        setManual(!artifact.execution.autoRun); setRunning(artifact.execution.autoRun && artifact.permissions.run);
+        setProject(imported); setInitial(structuredClone(imported)); setRunProject(imported);
+        return;
+      }
+      const data = decoded as { version?: number; project?: SandboxProject };
       const p = data.project;
       if (data.version !== 1 || !p || !Array.isArray(p.files) || !p.files.length || !Array.isArray(p.packages)
         || !p.files.every(f => typeof f.name === "string" && typeof f.content === "string" && ["html", "css", "js"].includes(f.lang))) throw new Error("Invalid shared example.");
@@ -83,13 +97,13 @@ export function CodeStudioEmbed() {
   };
   return <main className="cs-embed" aria-label="Code Studio example">
     {project && <div className="cs-embed-actions" aria-label="Example controls">
-      <button type="button" onClick={() => { setLogs([]); setError(""); setRunProject(structuredClone(project)); setRunning(true); }}>Run</button>
+      {allowRun && <button type="button" onClick={() => { setLogs([]); setError(""); setRunProject(structuredClone(project)); setRunning(true); }}>Run</button>}
       <button type="button" onClick={() => { setRunning(false); setSrcDoc(""); }}>Stop</button>
       {!readOnly && <button type="button" onClick={() => { if (initial) { setProject(structuredClone(initial)); setRunProject(structuredClone(initial)); setRunning(true); setLogs([]); } }}>Reset</button>}
       <button type="button" onClick={() => { if (file) void navigator.clipboard.writeText(file.content).catch(() => setError("Clipboard unavailable.")); }}>Copy source</button>
       <button type="button" disabled={!file} onClick={downloadSource}>Download source</button>
       <button type="button" onClick={() => { void navigator.clipboard.writeText(logs.join("\n")).catch(() => setError("Clipboard unavailable.")); }}>Copy output</button>
-      <button type="button" onClick={handoff}>Open in Code Studio</button>
+      {allowHandoff && <button type="button" onClick={handoff}>Open in Code Studio</button>}
     </div>}
     {view !== "results" && project && <section className="cs-embed-editor">
       <nav aria-label="Example files">{(["html", "css", "js"] as const).map(lang => <button key={lang} type="button" aria-pressed={lang === tab} onClick={() => setTab(lang)}>{lang === "js" ? "JavaScript" : lang.toUpperCase()}</button>)}</nav>
