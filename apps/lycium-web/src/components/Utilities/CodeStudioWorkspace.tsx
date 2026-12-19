@@ -10,6 +10,7 @@ import { CodeStudioPlayground } from "./CodeStudioPlayground";
 import { playgroundConfig, preparePlaygroundProject } from "./playgroundPipeline";
 import { CodeStudioCompiledSource } from "./CodeStudioCompiledSource";
 import { buildPlaygroundExport } from "./playgroundExport";
+import { createCodeStudioArtifact } from "./codeStudioArtifact";
 import { importPlayground } from "./playgroundImport";
 import { CodeStudioDiffReview } from "./CodeStudioDiffReview";
 import { CODE_STUDIO_AGENT_MANIFEST, AGENT_PERMISSIONS, CodeStudioAgent, type AgentReply } from "../../runtime/codeStudioAgent";
@@ -1603,7 +1604,10 @@ export function CodeStudioWorkspace() {
               <label>View <select value={embedView} onChange={e => setEmbedView(e.target.value as typeof embedView)}><option value="split">Editor and results</option><option value="editor">Editor only</option><option value="results">Results only</option></select></label>
               <label><input type="checkbox" checked={embedReadOnly} onChange={e => setEmbedReadOnly(e.target.checked)} /> Read-only</label>
               <button type="button" className="cp-btn" onClick={() => {
-                const encoded = btoa(encodeURIComponent(JSON.stringify({ version: 1, project: activeProject })));
+                const artifact = createCodeStudioArtifact(activeProject);
+                artifact.mode = embedView === "editor" ? "editable" : embedView;
+                artifact.permissions.edit = !embedReadOnly;
+                const encoded = btoa(encodeURIComponent(JSON.stringify(artifact)));
                 if (encoded.length > 16000) { setLectureDemoStatus("Project is too large for an embed link. Export a build instead."); return; }
                 const url = new URL(browserPathForRoute("/embed/code-studio"), window.location.origin);
                 url.searchParams.set("view", embedView); url.searchParams.set("readonly", embedReadOnly ? "1" : "0"); url.hash = `code=${encoded}`;
