@@ -180,6 +180,9 @@ async function compileProjectUncached(project: SandboxProject, explicitEntry?: s
         build.onResolve({ filter: /.*/ }, (args) => {
           if (args.path.startsWith("lycium-vue-style:")) return { path: args.path, namespace: "lycium-vue-style" };
           if (args.kind === "entry-point") return { path: cleanPath(args.path), namespace: "lycium-project" };
+          if (args.path === "vitest" && filesByPath.has("__lycium_vitest_shim__.js")) {
+            return { path: "__lycium_vitest_shim__.js", namespace: "lycium-project" };
+          }
           if (!args.path.startsWith(".") && !args.path.startsWith("/")) {
             for (const alias of studioAliasPaths(args.path, config)) {
               const found = [alias, ...[...Object.keys(loaders), "vue", "svelte", "scss", "sass"].map(ext => alias + "." + ext), alias + "/index.ts", alias + "/index.js"].find(path => filesByPath.has(path));

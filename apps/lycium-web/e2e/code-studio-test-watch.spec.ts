@@ -1,6 +1,24 @@
 import { expect, test } from "@playwright/test";
 import { grantCodeStudioPermissions } from "./code-studio-permissions";
 
+test("project tests import supported Vitest APIs", async ({ page }) => {
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "Advanced", exact: true }).click();
+  await grantCodeStudioPermissions(page, ["write", "execute"]);
+  const report = await page.evaluate(async () => {
+    const api = window.lyciumCodeStudio!;
+    await api.invoke("write", { path: "imports.test.ts", content: `
+      import { describe, test, expect, beforeEach } from "vitest";
+      let value = 0;
+      describe("counter", () => {
+        beforeEach(() => { value = 2; });
+        test("increments", () => expect(value + 1).toBe(3));
+      });` });
+    return api.invoke("testReport", { path: "imports.test.ts" });
+  });
+  expect(report).toMatchObject({ ok: true, value: { passed: 1, failed: 0 } });
+});
+
 test("expect matchers run inside isolated project tests", async ({ page }) => {
   await page.goto("/Lycium/utilities/code-playground");
   await page.getByRole("button", { name: "Advanced", exact: true }).click();

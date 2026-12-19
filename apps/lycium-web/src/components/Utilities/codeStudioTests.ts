@@ -18,7 +18,7 @@ export async function buildStudioTestFrame(project: SandboxProject, entry: strin
   const paths = entry === "*" ? discoverStudioTests(project).map(file => file.path) : [projectPath(entry).slice(1)];
   if (!paths.length || paths.some(path => !/\.[cm]?[jt]sx?$/.test(path) || !project.files.some(file => file.name === path && !file.content.startsWith("data:")))) throw new Error("Select a JavaScript or TypeScript test file.");
   const harness = "__lycium_test_entry__.js";
-  if (project.files.some(file => file.name === harness)) throw new Error("Reserved test entry name already exists.");
+  if (project.files.some(file => file.name === harness || file.name === "__lycium_vitest_shim__.js")) throw new Error("Reserved test entry name already exists.");
   const content = `
 const cases = [];
 let suite = [], file = "";
@@ -138,7 +138,9 @@ try {
 `;
   const compiled = await compileSandboxProject({ ...project, packages: [], entryFile: harness,
     files: [...project.files.filter(file => !/\.html?$/i.test(file.name) && file.name !== "package.json"),
-      { id: "test-harness", name: harness, lang: "js", content }] });
+      { id: "test-harness", name: harness, lang: "js", content },
+      { id: "test-vitest-shim", name: "__lycium_vitest_shim__.js", lang: "js",
+        content: "export const { describe, test, expect, beforeEach, afterEach, beforeAll, afterAll } = globalThis;" }] });
   const bundle = compiled.files.find(file => file.name === harness)?.content;
   if (!bundle) throw new Error("Could not compile test entry.");
   return { document: studioTestWorkerDocument(bundle, token), sourceMapBase64: compiled.sourceMapBase64 };
