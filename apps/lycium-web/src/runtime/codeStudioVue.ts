@@ -1,6 +1,6 @@
 /** Vue SFC adapter. Compiler loads only for projects importing .vue files. */
 export async function compileVueComponent(source: string, filename: string) {
-  const { parse, compileScript, compileTemplate, compileStyle, rewriteDefault } = await import("@vue/compiler-sfc");
+  const { parse, compileScript, compileTemplate, compileStyle, rewriteDefault } = await import("@vue/compiler-sfc/dist/compiler-sfc.esm-browser.js") as typeof import("@vue/compiler-sfc");
   const id = "data-v-" + Array.from(new TextEncoder().encode(filename), byte => byte.toString(16).padStart(2, "0")).join("");
   const parsed = parse(source, { filename });
   if (parsed.errors.length) throw new Error(parsed.errors.map(String).join("\n"));
