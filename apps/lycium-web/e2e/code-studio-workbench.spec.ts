@@ -1,6 +1,16 @@
 import { grantCodeStudioPermissions } from "./code-studio-permissions";
 import { expect, test } from "@playwright/test";
 
+test("keyboard users can leave the code editor with Tab", async ({ page }) => {
+  await page.goto("/Lycium/utilities/code-playground");
+  const editor = page.locator(".cm-content").first();
+  await editor.click();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: "Tab: Move focus" }).first()).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("Tab");
+  await expect(editor).not.toBeFocused();
+});
+
 test("inline HTML modules resolve nested project imports", async ({ page }) => {
   test.setTimeout(120_000);
   await page.goto("/Lycium/utilities/code-playground");

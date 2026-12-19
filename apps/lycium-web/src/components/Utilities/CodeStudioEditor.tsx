@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { autocompletion, closeBrackets, closeBracketsKeymap, completionKeymap } from "@codemirror/autocomplete";
-import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
+import { defaultKeymap, history, historyKeymap, indentWithTab, toggleTabFocusMode } from "@codemirror/commands";
 import { css } from "@codemirror/lang-css";
 import { html, autoCloseTags } from "@codemirror/lang-html";
 import { javascript } from "@codemirror/lang-javascript";
@@ -80,6 +80,7 @@ const lightTheme = EditorView.theme({
 export function CodeStudioEditor({ fileId, name, syntaxName, readOnly = false, value, fontSize, wordWrap, indentSize = 2, editorTheme, selection, formatRequest, onChange, onCursor, onRun, onFormatRequest, onFormatStatus, onDiagnostics, onOpenFile, onOpenSymbol, onLanguageQuery, onLanguageAction }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
+  const [tabFocus, setTabFocus] = useState(false);
   const callbacks = useRef({ onChange, onCursor, onRun, onFormatRequest, onFormatStatus, onDiagnostics, onOpenFile, onOpenSymbol, onLanguageQuery, onLanguageAction });
   const wrapCompartment = useMemo(() => new Compartment(), []);
   const indentCompartment = useMemo(() => new Compartment(), []);
@@ -186,7 +187,9 @@ export function CodeStudioEditor({ fileId, name, syntaxName, readOnly = false, v
           callbacks.current.onOpenSymbol(position);
           return true;
         } }),
-        keymap.of([{ key: "Mod-Alt-o", run: view => { callbacks.current.onLanguageAction("organizeImports", view.state.selection.main.head); return true; } },
+        keymap.of([{ key: "Escape", run: view => { view.setTabFocusMode(true); setTabFocus(true); return false; } },
+          { key: "Mod-m", run: view => { const handled = toggleTabFocusMode(view); setTabFocus(old => !old); return handled; } },
+          { key: "Mod-Alt-o", run: view => { callbacks.current.onLanguageAction("organizeImports", view.state.selection.main.head); return true; } },
           { key: "Mod-Shift-a", run: view => { callbacks.current.onLanguageAction("fixes", view.state.selection.main.head); return true; } },
           { key: "F2", run: view => { callbacks.current.onLanguageAction("rename", view.state.selection.main.head); return true; } },
           { key: "Shift-F12", run: view => { callbacks.current.onLanguageAction("references", view.state.selection.main.head); return true; } },
@@ -275,5 +278,10 @@ export function CodeStudioEditor({ fileId, name, syntaxName, readOnly = false, v
 
   useEffect(() => { viewRef.current?.dispatch({ effects: indentCompartment.reconfigure(indentUnit.of(" ".repeat(indentSize))) }); }, [indentSize, indentCompartment]);
   useEffect(() => { viewRef.current?.dom.style.setProperty("--cm-code-font-size", `${fontSize}px`); }, [fontSize]);
-  return <div className="cp-codemirror" ref={hostRef} style={{ fontSize }} />;
+  return <div className="cp-codemirror-shell">
+    <button type="button" className="cp-editor-tab-mode" aria-pressed={tabFocus} title="Toggle Tab between indentation and moving focus. Escape enables focus navigation." onClick={() => {
+      const next = !tabFocus; viewRef.current?.setTabFocusMode(next); setTabFocus(next);
+    }}>Tab: {tabFocus ? "Move focus" : "Indent"}</button>
+    <div className="cp-codemirror" ref={hostRef} style={{ fontSize }} />
+  </div>;
 }

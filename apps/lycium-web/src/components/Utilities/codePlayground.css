@@ -297,6 +297,9 @@
 .cp-start-screen > section > div > button:hover { border-color: #3b82f6; background: #222; }
 .cp-start-screen > section > div > button small { color: #888; font-size: 11px; }
 .cp-tab-conflict { justify-content: space-between; gap: 12px; background: #29200f; border-bottom-color: #9a6b18; color: #f4d58a; }
+.cp-codemirror-shell { position: relative; display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; overflow: hidden; }
+.cp-editor-tab-mode { align-self: flex-end; flex: none; padding: 2px 8px; font-size: 11px; color: inherit; background: transparent; border: 1px solid #8885; border-radius: 4px; cursor: pointer; }
+.cp-editor-tab-mode:focus-visible { outline: 2px solid #60a5fa; outline-offset: -2px; }
 .cp-codemirror { width: 100%; min-width: 0; min-height: 0; flex: 1; overflow: hidden; background: #111; }
 .cp-codemirror .cm-editor { height: 100%; font-size: inherit; }
 .cp-asset-preview { display: flex; min-width: 0; min-height: 0; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 12px; overflow: auto; padding: 16px; color: #bdbdbd; background: #111; }
