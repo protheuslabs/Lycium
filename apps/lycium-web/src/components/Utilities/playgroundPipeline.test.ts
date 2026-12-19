@@ -4,6 +4,15 @@ import { DEFAULT_PLAYGROUND_CONFIG, preparePlaygroundProject, resourceTags, safe
 import { inlinePortableAssets, portablePlaygroundHtml } from "./playgroundExport";
 
 describe("Playground pipeline", () => {
+  it("preserves page-specific head metadata and external scripts in portable HTML", () => {
+    const project = makeProject("Test", "counter");
+    project.files[0]!.content = '<html><head><title>Page &amp; title</title><meta name="description" content="Details"><link rel="stylesheet" href="local.css"><script src="https://example.org/library.js"></script></head><body><h1>Page</h1></body></html>';
+    const html = portablePlaygroundHtml(project);
+    expect(html).toContain("<title>Page &amp; title</title>");
+    expect(html).toContain('name="description" content="Details"');
+    expect(html).toContain('src="https://example.org/library.js"');
+    expect(html).not.toContain('href="local.css"');
+  });
   it("inlines relative and public assets without rewriting prose or external URLs", () => {
     const files = [
       { id: "image", name: "images/logo.png", lang: "js" as const, content: "data:image/png;base64,YWJj" },
