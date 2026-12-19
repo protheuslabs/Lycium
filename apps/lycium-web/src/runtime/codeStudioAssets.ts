@@ -1,0 +1,68 @@
+import type { SandboxProject } from "../components/Utilities/codePlaygroundHelpers";
+import { projectPath, removeProjectPath, transferProjectPath } from "./codeStudioFilesystem";
+
+export type AssetReference = { from: string; target: string; literal: string; start: number; end: number };
+const assetPattern = /\.(?:png|jpe?g|gif|webp|avif|svg|woff2?|ttf|otf|mp[34]|wav|webm|ico|pdf|csv|json)(?:[?#].*)?$/i;
+
+/** Conservative literal references only; dynamic expressions cannot be proven unused. */
+export function findAssetReferences(project: SandboxProject) {
+  const references: AssetReference[] = [];
+  for (const file of project.files) {
+    if (file.content.startsWith("data:") || !/\.(?:html?|css|[cm]?[jt]sx?|vue|svelte|scss|less|md)$/i.test(file.name)) continue;
+    const pattern = /(["'`])([^"'`\n]+)\1|url\(\s*([^\s)'"]+)\s*\)/g;
+    for (const match of file.content.matchAll(pattern)) {
+      const literal = match[2] ?? match[3];
+      if (!literal || !assetPattern.test(literal) || /^(?:[a-z]+:|\/\/|#)/i.test(literal) || literal.includes("${")) continue;
+      const clean = literal.split(/[?#]/)[0]!;
+      try {
+        const target = projectPath(clean, file.name.split("/").slice(0, -1).join("/")).slice(1);
+        const start = (match.index ?? 0) + match[0].indexOf(literal);
+        references.push({ from: file.name, target, literal, start, end: start + literal.length });
+      } catch { /* Outside the project. */ }
+    }
+  }
+  return references;
+}
+
+export function inspectProjectAssets(project: SandboxProject) {
+  const references = findAssetReferences(project);
+  const names = new Set(project.files.map(file => file.name));
+  return {
+    assets: project.files.filter(file => assetPattern.test(file.name) || file.content.startsWith("data:")).map(file => ({
+      name: file.name, bytes: file.content.startsWith("data:") && file.content.includes(";base64,")
+        ? Math.floor((file.content.split(",")[1]?.replace(/=+$/, "").length ?? 0) * 3 / 4)
+        : new TextEncoder().encode(file.content).length,
+      references: references.filter(ref => ref.target === file.name).map(ref => ref.from),
+    })),
+    missing: references.filter(ref => !names.has(ref.target)),
+  };
+}
+
+export function moveReferencedAsset(project: SandboxProject, from: string, to: string) {
+  const source = projectPath(from).slice(1), destination = projectPath(to).slice(1);
+  if (!project.files.some(file => file.name === source)) throw new Error("Asset file not found.");
+  const references = findAssetReferences(project).filter(ref => ref.target === source);
+  const moved = transferProjectPath(project, source, destination, "move");
+  const files = moved.files.map(file => {
+    const refs = references.filter(ref => ref.from === file.name).sort((a, b) => b.start - a.start);
+    let content = file.content;
+    for (const ref of refs) {
+      const base = file.name.split("/").slice(0, -1);
+      const target = destination.split("/");
+      while (base.length && target.length && base[0] === target[0]) { base.shift(); target.shift(); }
+      const relative = [...base.map(() => ".."), ...target].join("/");
+      const suffix = ref.literal.slice(ref.literal.split(/[?#]/)[0]!.length);
+      const replacement = (ref.literal.startsWith("/") ? "/" + destination : relative.startsWith(".") ? relative : "./" + relative) + suffix;
+      content = content.slice(0, ref.start) + replacement + content.slice(ref.end);
+    }
+    return content === file.content ? file : { ...file, content };
+  });
+  return { ...moved, files };
+}
+
+export function removeUnreferencedAsset(project: SandboxProject, name: string) {
+  const path = projectPath(name).slice(1);
+  if (findAssetReferences(project).some(ref => ref.target === path)) throw new Error("Asset has detected references.");
+  if (!inspectProjectAssets(project).assets.some(asset => asset.name === path)) throw new Error("Not an asset.");
+  return removeProjectPath(project, path);
+}
