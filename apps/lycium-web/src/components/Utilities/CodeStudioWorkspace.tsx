@@ -1426,7 +1426,10 @@ export function CodeStudioWorkspace() {
           <button type="button" onClick={() => { setShowAddMenu(false); archiveUploadRef.current?.click(); }}><FolderDown size={13} />Import ZIP</button>
         </div>}
       </div>
-      <CodeStudioAssetsPanel activeProject={activeProject} updateProject={updateProject} />
+      <CodeStudioAssetsPanel activeProject={activeProject} updateProject={updater => {
+        rememberFileOperation(activeProject);
+        updateProject(updater);
+      }} />
       <div className="cp-explorer-toolbar">
         <button type="button" className="cp-btn" onClick={() => { setSelectionMode(!selectionMode); setSelectedPaths([]); }}>{selectionMode ? "Finish selection" : "Select paths"}</button>
         {selectionMode && <><button type="button" disabled={!selectedPaths.length} onClick={() => applySelection("copy")}>Copy</button><button type="button" disabled={!selectedPaths.length} onClick={() => applySelection("move")}>Move</button><button type="button" disabled={!selectedPaths.length} onClick={() => applySelection("delete")}>Delete</button></>}
