@@ -1,9 +1,42 @@
 import { expect, test } from "@playwright/test";
 import { unzipSync, strFromU8 } from "fflate";
-import { readFile, mkdtemp, writeFile } from "node:fs/promises";
+import { readFile, mkdtemp, writeFile, mkdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, dirname } from "node:path";
 import { pathToFileURL } from "node:url";
+import { grantCodeStudioPermissions } from "./code-studio-permissions";
+
+test("portable build exports navigable pages with individual titles", async ({ page, context }) => {
+  test.setTimeout(120_000);
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "Advanced", exact: true }).click();
+  await grantCodeStudioPermissions(page, ["write"]);
+  await page.evaluate(() => window.lyciumCodeStudio!.proposeChanges([
+    { path: "index.html", content: '<html><head><title>Home</title></head><body><a href="pages/about.html">About</a></body></html>' },
+    { path: "pages/about.html", content: '<html><head><title>About us</title><meta name="description" content="About page"></head><body><h1>About content</h1><a href="../index.html">Home</a></body></html>' },
+  ]));
+  const review = page.locator(".cp-change-review-panel");
+  for (let i = 0; i < 2; i++) await review.getByRole("button", { name: "Accept file" }).first().click();
+  await page.getByRole("button", { name: "Project Options" }).click();
+  const pending = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export build" }).click();
+  const archive = unzipSync(new Uint8Array(await readFile((await (await pending).path())!)));
+  const dir = await mkdtemp(join(tmpdir(), "lycium-pages-"));
+  const standalone = await context.newPage();
+  try {
+    for (const name of ["dist/index.html", "dist/pages/about.html"]) {
+      const path = join(dir, name); await mkdir(dirname(path), { recursive: true });
+      await writeFile(path, archive[name]!);
+    }
+    await standalone.goto(pathToFileURL(join(dir, "dist/index.html")).href);
+    await expect(standalone).toHaveTitle("Home");
+    await standalone.getByRole("link", { name: "About" }).click();
+    await expect(standalone).toHaveTitle("About us");
+    await expect(standalone.getByRole("heading", { name: "About content" })).toBeVisible();
+    await standalone.getByRole("link", { name: "Home" }).click();
+    await expect(standalone).toHaveTitle("Home");
+  } finally { await standalone.close(); await rm(dir, { recursive: true, force: true }); }
+});
 
 for (const framework of ["Vue", "Svelte", "Preact"]) {
   test(framework + " component template renders and responds to input", async ({ page }) => {
