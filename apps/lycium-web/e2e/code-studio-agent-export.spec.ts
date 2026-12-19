@@ -34,6 +34,20 @@ test("editor call tips highlight the active argument", async ({ page }) => {
   await expect(page.locator(".cm-studio-signature strong")).toHaveText("second: string", { timeout: 15_000 });
 });
 
+test("pathological regex search times out without blocking the workspace", async ({ page }) => {
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "Advanced", exact: true }).click();
+  await grantCodeStudioPermissions(page, ["write"]);
+  await page.evaluate(() => window.lyciumCodeStudio!.invoke("write", { path: "slow.js", content: "a".repeat(10000) + "!" }));
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+  const panel = page.getByRole("region", { name: "Project Search" });
+  await panel.getByLabel("Regex").check();
+  await panel.getByLabel("Search all project files").fill("(a+)+$");
+  await expect(panel.getByRole("alert")).toContainText("time limit", { timeout: 10000 });
+  await panel.getByLabel("Search all project files").fill("a!");
+  await expect(panel.getByText("slow.js:1")).toBeVisible();
+});
+
 test("regex search is isolated and supports capture replacement", async ({ page }) => {
   await page.goto("/Lycium/utilities/code-playground");
   await page.getByRole("button", { name: "Advanced", exact: true }).click();
