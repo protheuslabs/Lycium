@@ -45,7 +45,10 @@ export function moveReferencedAsset(project: SandboxProject, from: string, to: s
   const moved = transferProjectPath(project, source, destination, "move");
   const files = moved.files.map(file => {
     const refs = references.filter(ref => ref.from === file.name).sort((a, b) => b.start - a.start);
-    let content = file.content;
+    if (!refs.length) return file;
+    // Offsets refer to the original source. The filesystem move may already
+    // have repaired some literals, so never apply old offsets to its output.
+    let content = project.files.find(original => original.id === file.id)?.content ?? file.content;
     for (const ref of refs) {
       const base = file.name.split("/").slice(0, -1);
       const target = destination.split("/");

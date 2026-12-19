@@ -7,6 +7,15 @@ const project: SandboxProject = { id: "p", name: "Assets", packages: [], files: 
   { id: "img", name: "img/a.png", lang: "js", content: "data:image/png;base64,YWJj" },
   { id: "other", name: "img/b.png", lang: "js", content: "data:image/png;base64,YWJj" },
 ] };
+it("repairs multiple references once even when the filesystem also rewrites them", () => {
+  const source = { ...project, files: [
+    { id: "html", name: "index.html", lang: "html" as const, content: '<img src="./img/a.png?v=1"><img src="./img/a.png#icon">' },
+    ...project.files,
+  ] };
+  const moved = moveReferencedAsset(source, "img/a.png", "src/new.png");
+  expect(moved.files[0]!.content).toBe('<img src="./src/new.png?v=1"><img src="./src/new.png#icon">');
+  expect(inspectProjectAssets(moved).missing).toEqual([]);
+});
 it("finds nested references, updates moves and protects referenced assets", () => {
   expect(inspectProjectAssets(project).assets[0]).toMatchObject({ name: "img/a.png", bytes: 3, references: ["src/style.css"] });
   expect(() => removeUnreferencedAsset(project, "img/a.png")).toThrow(/references/);
