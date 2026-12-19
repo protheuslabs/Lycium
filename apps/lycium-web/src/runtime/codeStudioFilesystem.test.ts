@@ -21,6 +21,16 @@ const project: SandboxProject = {
   ],
 };
 describe("project filesystem", () => {
+  it("repairs HTML and CSS asset references when moving an asset", () => {
+    const source: SandboxProject = { ...project, files: [
+      { id: "html", name: "index.html", lang: "html", content: '<img src="./assets/image.png">' },
+      { id: "css", name: "styles.css", lang: "css", content: 'body { background: url("./assets/image.png") }' },
+      project.files[1]!,
+    ] };
+    const moved = transferProjectPath(source, "assets/image.png", "image.png", "move");
+    expect(moved.files[0]!.content).toContain('src="./image.png"');
+    expect(moved.files[1]!.content).toContain('url("./image.png")');
+  });
   it("repairs incoming and outgoing local imports when moving a module", () => {
     const source: SandboxProject = { ...project, files: [
       { id: "app", name: "src/main.ts", lang: "js", content: 'import { n } from "./value";' },

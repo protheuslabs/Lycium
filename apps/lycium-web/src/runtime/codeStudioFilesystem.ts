@@ -47,7 +47,7 @@ function repairLocalReferences(project: SandboxProject, files: SandboxProject["f
     const oldName = originalById.get(file.id);
     if (!oldName || file.content.startsWith("data:")) return file;
     // Match module specifiers and stylesheet imports, not arbitrary quoted strings.
-    const pattern = /(\b(?:from\s*|import\s*\(?\s*|require\s*\(\s*)|@import\s*(?:url\(\s*)?)(["'])(\.[^"'\n]+)\2/g;
+    const pattern = /(\b(?:from\s*|import\s*\(?\s*|require\s*\(\s*)|@import\s*(?:url\(\s*)?|\b(?:src|href)\s*=\s*|\burl\(\s*)(["'])(\.?\.?\/[^"'\n]+)\2/g;
     const content = file.content.replace(pattern, (full, prefix: string, quote: string, specifier: string) => {
       let resolved: string | undefined;
       try { resolved = resolveReference(oldName, specifier, paths); } catch { return full; }

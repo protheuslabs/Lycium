@@ -1292,13 +1292,7 @@ export function CodeStudioWorkspace() {
       window.alert(`A file or folder named "${nextPath}" already exists.`);
       return;
     }
-    setUndoProject(structuredClone(activeProject));
-    updateProject((project) => ({
-      ...project,
-      entryFile: project.entryFile?.startsWith(`${folder}/`) ? `${nextPath}${project.entryFile.slice(folder.length)}` : project.entryFile,
-      folders: (project.folders ?? []).map((candidate) => candidate === folder || candidate.startsWith(`${folder}/`) ? `${nextPath}${candidate.slice(folder.length)}` : candidate),
-      files: project.files.map((file) => file.name.startsWith(`${folder}/`) ? { ...file, name: `${nextPath}${file.name.slice(folder.length)}` } : file),
-    }));
+    transferInExplorer(folder, nextPath, "move");
   };
   const renderFolder = (folder: string, depth = 0): React.ReactNode => {
     const isCollapsed = Boolean(collapsedFolders[folder]);
