@@ -13,6 +13,7 @@ test("local Git archive transfers history without repository credentials", async
   };
   const panel = await open(page);
   await panel.getByRole("button", { name: "Initialize local repository" }).click();
+  await expect(panel.getByRole("checkbox").first()).toBeVisible();
   for (const checkbox of await panel.getByRole("checkbox").all()) await checkbox.check();
   await panel.getByRole("button", { name: "Stage selected", exact: true }).click();
   await panel.getByLabel("Commit message").fill("Archive initial");
