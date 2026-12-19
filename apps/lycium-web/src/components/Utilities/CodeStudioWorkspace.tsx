@@ -21,7 +21,7 @@ import { CodeStudioDiffReview } from "./CodeStudioDiffReview";
 import { CODE_STUDIO_AGENT_MANIFEST, CodeStudioAgent, type AgentReply } from "../../runtime/codeStudioAgent";
 import { CodeStudioExecutionHistory, type CodeStudioExecution } from "../../runtime/codeStudioExecutions";
 import { startExplorerDrag, readExplorerDrop } from "./codeStudioExplorerDrag";
-import { transferProjectPath, projectPath, createProjectDirectory, writeProjectText, editProjectSelection } from "../../runtime/codeStudioFilesystem";
+import { transferProjectPath, projectPath, createProjectDirectory, writeProjectText, editProjectSelection, removeProjectPath } from "../../runtime/codeStudioFilesystem";
 import { searchStudioProject, replaceStudioMatches } from "../../runtime/codeStudioProjectSearch";
 import { CODE_STUDIO_CAPABILITIES, MAX_PREVIEW_SESSION_MS, MAX_PREVIEW_SOURCE_BYTES } from "./codeStudioCapabilities";
 import { analyzeProjectImports, type ProjectLanguageDiagnostic } from "./codeStudioLanguageIntelligence";
@@ -942,7 +942,7 @@ export function CodeStudioWorkspace() {
     if (target && !window.confirm(`Delete "${target.name}"?`)) return;
     const next = files.filter((f) => f.id !== id);
     setUndoProject(structuredClone(activeProject));
-    updateProject((proj) => ({ ...proj, files: next }));
+    updateProject((proj) => removeProjectPath(proj, target!.name));
     if (activeFileId === id) setActiveFileId(next[0].id);
   };
 
@@ -952,11 +952,8 @@ export function CodeStudioWorkspace() {
     const remaining = files.filter((file) => !file.name.startsWith(`${folder}/`));
     const nextFiles = remaining.length ? remaining : [{ id: crypto.randomUUID(), name: "index.html", lang: "html" as const, content: "" }];
     setUndoProject(structuredClone(activeProject));
-    updateProject((project) => ({
-      ...project,
-      entryFile: removedFiles.some((file) => file.name === project.entryFile) ? nextFiles.find((file) => file.lang === "js")?.name : project.entryFile,
-      files: nextFiles,
-      folders: (project.folders ?? []).filter((path) => path !== folder && !path.startsWith(`${folder}/`)),
+    updateProject((project) => remaining.length ? removeProjectPath(project, folder, true) : ({
+      ...project, files: nextFiles, folders: [], entryFile: undefined, previewDocument: undefined,
     }));
     const removedIds = new Set(removedFiles.map((file) => file.id));
     if (removedIds.has(activeFileId)) {
