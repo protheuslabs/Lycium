@@ -25,6 +25,19 @@ const project: SandboxProject = {
 };
 
 describe("Code Studio browser project bundler", () => {
+  it("bundles every local script in the selected HTML document in order", async () => {
+    const fixture: SandboxProject = { id: "multi-script", name: "Scripts", packages: [], previewDocument: "pages/index.html", files: [
+      { id: "html", name: "pages/index.html", lang: "html", content: '<body><script type="module" src="./first.ts"></script><script type="module" src="./second.ts"></script></body>' },
+      { id: "first", name: "pages/first.ts", lang: "js", content: 'console.log("first marker");' },
+      { id: "second", name: "pages/second.ts", lang: "js", content: 'console.log("second marker");' }
+    ] };
+    const compiled = await compileSandboxProject(fixture);
+    const bundle = compiled.files.find(file => file.name === compiled.entryFile)?.content ?? "";
+    expect(bundle).toContain("first marker");
+    expect(bundle.indexOf("first marker")).toBeLessThan(bundle.indexOf("second marker"));
+    expect(buildSandboxedSrcDoc(compiled, "multi").srcDoc).toContain("second marker");
+    await expect(compileSandboxProject({ ...fixture, files: fixture.files.slice(0, 2) })).rejects.toThrow(/HTML script not found/);
+  });
   it("builds tests independently of a selected static HTML preview", async () => {
     const fixture: SandboxProject = { id: "test-static-page", name: "Tests", packages: [], previewDocument: "about.html", files: [
       { id: "html", name: "about.html", lang: "html", content: "<h1>About</h1>" },

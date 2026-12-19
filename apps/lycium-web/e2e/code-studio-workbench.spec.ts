@@ -1,6 +1,28 @@
 import { grantCodeStudioPermissions } from "./code-studio-permissions";
 import { expect, test } from "@playwright/test";
 
+test("multiple local module scripts run in the same preview", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "Advanced", exact: true }).click();
+  await grantCodeStudioPermissions(page, ["read", "write"]);
+  const proposal = await page.evaluate(() => {
+    const api = (window as Window & { lyciumCodeStudio?: { proposeChanges: (changes: { path: string; content: string }[]) => unknown } }).lyciumCodeStudio;
+    return api?.proposeChanges([
+      { path: "index.html", content: '<body><h1>Modules</h1><script type="module" src="./first.js"></script><script type="module" src="./second.js"></script></body>' },
+      { path: "first.js", content: 'document.body.dataset.first = "ready";' },
+      { path: "second.js", content: 'document.body.dataset.second = "ready";' },
+    ]);
+  });
+  expect(proposal).toEqual({ queuedForReview: 3 });
+  const review = page.locator(".cp-change-review-panel");
+  for (let index = 0; index < 3; index++) await review.getByRole("button", { name: "Accept file" }).first().click();
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  const body = page.frameLocator(".cp-iframe").locator("body");
+  await expect(body).toHaveAttribute("data-first", "ready", { timeout: 60_000 });
+  await expect(body).toHaveAttribute("data-second", "ready", { timeout: 60_000 });
+});
+
 test("Code Studio navigates between imported local HTML documents", async ({ page }) => {
   test.setTimeout(120_000);
   await page.goto("/Lycium/utilities/code-playground");

@@ -140,12 +140,28 @@ async function compileProjectUncached(project: SandboxProject, explicitEntry?: s
       .map(match => ({ html: file.name, src: match[1]! })))
     .find(({ src }) => !/^(?:[a-z]+:|\/\/)/i.test(src));
   const declaredHtmlEntry = htmlEntry ? cleanPath(new URL(htmlEntry.src, "https://project.invalid/" + cleanPath(htmlEntry.html)).pathname.slice(1)) : "";
-  const entry = entries.find(file => explicitEntry && cleanPath(file.name) === cleanPath(explicitEntry))
+  let entry = entries.find(file => explicitEntry && cleanPath(file.name) === cleanPath(explicitEntry))
     ?? entries.find((file) => cleanPath(file.name) === declaredHtmlEntry)
     ?? entries.find((file) => cleanPath(file.name) === cleanPath(project.entryFile ?? ""))
     ?? entries.find((file) => ["index.tsx", "index.ts", "index.jsx", "index.js"].includes(cleanPath(file.name)))
     ?? entries[0];
   const filesByPath = new Map(sourceFiles.map((file) => [cleanPath(file.name), file]));
+  const page = previewPage ?? project.files.find(file => file.lang === "html" && file.name === "index.html");
+  if (!explicitEntry && page) {
+    const scripts = [...page.content.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)]
+      .map(match => match[1]!).filter(src => !/^(?:[a-z]+:|\/\/)/i.test(src))
+      .map(src => cleanPath(decodeURIComponent(new URL(src, "https://project.invalid/" + cleanPath(page.name)).pathname.slice(1))));
+    if (scripts.length > 1) {
+      for (const script of scripts) {
+        if (!filesByPath.has(script) || !jsLike.test(script)) throw new Error("HTML script not found or unsupported: " + script);
+      }
+      const name = "__lycium_document_entry__.js";
+      if (filesByPath.has(name)) throw new Error("Reserved document entry already exists.");
+      entry = { id: "__lycium_document_entry__", name, lang: "js",
+        content: scripts.map(script => "import " + JSON.stringify("/" + script) + ";").join("\n") };
+      filesByPath.set(name, entry);
+    }
+  }
   const availablePackages = packagesFromProject(project);
   const declaredPackages = new Set(availablePackages.map(packageName));
   const external = availablePackages.flatMap((pkg) => {
