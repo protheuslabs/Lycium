@@ -50,6 +50,35 @@ test("Playground edits, preserves CSS-only runtime state, switches modes and exp
   await expect(standalone.getByText("1", { exact: true })).toBeVisible();
 });
 
+test("Project duplication is independent and deleted copies can be restored after reload", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/Lycium/utilities/code-playground");
+  await expect(page.getByRole("region", { name: "Playground" })).toBeVisible();
+  const projectPicker = page.getByLabel("Select project");
+  const originalId = await projectPicker.inputValue();
+  await page.getByRole("button", { name: "Project Options" }).click();
+  await page.getByRole("button", { name: "Duplicate", exact: true }).click();
+  const copyId = await projectPicker.inputValue();
+  expect(copyId).not.toBe(originalId);
+  const css = await cssEditor(page);
+  await css.fill("body { color: rgb(12, 34, 56); }");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByText(/Local project · Saved/)).toBeVisible();
+  await projectPicker.selectOption(originalId);
+  await expect(page.frameLocator('iframe[title="Code Studio Preview"]').getByRole("heading", { name: "Counter" })).toBeVisible();
+  await expect(await cssEditor(page)).not.toContainText("rgb(12, 34, 56)");
+  await projectPicker.selectOption(copyId);
+  await page.getByRole("button", { name: "Project Options" }).click();
+  page.once("dialog", dialog => dialog.accept());
+  await page.getByRole("button", { name: "Delete", exact: true }).click();
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await page.reload();
+  await expect(page.getByRole("region", { name: "Playground" })).toBeVisible();
+  await page.getByRole("button", { name: "Project Options" }).click();
+  await page.getByRole("button", { name: "Restore project" }).click();
+  await expect(page.frameLocator('iframe[title="Code Studio Preview"]').locator("body")).toHaveCSS("color", "rgb(12, 34, 56)", { timeout: 60_000 });
+});
+
 test("Playground compiles SCSS and reports invalid resources", async ({ page }) => {
   test.setTimeout(90_000);
   await page.goto("/Lycium/utilities/code-playground");
