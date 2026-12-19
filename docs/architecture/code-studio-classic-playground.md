@@ -81,3 +81,5 @@ The opt-in `code-studio-performance.spec.ts` measures local production-build rea
 A subsequent local production-build run measured desktop editor/preview at 1,056/2,340 ms and mobile at 1,173/2,137 ms. CSS/JS edits took 866/847 ms desktop and 846/836 ms mobile, including debounce and automation. One embed took 124/84 ms and four additional embeds 259/226 ms respectively; reported page JS heap after embed creation was 60.3/68 MB. These are single-run browser measurements, not total process memory or physical-device benchmarks. Python lazy execution, output checks, and duplicate/delete/restore after reload were separately verified in Chromium.
 
 Static code blocks now use lazy syntax highlighting without mounting an editor or execution runtime. Production-build Chromium desktop and mobile tests verified highlighting and the absence of editing and run controls.
+
+Both IDE and Playground ZIP imports now share bounded extraction: 10 MiB compressed and expanded limits, 512 entries, rejection of unsafe paths and case-conflicting names. Focused tests cover Unicode, nested paths, traversal, collisions, malformed ZIPs and oversized expansion.

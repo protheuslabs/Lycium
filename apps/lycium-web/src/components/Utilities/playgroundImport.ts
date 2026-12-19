@@ -1,8 +1,7 @@
-import { strFromU8, unzipSync } from "fflate";
+import { strFromU8 } from "fflate";
+import { MAX_CODE_ARCHIVE_BYTES, readCodeArchive } from "./codeStudioArchive";
 import type { SandboxProject } from "./codePlaygroundHelpers";
 import { DEFAULT_PLAYGROUND_CONFIG, safeResourceUrl, type PlaygroundConfig } from "./playgroundPipeline";
-
-const MAX_IMPORT_BYTES = 10 * 1024 * 1024;
 
 function language(name: string): "html" | "css" | "js" {
   if (/\.(html?|md|markdown|pug)$/i.test(name)) return "html";
@@ -12,19 +11,14 @@ function language(name: string): "html" | "css" | "js" {
 
 /** Import local files only. No remote source is fetched during import. */
 export async function importPlayground(file: File): Promise<SandboxProject> {
-  if (file.size > MAX_IMPORT_BYTES) throw new Error("Import exceeds the 10 MiB limit.");
+  if (file.size > MAX_CODE_ARCHIVE_BYTES) throw new Error("Import exceeds the 10 MiB limit.");
   const files: SandboxProject["files"] = [];
   let name = file.name.replace(/\.(zip|html?)$/i, "") || "Imported playground";
   let config: PlaygroundConfig = structuredClone(DEFAULT_PLAYGROUND_CONFIG);
   let packages: string[] = [];
   let entryFile: string | undefined;
   if (/\.zip$/i.test(file.name)) {
-    let total = 0;
-    const archive = unzipSync(new Uint8Array(await file.arrayBuffer()), { filter: entry => {
-      total += entry.originalSize;
-      if (total > MAX_IMPORT_BYTES) throw new Error("Expanded archive exceeds the 10 MiB limit.");
-      return true;
-    } });
+    const archive = await readCodeArchive(file);
     if (archive["playground.json"]) {
       const saved = JSON.parse(strFromU8(archive["playground.json"])) as Partial<SandboxProject>;
       if (!Array.isArray(saved.files) || !saved.files.every(f => typeof f.name === "string" && typeof f.content === "string" && ["html", "css", "js"].includes(f.lang))) throw new Error("Invalid playground manifest.");
