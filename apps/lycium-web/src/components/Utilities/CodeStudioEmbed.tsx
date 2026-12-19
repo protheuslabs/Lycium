@@ -47,7 +47,7 @@ export function CodeStudioEmbed() {
         const artifact = codeStudioArtifactSchema.parse(decoded);
         const imported = learnerProject(artifact);
         setPresentation(artifact.mode);
-        setView(artifact.mode === "results" ? "results" : artifact.mode === "static" || artifact.mode === "editable" ? "editor" : "split");
+        setView(artifact.mode === "results" ? "results" : artifact.mode === "static" ? "editor" : "split");
         setStaticSource(artifact.mode === "static");
         setReadOnly(artifact.mode === "static" || !artifact.permissions.edit);
         const runnable = artifact.mode !== "static" && artifact.permissions.run;

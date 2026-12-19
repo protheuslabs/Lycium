@@ -115,6 +115,29 @@ test("Shared examples render in a read-only or results-only embed without local 
   await expect(page.frameLocator('iframe[title="Example result"]').getByRole("heading", { name: "Embedded example" })).toBeVisible({ timeout: 60_000 });
 });
 
+test("Editable instructional artifacts run isolated edits and reset", async ({ page }) => {
+  test.setTimeout(90_000);
+  const artifact = {
+    version: 2, artifactId: "lesson", language: "html", runtime: "browser", mode: "editable",
+    execution: { autoRun: false }, permissions: { edit: true, run: true, handoff: false },
+    project: { id: "lesson", name: "Lesson", packages: [], files: [
+      { id: "html", name: "index.html", lang: "html", content: "<h1>Original</h1>" },
+    ] },
+  };
+  const encoded = Buffer.from(encodeURIComponent(JSON.stringify(artifact))).toString("base64");
+  await page.goto(`/Lycium/embed/code-studio#code=${encoded}`);
+  const editor = page.locator(".cm-content");
+  await expect(editor).toBeEditable();
+  await expect(page.getByRole("button", { name: "Open in Code Studio" })).toHaveCount(0);
+  await editor.fill("<h1>Edited</h1>");
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  const preview = page.frameLocator('iframe[title="Example result"]');
+  await expect(preview.getByRole("heading", { name: "Edited" })).toBeVisible({ timeout: 60_000 });
+  await page.getByRole("button", { name: "Reset" }).click();
+  await expect(editor).toContainText("Original");
+  await expect(page.locator('iframe[title="Example result"]')).toHaveCount(0);
+});
+
 test("Compiled source is inspectable without changing the editor", async ({ page }) => {
   test.setTimeout(90_000);
   await page.goto("/Lycium/utilities/code-playground");

@@ -22,7 +22,7 @@ Reference [CodePen editor](https://blog.codepen.io/documentation/pen-editor/), [
 | Sharing | Partial | Explicit size-limited self-contained links and existing artifact handoff; no hosted gallery or cloud sharing |
 | Embedding | Implemented | Explicitly copied iframe with split/editor/results views and optional read-only mode; existing Slideshow handoff retained |
 | Community | Excluded | Accounts, social features, collaboration and public hosting need separate infrastructure |
-| Other preprocessors | Excluded | Pug, Stylus, CoffeeScript, Autoprefixer and arbitrary npm installation are not implemented |
+| Other preprocessors | Partial | CoffeeScript and browser-target CSS prefixing are implemented. Pug, Stylus and arbitrary npm installation are not supported. |
 
 ## Acceptance projects
 
@@ -62,7 +62,7 @@ CodeStudioWorkspace owns the stateful IDE and Playground interface, including ex
 | CSS processing | Unit verified | Optional normalize.css 8.0.1 (MIT), minimal reset, ordering and Lightning CSS WASM 1.33.0 (MPL-2.0) browser target prefixing. Shared preview/export pipeline; no arbitrary PostCSS plugins. |
 | CoffeeScript | Unit verified | Lazy CoffeeScript 2.7.1 (MIT) compilation for the Playground script. Pug and Stylus remain unsupported pending browser-safe integration. |
 | Resource diagnostics | Partial | Duplicate insertion prevented, URL copying, ordered enable/reorder controls and observed iframe load/error status. Module execution errors may still require the console; load does not prove correct behavior. CDN references are not package installs. |
-| Embedded execution | Partial | Existing sandbox embed supports read-only/editable, split/results views, run/stop/reset, source download and IDE handoff. Versioned Zod artifact contract supports explicit permissions and isolated learner copies; static mode avoids editor initialization. Python embed remains deferred. |
+| Embedded execution | Partial | Existing sandbox embed supports read-only/editable, split/results views, run/stop/reset, source download and IDE handoff. Versioned Zod artifact contract supports explicit permissions and isolated learner copies; editable artifact run/reset has browser coverage. Static mode avoids editor initialization. Python embed remains deferred. |
 | Console and lifecycle | Existing, partial verification | Existing isolated console and project snapshots remain in use; exhaustive runaway-script, archive and external library interaction coverage remains outstanding. |
 
 CodePen's [Classic editor](https://blog.codepen.io/documentation/pen-editor/) is the interaction reference. [Lightning CSS](https://lightningcss.dev/) supplies browser-target prefixing instead of loading Node-oriented PostCSS plugins. [Normalize.css](https://github.com/necolas/normalize.css) is bundled only when selected. Browser execution remains in the opaque-origin iframe. No paid compute or hosted project service is introduced.
