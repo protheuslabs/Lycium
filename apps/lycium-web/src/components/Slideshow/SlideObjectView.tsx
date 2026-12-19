@@ -51,6 +51,13 @@ export default function SlideObjectView({ object, asset, selected = false, prima
       <foreignObject width={object.width} height={object.height} style={{ overflow: "hidden" }}>
         <CodeStudioDemoSlide artifactId={String(object.config.artifactId)} title={String(object.config.title)} stageCount={Number(object.config.stageCount)} stageIndex={Number(object.config.stageIndex ?? 0)} passivePresentation={passivePresentation} allowInteraction={permissions.allowInteraction} allowPreviewExecution={allowEmbeddedInteraction && !passivePresentation}/>
       </foreignObject>
+      {passivePresentation && <rect width={object.width} height={object.height} fill="transparent" pointerEvents="all" aria-hidden="true" onWheel={event => {
+        if (window.parent === window || event.ctrlKey || event.metaKey) return;
+        const deltaY = Math.max(-1200, Math.min(1200, event.deltaY));
+        if (!deltaY) return;
+        event.preventDefault();
+        window.parent.postMessage({ protocol: 1, type: "scroll", applicationId: "slideshow", deltaY }, window.location.origin);
+      }} />}
       {selected && <CanvasSelectionOverlay width={object.width} height={object.height} locked={object.locked} primary={primary} fullResizeHandles onResize={onResize} onRotate={onRotate}/>}
     </g>;
     return <g data-object-id={object.id} transform={transform} onPointerDown={allowEmbeddedInteraction || passivePresentation ? undefined : onPointerDown} data-passive-presentation={passivePresentation || undefined} style={{ cursor: allowEmbeddedInteraction || passivePresentation ? "default" : "move" }}>

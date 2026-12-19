@@ -17,9 +17,9 @@ export function CodeStudioDemoSlide({ artifactId, title, stageCount, stageIndex,
   const [showChanges, setShowChanges] = useState(false);
   const [preview, setPreview] = useState("");
   const [previewExpired, setPreviewExpired] = useState(false);
-  // Live presenter mode may run the authored demo even when timeline cues make
-  // the embedded document read-only. Passive learner playback stays inert.
-  const canExecute = allowPreviewExecution && !passivePresentation;
+  // Authored stages execute in an opaque-origin sandbox in playback as well.
+  // The parent owns playback and prevents learner input reaching the frame.
+  const canExecute = allowPreviewExecution || passivePresentation;
   const canControlSteps = !passivePresentation && allowInteraction;
 
   useEffect(() => {
@@ -100,9 +100,8 @@ export function CodeStudioDemoSlide({ artifactId, title, stageCount, stageIndex,
         <pre><code>{stageSource}</code></pre>
       </div>
       <div className="code-demo-preview">
-        <iframe title={`Preview of ${title}, ${activeStage.title}`} sandbox={canExecute ? "allow-scripts" : ""} srcDoc={preview || "about:blank"} />
+        <iframe title={`Preview of ${title}, ${activeStage.title}`} sandbox={canExecute ? "allow-scripts" : ""} srcDoc={preview || "about:blank"} tabIndex={passivePresentation ? -1 : undefined} style={passivePresentation ? { pointerEvents: "none" } : undefined} />
         {previewExpired && <div role="status">Preview stopped after two minutes. Advance or revisit a step to run it again.</div>}
-        {passivePresentation && <small>Playback shows the authored HTML and CSS state; scripts stay disabled.</small>}
       </div>
     </div>
   </section>;
