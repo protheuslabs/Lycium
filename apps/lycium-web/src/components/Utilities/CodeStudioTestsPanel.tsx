@@ -49,7 +49,7 @@ export function CodeStudioTestsPanel({ project, onLocation }: { project: Sandbox
   }, [watch, project.files, project.browserPackageLock, entry]);
   return <section className="cp-dock-panel cp-history-panel" aria-label="Project tests">
     <header><strong>Project tests</strong></header>
-    <p>Local JS and TS tests support <code>describe</code>, <code>test</code>, <code>beforeEach</code>, <code>afterEach</code> and <code>assert.equal</code>. Network access is disabled.</p>
+    <p>Local JS and TS tests support <code>describe</code>, <code>test.each</code>, hooks and <code>assert</code>. Network access is disabled.</p>
     <label>Test file <select value={entry} onChange={event => setEntry(event.target.value)}>
       <option value="">{entries.length ? "All test files" : "Create a .test.ts or .spec.js file"}</option>
       {entries.map(file => <option key={file.fileId} value={file.path}>{file.path}</option>)}

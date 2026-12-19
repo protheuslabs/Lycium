@@ -29,6 +29,22 @@ globalThis.afterEach = run => after.push({ file, suite: [...suite], run });
 globalThis.beforeAll = run => beforeAll.push({ file, suite: [...suite], run });
 globalThis.afterAll = run => afterAll.push({ file, suite: [...suite], run });
 globalThis.test = (name, run) => { if (typeof name !== "string" || typeof run !== "function") throw Error("Invalid test"); cases.push({id: JSON.stringify([file, cases.length]), name: [${paths.length > 1 ? "file" : '""'}, ...suite, name].filter(Boolean).join(" › "), suite: [...suite], file, run}); };
+globalThis.test.each = rows => {
+  if (!Array.isArray(rows) || rows.length > 1000) throw Error("Parameterized tests require at most 1,000 rows.");
+  return (name, run) => {
+    if (typeof name !== "string" || typeof run !== "function") throw Error("Invalid parameterized test.");
+    for (const [index, row] of rows.entries()) {
+      if (cases.length >= 1000) throw Error("Test suite exceeds the 1,000 case limit.");
+      const args = Array.isArray(row) ? row : [row];
+      let position = 0;
+      const label = name.replace(/%[sdifjo%]/g, token => {
+        if (token === "%%") return "%";
+        return position < args.length ? String(args[position++]) : token;
+      }).replace(/%#/g, String(index));
+      globalThis.test(label === name && rows.length > 1 ? name + " [" + index + "]" : label, () => run(...args));
+    }
+  };
+};
 const assert = (condition, message = "Assertion failed") => { if (!condition) throw Error(message); };
 assert.equal = (actual, expected) => { if (!Object.is(actual, expected)) throw Error("Expected " + String(expected) + ", received " + String(actual)); };
 const equivalent = (a, b, seen = new WeakMap()) => {
