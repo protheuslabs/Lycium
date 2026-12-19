@@ -351,7 +351,20 @@ export function buildSandboxedSrcDoc(project: SandboxProject, sessionToken: stri
       }, true));
       let inspectMode = false;
       document.addEventListener("click", event => { if (!inspectMode) return; event.preventDefault(); event.stopImmediatePropagation(); parent.postMessage({ source: "lycium-playground", token, type: "inspection", result: summarizeElement(event.target) }, "*"); inspectMode = false; document.documentElement.style.cursor = ""; }, true);
-      const reportLocation = () => parent.postMessage({ source: "lycium-playground", token, type: "navigation", path: location.pathname + location.search + location.hash }, "*");
+      const documentPath = ${JSON.stringify(htmlPage?.name ?? "index.html").replace(/</g, "\\u003c")};
+      const reportLocation = () => parent.postMessage({ source: "lycium-playground", token, type: "navigation", path: "/" + documentPath + location.search + location.hash }, "*");
+      document.addEventListener("click", event => {
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        const link = event.target instanceof Element ? event.target.closest("a[href]") : null;
+        const href = link?.getAttribute("href");
+        if (!href || link.hasAttribute("download") || link.getAttribute("target") || /^(?:[a-z][a-z0-9+.-]*:|\\/\\/|#)/i.test(href)) return;
+        try {
+          const url = new URL(href, "https://project.invalid/" + documentPath);
+          if (url.origin !== "https://project.invalid") return;
+          event.preventDefault();
+          parent.postMessage({ source: "lycium-playground", token, type: "document-navigation", path: decodeURIComponent(url.pathname.slice(1)), suffix: url.search + url.hash }, "*");
+        } catch { /* Invalid link. */ }
+      });
       addEventListener("popstate", reportLocation);
       addEventListener("hashchange", reportLocation);
       reportLocation();

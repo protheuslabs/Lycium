@@ -504,6 +504,16 @@ export function CodeStudioWorkspace() {
       if (e.source !== iframeRef.current?.contentWindow) return;
       if (e.data && e.data.source === "lycium-playground" && e.data.token === sessionToken && e.data.type === "navigation") {
         setPreviewPath(e.data.path || "/");
+      } else if (e.data?.source === "lycium-playground" && e.data.token === sessionToken && e.data.type === "document-navigation") {
+        const path = typeof e.data.path === "string" ? e.data.path : "";
+        const project = runProject;
+        const document = project?.files.find(file => file.name === path && file.lang === "html" && !file.content.startsWith("data:"));
+        if (project && document) {
+          setRunProject({ ...project, previewDocument: document.name });
+          setRunKey(key => key + 1);
+        } else {
+          setLogs(previous => [...previous.slice(-199), { level: "error", text: "Preview document not found: " + path, time: new Date().toLocaleTimeString() }]);
+        }
       } else if (e.data?.source === "lycium-playground" && e.data.token === sessionToken && e.data.type === "resource-status") {
         if (typeof e.data.id === "string" && ["loaded","failed"].includes(e.data.state)) setResourceStates(old => ({ ...old, [e.data.id]: e.data.state }));
       } else if (e.data?.source === "lycium-playground" && e.data.token === sessionToken && e.data.type === "performance") {
@@ -536,7 +546,7 @@ export function CodeStudioWorkspace() {
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
-  }, [sessionToken]);
+  }, [sessionToken, runProject]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -797,6 +807,14 @@ export function CodeStudioWorkspace() {
   };
   const navigatePreview = (path: string) => {
     const target = path.trim() || "/";
+    const documentPath = target.split(/[?#]/, 1)[0].replace(/^\/+/, "");
+    const page = runProject?.files.find(file => file.lang === "html" && file.name === (documentPath || "index.html"));
+    if (page && runProject && page.name !== runProject.previewDocument) {
+      setRunProject({ ...runProject, previewDocument: page.name });
+      setRunKey(key => key + 1);
+      setPreviewPath("/" + page.name);
+      return;
+    }
     setPreviewPath(target.startsWith("/") || target.startsWith("#") ? target : `/${target}`);
     iframeRef.current?.contentWindow?.postMessage({ type: "lycium-preview-navigate", token: sessionToken, path: target.startsWith("/") || target.startsWith("#") ? target : `/${target}` }, "*");
   };
