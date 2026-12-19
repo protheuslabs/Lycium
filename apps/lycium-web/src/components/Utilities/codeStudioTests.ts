@@ -71,6 +71,31 @@ assert.rejects = async (run, message) => {
   if (!thrown || message !== undefined && !String(error?.message ?? error).includes(String(message))) throw Error("Expected rejection" + (message ? " containing " + message : ""));
 };
 globalThis.assert = assert;
+globalThis.expect = actual => {
+  const matchers = negate => {
+    const check = (pass, description) => {
+      if (negate ? pass : !pass) throw Error("Expected " + show(actual) + (negate ? " not " : " ") + description);
+    };
+    return {
+      toBe: expected => check(Object.is(actual, expected), "to be " + show(expected)),
+      toEqual: expected => check(equivalent(actual, expected), "to equal " + show(expected)),
+      toBeTruthy: () => check(Boolean(actual), "to be truthy"),
+      toBeFalsy: () => check(!actual, "to be falsy"),
+      toBeNull: () => check(actual === null, "to be null"),
+      toContain: expected => check(typeof actual === "string" ? actual.includes(String(expected)) : Array.isArray(actual) && actual.some(item => Object.is(item, expected)), "to contain " + show(expected)),
+      toBeGreaterThan: expected => check(typeof actual === "number" && actual > expected, "to be greater than " + show(expected)),
+      toThrow: expected => {
+        let thrown = false, error;
+        if (typeof actual !== "function") throw Error("toThrow requires a function.");
+        try { actual(); } catch (caught) { thrown = true; error = caught; }
+        const matches = thrown && (expected === undefined || (expected instanceof RegExp ? expected.test(String(error?.message ?? error)) : String(error?.message ?? error).includes(String(expected))));
+        check(matches, "to throw" + (expected === undefined ? "" : " " + String(expected)));
+      },
+      get not() { return matchers(!negate); }
+    };
+  };
+  return matchers(false);
+};
 const send = results => self.postMessage({ type: "lycium-studio-test", token: ${JSON.stringify(token)}, results });
 try {
   ${paths.map(path => `file = ${JSON.stringify(path)}; await import(${JSON.stringify("/" + path)});`).join("\n")}
