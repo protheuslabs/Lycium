@@ -46,6 +46,7 @@ globalThis.test.each = rows => {
     }
   };
 };
+globalThis.it = globalThis.test;
 const assert = (condition, message = "Assertion failed") => { if (!condition) throw Error(message); };
 assert.equal = (actual, expected) => { if (!Object.is(actual, expected)) throw Error("Expected " + String(expected) + ", received " + String(actual)); };
 const equivalent = (a, b, seen = new WeakMap()) => {
@@ -159,7 +160,7 @@ try {
     files: [...project.files.filter(file => !/\.html?$/i.test(file.name)),
       { id: "test-harness", name: harness, lang: "js", content },
       { id: "test-vitest-shim", name: "__lycium_vitest_shim__.js", lang: "js",
-        content: "export const { describe, test, expect, beforeEach, afterEach, beforeAll, afterAll } = globalThis;" }] });
+        content: "export const { describe, test, it, expect, beforeEach, afterEach, beforeAll, afterAll } = globalThis;" }] });
   const external = compiled.buildGraph?.inputs.flatMap(input => input.imports.filter(item => item.external).map(item => item.path)) ?? [];
   if (external.length) throw new Error("Tests run without network access. External browser packages cannot be loaded in the test worker: " + [...new Set(external)].join(", "));
   const bundle = compiled.files.find(file => file.name === harness)?.content;
