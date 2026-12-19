@@ -20,7 +20,7 @@ describe("Python project adapter", () => {
       const collector = new PythonResultCollector();
       collector.add(execFileSync("python3", ["-c", code], { encoding: "utf8" }));
       expect(collector.result().tests).toEqual([
-        expect.objectContaining({ passed: false, error: expect.stringContaining("Skipped") }),
+        expect.objectContaining({ passed: false, skipped: true, error: "not available" }),
         expect.objectContaining({ passed: false, error: expect.stringContaining("AssertionError") }),
       ]);
     } finally { rmSync(temporary, { recursive: true, force: true }); }

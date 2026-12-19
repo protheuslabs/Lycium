@@ -50,7 +50,8 @@ export function CodeStudioPythonPanel({ project, onChange }: { project: SandboxP
     <button type="button" className="cp-btn" disabled={!running} onClick={() => { kernel.current?.restart("Execution cancelled."); }}>Cancel</button>
     {error && <p role="alert">{error}</p>}
     {result && <><pre>{result.stdout}{result.stderr}{result.error}</pre>
-      {result.tests?.map(test => <p key={test.name}>{test.passed ? "PASS" : "FAIL"} · {test.name} · {test.durationMs}ms{test.error && <pre>{test.error}</pre>}</p>)}
+      {result.tests && <p role="status">{result.tests.filter(test => test.passed).length} passed · {result.tests.filter(test => !test.passed && !test.skipped).length} failed · {result.tests.filter(test => test.skipped).length} skipped</p>}
+      {result.tests?.map(test => <div key={test.name}>{test.skipped ? "SKIP" : test.passed ? "PASS" : "FAIL"} · {test.name} · {test.durationMs}ms{test.error && <pre>{test.error}</pre>}</div>)}
       {result.artifacts.map(artifact => <p key={artifact.path}><code>{artifact.path}</code></p>)}
       {result.artifacts.length > 0 && <button type="button" className="cp-btn" onClick={() => {
         try { onChange(applyPythonArtifacts(project, original.current, result.artifacts)); setResult(null); }

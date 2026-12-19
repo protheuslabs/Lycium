@@ -4,7 +4,7 @@ import { createProjectDirectory, projectPath, writeProjectText } from "./codeStu
 export const PYTHON_SCIENCE_PACKAGES = ["numpy", "pandas", "scipy", "matplotlib", "sympy"] as const;
 export const PYTHON_RESULT_MARKER = "__LYCIUM_PROJECT__";
 export interface PythonArtifact { path: string; base64: string }
-export interface PythonProjectResult { stdout: string; stderr: string; error: string | null; artifacts: PythonArtifact[]; tests?: { name: string; passed: boolean; durationMs: number; error?: string }[] }
+export interface PythonProjectResult { stdout: string; stderr: string; error: string | null; artifacts: PythonArtifact[]; tests?: { name: string; passed: boolean; skipped?: boolean; durationMs: number; error?: string }[] }
 
 /** Builds a project entry point for the existing isolated Notebook Pyodide kernel. */
 export function buildPythonProjectCode(project: SandboxProject, entry: string, packages: readonly string[] = [], testMode = false): string {
@@ -54,6 +54,7 @@ def __lycium_project_run():
                         super().startTest(test)
                         self.started = time.perf_counter()
                         self.problems = []
+                        self.skips = []
                         self._active = True
                     def addFailure(self, test, err):
                         super().addFailure(test, err)
@@ -68,8 +69,8 @@ def __lycium_project_run():
                         if err is not None: self.problems.append(self._exc_info_to_string(err, subtest))
                     def addSkip(self, test, reason):
                         super().addSkip(test, reason)
-                        if getattr(self, "_active", False): self.problems.append("Skipped: " + reason)
-                        else: tests.append({"name": test.id(), "passed": False, "durationMs": 0, "error": "Skipped: " + reason})
+                        if getattr(self, "_active", False): self.skips.append(reason)
+                        else: tests.append({"name": test.id(), "passed": False, "skipped": True, "durationMs": 0, "error": reason})
                     def addExpectedFailure(self, test, err):
                         super().addExpectedFailure(test, err)
                         self.problems.append("Expected failure: " + self._exc_info_to_string(err, test))
@@ -78,7 +79,7 @@ def __lycium_project_run():
                         self.problems.append("Unexpected success")
                     def stopTest(self, test):
                         self._active = False
-                        tests.append({"name": test.id(), "passed": not self.problems, "durationMs": round((time.perf_counter() - self.started) * 1000), **({"error": "\\n".join(self.problems)[-8000:]} if self.problems else {})})
+                        tests.append({"name": test.id(), "passed": not self.problems and not self.skips, "skipped": bool(self.skips and not self.problems), "durationMs": round((time.perf_counter() - self.started) * 1000), **({"error": "\\n".join(self.problems + self.skips)[-8000:]} if self.problems or self.skips else {})})
                         super().stopTest(test)
                 namespace = runpy.run_path(os.path.join(root, payload["entry"]), run_name="lycium_test_module")
                 import types
