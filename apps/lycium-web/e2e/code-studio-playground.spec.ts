@@ -207,3 +207,16 @@ test("Three.js template renders an animated WebGL canvas", async ({ page }) => {
   await expect(canvas).toBeVisible({ timeout: 60_000 });
   await expect.poll(() => canvas.evaluate((el: HTMLCanvasElement) => el.width > 0 && el.height > 0 && Boolean(el.getContext("webgl2"))), { timeout: 60_000 }).toBe(true);
 });
+
+test("Failed external resources are reported and can be removed", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.route("https://example.com/failed-library.js", route => route.abort());
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await page.getByLabel("New resource URL").fill("https://example.com/failed-library.js");
+  await page.getByRole("button", { name: "Add", exact: true }).click();
+  await expect(page.locator(".cs-resource-state").first()).toHaveText("failed", { timeout: 60_000 });
+  await page.getByRole("button", { name: "Remove resource" }).click();
+  await expect(page.locator(".cs-resource-state")).toHaveCount(0);
+  await expect(page.frameLocator('iframe[title="Code Studio Preview"]').getByRole("heading", { name: "Counter" })).toBeVisible({ timeout: 60_000 });
+});
