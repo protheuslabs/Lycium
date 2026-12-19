@@ -1,12 +1,12 @@
 import type { SandboxProject } from "./codePlaygroundHelpers";
-import { compileSandboxProject } from "./codePlaygroundCompiler";
+import { compileSandboxProject, mapCompiledSourceLocation } from "./codePlaygroundCompiler";
 import { projectPath } from "../../runtime/codeStudioFilesystem";
 
-export interface StudioTestResult { name: string; passed: boolean; durationMs?: number; error?: string }
+export interface StudioTestResult { name: string; passed: boolean; durationMs?: number; error?: string; location?: { fileName: string; line: number; column: number } }
 export const STUDIO_TEST_TIMEOUT_MS = 30_000;
 
 /** Browser-only test harness. A worker inside the opaque iframe makes runaway tests terminable. */
-export async function buildStudioTestFrame(project: SandboxProject, entry: string, token: string): Promise<string> {
+export async function buildStudioTestFrame(project: SandboxProject, entry: string, token: string): Promise<{ document: string; sourceMapBase64?: string }> {
   const paths = entry === "*" ? project.files.filter(file => /(?:\.test|\.spec)\.[cm]?[jt]sx?$/.test(file.name)).map(file => file.name).sort() : [projectPath(entry).slice(1)];
   if (!paths.length || paths.some(path => !/\.[cm]?[jt]sx?$/.test(path) || !project.files.some(file => file.name === path && !file.content.startsWith("data:")))) throw new Error("Select a JavaScript or TypeScript test file.");
   const harness = "__lycium_test_entry__.js";
@@ -43,7 +43,7 @@ try {
       { id: "test-harness", name: harness, lang: "js", content }] });
   const bundle = compiled.files.find(file => file.name === harness)?.content;
   if (!bundle) throw new Error("Could not compile test entry.");
-  const bytes = new TextEncoder().encode(bundle);
+  const bytes = new TextEncoder().encode(bundle + "\n//# sourceURL=lycium-test-bundle.js");
   let binary = "";
   for (const byte of bytes) binary += String.fromCharCode(byte);
   const data = btoa(binary);
@@ -57,7 +57,7 @@ try {
   } catch (error) {
     parent.postMessage({type: "lycium-studio-test", token: ${JSON.stringify(token)}, results: [{name: "Worker initialization", passed: false, error: String(error)}]}, "*");
   }`;
-  return `<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' data:; worker-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'"></head><body><script>${bootstrap}</script></body></html>`;
+  return { document: `<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' data:; worker-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'"></head><body><script>${bootstrap}</script></body></html>`, sourceMapBase64: compiled.sourceMapBase64 };
 }
 
 export async function runStudioTests(project: SandboxProject, entry: string, signal?: AbortSignal): Promise<StudioTestResult[]> {
@@ -80,12 +80,17 @@ export async function runStudioTests(project: SandboxProject, entry: string, sig
       if (event.source !== frame.contentWindow || event.origin !== "null" || event.data?.type !== "lycium-studio-test" || event.data.token !== token) return;
       if (!Array.isArray(event.data.results) || event.data.results.length > 1000) return;
       const results = event.data.results.filter((item: StudioTestResult) => item && typeof item.name === "string" && typeof item.passed === "boolean" && (item.error === undefined || typeof item.error === "string"));
-      cleanup(); resolve(results);
+      const mapped = results.map((result: StudioTestResult) => {
+        const match = result.error?.match(/lycium-test-bundle\.js:(\d+):(\d+)/);
+        const location = match && mapCompiledSourceLocation(doc.sourceMapBase64, Number(match[1]), Number(match[2]));
+        return location ? { ...result, location } : result;
+      });
+      cleanup(); resolve(mapped);
     };
     const timer = window.setTimeout(() => { cleanup(); reject(new Error("Tests exceeded the time limit.")); }, STUDIO_TEST_TIMEOUT_MS);
     window.addEventListener("message", listener);
     signal?.addEventListener("abort", abort, { once: true });
-    frame.srcdoc = doc;
+    frame.srcdoc = doc.document;
     document.body.appendChild(frame);
   });
 }

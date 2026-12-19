@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { SandboxProject } from "./codePlaygroundHelpers";
 import { runStudioTests, type StudioTestResult } from "./codeStudioTests";
 
-export function CodeStudioTestsPanel({ project }: { project: SandboxProject }) {
+export function CodeStudioTestsPanel({ project, onLocation }: { project: SandboxProject; onLocation: (location: { fileName: string; line: number; column: number }) => void }) {
   const entries = project.files.filter(file => /(?:\.test|\.spec)\.[cm]?[jt]sx?$/.test(file.name));
   const [entry, setEntry] = useState("");
   const [results, setResults] = useState<StudioTestResult[] | null>(null);
@@ -31,6 +31,8 @@ export function CodeStudioTestsPanel({ project }: { project: SandboxProject }) {
     <button type="button" className="cp-btn" disabled={!busy} onClick={() => controller.current?.abort()}>Cancel tests</button>
     {error && <p role="alert">{error}</p>}
     {results && <><p role="status">{results.filter(item => item.passed).length} passed · {results.filter(item => !item.passed).length} failed</p>
-      {results.map((item, index) => <div key={index}>{item.passed ? "PASS" : "FAIL"} · {item.name} · {item.durationMs ?? 0}ms{item.error && <pre>{item.error}</pre>}</div>)}</>}
+      {results.map((item, index) => <div key={index}>{item.passed ? "PASS" : "FAIL"} · {item.name} · {item.durationMs ?? 0}ms
+        {item.location && <button type="button" onClick={() => item.location && onLocation(item.location)}>{item.location.fileName}:{item.location.line}:{item.location.column}</button>}
+        {item.error && <pre>{item.error}</pre>}</div>)}</>}
   </section>;
 }

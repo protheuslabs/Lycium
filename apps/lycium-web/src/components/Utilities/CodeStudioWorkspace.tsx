@@ -1474,7 +1474,13 @@ export function CodeStudioWorkspace() {
       <p>Choose Inspect in the Preview panel, then select an element. Inspection data stays in this browser.</p>{inspectionResult ? <pre>{JSON.stringify(inspectionResult, null, 2)}</pre> : <small>No element selected.</small>}
     </section>;
 
-    if (type === "tests") return <CodeStudioTestsPanel key={activeProject.id} project={activeProject} />;
+    if (type === "tests") return <CodeStudioTestsPanel key={activeProject.id} project={activeProject} onLocation={location => {
+      const file = files.find(item => item.name === location.fileName);
+      if (!file) return;
+      openFile(file.id);
+      const from = file.content.split("\n").slice(0, location.line - 1).reduce((total, line) => total + line.length + 1, 0) + location.column - 1;
+      setSearchSelection({ from, to: from, id: Date.now() });
+    }} />;
     if (type === "git") return <CodeStudioGitPanel key={activeProject.id} project={activeProject} onCheckout={async next => {
       await saveProjectSnapshot(activeProject);
       updateProject(() => next); setActiveFileId(next.files[0].id); setRunProject(next);
