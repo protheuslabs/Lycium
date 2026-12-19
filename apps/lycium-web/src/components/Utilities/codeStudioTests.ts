@@ -57,6 +57,9 @@ globalThis.assert = assert;
 const send = results => self.postMessage({ type: "lycium-studio-test", token: ${JSON.stringify(token)}, results });
 try {
   ${paths.map(path => `file = ${JSON.stringify(path)}; await import(${JSON.stringify("/" + path)});`).join("\n")}
+  if (cases.length > 1000) throw Error("Test suite exceeds the 1,000 case limit. Select a smaller file or suite.");
+  if (${JSON.stringify(nameFilter)} && !cases.some(item => item.id === ${JSON.stringify(nameFilter)})) throw Error("Selected test no longer exists. Run the suite again.");
+  if (!cases.length) throw Error("No tests were registered by the selected files.");
   const results = [];
   const startedSuites = new Map();
   for (const item of cases.slice(0, 1000)) {

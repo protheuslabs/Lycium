@@ -2,6 +2,18 @@ import { expect, test } from "@playwright/test";
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import { grantCodeStudioPermissions } from "./code-studio-permissions";
 
+test("empty test files report failure rather than a passing empty run", async ({ page }) => {
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "Advanced", exact: true }).click();
+  await grantCodeStudioPermissions(page, ["write", "execute"]);
+  const report = await page.evaluate(async () => {
+    const api = window.lyciumCodeStudio!;
+    await api.invoke("write", { path: "empty.test.js", content: "// no tests" });
+    return api.invoke("testReport", { path: "empty.test.js" });
+  });
+  expect(report).toMatchObject({ ok: true, value: { passed: 0, failed: 1, results: [{ passed: false, error: expect.stringContaining("No tests were registered") }] } });
+});
+
 test("agent discovers project test files without executing them", async ({ page }) => {
   await page.goto("/Lycium/utilities/code-playground");
   await page.getByRole("button", { name: "Advanced", exact: true }).click();
