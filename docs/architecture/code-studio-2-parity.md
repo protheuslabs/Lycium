@@ -1,5 +1,9 @@
 # Code Studio 2.0 development record
 
+## Portable project restoration
+
+Export build archives can be reopened through Import. The manifest is validated before creating a new project identity: paths, duplicate names, entry points, configuration, HTTPS resources, package locks and bounded declaration snapshots are checked. The original project is not replaced. Portable HTML preserves resolved dependency pins but still requires CDN access when external packages are used. Focused import tests, TypeScript and the static production export passed locally. Hosted checks and deployment remain unverified.
+
 ## Incremental module graph checkpoint
 
 Plain JS/TS builds reuse the compiled bundle when only non-graph files change. The cache checks project structure, configuration, HTML, CSS and every recorded graph input; it returns current unrelated files. Framework and Sass projects still use full rebuilds because their compilers can read additional inputs. This is not hot module replacement. The focused compiler tests, static export, and desktop/mobile React and binary preview tests passed locally.
