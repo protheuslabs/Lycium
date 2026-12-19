@@ -89,7 +89,8 @@ test("agent corrects a data-driven project, verifies output and snapshots it", a
   expect(sass).toMatchObject({ ok: true });
   await expect(page.frameLocator(".cp-iframe").getByText("Sass preview")).toHaveCSS("color", "rgb(34, 56, 78)", { timeout: 60_000 });
   await page.route("https://registry.npmjs.org/react", route => route.fulfill({ headers: { "access-control-allow-origin": "*" }, json: { versions: { "19.2.0": { license: "MIT" } } } }));
-  await page.route("https://registry.npmjs.org/react-dom", route => route.fulfill({ headers: { "access-control-allow-origin": "*" }, json: { versions: { "19.2.0": { license: "MIT", peerDependencies: { react: "^19.2.0" } } } } }));
+  await page.route("https://registry.npmjs.org/react-dom", route => route.fulfill({ headers: { "access-control-allow-origin": "*" }, json: { versions: { "19.2.0": { license: "MIT", dependencies: { scheduler: "^0.27.0" }, peerDependencies: { react: "^19.2.0" } } } } }));
+  await page.route("https://registry.npmjs.org/scheduler", route => route.fulfill({ headers: { "access-control-allow-origin": "*" }, json: { versions: { "0.27.0": { license: "MIT" } } } }));
   const pinned = await page.evaluate(async () => {
     const api = window.lyciumCodeStudio!;
     await api.invoke("configureDependencies", { packages: ["react@19.2.0", "react-dom@19.2.0"] });
@@ -98,7 +99,7 @@ test("agent corrects a data-driven project, verifies output and snapshots it", a
     await api.invoke("run", {});
     return lock;
   });
-  expect(pinned, JSON.stringify(pinned)).toMatchObject({ ok: true, value: { "react-dom": { version: "19.2.0", peerDependencies: { react: "^19.2.0" } } } });
+  expect(pinned, JSON.stringify(pinned)).toMatchObject({ ok: true, value: { "react-dom": { version: "19.2.0", peerDependencies: { react: "^19.2.0" }, resolvedDependencies: { scheduler: "0.27.0" } } } });
   const button = page.frameLocator(".cp-iframe").getByRole("button", { name: "Pinned React" });
   await button.click({ timeout: 60_000 });
   await expect(page.frameLocator(".cp-iframe").getByRole("button", { name: "Pinned clicked" })).toBeVisible();

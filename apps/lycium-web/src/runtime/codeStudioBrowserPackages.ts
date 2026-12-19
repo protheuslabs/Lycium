@@ -1,4 +1,4 @@
-import { maxSatisfying, valid, validRange } from "semver";
+import { maxSatisfying, satisfies, valid, validRange } from "semver";
 import type { SandboxProject } from "../components/Utilities/codePlaygroundHelpers";
 import { inspectStudioDependencies } from "./codeStudioDependencies";
 
@@ -15,25 +15,53 @@ export async function discoverBrowserPackages(query: string, signal?: AbortSigna
   });
 }
 
-/** Resolve direct browser dependencies only. No install scripts or transitive lock guarantee. */
+/** Resolve a bounded, flat browser dependency graph. No package scripts are executed. */
 export async function resolveBrowserPackages(project: SandboxProject, signal?: AbortSignal): Promise<NonNullable<SandboxProject["browserPackageLock"]>> {
   const report = inspectStudioDependencies(project);
   const declarationErrors = report.errors.filter(error => !error.startsWith("Peer dependency "));
   if (declarationErrors.length) throw new Error(declarationErrors.join(" "));
   const lock: NonNullable<SandboxProject["browserPackageLock"]> = {};
-  for (const item of report.packages) {
-    const range = item.requested === "latest" ? "*" : item.requested;
-    if (!validRange(range)) throw new Error("Unsupported version range for " + item.name);
-    const response = await fetch("https://registry.npmjs.org/" + encodeURIComponent(item.name), {
-      signal, headers: { Accept: "application/vnd.npm.install-v1+json" },
-    });
-    if (!response.ok) throw new Error("Registry lookup failed for " + item.name + " (" + response.status + ")");
-    const metadata = await response.json() as { versions?: Record<string, { license?: string; dependencies?: Record<string, string>; peerDependencies?: Record<string, string> }> };
+  type Metadata = { versions?: Record<string, { license?: string; dependencies?: Record<string, string>; peerDependencies?: Record<string, string> }> };
+  const cache = new Map<string, Metadata>();
+  async function resolve(name: string, requested: string) {
+    const range = requested === "latest" ? "*" : requested;
+    if (!/^(?:@[a-z0-9._-]+\/)?[a-z0-9._-]+$/i.test(name) || !validRange(range)) throw new Error("Unsupported browser dependency " + name + "@" + requested);
+    let metadata = cache.get(name);
+    if (!metadata) {
+      if (cache.size >= 200) throw new Error("Browser dependency graph exceeds 200 packages.");
+      const response = await fetch("https://registry.npmjs.org/" + encodeURIComponent(name), {
+        signal, redirect: "error", headers: { Accept: "application/vnd.npm.install-v1+json" },
+      });
+      if (!response.ok) throw new Error("Registry lookup failed for " + name + " (" + response.status + ")");
+      metadata = await response.json() as Metadata;
+      cache.set(name, metadata);
+    }
     const version = maxSatisfying(Object.keys(metadata.versions ?? {}), range);
-    if (!version || !valid(version)) throw new Error("No matching version for " + item.name + "@" + item.requested);
-    const selected = metadata.versions?.[version];
-    lock[item.name] = { requested: item.requested, version, license: selected?.license,
-      dependencies: selected?.dependencies, peerDependencies: selected?.peerDependencies };
+    if (!version || !valid(version)) throw new Error("No matching version for " + name + "@" + requested);
+    return { version, selected: metadata.versions?.[version] };
+  }
+  for (const item of report.packages) {
+    const { version, selected } = await resolve(item.name, item.requested);
+    lock[item.name] = { requested: item.requested, version, license: selected?.license, dependencies: selected?.dependencies, peerDependencies: selected?.peerDependencies };
+  }
+  for (const [root, entry] of Object.entries(lock)) {
+    const pins: Record<string, string> = {};
+    const queue = Object.entries(entry.dependencies ?? {}).map(([name, range]) => ({ name, range, depth: 1 }));
+    for (let index = 0; index < queue.length; index++) {
+      const { name, range, depth } = queue[index]!;
+      if (depth > 20 || queue.length > 1000) throw new Error("Browser dependency graph exceeds traversal limits.");
+      if (name === root) continue;
+      const direct = lock[name];
+      const version = direct && validRange(range) && satisfies(direct.version, range) ? direct.version : (await resolve(name, range)).version;
+      if (pins[name]) {
+        if (!satisfies(pins[name]!, range)) throw new Error("Conflicting browser dependency versions for " + name + " in " + root);
+        continue;
+      }
+      pins[name] = version;
+      const selected = cache.get(name)?.versions?.[version];
+      for (const [child, childRange] of Object.entries(selected?.dependencies ?? {})) queue.push({ name: child, range: childRange, depth: depth + 1 });
+    }
+    if (Object.keys(pins).length) entry.resolvedDependencies = pins;
   }
   return lock;
 }

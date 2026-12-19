@@ -17,4 +17,19 @@ describe("browser package resolution", () => {
     await expect(resolveBrowserPackages(project)).rejects.toThrow("503");
     await expect(resolveBrowserPackages({ ...project, packages: ["pkg@file:../pkg"] })).rejects.toThrow();
   });
+  it("locks nested dependencies once and rejects conflicting ranges", async () => {
+    const registry: Record<string, object> = {
+      root: { versions: { "1.0.0": { dependencies: { child: "^2.0.0" } } } },
+      child: { versions: { "2.1.0": { dependencies: { leaf: "^3.0.0" } } } },
+      leaf: { versions: { "3.2.0": {} } },
+    };
+    const fetcher = vi.fn(async (url: string) => ({ ok: true, json: async () => registry[url.split("/").at(-1)!] }));
+    vi.stubGlobal("fetch", fetcher);
+    const result = await resolveBrowserPackages({ ...project, packages: ["root@1.0.0"] });
+    expect(result.root?.resolvedDependencies).toEqual({ child: "2.1.0", leaf: "3.2.0" });
+    expect(fetcher).toHaveBeenCalledTimes(3);
+    registry.root = { versions: { "1.0.0": { dependencies: { child: "^2.0.0", leaf: "^1.0.0" } } } };
+    registry.leaf = { versions: { "1.0.0": {}, "3.2.0": {} } };
+    await expect(resolveBrowserPackages({ ...project, packages: ["root@1.0.0"] })).rejects.toThrow("Conflicting browser dependency versions");
+  });
 });

@@ -21,7 +21,7 @@ export interface SandboxProject {
   folders?: string[];
   packages: string[];
   /** Exact browser CDN resolutions, not installed packages. */
-  browserPackageLock?: Record<string, { requested: string; version: string; license?: string; dependencies?: Record<string, string>; peerDependencies?: Record<string, string> }>;
+  browserPackageLock?: Record<string, { requested: string; version: string; license?: string; dependencies?: Record<string, string>; peerDependencies?: Record<string, string>; resolvedDependencies?: Record<string, string> }>;
   /** Read-only declaration snapshots, separate from editable project files. */
   browserTypeFiles?: Record<string, string>;
   tailwind?: boolean;

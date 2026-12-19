@@ -19,4 +19,11 @@ describe("pinned CDN imports", () => {
     expect(studioCdnUrl("react-dom/client", { ...project, packages: ["react@18.0.0", "react-dom@^19.0.0"] })).not.toContain("deps=");
     expect(studioCdnUrl("https://example.com/x", project)).toBeNull();
   });
+  it("includes recorded transitive pins in CDN requests", () => {
+    const locked = { ...project, browserPackageLock: { ...project.browserPackageLock, "react-dom": {
+      ...project.browserPackageLock!["react-dom"]!, resolvedDependencies: { scheduler: "0.26.0" },
+    } } };
+    const url = new URL(studioCdnUrl("react-dom/client", locked)!);
+    expect(url.searchParams.get("deps")).toBe("react@19.2.0,scheduler@0.26.0");
+  });
 });

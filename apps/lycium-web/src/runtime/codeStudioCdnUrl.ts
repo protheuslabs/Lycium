@@ -16,6 +16,9 @@ export function studioCdnUrl(specifier: string, project: SandboxProject): string
     const range = dependencies[dependency];
     return entry && declared.get(dependency) === entry.requested && valid(entry.version) && range && satisfies(entry.version, range) ? [dependency + "@" + entry.version] : [];
   });
+  for (const [dependency, version] of Object.entries(lock.resolvedDependencies ?? {}).sort(([a], [b]) => a.localeCompare(b))) {
+    if (/^(?:@[a-z0-9._-]+\/)?[a-z0-9._-]+$/i.test(dependency) && valid(version) && !pins.some(pin => pin.startsWith(dependency + "@"))) pins.push(dependency + "@" + version);
+  }
   const query = pins.length ? "?deps=" + encodeURIComponent(pins.join(",")) : "";
   return "https://esm.sh/" + name + "@" + lock.version + (match[2] ?? "") + query;
 }
