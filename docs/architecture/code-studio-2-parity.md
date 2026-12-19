@@ -106,6 +106,10 @@ Local Git uses isomorphic-git 1.34.2 (MIT) and LightningFS 4.6.2 (MIT), loaded o
 
 ## Browser Node feasibility
 
+### Additional runtime candidate: almostnode 0.2.14
+
+The npm package reports MIT and 16,003,376 unpacked bytes. An isolated local Node-hosted probe installed with scripts disabled and ran `npm test` against the virtual filesystem, producing `result 42` and `out.txt`. This is not a browser compatibility or security verification. The package explicitly warns that `createContainer()` runs untrusted code on the host thread; its `createRuntime()` isolation guidance requires a separate sandbox origin and service worker. Do not import the host-thread API into Code Studio. A browser proof requires an authorized isolated origin, review of transitive dependencies, network and lifecycle restrictions, and independent termination tests. No runtime dependency or hosting was added. See [upstream](https://github.com/macaly/almostnode) and its [sandbox guidance](https://github.com/macaly/almostnode#sandbox-setup).
+
 The existing esbuild WASM pipeline compiles browser modules; it does not execute Node, npm scripts, or servers. [WebContainers](https://webcontainers.io/guides/quickstart) provides a genuine process API but requires cross-origin isolation and SharedArrayBuffer. Its [commercial terms](https://webcontainers.io/enterprise) require a commercial license for production for-profit usage. [Browser support](https://webcontainers.io/guides/browser-support) varies by engine. GitHub Pages does not provide configurable COOP/COEP response headers. No paid runtime or hosting is authorized here.
 
 WASI alone does not supply Node's APIs, npm installation, or server networking. A self-hosted alternative must independently demonstrate process termination, filesystem isolation, browser networking, npm compatibility and license provenance before integration. Preserve the current sandbox and do not label static bundling as Node execution. Revisit a separately hosted isolated origin only with explicit authorization.
