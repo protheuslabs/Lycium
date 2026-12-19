@@ -3,7 +3,7 @@ import { assetPreviewKind } from "./codeStudioAssets";
 const isDemoAsset = (content: string) => Boolean(assetPreviewKind(content)) || /^data:application\/(?:octet-stream|pdf);base64,[a-z0-9+/=]+$/i.test(content);
 
 export type CodeStudioDemoFile = { name: string; lang: string; content: string };
-type DemoPackageLock = Record<string, { requested: string; version: string; license?: string; dependencies?: Record<string, string>; peerDependencies?: Record<string, string>; resolvedDependencies?: Record<string, string> }>;
+type DemoPackageLock = Record<string, { requested: string; version: string; license?: string; integrity?: string; dependencies?: Record<string, string>; peerDependencies?: Record<string, string>; resolvedDependencies?: Record<string, string> }>;
 export type CodeStudioDemoStage = { id: string; title: string; files: CodeStudioDemoFile[]; assets?: CodeStudioDemoFile[]; packages?: string[]; packageLock?: DemoPackageLock };
 export type CodeStudioLectureDemo = { version: 1; projectName: string; entryFile?: string; stages: CodeStudioDemoStage[] };
 
@@ -33,7 +33,7 @@ function demoInputs(project: DemoProject) {
     assets: project.files.filter(file => isDemoAsset(file.content)).map(({ name, lang, content }) => ({ name, lang, content })),
     packages: project.packages ?? [],
     packageLock: Object.fromEntries(Object.entries(project.browserPackageLock ?? {}).map(([name, lock]) => [
-      name, { requested: lock.requested, version: lock.version, ...(lock.license ? { license: lock.license } : {}), ...(lock.dependencies ? { dependencies: lock.dependencies } : {}), ...(lock.peerDependencies ? { peerDependencies: lock.peerDependencies } : {}), ...(lock.resolvedDependencies ? { resolvedDependencies: lock.resolvedDependencies } : {}) },
+      name, { requested: lock.requested, version: lock.version, ...(lock.license ? { license: lock.license } : {}), ...(lock.integrity ? { integrity: lock.integrity } : {}), ...(lock.dependencies ? { dependencies: lock.dependencies } : {}), ...(lock.peerDependencies ? { peerDependencies: lock.peerDependencies } : {}), ...(lock.resolvedDependencies ? { resolvedDependencies: lock.resolvedDependencies } : {}) },
     ])),
   };
 }
@@ -84,7 +84,8 @@ export function parseCodeStudioLectureDemo(value: unknown): CodeStudioLectureDem
       if (!stage.packageLock || typeof stage.packageLock !== "object" || Array.isArray(stage.packageLock) || Object.keys(stage.packageLock).length > 50) throw new Error("Invalid demonstration package lock.");
       for (const [name, lock] of Object.entries(stage.packageLock)) {
         if (!/^(?:@[a-z0-9._-]+\/)?[a-z0-9._-]+$/i.test(name) || !lock || typeof lock.requested !== "string" || lock.requested.length > 100 || typeof lock.version !== "string" || !/^\d+\.\d+\.\d+(?:-[a-z0-9.-]+)?$/i.test(lock.version) || (lock.license !== undefined && (typeof lock.license !== "string" || lock.license.length > 100))) throw new Error("Invalid demonstration package lock.");
-        packageLock[name] = { requested: lock.requested, version: lock.version, ...(lock.license ? { license: lock.license } : {}) };
+        if (lock.integrity !== undefined && (typeof lock.integrity !== "string" || !/^sha(?:256|384|512)-[A-Za-z0-9+/]+={0,2}$/.test(lock.integrity))) throw new Error("Invalid demonstration package integrity.");
+        packageLock[name] = { requested: lock.requested, version: lock.version, ...(lock.license ? { license: lock.license } : {}), ...(lock.integrity ? { integrity: lock.integrity } : {}) };
         for (const field of ["dependencies", "peerDependencies", "resolvedDependencies"] as const) {
           const value = lock[field];
           if (value === undefined) continue;

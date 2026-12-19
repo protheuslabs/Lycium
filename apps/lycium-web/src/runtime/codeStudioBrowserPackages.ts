@@ -2,7 +2,8 @@ import { maxSatisfying, satisfies, valid, validRange } from "semver";
 import type { SandboxProject } from "../components/Utilities/codePlaygroundHelpers";
 import { inspectStudioDependencies } from "./codeStudioDependencies";
 
-type PackageMetadata = { versions?: Record<string, { license?: string; dependencies?: Record<string, string>; peerDependencies?: Record<string, string> }> };
+type PackageMetadata = { versions?: Record<string, { license?: string; dist?: { integrity?: string }; dependencies?: Record<string, string>; peerDependencies?: Record<string, string> }> };
+const validIntegrity = (value: unknown): value is string => typeof value === "string" && /^sha(?:256|384|512)-[A-Za-z0-9+/]+={0,2}$/.test(value);
 // Session-only cache, scoped to the fetch implementation. Explicitly bounded;
 // failures and aborted requests are never cached. Locks remain authoritative.
 const metadataCaches = new WeakMap<typeof fetch, Map<string, { value: PackageMetadata; expires: number }>>();
@@ -38,6 +39,56 @@ export function validateFrozenBrowserLock(project: SandboxProject): NonNullable<
     }
   }
   return structuredClone(lock);
+}
+
+/** Audit exact registry metadata against a saved lock; never rewrites the lock. */
+export async function auditBrowserLock(project: SandboxProject, signal?: AbortSignal) {
+  const lock = validateFrozenBrowserLock(project);
+  const metadata = new Map<string, Promise<PackageMetadata>>();
+  const checked: { name: string; version: string; integrityVerified: boolean }[] = [];
+  async function inspect(name: string, version: string) {
+    signal?.throwIfAborted();
+    if (!/^(?:@[a-z0-9._-]+\/)?[a-z0-9._-]+$/i.test(name) || !valid(version)) throw new Error("Invalid locked package.");
+    const key = name + "@" + version;
+    if (!metadata.has(key)) {
+      if (metadata.size >= 200) throw new Error("Browser lock audit exceeds 200 packages.");
+      metadata.set(key, (async () => {
+        const response = await fetch("https://registry.npmjs.org/" + encodeURIComponent(name) + "/" + version, { signal, redirect: "error" });
+        if (!response.ok) throw new Error("Registry audit failed for " + key + " (" + response.status + ").");
+        const selected = await response.json() as NonNullable<PackageMetadata["versions"]>[string] & { name?: string; version?: string };
+        if (selected.name !== name || selected.version !== version) throw new Error("Registry identity mismatch for " + key);
+        checked.push({ name, version, integrityVerified: false });
+        return { versions: { [version]: selected } };
+      })());
+    }
+    return (await metadata.get(key)!)!.versions![version]!;
+  }
+  for (const [root, entry] of Object.entries(lock)) {
+    const selected = await inspect(root, entry.version);
+    const actualIntegrity = selected.dist?.integrity;
+    if (entry.integrity && (!validIntegrity(actualIntegrity) || entry.integrity !== actualIntegrity)) throw new Error("Registry integrity mismatch for " + root);
+    const record = checked.find(item => item.name === root && item.version === entry.version);
+    if (record) record.integrityVerified = Boolean(entry.integrity);
+    const sorted = (value: Record<string, string> | undefined) => JSON.stringify(Object.entries(value ?? {}).sort(([a], [b]) => a.localeCompare(b)));
+    if (sorted(selected.dependencies) !== sorted(entry.dependencies) || sorted(selected.peerDependencies) !== sorted(entry.peerDependencies)) {
+      throw new Error("Registry dependency metadata mismatch for " + root);
+    }
+    const pins = entry.resolvedDependencies ?? {};
+    const queue = Object.entries(selected.dependencies ?? {});
+    const visited = new Set<string>();
+    for (let index = 0; index < queue.length; index++) {
+      if (index > 1000) throw new Error("Browser lock audit exceeds traversal limits.");
+      const [name, range] = queue[index]!;
+      if (name === root) continue;
+      const version = pins[name];
+      if (!version || !validRange(range) || !satisfies(version, range)) throw new Error("Missing or incompatible locked dependency " + name + " in " + root);
+      if (visited.has(name)) continue;
+      visited.add(name);
+      const child = await inspect(name, version);
+      queue.push(...Object.entries(child.dependencies ?? {}));
+    }
+  }
+  return { packages: checked, metadataOnly: true as const };
 }
 
 export async function discoverBrowserPackages(query: string, signal?: AbortSignal) {
@@ -92,7 +143,9 @@ export async function resolveBrowserPackages(project: SandboxProject, signal?: A
   }
   for (const item of report.packages) {
     const { version, selected } = await resolve(item.name, item.requested);
-    lock[item.name] = { requested: item.requested, version, license: selected?.license, dependencies: selected?.dependencies, peerDependencies: selected?.peerDependencies };
+    lock[item.name] = { requested: item.requested, version, license: selected?.license,
+      ...(validIntegrity(selected?.dist?.integrity) ? { integrity: selected.dist.integrity } : {}),
+      dependencies: selected?.dependencies, peerDependencies: selected?.peerDependencies };
   }
   for (const [root, entry] of Object.entries(lock)) {
     const pins: Record<string, string> = {};

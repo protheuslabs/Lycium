@@ -1590,6 +1590,13 @@ export function CodeStudioWorkspace() {
           setPackageResolution("Saved browser lock is valid. No registry requests made.");
         }).catch((error: unknown) => setPackageResolution(error instanceof Error ? error.message : "Lock validation failed."));
       }}>Validate saved lock</button>
+      <button type="button" disabled={resolvingPackages} onClick={() => {
+        setResolvingPackages(true); setPackageResolution("");
+        void import("../../runtime/codeStudioBrowserPackages").then(({ auditBrowserLock }) => auditBrowserLock(activeProject, AbortSignal.timeout(30000)))
+          .then(result => setPackageResolution(`Registry metadata matched for ${result.packages.length} packages. CDN bytes were not verified.`))
+          .catch((error: unknown) => setPackageResolution(error instanceof Error ? error.message : "Registry audit failed."))
+          .finally(() => setResolvingPackages(false));
+      }}>Audit lock with npm registry</button>
       <button type="button" disabled={resolvingPackages || !Object.keys(activeProject.browserPackageLock ?? {}).length} onClick={() => {
         const project = activeProject;
         setResolvingPackages(true); setPackageResolution("");

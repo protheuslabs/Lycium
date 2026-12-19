@@ -1,10 +1,29 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { clearBrowserPackageCache, fetchBrowserTypeFiles, lockedBrowserSpecifier, resolveBrowserPackages, validateFrozenBrowserLock } from "./codeStudioBrowserPackages";
+import { auditBrowserLock, clearBrowserPackageCache, fetchBrowserTypeFiles, lockedBrowserSpecifier, resolveBrowserPackages, validateFrozenBrowserLock } from "./codeStudioBrowserPackages";
 import type { SandboxProject } from "../components/Utilities/codePlaygroundHelpers";
 
 const project: SandboxProject = { id: "p", name: "Test", packages: ["@scope/pkg@^2.0.0"], files: [] };
 afterEach(() => vi.unstubAllGlobals());
 describe("browser package resolution", () => {
+  it("audits exact locked registry metadata and rejects changed integrity", async () => {
+    const registry: Record<string, object> = {
+      root: { name: "root", version: "1.2.0", dist: { integrity: "sha512-YWJj" }, dependencies: { child: "^2" } },
+      child: { name: "child", version: "2.1.0" },
+    };
+    const fetcher = vi.fn(async (url: string) => ({ ok: true, json: async () => registry[url.split("/").at(-2)!] }));
+    vi.stubGlobal("fetch", fetcher);
+    const locked: SandboxProject = { ...project, packages: ["root@^1"], browserPackageLock: {
+      root: { requested: "^1", version: "1.2.0", integrity: "sha512-YWJj", dependencies: { child: "^2" }, resolvedDependencies: { child: "2.1.0" } }
+    } };
+    expect(await auditBrowserLock(locked)).toMatchObject({ metadataOnly: true, packages: [
+      { name: "root", version: "1.2.0", integrityVerified: true }, { name: "child", version: "2.1.0", integrityVerified: false }
+    ] });
+    registry.root = { ...registry.root, dist: { integrity: "sha512-ZGVm" } };
+    await expect(auditBrowserLock(locked)).rejects.toThrow(/integrity mismatch/);
+    registry.root = { ...registry.root, dist: { integrity: "sha512-YWJj" } };
+    registry.child = { name: "child", version: "2.1.0", dependencies: { missing: "^1" } };
+    await expect(auditBrowserLock(locked)).rejects.toThrow(/locked dependency missing/);
+  });
   it("validates frozen versions offline and rejects stale or incomplete pins", () => {
     const fetcher = vi.fn();
     vi.stubGlobal("fetch", fetcher);
