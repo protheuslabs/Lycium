@@ -15,6 +15,17 @@ it("only permits supported passive asset previews", () => {
   expect(assetPreviewKind("data:text/html;base64,YWJj")).toBeNull();
   expect(assetPreviewKind("https://example.com/image.png")).toBeNull();
 });
+it("resolves and relocates public-root asset URLs without exposing the public directory", () => {
+  const source: SandboxProject = { ...project, folders: ["public/brand"], files: [
+    { id: "html", name: "index.html", lang: "html", content: '<img src="/logo.png?v=1">' },
+    { id: "logo", name: "public/logo.png", lang: "js", content: "data:image/png;base64,YWJj" },
+  ] };
+  expect(inspectProjectAssets(source).missing).toEqual([]);
+  expect(() => removeUnreferencedAsset(source, "public/logo.png")).toThrow(/references/);
+  const moved = moveReferencedAsset(source, "public/logo.png", "public/brand/logo.png");
+  expect(moved.files[0]?.content).toBe('<img src="/brand/logo.png?v=1">');
+  expect(inspectProjectAssets(moved).missing).toEqual([]);
+});
 it("repairs multiple references once even when the filesystem also rewrites them", () => {
   const source = { ...project, files: [
     { id: "html", name: "index.html", lang: "html" as const, content: '<img src="./img/a.png?v=1"><img src="./img/a.png#icon">' },

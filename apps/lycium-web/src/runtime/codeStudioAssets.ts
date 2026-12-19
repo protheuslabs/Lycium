@@ -18,6 +18,7 @@ export function assetPreviewKind(content: string): "image" | "audio" | "video" |
 /** Conservative literal references only; dynamic expressions cannot be proven unused. */
 export function findAssetReferences(project: SandboxProject) {
   const references: AssetReference[] = [];
+  const paths = new Set(project.files.map(file => file.name));
   for (const file of project.files) {
     if (file.content.startsWith("data:") || !/\.(?:html?|css|[cm]?[jt]sx?|vue|svelte|scss|less|md)$/i.test(file.name)) continue;
     const pattern = /(["'`])([^"'`\n]+)\1|url\(\s*([^\s)'"]+)\s*\)/g;
@@ -26,7 +27,8 @@ export function findAssetReferences(project: SandboxProject) {
       if (!literal || !assetPattern.test(literal) || /^(?:[a-z]+:|\/\/|#)/i.test(literal) || literal.includes("${")) continue;
       const clean = literal.split(/[?#]/)[0]!;
       try {
-        const target = projectPath(clean, file.name.split("/").slice(0, -1).join("/")).slice(1);
+        const resolved = projectPath(clean, file.name.split("/").slice(0, -1).join("/")).slice(1);
+        const target = clean.startsWith("/") && paths.has("public/" + resolved) ? "public/" + resolved : resolved;
         const start = (match.index ?? 0) + match[0].indexOf(literal);
         references.push({ from: file.name, target, literal, start, end: start + literal.length });
       } catch { /* Outside the project. */ }
@@ -66,7 +68,7 @@ export function moveReferencedAsset(project: SandboxProject, from: string, to: s
       while (base.length && target.length && base[0] === target[0]) { base.shift(); target.shift(); }
       const relative = [...base.map(() => ".."), ...target].join("/");
       const suffix = ref.literal.slice(ref.literal.split(/[?#]/)[0]!.length);
-      const replacement = (ref.literal.startsWith("/") ? "/" + destination : relative.startsWith(".") ? relative : "./" + relative) + suffix;
+      const replacement = (ref.literal.startsWith("/") ? "/" + destination.replace(/^public\//, "") : relative.startsWith(".") ? relative : "./" + relative) + suffix;
       content = content.slice(0, ref.start) + replacement + content.slice(ref.end);
     }
     return content === file.content ? file : { ...file, content };
