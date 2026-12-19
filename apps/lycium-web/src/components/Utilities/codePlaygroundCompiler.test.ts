@@ -24,6 +24,18 @@ const project: SandboxProject = {
 };
 
 describe("Code Studio browser project bundler", () => {
+  it("resolves module-relative binary URLs and rebuilds when assets change", async () => {
+    const fixture: SandboxProject = { id: "module-assets", name: "Assets", packages: [], entryFile: "src/main.ts", files: [
+      { id: "main", name: "src/main.ts", lang: "js", content: 'console.log(new URL("../assets/icon.png", import.meta.url));' },
+      { id: "icon", name: "assets/icon.png", lang: "js", content: "data:image/png;base64,AQID" }
+    ] };
+    const first = await compileSandboxProject(fixture);
+    expect(first.files.find(file => file.id === "main")?.content).toContain("data:image/png;base64,AQID");
+    const second = await compileSandboxProject({ ...fixture, files: fixture.files.map(file => file.id === "icon"
+      ? { ...file, content: "data:image/png;base64,BAUG" } : file) });
+    expect(second.files.find(file => file.id === "main")?.content).toContain("data:image/png;base64,BAUG");
+    await expect(compileSandboxProject({ ...fixture, files: fixture.files.slice(0, 1) })).rejects.toThrow(/Missing module asset/);
+  });
   it("resolves a nested HTML script entry relative to the document", async () => {
     const fixture: SandboxProject = { id: "nested-html", name: "Nested HTML", packages: [], entryFile: "wrong.js", files: [
       { id: "html", name: "pages/demo.html", lang: "html", content: '<script type="module" src="./src/main.ts"></script>' },

@@ -4,6 +4,7 @@ import { parseCsv } from "./csvJsonModel";
 import { studioBuildConfig, studioAliasPaths } from "./codeStudioBuildConfig";
 import { studioCdnUrl } from "../../runtime/codeStudioCdnUrl";
 import { inspectStudioDependencies } from "../../runtime/codeStudioDependencies";
+import { resolveStudioModuleAssets } from "../../runtime/codeStudioModuleAssets";
 
 type EsbuildBrowser = typeof import("esbuild-wasm");
 export type StudioBuildGraph = { inputs: { path: string; bytes: number; imports: { path: string; external: boolean; kind: string }[] }[]; outputs: { path: string; bytes: number }[] };
@@ -75,7 +76,7 @@ function graphInputs(project: SandboxProject, compiled: StudioCompiledProject): 
   if (!compiled.buildGraph || project.files.some(file => /\.(?:vue|svelte|scss|sass)$/i.test(file.name))) return null;
   const paths = new Set(compiled.buildGraph.inputs.map(input => input.path.replace(/^lycium-project:/, "").replace(/^\//, "")));
   // Configuration, HTML entry selection and CSS are also consumed outside the graph.
-  return new Map(project.files.filter(file => paths.has(cleanPath(file.name)) || /\.(?:html?|css|json)$/i.test(file.name)).map(file => [file.name, file.content]));
+  return new Map(project.files.filter(file => paths.has(cleanPath(file.name)) || file.content.startsWith("data:") || /\.(?:html?|css|json)$/i.test(file.name)).map(file => [file.name, file.content]));
 }
 
 function refreshGraphResult(project: SandboxProject, cached: GraphCacheEntry): StudioCompiledProject {
@@ -243,6 +244,10 @@ async function compileProjectUncached(project: SandboxProject, explicitEntry?: s
             if (!match) return { errors: [{ text: `Invalid binary asset: ${file.name}` }] };
             try { contents = Uint8Array.from(atob(match[1]), char => char.charCodeAt(0)); }
             catch { return { errors: [{ text: `Invalid binary asset: ${file.name}` }] }; }
+          }
+          if (typeof contents === "string" && /\.[cm]?[jt]sx?$/i.test(file.name)) {
+            try { contents = resolveStudioModuleAssets(contents, file.name, project.files); }
+            catch (error) { return { errors: [{ text: error instanceof Error ? error.message : String(error) }] }; }
           }
           const loader = file.content.startsWith("data:") && !["csv", "json"].includes(extension) ? "dataurl" : /\.module\.css$/i.test(file.name) ? "local-css" : loaders[extension] ?? assetLoader[extension] ?? "file";
           return { contents, loader: loader as import("esbuild-wasm").Loader, resolveDir: cleanPath(file.name).split("/").slice(0, -1).join("/") };
