@@ -1,13 +1,17 @@
 export type CodeStudioDemoFile = { name: string; lang: string; content: string };
-export type CodeStudioDemoStage = { id: string; title: string; files: CodeStudioDemoFile[]; assets?: CodeStudioDemoFile[]; packages?: string[] };
+type DemoPackageLock = Record<string, { requested: string; version: string; license?: string }>;
+export type CodeStudioDemoStage = { id: string; title: string; files: CodeStudioDemoFile[]; assets?: CodeStudioDemoFile[]; packages?: string[]; packageLock?: DemoPackageLock };
 export type CodeStudioLectureDemo = { version: 1; projectName: string; entryFile?: string; stages: CodeStudioDemoStage[] };
 
-type DemoProject = { name: string; entryFile?: string; packages?: string[]; files: CodeStudioDemoFile[] };
+type DemoProject = { name: string; entryFile?: string; packages?: string[]; browserPackageLock?: DemoPackageLock; files: CodeStudioDemoFile[] };
 function demoInputs(project: DemoProject) {
   return {
     files: project.files.filter(file => !file.content.startsWith("data:")).map(({ name, lang, content }) => ({ name, lang, content })),
     assets: project.files.filter(file => /^data:(?:image\/(?:png|jpeg|gif|webp|avif|svg\+xml)|font\/(?:woff2?|ttf)|application\/(?:font-woff|octet-stream));base64,[a-z0-9+/=]+$/i.test(file.content)).map(({ name, lang, content }) => ({ name, lang, content })),
     packages: project.packages ?? [],
+    packageLock: Object.fromEntries(Object.entries(project.browserPackageLock ?? {}).map(([name, lock]) => [
+      name, { requested: lock.requested, version: lock.version, ...(lock.license ? { license: lock.license } : {}) },
+    ])),
   };
 }
 export function buildCodeStudioLectureDemo(project: DemoProject, snapshots: { id: string; createdAt: number; project: DemoProject }[]): CodeStudioLectureDemo {
@@ -52,7 +56,15 @@ export function parseCodeStudioLectureDemo(value: unknown): CodeStudioLectureDem
     });
     const packages = stage.packages ?? [];
     if (!Array.isArray(packages) || packages.length > 50 || packages.some(pkg => typeof pkg !== "string" || !/^(?:@[a-z0-9._-]+\/)?[a-z0-9._-]+(?:@[a-z0-9.^~*+_-]+)?$/i.test(pkg))) throw new Error("Invalid demonstration dependencies.");
-    return { id: stage.id, title: stage.title, files, ...(assets.length ? { assets } : {}), ...(packages.length ? { packages } : {}) };
+    const packageLock: DemoPackageLock = {};
+    if (stage.packageLock !== undefined) {
+      if (!stage.packageLock || typeof stage.packageLock !== "object" || Array.isArray(stage.packageLock) || Object.keys(stage.packageLock).length > 50) throw new Error("Invalid demonstration package lock.");
+      for (const [name, lock] of Object.entries(stage.packageLock)) {
+        if (!/^(?:@[a-z0-9._-]+\/)?[a-z0-9._-]+$/i.test(name) || !lock || typeof lock.requested !== "string" || lock.requested.length > 100 || typeof lock.version !== "string" || !/^\d+\.\d+\.\d+(?:-[a-z0-9.-]+)?$/i.test(lock.version) || (lock.license !== undefined && (typeof lock.license !== "string" || lock.license.length > 100))) throw new Error("Invalid demonstration package lock.");
+        packageLock[name] = { requested: lock.requested, version: lock.version, ...(lock.license ? { license: lock.license } : {}) };
+      }
+    }
+    return { id: stage.id, title: stage.title, files, ...(assets.length ? { assets } : {}), ...(packages.length ? { packages } : {}), ...(Object.keys(packageLock).length ? { packageLock } : {}) };
   });
   if (totalBytes > 2 * 1024 * 1024) throw new Error("Code Studio demonstration source exceeds 2 MiB.");
   if (demo.entryFile !== undefined && (typeof demo.entryFile !== "string" || demo.entryFile.startsWith("/") || demo.entryFile.split(/[\\/]/).includes(".."))) throw new Error("Code Studio demo entry file is invalid.");

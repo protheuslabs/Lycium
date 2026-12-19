@@ -49,6 +49,7 @@ export function CodeStudioDemoSlide({ artifactId, title, stageCount, stageIndex,
           name: demo.projectName,
           entryFile: demo.entryFile,
           packages: activeStage.packages ?? [],
+          browserPackageLock: activeStage.packageLock,
           files: [...activeStage.files, ...(activeStage.assets ?? [])].map((file, index) => ({ id: `${step}-${index}`, name: file.name, lang: inferLang(file.name), content: file.content })),
         };
         const sourceBytes = project.files.reduce((total, file) => total + new Blob([file.content]).size, 0);

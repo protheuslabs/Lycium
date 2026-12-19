@@ -2,6 +2,10 @@
 
 ## Latest verification
 
+At revision 14c4ea9c, a local Next.js webpack production build completed TypeScript and generated 249 static pages. The build emitted upstream dependency warnings. Against that production server, six focused Chromium desktop workflows and the same six emulated mobile workflows passed: agent correction, runaway test cancellation, local Git branch/merge, and Vue/Svelte/Preact interaction. The Git test needed an exact selector and readiness wait; it passed after correction. This is not a hosted deployment.
+
+Lecture demos now retain validated direct package locks in addition to declarations and assets. Transitive CDN resources remain outside the artifact's reproducibility guarantee.
+
 Local Chromium passed the Preact nested-component interaction, agent correction/test workflow and runaway-test cancellation. Vue and Svelte interactions also passed previously. Tests now execute in disposable opaque-origin module workers with network blocked by CSP; these workers do not provide DOM access. Test failures can link to source maps when the stack includes a mapped bundle location.
 
 Dependency discovery queries npm explicitly. Direct locks record declared dependencies and peer requirements; reports flag missing or incompatible peers. This is not a transitive npm lock. Asset reference discovery is limited to literal paths; dynamic references require review before deletion. Git offers line comparison and text-file restoration from HEAD.
