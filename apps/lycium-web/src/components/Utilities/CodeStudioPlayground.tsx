@@ -108,6 +108,7 @@ export function CodeStudioPlayground({ project, update, renderEditor, preview, c
           <option value="reset-first">Reset before source</option><option value="reset-last">Reset after source</option>
         </select></label>
         <label><input type="checkbox" checked={config.cssProcessing?.prefixes ?? false} onChange={e => change({ cssProcessing: { ...config.cssProcessing!, prefixes: e.target.checked } })} /> Browser prefixes</label>
+        <label><input type="checkbox" checked={config.cssProcessing?.nesting ?? false} onChange={e => change({ cssProcessing: { ...config.cssProcessing!, nesting: e.target.checked } })} /> PostCSS nesting</label>
       </div>
       <h3>External resources</h3>
       <p>Scripts run only in the sandbox. External resources require network access.</p>

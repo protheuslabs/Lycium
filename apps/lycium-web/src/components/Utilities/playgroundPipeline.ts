@@ -125,7 +125,7 @@ export async function preparePlaygroundProject(project: SandboxProject): Promise
   }));
   const renamedEntry = project.entryFile === "script.js" ? files.find(f => f.id === project.files.find(o => o.name === "script.js")?.id)?.name : project.entryFile;
   const processing = config.cssProcessing ?? DEFAULT_CSS_PROCESSING;
-  if (processing.prefixes || processing.reset !== "none") {
+  if (processing.prefixes || processing.nesting || processing.reset !== "none") {
     const cssFiles = files.filter(f => f.lang === "css" && !f.content.startsWith("data:"));
     const content = await processPlaygroundCss(cssFiles.map(f => f.content).join("\n"), processing, "styles.css");
     if (cssFiles.length) {

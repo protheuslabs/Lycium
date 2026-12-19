@@ -4,6 +4,7 @@ export type CssProcessing = {
   reset: "none" | "normalize" | "reset";
   prefixes: boolean;
   order: "reset-first" | "reset-last";
+  nesting?: boolean;
 };
 export const DEFAULT_CSS_PROCESSING: CssProcessing = { reset: "none", prefixes: false, order: "reset-first" };
 const RESET = "*,*::before,*::after{box-sizing:border-box}html,body{margin:0}button,input,textarea,select{font:inherit}";
@@ -21,7 +22,15 @@ export async function processPlaygroundCss(source: string, options: CssProcessin
   let reset = "";
   if (options.reset === "reset") reset = RESET;
   if (options.reset === "normalize") reset = (await import("./normalizeCssSource")).normalizeCssSource;
-  const css = (options.order === "reset-last" ? [source, reset] : [reset, source]).filter(Boolean).join("\n");
+  let css = (options.order === "reset-last" ? [source, reset] : [reset, source]).filter(Boolean).join("\n");
+  if (options.nesting) {
+    try {
+      const [{ default: postcss }, { default: nested }] = await Promise.all([import("postcss"), import("postcss-nested")]);
+      css = (await postcss([nested()]).process(css, { from: filename, map: false })).css;
+    } catch (error) {
+      throw new Error(`${filename}: ${error instanceof Error ? error.message : "PostCSS processing failed"}`);
+    }
+  }
   if (!options.prefixes) return css;
   const lightning = await loadLightning();
   try {

@@ -90,6 +90,8 @@ The console bridge limits output to 100 messages per second and 16,000 character
 
 Individual desktop editor dividers support pointer and keyboard resizing and persist locally. Mobile retains tab navigation instead. The production-browser test checks keyboard resizing, persistence and reset.
 
+Optional PostCSS 8 and postcss-nested processing runs before browser prefixing. Both are lazy-loaded, shared by preview and export, and report source errors. This is a curated plugin, not arbitrary user-supplied Node plugins. Production-browser tests cover nesting and unchanged authored source.
+
 Version 2 instructional artifacts accept optional per-action visibility controls for run, stop, reset, source/output copy, source download and handoff. Visibility cannot grant execution or handoff permissions. Schema and production-browser tests cover restricted controls.
 
 Playground artifacts reuse the Playground component with isolated learner state. Handoff explicitly opens the IDE after the shared-project review step. Production-browser tests cover both workflows.
