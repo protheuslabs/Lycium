@@ -13,6 +13,7 @@ export const AGENT_OPERATIONS = {
   configureDependencies: { permissions: ["dependencies", "write"], input: "{ packages: string[] }", output: "updated packages" },
   changes: { permissions: ["read"], input: "{}", output: "changes relative to a supplied workspace baseline" },
   build: { permissions: ["execute", "network"], input: "{}", output: "structured browser build result" },
+  buildEntries: { permissions: ["execute", "network"], input: "{ entries: string[] }", output: "per-entry build results" },
   write: { permissions: ["write"], input: "{ path: string, content: string }", output: "updated path" },
   mkdir: { permissions: ["write"], input: "{ path: string }", output: "created path" },
   delete: { permissions: ["delete"], input: "{ path: string, recursive?: boolean }", output: "removed path" },
@@ -26,7 +27,7 @@ export const AGENT_OPERATIONS = {
 } as const satisfies Record<string, { permissions: readonly AgentPermission[]; input: string; output: string }>;
 const stringField = { type: "string", maxLength: 4096 } as const;
 const inputFields: Record<keyof typeof AGENT_OPERATIONS, Record<string, { type: string; maxLength?: number }>> = {
-  workspace: {}, read: { path: stringField }, search: { query: stringField }, dependencies: {}, configureDependencies: { packages: { type: "array" } }, changes: {}, build: {}, diagnostics: {},
+  workspace: {}, read: { path: stringField }, search: { query: stringField }, dependencies: {}, configureDependencies: { packages: { type: "array" } }, changes: {}, build: {}, buildEntries: { entries: { type: "array" } }, diagnostics: {},
   write: { path: stringField, content: { type: "string", maxLength: 2097152 } },
   mkdir: { path: stringField }, delete: { path: stringField, recursive: { type: "boolean" } },
   run: {}, test: { path: stringField }, stop: {}, executions: {}, snapshot: {}, snapshots: {}, restore: { id: stringField },
@@ -38,6 +39,7 @@ const outputTypes: Record<keyof typeof AGENT_OPERATIONS, object> = {
   dependencies: { type: "object", required: ["packages", "errors"] }, diagnostics: { type: "array" },
   configureDependencies: { type: "object", required: ["packages"] }, changes: { type: "array" },
   build: { type: "object", required: ["buildId", "inputRevision", "status", "durationMs", "diagnostics", "generatedFiles"] },
+  buildEntries: { type: "array" },
   write: { type: "object", required: ["path"] }, mkdir: { type: "object", required: ["path"] },
   delete: { type: "object", required: ["path"] }, run: { type: "object", required: ["started"] },
   test: { type: "array", items: { type: "object", required: ["name", "passed"] } },
@@ -152,6 +154,11 @@ export class CodeStudioAgent {
           break;
         }
         case "build": value = await (await import("./codeStudioBuild")).buildStudioProject(project); break;
+        case "buildEntries": {
+          const entries = args.entries;
+          if (!Array.isArray(entries) || entries.some(entry => typeof entry !== "string" || entry.length > 4096)) throw new Error("Invalid entries.");
+          value = await (await import("./codeStudioBuild")).buildStudioEntries(project, entries as string[]); break;
+        }
         case "diagnostics": { if (!environment.diagnostics) throw new Error("Diagnostics unavailable."); value = await environment.diagnostics(); break; }
         case "write": {
           const path = string("path"), content = args.content;

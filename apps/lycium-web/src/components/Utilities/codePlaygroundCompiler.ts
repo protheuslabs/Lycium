@@ -71,35 +71,37 @@ function packagesFromProject(project: SandboxProject) {
 const buildCache = new Map<string, Promise<SandboxProject>>();
 
 /** Reuse identical browser builds only. Failed builds are never cached. */
-export function compileSandboxProject(project: SandboxProject): Promise<SandboxProject> {
+export function compileSandboxProject(project: SandboxProject, explicitEntry?: string): Promise<SandboxProject> {
   // Include all compiler inputs, including binary content and resolved versions.
-  const key = JSON.stringify(project);
+  const key = JSON.stringify([project, explicitEntry]);
   const cached = buildCache.get(key);
   if (cached) {
     buildCache.delete(key);
     buildCache.set(key, cached);
     return cached.then(result => structuredClone(result));
   }
-  const pending = compileProjectUncached(structuredClone(project));
+  const pending = compileProjectUncached(structuredClone(project), explicitEntry);
   buildCache.set(key, pending);
   while (buildCache.size > 2) buildCache.delete(buildCache.keys().next().value!);
   void pending.catch(() => { if (buildCache.get(key) === pending) buildCache.delete(key); });
   return pending.then(result => structuredClone(result));
 }
 
-async function compileProjectUncached(project: SandboxProject): Promise<SandboxProject> {
+async function compileProjectUncached(project: SandboxProject, explicitEntry?: string): Promise<SandboxProject> {
   const sourceFiles = project.files.filter((file) => {
     const extension = file.name.split(".").at(-1)?.toLowerCase() ?? "";
     return Boolean(assetLoader[extension] || (!file.content.startsWith("data:") && (loaders[extension] || extension === "vue" || extension === "svelte")));
   });
   const entries = sourceFiles.filter((file) => jsLike.test(file.name));
+  if (explicitEntry && !entries.some(file => cleanPath(file.name) === cleanPath(explicitEntry))) throw new Error("Unknown JavaScript or TypeScript entry: " + explicitEntry);
   if (!entries.length) return project;
   const htmlEntry = project.files
     .filter((file) => /\.html?$/i.test(file.name) && !file.content.startsWith("data:"))
     .map((file) => file.content.match(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/i)?.[1])
     .find((path) => path && !/^(?:[a-z]+:|\/\/)/i.test(path));
   const declaredHtmlEntry = htmlEntry ? cleanPath(htmlEntry.replace(/^\.\//, "").replace(/^\//, "")) : "";
-  const entry = entries.find((file) => cleanPath(file.name) === declaredHtmlEntry)
+  const entry = entries.find(file => explicitEntry && cleanPath(file.name) === cleanPath(explicitEntry))
+    ?? entries.find((file) => cleanPath(file.name) === declaredHtmlEntry)
     ?? entries.find((file) => cleanPath(file.name) === cleanPath(project.entryFile ?? ""))
     ?? entries.find((file) => ["index.tsx", "index.ts", "index.jsx", "index.js"].includes(cleanPath(file.name)))
     ?? entries[0];

@@ -23,6 +23,17 @@ const project: SandboxProject = {
 };
 
 describe("Code Studio browser project bundler", () => {
+  it("builds explicit entries independently of the HTML entry", async () => {
+    const fixture: SandboxProject = { id: "entries", name: "Entries", packages: [], files: [
+      { id: "html", name: "index.html", lang: "html", content: '<script type="module" src="./one.js"></script>' },
+      { id: "one", name: "one.js", lang: "js", content: 'console.log("first entry")' },
+      { id: "two", name: "two.js", lang: "js", content: 'console.log("second entry")' },
+    ] };
+    const second = await compileSandboxProject(fixture, "two.js");
+    expect(second.entryFile).toBe("two.js");
+    expect(second.files.find(file => file.name === "two.js")?.content).toContain("second entry");
+    await expect(compileSandboxProject(fixture, "missing.js")).rejects.toThrow(/Unknown/);
+  });
   it("isolates cached results and rebuilds same-length edits", async () => {
     const first = await compileSandboxProject(project);
     first.files[0]!.content = "mutated";
