@@ -135,6 +135,25 @@ test("parameterized tests report and rerun individual cases", async ({ page }) =
   await expect(panel.getByText("0 passed · 1 failed")).toBeVisible({ timeout: 30_000 });
 });
 
+test("individual reruns do not import unrelated test files", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "Advanced", exact: true }).click();
+  await grantCodeStudioPermissions(page, ["write", "execute"]);
+  await page.evaluate(async () => {
+    const api = window.lyciumCodeStudio!;
+    await api.invoke("write", { path: "a.test.js", content: 'test("first", () => assert(true));' });
+    await api.invoke("write", { path: "z.test.js", content: 'test("second", () => assert(true));' });
+  });
+  const results = await page.evaluate(() => window.lyciumCodeStudio!.invoke("test", { path: "*" }));
+  expect(results).toMatchObject({ ok: true, value: [{ passed: true }, { passed: true }] });
+  const id = (results as { ok: true; value: { id: string }[] }).value[1]!.id;
+  await grantCodeStudioPermissions(page, ["write"]);
+  await page.evaluate(() => window.lyciumCodeStudio!.invoke("write", { path: "a.test.js", content: 'throw Error("unrelated module loaded");' }));
+  const rerun = await page.evaluate(id => window.lyciumCodeStudio!.invoke("test", { path: "*", id }), id);
+  expect(rerun).toMatchObject({ ok: true, value: [{ id, name: expect.stringContaining("second"), passed: true }] });
+});
+
 test("Code Studio watches project edits and reruns tests", async ({ page }) => {
   await page.goto("/Lycium/utilities/code-playground");
   await page.getByRole("button", { name: "Advanced", exact: true }).click();

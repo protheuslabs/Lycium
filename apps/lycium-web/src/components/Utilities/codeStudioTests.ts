@@ -17,13 +17,20 @@ export const STUDIO_TEST_TIMEOUT_MS = 30_000;
 
 /** Browser-only test harness. A worker inside the opaque iframe makes runaway tests terminable. */
 export async function buildStudioTestFrame(project: SandboxProject, entry: string, token: string, nameFilter = ""): Promise<{ document: string; sourceMapBase64?: string }> {
-  const paths = entry === "*" ? discoverStudioTests(project).map(file => file.path) : [projectPath(entry).slice(1)];
+  let paths = entry === "*" ? discoverStudioTests(project).map(file => file.path) : [projectPath(entry).slice(1)];
+  if (nameFilter) {
+    let selected: unknown;
+    try { selected = JSON.parse(nameFilter); } catch { throw new Error("Invalid selected test identifier."); }
+    if (!Array.isArray(selected) || selected.length !== 2 || typeof selected[0] !== "string" || !Number.isSafeInteger(selected[1]) || selected[1] < 0 || !paths.includes(selected[0])) throw new Error("Selected test is not in this run.");
+    paths = [selected[0]];
+  }
   if (!paths.length || paths.some(path => !/\.[cm]?[jt]sx?$/.test(path) || !project.files.some(file => file.name === path && !file.content.startsWith("data:")))) throw new Error("Select a JavaScript or TypeScript test file.");
   const harness = "__lycium_test_entry__.js";
   if (project.files.some(file => file.name === harness || file.name === "__lycium_vitest_shim__.js")) throw new Error("Reserved test entry name already exists.");
   const content = `
 const cases = [];
 let suite = [], suiteNames = [], suiteId = 0, file = "";
+const fileCounts = new Map();
 const before = [], after = [], beforeAll = [], afterAll = [];
 let suiteMode = "run";
 globalThis.describe = (name, run) => {
@@ -40,7 +47,7 @@ globalThis.beforeEach = run => before.push({ file, suite: [...suite], run });
 globalThis.afterEach = run => after.push({ file, suite: [...suite], run });
 globalThis.beforeAll = run => beforeAll.push({ file, suite: [...suite], run });
 globalThis.afterAll = run => afterAll.push({ file, suite: [...suite], run });
-globalThis.test = (name, run, mode = suiteMode) => { if (typeof name !== "string" || typeof run !== "function") throw Error("Invalid test"); cases.push({id: JSON.stringify([file, cases.length]), name: [${paths.length > 1 ? "file" : '""'}, ...suiteNames, name].filter(Boolean).join(" › "), suite: [...suite], file, run, mode: suiteMode === "skip" ? "skip" : mode}); };
+globalThis.test = (name, run, mode = suiteMode) => { if (typeof name !== "string" || typeof run !== "function") throw Error("Invalid test"); const index = fileCounts.get(file) ?? 0; fileCounts.set(file, index + 1); cases.push({id: JSON.stringify([file, index]), name: [${entry === "*" ? "file" : '""'}, ...suiteNames, name].filter(Boolean).join(" › "), suite: [...suite], file, run, mode: suiteMode === "skip" ? "skip" : mode}); };
 for (const mode of ["skip", "only"]) globalThis.test[mode] = (name, run = () => {}) => globalThis.test(name, run, mode);
 const each = mode => rows => {
   if (!Array.isArray(rows) || rows.length > 1000) throw Error("Parameterized tests require at most 1,000 rows.");
