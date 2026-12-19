@@ -18,6 +18,7 @@ import { importPlayground } from "./playgroundImport";
 import { CodeStudioDiffReview } from "./CodeStudioDiffReview";
 import { CODE_STUDIO_AGENT_MANIFEST, AGENT_PERMISSIONS, CodeStudioAgent, type AgentReply } from "../../runtime/codeStudioAgent";
 import { CodeStudioExecutionHistory, type CodeStudioExecution } from "../../runtime/codeStudioExecutions";
+import { startExplorerDrag, readExplorerDrop } from "./codeStudioExplorerDrag";
 import { transferProjectPath, projectPath, createProjectDirectory, writeProjectText, editProjectSelection } from "../../runtime/codeStudioFilesystem";
 import { CODE_STUDIO_CAPABILITIES, MAX_PREVIEW_SESSION_MS, MAX_PREVIEW_SOURCE_BYTES } from "./codeStudioCapabilities";
 import { analyzeProjectImports, type ProjectLanguageDiagnostic } from "./codeStudioLanguageIntelligence";
@@ -951,13 +952,14 @@ export function CodeStudioWorkspace() {
     } catch (error) { window.alert(error instanceof Error ? error.message : "Selection could not be changed."); }
   };
 
-  const moveFileToFolder = (fileId: string, folder: string) => {
-    const file = files.find(candidate => candidate.id === fileId);
-    if (file) transferInExplorer(file.name, projectPath(file.name.split("/").at(-1) ?? file.name, "/" + folder), "move");
-  };
-
-  const moveFolderToFolder = (source: string, destinationParent: string) => {
-    transferInExplorer(source, projectPath(source.split("/").at(-1) ?? source, "/" + destinationParent), "move");
+  const dropPaths = (paths: string[], folder: string) => {
+    if (!paths.length) return;
+    try {
+      const next = editProjectSelection(activeProject, paths, "move", "/" + folder);
+      setUndoProject(structuredClone(activeProject));
+      updateProject(() => next);
+      setSelectedPaths([]);
+    } catch (error) { window.alert(error instanceof Error ? error.message : "Move failed."); }
   };
 
   const commitNewPkg = () => {
@@ -1189,7 +1191,7 @@ export function CodeStudioWorkspace() {
     return <div key={folder} className="cp-folder-node" role="treeitem" aria-expanded={!isCollapsed}>
       <div className={`cp-folder-row${dragOverFolder === folder ? " is-drop-target" : ""}`} style={{ paddingLeft: `${depth * 12}px` }}>
         {selectionMode && <input type="checkbox" aria-label={`Select folder ${folder}`} checked={selectedPaths.includes(folder)} onChange={() => togglePathSelection(folder)} />}
-        <button type="button" draggable onDragStart={(event) => { event.dataTransfer.setData("application/x-lycium-folder", folder); event.dataTransfer.effectAllowed = "move"; }} onDragOver={(event) => { event.preventDefault(); event.stopPropagation(); setDragOverFolder(folder); }} onDragLeave={() => setDragOverFolder(null)} onDrop={(event) => { event.preventDefault(); event.stopPropagation(); setDragOverFolder(null); const fileId = event.dataTransfer.getData("application/x-lycium-file"); const sourceFolder = event.dataTransfer.getData("application/x-lycium-folder"); if (fileId) moveFileToFolder(fileId, folder); else if (sourceFolder) moveFolderToFolder(sourceFolder, folder); }} onDoubleClick={() => renameFolder(folder)} onClick={() => setCollapsedFolders((current) => ({ ...current, [folder]: !current[folder] }))} className="cp-file-btn cp-folder-button" aria-expanded={!isCollapsed} title="Drag to move, double-click to rename">
+        <button type="button" draggable onDragStart={(event) => { startExplorerDrag(event, folder, selectedPaths); }} onDragOver={(event) => { event.preventDefault(); event.stopPropagation(); setDragOverFolder(folder); }} onDragLeave={() => setDragOverFolder(null)} onDrop={(event) => { event.preventDefault(); event.stopPropagation(); setDragOverFolder(null); dropPaths(readExplorerDrop(event), folder); }} onDoubleClick={() => renameFolder(folder)} onClick={() => setCollapsedFolders((current) => ({ ...current, [folder]: !current[folder] }))} className="cp-file-btn cp-folder-button" aria-expanded={!isCollapsed} title="Drag to move, double-click to rename">
           <span className="cp-folder-chevron">{isCollapsed ? "▸" : "▾"}</span><Folder aria-hidden="true" size={14} /><span>{folder.split("/").at(-1)}</span>
         </button>
         {renderFolderActions(folder)}
@@ -1198,7 +1200,7 @@ export function CodeStudioWorkspace() {
         {folderChildren(folder).map((child) => renderFolder(child, depth + 1))}
         {directFolderFiles(folder).map((file) => <div key={file.id} role="treeitem" aria-selected={activeFile.id === file.id} className="cp-file-row cp-file-row-nested" style={{ paddingLeft: `${(depth + 1) * 12}px` }}>
           {selectionMode && <input type="checkbox" aria-label={`Select file ${file.name}`} checked={selectedPaths.includes(file.name)} onChange={() => togglePathSelection(file.name)} />}
-          <button type="button" draggable onDragStart={(event) => { event.dataTransfer.setData("application/x-lycium-file", file.id); event.dataTransfer.effectAllowed = "move"; }} onClick={() => openFile(file.id)} onDoubleClick={() => renameFile(file)} className={`cp-file-btn ${activeFile.id === file.id ? "is-active" : ""}`} title="Drag to move, double-click to rename">
+          <button type="button" draggable onDragStart={(event) => { startExplorerDrag(event, file.name, selectedPaths); }} onClick={() => openFile(file.id)} onDoubleClick={() => renameFile(file)} className={`cp-file-btn ${activeFile.id === file.id ? "is-active" : ""}`} title="Drag to move, double-click to rename">
             <FileIcon name={file.name} /><span>{file.name.split("/").at(-1)}{isFileDirty(file) ? " •" : ""}</span>
           </button>
           {renderFileActions(file)}
@@ -1306,7 +1308,7 @@ export function CodeStudioWorkspace() {
   ];
 
   const renderWorkbenchPanel = ({ type, instanceId, visible, onClose }: { type: string; instanceId: string; visible: boolean; onClose: () => void }): React.ReactNode => {
-    if (type === "explorer") return <aside className="cp-explorer cp-dock-panel" onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); const fileId = event.dataTransfer.getData("application/x-lycium-file"); const sourceFolder = event.dataTransfer.getData("application/x-lycium-folder"); if (fileId) moveFileToFolder(fileId, ""); else if (sourceFolder) moveFolderToFolder(sourceFolder, ""); }}>
+    if (type === "explorer") return <aside className="cp-explorer cp-dock-panel" onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); dropPaths(readExplorerDrop(event), ""); }}>
       <div className="cp-explorer-toolbar">
         <span className="cp-explorer-title">{activeProject.name}</span>
         <button type="button" onClick={() => setShowSearch((value) => !value)} className={`cp-icon-btn ${showSearch ? "is-active" : ""}`} title="Search files" aria-label="Search files"><Search size={13} /></button>
@@ -1360,7 +1362,7 @@ export function CodeStudioWorkspace() {
         {(activeProject.folders ?? []).filter((folder) => !folder.includes("/")).map((folder) => renderFolder(folder))}
         {files.filter((file) => !(activeProject.folders ?? []).some((folder) => file.name.startsWith(`${folder}/`))).map((file) => <div key={file.id} className="cp-file-row" role="treeitem" aria-selected={activeFile.id === file.id}>
           {selectionMode && <input type="checkbox" aria-label={`Select file ${file.name}`} checked={selectedPaths.includes(file.name)} onChange={() => togglePathSelection(file.name)} />}
-          <button type="button" draggable onDragStart={(event) => { event.dataTransfer.setData("application/x-lycium-file", file.id); event.dataTransfer.effectAllowed = "move"; }} onClick={() => openFile(file.id)} onDoubleClick={() => renameFile(file)} className={`cp-file-btn ${activeFile.id === file.id ? "is-active" : ""}`} title="Drag to move, double-click to rename"><FileIcon name={file.name} /><span>{file.name}{isFileDirty(file) ? " •" : ""}</span></button>
+          <button type="button" draggable onDragStart={(event) => { startExplorerDrag(event, file.name, selectedPaths); }} onClick={() => openFile(file.id)} onDoubleClick={() => renameFile(file)} className={`cp-file-btn ${activeFile.id === file.id ? "is-active" : ""}`} title="Drag to move, double-click to rename"><FileIcon name={file.name} /><span>{file.name}{isFileDirty(file) ? " •" : ""}</span></button>
           {renderFileActions(file)}
         </div>)}
       </div>

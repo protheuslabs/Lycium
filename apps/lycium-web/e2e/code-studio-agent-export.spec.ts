@@ -2,6 +2,27 @@ import { expect, test } from "@playwright/test";
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import { grantCodeStudioPermissions } from "./code-studio-permissions";
 
+test("dragging a selected file moves the complete explorer selection", async ({ page }) => {
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "Advanced", exact: true }).click();
+  await grantCodeStudioPermissions(page, ["read", "write"]);
+  await page.evaluate(async () => {
+    const api = window.lyciumCodeStudio!;
+    await api.invoke("mkdir", { path: "destination" });
+    await api.invoke("write", { path: "first.txt", content: "first" });
+    await api.invoke("write", { path: "second.txt", content: "second" });
+  });
+  await page.getByRole("button", { name: "Select paths" }).click();
+  await page.getByLabel("Select file first.txt").check();
+  await page.getByLabel("Select file second.txt").check();
+  const data = await page.evaluateHandle(() => new DataTransfer());
+  await page.getByRole("button", { name: "first.txt", exact: true }).dispatchEvent("dragstart", { dataTransfer: data });
+  await page.locator(".cp-folder-button").filter({ hasText: "destination" }).dispatchEvent("drop", { dataTransfer: data });
+  for (const name of ["first.txt", "second.txt"]) {
+    await expect.poll(() => page.evaluate(path => window.lyciumCodeStudio!.invoke("read", { path }), "destination/" + name)).toMatchObject({ ok: true });
+  }
+});
+
 test("binary imports resolve to usable data URLs in the compiled preview", async ({ page }) => {
   await page.goto("/Lycium/utilities/code-playground");
   await page.getByRole("button", { name: "Advanced", exact: true }).click();
