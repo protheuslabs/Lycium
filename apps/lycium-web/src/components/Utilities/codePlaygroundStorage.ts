@@ -47,15 +47,23 @@ export async function loadSandboxProjects(): Promise<SandboxProject[] | null> {
 
 async function writeSandboxProjects(projects: SandboxProject[]): Promise<void> {
   const database = await openProjectDatabase();
+  let changed: SandboxProject[] = [];
   await new Promise<void>((resolve, reject) => {
     const transaction = database.transaction(STORE_NAME, "readwrite");
-    transaction.objectStore(STORE_NAME).put(projects, PROJECTS_KEY);
+    const store = transaction.objectStore(STORE_NAME);
+    const previous = store.get(PROJECTS_KEY);
+    previous.onsuccess = () => {
+      const existing = new Map<string, string>((Array.isArray(previous.result) ? previous.result as SandboxProject[] : [])
+        .map(project => [project.id, JSON.stringify(project)]));
+      changed = projects.filter(project => existing.get(project.id) !== JSON.stringify(project));
+      store.put(projects, PROJECTS_KEY);
+    };
     transaction.oncomplete = () => resolve();
     transaction.onerror = () => reject(transaction.error);
     transaction.onabort = () => reject(transaction.error);
   });
   database.close();
-  for (const project of projects) await saveProjectSnapshot(project, false);
+  for (const project of changed) await saveProjectSnapshot(project, false);
 }
 
 export function saveSandboxProjects(projects: SandboxProject[]): Promise<void> {

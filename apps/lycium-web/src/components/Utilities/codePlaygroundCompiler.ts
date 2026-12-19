@@ -124,6 +124,10 @@ async function compileProjectUncached(project: SandboxProject, explicitEntry?: s
   });
   const entries = sourceFiles.filter((file) => jsLike.test(file.name));
   const config = studioBuildConfig(project);
+  const previewPage = project.files.find(file => file.name === project.previewDocument && file.lang === "html");
+  if (!explicitEntry && previewPage && !/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/i.test(previewPage.content)) {
+    return { ...project, entryFile: undefined, files: project.files.filter(file => !jsLike.test(file.name)) };
+  }
   const jsxMode = config.compilerOptions.jsx;
   if (jsxMode !== undefined && !["react", "react-jsx", "react-jsxdev"].includes(String(jsxMode).toLowerCase())) {
     throw new Error("Browser previews support jsx react, react-jsx or react-jsxdev; this mode requires an additional transform.");
@@ -131,7 +135,7 @@ async function compileProjectUncached(project: SandboxProject, explicitEntry?: s
   if (explicitEntry && !entries.some(file => cleanPath(file.name) === cleanPath(explicitEntry))) throw new Error("Unknown JavaScript or TypeScript entry: " + explicitEntry);
   if (!entries.length) return project;
   const htmlEntry = project.files
-    .filter((file) => /\.html?$/i.test(file.name) && !file.content.startsWith("data:"))
+    .filter((file) => /\.html?$/i.test(file.name) && !file.content.startsWith("data:") && (!previewPage || file.name === previewPage.name))
     .flatMap(file => [...file.content.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)]
       .map(match => ({ html: file.name, src: match[1]! })))
     .find(({ src }) => !/^(?:[a-z]+:|\/\/)/i.test(src));
@@ -274,7 +278,7 @@ async function compileProjectUncached(project: SandboxProject, explicitEntry?: s
       imports: input.imports.map(item => ({ path: item.path, external: Boolean(item.external), kind: item.kind })) })),
     outputs: Object.entries(result.metafile?.outputs ?? {}).map(([path, output]) => ({ path, bytes: output.bytes })),
   };
-  return { ...project, packages: availablePackages, entryFile: entry.name, files, sourceMapBase64, buildGraph };
+  return { ...project, ...(explicitEntry ? { previewDocument: undefined } : {}), packages: availablePackages, entryFile: entry.name, files, sourceMapBase64, buildGraph };
 }
 
 export function mapCompiledSourceLocation(sourceMapBase64: string | undefined, line: number, column = 1) {

@@ -62,5 +62,6 @@ export function mergeStudioImports(project: SandboxProject, incoming: Imported[]
     added.push(name);
   }
   const parents = added.flatMap(name => name.split("/").slice(0, -1).map((_, index, parts) => parts.slice(0, index + 1).join("/")));
-  return { project: { ...project, files: [...byName.values()], folders: [...new Set([...(project.folders ?? []), ...folders, ...parents])] }, firstId: added[0] ? byName.get(added[0])?.id : undefined };
+  const importedPage = added.find(name => /\.html?$/i.test(name));
+  return { project: { ...project, ...(importedPage ? { previewDocument: importedPage } : {}), files: [...byName.values()], folders: [...new Set([...(project.folders ?? []), ...folders, ...parents])] }, firstId: added[0] ? byName.get(added[0])?.id : undefined };
 }

@@ -29,6 +29,7 @@ export interface SandboxProject {
   tailwind?: boolean;
   playground?: PlaygroundConfig;
   entryFile?: string;
+  previewDocument?: string;
   /** Present only on an ephemeral compiled preview project. */
   sourceMapBase64?: string;
 }
@@ -261,7 +262,7 @@ export function buildSandboxedSrcDoc(project: SandboxProject, sessionToken: stri
   // A preview is one document, not a concatenation of every HTML page.
   // Prefer the page that references the compiled entry, then the root index.
   const entryPath = project.entryFile?.replace(/^\/+/, "");
-  const htmlPage = htmlFiles.find(file => entryPath && [...file.content.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)].some(match => {
+  const htmlPage = htmlFiles.find(file => file.name === project.previewDocument) ?? htmlFiles.find(file => entryPath && [...file.content.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)].some(match => {
     try {
       const url = new URL(match[1]!, "https://project.invalid/" + file.name);
       return url.origin === "https://project.invalid" && decodeURIComponent(url.pathname.slice(1)) === entryPath;
