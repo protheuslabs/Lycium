@@ -6,13 +6,15 @@ The TypeScript service invalidates changed content even when file lengths match.
 
 Lecture artifacts retain supported base64 image/font assets and declared dependencies per stage, within the existing 2 MiB artifact limit. Slideshow compiles these inputs through the existing preview pipeline. The artifact does not carry installed packages or guarantee external CDN availability.
 
-Vue and Svelte interactive browser acceptance cases have been added; execution requires a working local static export or deployed build. Their presence is not a passing browser result.
+Vue and Svelte interactive counter acceptance cases passed in local Chromium against the development server. Both rendered and changed from Count: 0 to Count: 1. Disk exhaustion prevented Playwright from writing its final run metadata, but both assertions passed. Production and mobile verification remain outstanding.
 
 ## Local filesystem benchmark
 
 The Vitest synthetic benchmark (`vitest bench --run src/runtime/codeStudioFilesystem.bench.ts`) measured mean edit/copy times of 0.011/0.023 ms for 10 files, 0.095/0.204 ms for 100 files, and 0.912/2.058 ms for 1,000 files. This measures in-memory project operations on the local Node runtime, not IndexedDB, UI rendering, or physical devices. Re-run on the same machine for comparisons.
 
 Local Git additionally supports fast-forward-only merges into the current branch with a clean working tree. Divergent merges and remote operations are not supported.
+
+The Git browser acceptance test is present but its local run was interrupted before execution by development-server compilation and disk exhaustion. It remains unverified.
 
 ## Baseline and release gate
 
