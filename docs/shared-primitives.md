@@ -123,6 +123,14 @@ Substantial shared primitives must remain:
 - **Tests:** `terminalSessionService.test.ts`, `browserFilesystemTerminal.test.ts`, and `e2e/code-studio-workbench.spec.ts`.
 - **Known limits:** Commands are constrained to the configured backend; Code Studio supports project file operations only.
 
+### Code Studio browser build and execution primitives
+
+- **Location:** `apps/lycium-web/src/components/Utilities/codePlaygroundCompiler.ts`, `apps/lycium-web/src/runtime/codeStudioExecutions.ts`, and `apps/lycium-web/src/runtime/codeStudioAgent.ts`.
+- **Consumers:** Code Studio workspace, permission-aware agent operations, and executable Slideshow demonstrations using the same compiler.
+- **Capabilities:** Bounded browser compilation and caching, explicit entry builds, structured diagnostics, isolated test execution and execution records. These are browser capabilities, not Node processes or a general package installer.
+- **Limits:** CDN dependency availability is external; browser isolation is not OS isolation. Reuse the compiler and artifact contracts where applicable rather than assuming support for arbitrary server code.
+- **Verification:** Compiler and runtime unit tests plus `e2e/code-studio-agent.spec.ts` and `e2e/code-studio-lecture-demo.spec.ts`. See `docs/architecture/code-studio-2-parity.md` for measured results and release gates.
+
 ### `SVC-13` — Timed Assessment Attempt and Results Model
 - **Location:** `apps/lycium-web/src/components/Assessments/fullLengthExam.ts`; blueprint inputs in `docs/assessments/blueprints/`; grading and inventory in `examPrepEngine.ts`
 - **API:** Deterministic blueprint module assembly, seeded question and answer ordering, serializable attempt state, timestamp-based section deadlines, interruption-safe transitions, per-question/module time accounting, raw skill/domain results in the shared player, revision-pinned generated questions, and weighted multipart grading with explicit carried-forward policies in `multipartGrading.ts`.

@@ -1,5 +1,13 @@
 # Code Studio 2.0 development record
 
+## Current local production-build checkpoint
+
+Revision bef21d3a passed the local webpack production build and TypeScript check. Seven Chromium desktop tests passed, including the Slideshow demonstration, agent correction, cancellation, local Git, workspace switching and opt-in performance tests. Mobile Chrome emulation passed four workflows; the lecture demo was skipped. These are local production-build results, not hosted deployment or physical-device results.
+
+On a single 1280x720 Chromium run, editor readiness was 766 ms and first preview 1,584 ms; CSS and JavaScript edits took 854 and 824 ms respectively. The first embedded editor took 89 ms and four additional embeds took 239 ms. Reported JS heap was 39.6 MB at initial readiness and 64 MB after embeds; this is not total browser memory. Treat these as illustrative measurements, not a performance guarantee.
+
+The workspace supports explicit multiple-entry builds, bounded build caching, CSV imports, runtime performance events and structured build results. Browser bundling still does not execute Node processes; local Git is not remote Git, and runtime event inspection is not a breakpoint debugger. Hosted CI, merge and deployed verification remain separate release gates.
+
 ## Latest verification
 
 At revision 14c4ea9c, a local Next.js webpack production build completed TypeScript and generated 249 static pages. The build emitted upstream dependency warnings. Against that production server, six focused Chromium desktop workflows and the same six emulated mobile workflows passed: agent correction, runaway test cancellation, local Git branch/merge, and Vue/Svelte/Preact interaction. The Git test needed an exact selector and readiness wait; it passed after correction. This is not a hosted deployment.
@@ -46,7 +54,7 @@ Reference: [CodePen 2.0 launch](https://blog.codepen.io/2026/07/23/two-point-oh/
 | Dependencies | Partial | Declared CDN modules, not npm installation |
 | Package resolution | Partial | Explicit versions; no transitive lockfile |
 | HTML/CSS/JS | Verified locally | Classic static-export browser suite and compiler tests |
-| Frameworks | Partial | React browser-tested; Vue SFC compilation has unit coverage and a counter template, but browser verification remains pending. Svelte not established. |
+| Frameworks | Partial | React, Vue, Svelte and Preact counter interactions passed local browser tests. Vue external blocks, CSS modules and preprocessors remain unsupported. |
 | Editor intelligence | Partial | CodeMirror and TypeScript project service; package types limited |
 | Configuration | Partial | Shared project configuration; no general build config execution |
 | Preview | Verified locally | Isolated iframe, CSS-only updates and full rebuilds, not HMR |
