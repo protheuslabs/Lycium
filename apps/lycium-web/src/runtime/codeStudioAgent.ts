@@ -18,7 +18,7 @@ export const AGENT_OPERATIONS = {
   mkdir: { permissions: ["write"], input: "{ path: string }", output: "created path" },
   delete: { permissions: ["delete"], input: "{ path: string, recursive?: boolean }", output: "removed path" },
   run: { permissions: ["execute", "network"], input: "{}", output: "started" },
-  test: { permissions: ["execute"], input: "{ path: string }", output: "structured test results" },
+  test: { permissions: ["execute"], input: "{ path: string, id?: string }", output: "structured test results" },
   stop: { permissions: ["execute"], input: "{}", output: "stopped" },
   executions: { permissions: ["read"], input: "{}", output: "bounded execution records" },
   snapshot: { permissions: ["write"], input: "{}", output: "snapshot saved" },
@@ -30,7 +30,7 @@ const inputFields: Record<keyof typeof AGENT_OPERATIONS, Record<string, { type: 
   workspace: {}, read: { path: stringField }, search: { query: stringField }, dependencies: {}, configureDependencies: { packages: { type: "array" } }, changes: {}, build: {}, buildEntries: { entries: { type: "array" } }, diagnostics: {},
   write: { path: stringField, content: { type: "string", maxLength: 2097152 } },
   mkdir: { path: stringField }, delete: { path: stringField, recursive: { type: "boolean" } },
-  run: {}, test: { path: stringField }, stop: {}, executions: {}, snapshot: {}, snapshots: {}, restore: { id: stringField },
+  run: {}, test: { path: stringField, id: stringField }, stop: {}, executions: {}, snapshot: {}, snapshots: {}, restore: { id: stringField },
 };
 const outputTypes: Record<keyof typeof AGENT_OPERATIONS, object> = {
   workspace: { type: "object", required: ["id", "name", "files", "folders"] },
@@ -64,7 +64,7 @@ export interface AgentEnvironment {
   update(project: SandboxProject): void;
   run(): void;
   stop(): void;
-  test?(path: string): Promise<unknown>;
+  test?(path: string, id?: string): Promise<unknown>;
   diagnostics?(): Promise<unknown>;
   executions(): unknown;
   snapshot(): Promise<unknown>;
@@ -172,7 +172,7 @@ export class CodeStudioAgent {
           environment.update(removeProjectPath(project, path, args.recursive === true)); value = { path }; break;
         }
         case "run": environment.run(); value = { started: true }; break;
-        case "test": { if (!environment.test) throw new Error("Test execution unavailable."); value = await environment.test(string("path")); break; }
+        case "test": { if (!environment.test) throw new Error("Test execution unavailable."); value = await environment.test(string("path"), args.id === undefined ? undefined : string("id")); break; }
         case "stop": environment.stop(); value = { stopped: true }; break;
         case "executions": value = environment.executions(); break;
         case "snapshot": value = await environment.snapshot(); break;

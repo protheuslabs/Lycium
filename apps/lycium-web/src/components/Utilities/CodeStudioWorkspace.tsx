@@ -382,10 +382,10 @@ export function CodeStudioWorkspace() {
             },
             run: () => { api.runPreview(); },
             diagnostics: () => analyzeCodeStudioProject(currentProject().files, browserPathForRoute("/code-studio/typescript-libs.json")),
-            test: async path => {
+            test: async (path, id) => {
               if (activeTest) throw new Error("A test execution is already active.");
               const controller = new AbortController(); activeTest = controller;
-              try { return await runStudioTests(currentProject(), path, controller.signal); }
+              try { return await runStudioTests(currentProject(), path, controller.signal, id); }
               finally { if (activeTest === controller) activeTest = null; }
             },
             stop: () => { activeTest?.abort(); setPreviewStopped(true, "agent stopped"); },

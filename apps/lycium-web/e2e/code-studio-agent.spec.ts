@@ -36,6 +36,14 @@ test("agent corrects a data-driven project, verifies output and snapshots it", a
     return api.invoke("test", { path: "sum.test.ts" });
   });
   expect(tests).toMatchObject({ ok: true, value: [{ name: "total", passed: true }, { name: "failure", passed: false }] });
+  const rerun = await page.evaluate(async () => {
+    const api = window.lyciumCodeStudio!;
+    const all = await api.invoke("test", { path: "sum.test.ts" });
+    const results = (all as { value: { id: string }[] }).value;
+    return api.invoke("test", { path: "sum.test.ts", id: results[1].id });
+  });
+  expect(rerun).toMatchObject({ ok: true, value: [{ name: "failure", passed: false }] });
+  expect((rerun as { value: unknown[] }).value).toHaveLength(1);
 });
 
 test("a runaway test can be cancelled without blocking the workspace", async ({ page }) => {
