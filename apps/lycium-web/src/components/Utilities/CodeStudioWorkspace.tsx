@@ -255,6 +255,8 @@ export function CodeStudioWorkspace() {
   const [newFolderName, setNewFolderName] = useState("");
   const [collapsedFolders, setCollapsedFolders] = useState<Record<string, boolean>>({});
   const [addingPkg, setAddingPkg] = useState(false);
+  const [packageResolution, setPackageResolution] = useState("");
+  const [resolvingPackages, setResolvingPackages] = useState(false);
   const [newPkgName, setNewPkgName] = useState("");
   const [dragOverFolder, setDragOverFolder] = useState<string | null>(null);
   const [cursor, setCursor] = useState({ ln: 1, col: 1 });
@@ -1472,7 +1474,19 @@ export function CodeStudioWorkspace() {
         {inspectStudioDependencies(activeProject).packages.map(item => <p key={item.name}>{item.name} · {item.requested} · {item.resolution} · {item.source}</p>)}
         {inspectStudioDependencies(activeProject).errors.map(error => <p key={error} role="alert">{error}</p>)}
         <p>CDN declarations are resolved in the browser. No packages are installed.</p>
+        {Object.entries(activeProject.browserPackageLock ?? {}).map(([name, entry]) => <p key={name}>{name}@{entry.version} · {entry.license ?? "License not provided"} · direct CDN lock</p>)}
       </details>
+      <button type="button" disabled={resolvingPackages} onClick={() => {
+        const project = activeProject;
+        setResolvingPackages(true); setPackageResolution("");
+        void import("../../runtime/codeStudioBrowserPackages").then(({ resolveBrowserPackages }) => resolveBrowserPackages(project))
+          .then(browserPackageLock => {
+            setProjects(current => current.map(item => item.id === project.id && item === project ? { ...item, browserPackageLock } : item));
+            setPackageResolution("Direct browser versions resolved. Save the project to retain the lock.");
+          }).catch((error: unknown) => setPackageResolution(error instanceof Error ? error.message : "Resolution failed."))
+          .finally(() => setResolvingPackages(false));
+      }}>{resolvingPackages ? "Resolving…" : "Resolve and lock browser versions"}</button>
+      {packageResolution && <p role="status">{packageResolution}</p>}
       <p>These packages are resolved by the preview import map. Package installation and arbitrary npm scripts are not available in this browser runtime.</p>
       {activeProject.packages.map((pkg) => <div key={pkg}><code>{pkg}</code><button type="button" onClick={() => updateProject((project) => ({ ...project, packages: project.packages.filter((entry) => entry !== pkg) }))} aria-label={`Remove ${pkg}`}>Remove</button></div>)}
       {addingPkg ? <form onSubmit={(event) => { event.preventDefault(); commitNewPkg(); }}><input autoFocus value={newPkgName} onChange={(event) => setNewPkgName(event.target.value)} onBlur={commitNewPkg} placeholder="package-name" aria-label="New package name" /></form> : <button type="button" onClick={() => { setAddingPkg(true); setNewPkgName(""); }}>+ Add package</button>}

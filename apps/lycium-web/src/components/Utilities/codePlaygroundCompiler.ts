@@ -19,7 +19,7 @@ const loaders: Record<string, string> = {
   json: "json", css: "css", txt: "text",
 };
 const assetLoader: Record<string, string> = {
-  svg: "dataurl", png: "dataurl", jpg: "dataurl", jpeg: "dataurl", gif: "dataurl", webp: "dataurl", avif: "dataurl", woff: "dataurl", woff2: "dataurl",
+  svg: "dataurl", png: "dataurl", jpg: "dataurl", jpeg: "dataurl", gif: "dataurl", webp: "dataurl", avif: "dataurl", woff: "dataurl", woff2: "dataurl", ttf: "dataurl", ico: "dataurl", mp3: "dataurl", wav: "dataurl", mp4: "dataurl", webm: "dataurl",
 };
 const jsLike = /\.[cm]?[jt]sx?$/i;
 
@@ -56,7 +56,11 @@ function packagesFromProject(project: SandboxProject) {
       throw new Error("package.json is not valid JSON. Fix it before building the preview.");
     }
   }
-  return [...listed.values()];
+  return [...listed].map(([name, declaration]) => {
+    const requested = declaration === name ? "latest" : declaration.slice(name.length + 1);
+    const locked = project.browserPackageLock?.[name];
+    return locked?.requested === requested ? name + "@" + locked.version : declaration;
+  });
 }
 
 /**
@@ -65,7 +69,10 @@ function packagesFromProject(project: SandboxProject) {
  * this is browser CDN resolution, not npm installation or Node process execution.
  */
 export async function compileSandboxProject(project: SandboxProject): Promise<SandboxProject> {
-  const sourceFiles = project.files.filter((file) => !file.content.startsWith("data:") && (loaders[file.name.split(".").at(-1)?.toLowerCase() ?? ""] || assetLoader[file.name.split(".").at(-1)?.toLowerCase() ?? ""]));
+  const sourceFiles = project.files.filter((file) => {
+    const extension = file.name.split(".").at(-1)?.toLowerCase() ?? "";
+    return Boolean(assetLoader[extension] || (!file.content.startsWith("data:") && (loaders[extension] || extension === "vue")));
+  });
   const entries = sourceFiles.filter((file) => jsLike.test(file.name));
   if (!entries.length) return project;
   const htmlEntry = project.files
@@ -86,6 +93,7 @@ export async function compileSandboxProject(project: SandboxProject): Promise<Sa
   });
   const esbuild = await loadEsbuild();
   const importedCss = new Set<string>();
+  const componentStyles = new Map<string, string>();
   const result = await esbuild.build({
     absWorkingDir: "/project",
     entryPoints: [`/${cleanPath(entry.name)}`],
@@ -113,16 +121,30 @@ export async function compileSandboxProject(project: SandboxProject): Promise<Sa
           const base = args.path.startsWith("/")
             ? cleanPath(args.path)
             : cleanPath(`${args.importer ? args.importer.split("/").slice(0, -1).join("/") : ""}/${args.path}`);
-          const candidates = [base, ...Object.keys(loaders).map((extension) => `${base}.${extension}`), ...Object.keys(assetLoader).map((extension) => `${base}.${extension}`), ...["index.tsx", "index.ts", "index.jsx", "index.js", "index.mjs", "index.mts", "index.cts", "index.css", "index.json"].map((name) => `${base}/${name}`)];
+          const candidates = [base, ...[...Object.keys(loaders), "vue"].map((extension) => `${base}.${extension}`), ...Object.keys(assetLoader).map((extension) => `${base}.${extension}`), ...["index.tsx", "index.ts", "index.jsx", "index.js", "index.mjs", "index.mts", "index.cts", "index.css", "index.json"].map((name) => `${base}/${name}`)];
           const found = candidates.find((candidate) => filesByPath.has(candidate));
           return found ? { path: found, namespace: "lycium-project" } : { errors: [{ text: `Cannot resolve '${args.path}' imported by '${args.importer || entry.name}'. Check the path and file extension.` }] };
         });
-        build.onLoad({ filter: /.*/, namespace: "lycium-project" }, (args) => {
+        build.onLoad({ filter: /.*/, namespace: "lycium-project" }, async (args) => {
           const file = filesByPath.get(cleanPath(args.path));
           if (!file) return { errors: [{ text: `Project file not found: ${args.path}` }] };
           const extension = file.name.split(".").at(-1)?.toLowerCase() ?? "";
+          if (extension === "vue") {
+            try {
+              const result = await (await import("../../runtime/codeStudioVue")).compileVueComponent(file.content, file.name);
+              componentStyles.set(file.name, result.styles);
+              return { contents: result.code, loader: result.loader };
+            } catch (error) { return { errors: [{ text: error instanceof Error ? error.message : String(error) }] }; }
+          }
           if (extension === "css") importedCss.add(cleanPath(file.name));
-          return { contents: file.content, loader: (loaders[extension] ?? assetLoader[extension] ?? "file") as import("esbuild-wasm").Loader, resolveDir: cleanPath(file.name).split("/").slice(0, -1).join("/") };
+          let contents: string | Uint8Array = file.content;
+          if (file.content.startsWith("data:")) {
+            const match = file.content.match(/^data:[^,]*;base64,([A-Za-z0-9+/=]*)$/);
+            if (!match) return { errors: [{ text: `Invalid binary asset: ${file.name}` }] };
+            try { contents = Uint8Array.from(atob(match[1]), char => char.charCodeAt(0)); }
+            catch { return { errors: [{ text: `Invalid binary asset: ${file.name}` }] }; }
+          }
+          return { contents, loader: (loaders[extension] ?? assetLoader[extension] ?? "file") as import("esbuild-wasm").Loader, resolveDir: cleanPath(file.name).split("/").slice(0, -1).join("/") };
         });
       },
     }],
@@ -133,7 +155,7 @@ export async function compileSandboxProject(project: SandboxProject): Promise<Sa
   const sourceMapBase64 = js.text.match(/\/\/# sourceMappingURL=data:application\/json(?:;charset=utf-8)?;base64,([A-Za-z0-9+/=]+)/)?.[1];
   const jsFile = { ...entry, content: js.text };
   const existingCss = project.files.filter((file) => file.lang === "css" && !file.content.startsWith("data:") && !importedCss.has(cleanPath(file.name)));
-  const cssContent = [existingCss.map((file) => file.content).join("\n"), css?.text ?? ""].filter(Boolean).join("\n");
+  const cssContent = [existingCss.map((file) => file.content).join("\n"), css?.text ?? "", ...componentStyles.values()].filter(Boolean).join("\n");
   const otherFiles = project.files.filter((file) => file.id !== entry.id && !jsLike.test(file.name) && (file.lang !== "css" || file.content.startsWith("data:")));
   const files = [...otherFiles];
   if (cssContent) {

@@ -20,6 +20,8 @@ export interface SandboxProject {
   files: IdeFile[];
   folders?: string[];
   packages: string[];
+  /** Exact browser CDN resolutions, not installed packages. */
+  browserPackageLock?: Record<string, { requested: string; version: string; license?: string }>;
   tailwind?: boolean;
   playground?: PlaygroundConfig;
   entryFile?: string;
@@ -121,6 +123,17 @@ export const PRESETS: Record<string, { label: string; description?: string; html
     html: `<div class="grid">\n  <div class="tile">1</div>\n  <div class="tile">2</div>\n  <div class="tile">3</div>\n  <div class="tile">4</div>\n</div>`,
     css: `body { font-family: system-ui, sans-serif; padding: 24px; background: #101010; color: #f5f5f5; }\n.grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }\n.tile { background: #181818; border: 1px solid #303030; border-radius: 8px; padding: 28px; text-align: center; font-weight: 700; }`,
     js: `console.log("Grid rendered");`,
+  },
+  vueCounter: {
+    label: "Vue component counter",
+    description: "Vue single-file components with reactive state and scoped styles",
+    html: '<div id="app"></div>', css: "", js: "",
+    packages: ["vue@3.5.22"], entryFile: "src/main.js",
+    files: [
+      { id: "html", name: "index.html", lang: "html", content: '<div id="app"></div>' },
+      { id: "main", name: "src/main.js", lang: "js", content: 'import { createApp } from "vue";\nimport Counter from "./Counter.vue";\ncreateApp(Counter).mount("#app");' },
+      { id: "counter", name: "src/Counter.vue", lang: "js", content: '<script setup>\nimport { ref } from "vue";\nconst count = ref(0);\n</script>\n<template><button @click="count++">Count: {{ count }}</button></template>\n<style scoped>button { padding: 12px; font: 18px system-ui; }</style>' },
+    ],
   },
   reactTypescript: {
     label: "React + TypeScript",

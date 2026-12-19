@@ -1,6 +1,6 @@
 import type { SandboxProject } from "../components/Utilities/codePlaygroundHelpers";
 export interface StudioDependencyReport {
-  packages: { name: string; requested: string; source: "project" | "package.json"; resolution: "cdn" | "unsupported" }[];
+  packages: { name: string; requested: string; source: "project" | "package.json"; resolution: "cdn" | "unsupported"; lockedVersion?: string }[];
   errors: string[];
 }
 export function inspectStudioDependencies(project: SandboxProject): StudioDependencyReport {
@@ -25,6 +25,8 @@ export function inspectStudioDependencies(project: SandboxProject): StudioDepend
   return { errors, packages: [...entries].sort(([a],[b]) => a.localeCompare(b)).map(([name, value]) => {
     const supported = /^(?:@[a-z0-9._-]+\/)?[a-z0-9._-]+$/i.test(name) && !/^(?:file:|workspace:|https?:|git|link:)/i.test(value.requested);
     if (!supported) errors.push("Unsupported browser dependency: " + name);
-    return { name, ...value, resolution: supported ? "cdn" : "unsupported" };
+    const lock = project.browserPackageLock?.[name];
+    return { name, ...value, resolution: supported ? "cdn" : "unsupported",
+      ...(lock?.requested === value.requested ? { lockedVersion: lock.version } : {}) };
   }) };
 }

@@ -18,7 +18,7 @@ Reference: [CodePen 2.0 launch](https://blog.codepen.io/2026/07/23/two-point-oh/
 | Dependencies | Partial | Declared CDN modules, not npm installation |
 | Package resolution | Partial | Explicit versions; no transitive lockfile |
 | HTML/CSS/JS | Verified locally | Classic static-export browser suite and compiler tests |
-| Frameworks | Partial | React browser-tested; Vue and Svelte adapters not established |
+| Frameworks | Partial | React browser-tested; Vue SFC compilation has unit coverage and a counter template, but browser verification remains pending. Svelte not established. |
 | Editor intelligence | Partial | CodeMirror and TypeScript project service; package types limited |
 | Configuration | Partial | Shared project configuration; no general build config execution |
 | Preview | Verified locally | Isolated iframe, CSS-only updates and full rebuilds, not HMR |
@@ -41,5 +41,13 @@ Reference: [CodePen 2.0 launch](https://blog.codepen.io/2026/07/23/two-point-oh/
 Simple defaults for new users; Advanced opens the existing workbench on the same project. Legacy playground/IDE preferences remain compatible. Simple warns when multiple files of one language cannot be edited there; it does not delete them. The advanced workbench loads on demand.
 
 Advanced explorer supports selecting multiple paths for copy, move and recursive deletion. The shared filesystem service validates the entire operation before the workspace applies it, preserves selected directory contents and empty folders, and supports undo. Nested selections are reduced to their parent. Unit tests cover conflicts and preservation of the original project.
+
+## Dependency and build checkpoint
+
+Advanced dependency resolution can explicitly query the npm registry and persist exact direct versions and reported licenses for browser CDN imports. Version ranges use semver 7.7.4 (ISC). A changed request invalidates its lock. This is not a transitive lock, installation, or a guarantee of CDN availability. Registry failures are reported; no lifecycle scripts execute.
+
+The agent build operation requires execute and network permission and returns a build ID, SHA-256 input revision, duration, diagnostics, generated files, dependency report and source map when available. It uses the existing browser compiler. Builds are not Node processes.
+
+The lazy Vue SFC adapter uses @vue/compiler-sfc 3.5.22 (MIT) for script, template and scoped CSS. External SFC blocks, CSS modules and style preprocessors are rejected. Binary assets imported by the compiler are decoded from project data URLs. Vue runtime is a separately declared browser dependency.
 
 Next: verify the hosted release, then improve filesystem transactions and assets, deterministic dependency metadata, framework compilation and package-aware types. Evaluate isomorphic-git for local Git and WebContainers licensing, isolation headers and hosting before any Node runtime integration. No paid services or hosting changes are assumed.
