@@ -74,6 +74,22 @@ assert.rejects = async (run, message) => {
 };
 globalThis.assert = assert;
 globalThis.expect = actual => {
+  const promiseMatchers = (rejecting, negate = false) => new Proxy({}, {
+    get: (_, key) => {
+      if (key === "not") return promiseMatchers(rejecting, !negate);
+      if (typeof key !== "string" || key === "then") return undefined;
+      return async (...args) => {
+        if (!actual || typeof actual.then !== "function") throw Error("Promise matcher requires a promise.");
+        let value, rejected = false;
+        try { value = await actual; } catch (error) { rejected = true; value = error; }
+        if (rejected !== rejecting) throw Error(rejecting ? "Expected promise to reject." : "Expected promise to resolve.");
+        let assertion = globalThis.expect(rejecting && key === "toThrow" ? () => { throw value; } : value);
+        if (negate) assertion = assertion.not;
+        if (typeof assertion[key] !== "function") throw Error("Unknown matcher: " + key);
+        return assertion[key](...args);
+      };
+    }
+  });
   const matchers = negate => {
     const check = (pass, description) => {
       if (negate ? pass : !pass) throw Error("Expected " + show(actual) + (negate ? " not " : " ") + description);
@@ -112,7 +128,8 @@ globalThis.expect = actual => {
       get not() { return matchers(!negate); }
     };
   };
-  return matchers(false);
+  return { ...matchers(false), get not() { return matchers(true); },
+    get resolves() { return promiseMatchers(false); }, get rejects() { return promiseMatchers(true); } };
 };
 const send = results => self.postMessage({ type: "lycium-studio-test", token: ${JSON.stringify(token)}, results });
 try {

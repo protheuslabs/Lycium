@@ -38,6 +38,20 @@ test("expect matchers run inside isolated project tests", async ({ page }) => {
   expect(report).toMatchObject({ ok: true, value: { passed: 1, failed: 1 } });
 });
 
+test("browser test runner awaits promise matchers", async ({ page }) => {
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "Advanced", exact: true }).click();
+  await grantCodeStudioPermissions(page, ["write"]);
+  await page.evaluate(() => window.lyciumCodeStudio!.invoke("write", {
+    path: "async.test.js",
+    content: "test('async matchers', async () => { await expect(Promise.resolve(3)).resolves.toBe(3); await expect(Promise.reject(Error('bad'))).rejects.toThrow('bad'); await expect(Promise.resolve(3)).resolves.not.toBe(4); });"
+  }));
+  await page.getByRole("button", { name: "Add panel", exact: true }).click();
+  await page.getByRole("dialog", { name: "Add a workspace panel" }).getByRole("button", { name: /Project Tests/ }).click();
+  await page.getByRole("button", { name: "Run tests" }).click();
+  await expect(page.getByText("1 passed · 0 failed")).toBeVisible({ timeout: 30_000 });
+});
+
 test("browser test runner supports imported it aliases", async ({ page }) => {
   await page.goto("/Lycium/utilities/code-playground");
   await page.getByRole("button", { name: "Advanced", exact: true }).click();
