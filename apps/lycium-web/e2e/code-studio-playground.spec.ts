@@ -146,3 +146,18 @@ test("Browser CSS processing and CoffeeScript execute in preview", async ({ page
   await editor.fill('document.querySelector(".card").textContent = "Coffee works"');
   await expect(page.frameLocator('iframe[title="Code Studio Preview"]').getByText("Coffee works")).toBeVisible({ timeout: 60_000 });
 });
+
+test("jQuery template performs its interaction and reports resource loading", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "Templates", exact: true }).click();
+  await page.getByRole("button", { name: /jQuery interaction/ }).click();
+  const preview = page.frameLocator('iframe[title="Code Studio Preview"]');
+  await expect(preview.getByText("Hello from jQuery.")).toBeVisible({ timeout: 60_000 });
+  await preview.getByRole("button", { name: "Toggle message" }).click();
+  await expect(preview.getByText("Hello from jQuery.")).toBeHidden();
+  await preview.getByRole("button", { name: "Toggle message" }).click();
+  await expect(preview.getByText("Hello from jQuery.")).toBeVisible();
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await expect(page.locator(".cs-resource-state").first()).toHaveText("Loaded");
+});
