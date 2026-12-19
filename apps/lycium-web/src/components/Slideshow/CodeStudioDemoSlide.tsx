@@ -12,6 +12,7 @@ type Props = { artifactId: string; title: string; stageCount: number; stageIndex
 export function CodeStudioDemoSlide({ artifactId, title, stageCount, stageIndex, passivePresentation, allowInteraction, allowPreviewExecution, authorWorkspace = false }: Props) {
   const [demo, setDemo] = useState<CodeStudioLectureDemo | null>(null);
   const [error, setError] = useState("");
+  const [previewError, setPreviewError] = useState("");
   const [step, setStep] = useState(stageIndex);
   const [selectedFile, setSelectedFile] = useState("");
   const [showChanges, setShowChanges] = useState(false);
@@ -54,6 +55,7 @@ export function CodeStudioDemoSlide({ artifactId, title, stageCount, stageIndex,
     if (!demo || !activeStage) return;
     let cancelled = false;
     let createdBlobUrls: string[] = [];
+    setPreviewError("");
     setPreviewExpired(false);
     setPreview("");
     void (async () => {
@@ -75,7 +77,7 @@ export function CodeStudioDemoSlide({ artifactId, title, stageCount, stageIndex,
         if (cancelled) { generated.blobUrls.forEach((url) => URL.revokeObjectURL(url)); return; }
         setPreview(passivePresentation ? restrictLecturePreview(generated.srcDoc) : generated.srcDoc);
       } catch (reason) {
-        if (!cancelled) setError(reason instanceof Error ? reason.message : "Could not build the demonstration preview.");
+        if (!cancelled) setPreviewError(reason instanceof Error ? reason.message : "Could not build the demonstration preview.");
       }
     })();
     return () => { cancelled = true; createdBlobUrls.forEach((url) => URL.revokeObjectURL(url)); };
@@ -119,7 +121,9 @@ export function CodeStudioDemoSlide({ artifactId, title, stageCount, stageIndex,
       </div>
       <div className="code-demo-preview" onPointerDown={event => event.stopPropagation()}>
         {!canExecute && <button type="button" onClick={() => setAuthorPreview(true)}>Run demo preview</button>}
-        <iframe title={`Preview of ${title}, ${activeStage.title}`} sandbox={canExecute ? "allow-scripts" : ""} srcDoc={preview || "about:blank"} tabIndex={passivePresentation ? -1 : undefined} style={passivePresentation ? { pointerEvents: "none" } : undefined} />
+        {previewError ? <div role="status">Preview build failed: {previewError}
+          {!passivePresentation && <button type="button" onClick={() => setPreviewRevision(value => value + 1)}>Retry preview</button>}
+        </div> : <iframe title={`Preview of ${title}, ${activeStage.title}`} sandbox={canExecute ? "allow-scripts" : ""} srcDoc={preview || "about:blank"} tabIndex={passivePresentation ? -1 : undefined} style={passivePresentation ? { pointerEvents: "none" } : undefined} />}
         {previewExpired && <div role="status">Preview stopped after two minutes. {!passivePresentation && <button type="button" onClick={() => setPreviewRevision(value => value + 1)}>Restart preview</button>}</div>}
       </div>
     </div>
