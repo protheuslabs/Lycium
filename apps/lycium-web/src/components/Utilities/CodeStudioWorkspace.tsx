@@ -362,6 +362,14 @@ export function CodeStudioWorkspace() {
             },
             run: () => { api.runPreview(); },
             diagnostics: () => analyzeCodeStudioProject(currentProject().files, browserPathForRoute("/code-studio/typescript-libs.json")),
+            debug: async (path, line, signal) => {
+              const project = currentProject();
+              const file = project.files.find(item => item.name === projectPath(path).slice(1));
+              if (!file || file.lang !== "js" || file.content.startsWith("data:")) throw new Error("Select a JavaScript source file.");
+              const { inspectStudioBreakpoint } = await import("../../runtime/codeStudioDebugClient");
+              if (activeId() !== project.id || !agent.current.authorize(project.id, ["read", "execute"])) throw new Error("Debug access changed.");
+              return inspectStudioBreakpoint(file.content, line, signal);
+            },
             python: (path, test, signal) => {
               if (!pythonAgent.current) throw new Error("Python host unavailable.");
               if (!agent.current.authorize(currentProject().id, ["execute", "network"])) throw new Error("Python access changed.");
