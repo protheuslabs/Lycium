@@ -23,6 +23,8 @@ test("PostCSS nesting transforms preview without changing authored CSS", async (
   await page.getByLabel("PostCSS nesting").check();
   await expect(page.frameLocator('iframe[title="Code Studio Preview"]').locator("#count")).toHaveCSS("color", "rgb(12, 34, 56)", { timeout: 60_000 });
   await expect(editor).toContainText("& #count");
+  await editor.fill("body { & #count { color: rgb(65, 43, 21); } }");
+  await expect(page.frameLocator('iframe[title="Code Studio Preview"]').locator("#count")).toHaveCSS("color", "rgb(65, 43, 21)", { timeout: 60_000 });
 });
 
 test("Individual editor dividers resize and persist on desktop", async ({ page, isMobile }) => {
