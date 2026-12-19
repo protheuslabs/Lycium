@@ -186,3 +186,14 @@ test("Bootstrap template applies the external button styling", async ({ page }) 
   await page.getByRole("button", { name: "Settings", exact: true }).click();
   await expect(page.locator(".cs-resource-state").first()).toHaveText("loaded");
 });
+
+test("React TypeScript template renders and updates state", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "Templates", exact: true }).click();
+  await page.getByRole("button", { name: /React \+ TypeScript/ }).click();
+  const preview = page.frameLocator('iframe[title="Code Studio Preview"]');
+  await expect(preview.getByRole("heading", { name: "React + TypeScript" })).toBeVisible({ timeout: 60_000 });
+  await preview.getByRole("button", { name: "Count: 0" }).click();
+  await expect(preview.getByRole("button", { name: "Count: 1" })).toBeVisible();
+});
