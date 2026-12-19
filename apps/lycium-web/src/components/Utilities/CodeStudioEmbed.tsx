@@ -22,6 +22,7 @@ export function CodeStudioEmbed() {
   const [readOnly, setReadOnly] = useState(true);
   const [allowRun, setAllowRun] = useState(true);
   const [allowHandoff, setAllowHandoff] = useState(true);
+  const [staticSource, setStaticSource] = useState(false);
   const [tab, setTab] = useState<"html" | "css" | "js">("html");
   const [srcDoc, setSrcDoc] = useState("");
   const [error, setError] = useState("");
@@ -45,9 +46,11 @@ export function CodeStudioEmbed() {
         const artifact = codeStudioArtifactSchema.parse(decoded);
         const imported = learnerProject(artifact);
         setView(artifact.mode === "results" ? "results" : artifact.mode === "static" || artifact.mode === "editable" ? "editor" : "split");
-        setReadOnly(!artifact.permissions.edit);
-        setAllowRun(artifact.permissions.run); setAllowHandoff(artifact.permissions.handoff);
-        setManual(!artifact.execution.autoRun); setRunning(artifact.execution.autoRun && artifact.permissions.run);
+        setStaticSource(artifact.mode === "static");
+        setReadOnly(artifact.mode === "static" || !artifact.permissions.edit);
+        const runnable = artifact.mode !== "static" && artifact.permissions.run;
+        setAllowRun(runnable); setAllowHandoff(artifact.permissions.handoff);
+        setManual(!artifact.execution.autoRun || !runnable); setRunning(artifact.execution.autoRun && runnable);
         setProject(imported); setInitial(structuredClone(imported)); setRunProject(imported);
         return;
       }
@@ -107,7 +110,7 @@ export function CodeStudioEmbed() {
     </div>}
     {view !== "results" && project && <section className="cs-embed-editor">
       <nav aria-label="Example files">{(["html", "css", "js"] as const).map(lang => <button key={lang} type="button" aria-pressed={lang === tab} onClick={() => setTab(lang)}>{lang === "js" ? "JavaScript" : lang.toUpperCase()}</button>)}</nav>
-      {file ? <CodeStudioEditor key={file.id} fileId={`embed:${project.id}:${file.id}`} name={file.name} value={file.content} readOnly={readOnly}
+      {file && staticSource ? <pre><code>{file.content}</code></pre> : file ? <CodeStudioEditor key={file.id} fileId={`embed:${project.id}:${file.id}`} name={file.name} value={file.content} readOnly={readOnly}
         fontSize={13} wordWrap editorTheme="dark" formatRequest={0}
         onChange={content => { if (!readOnly) setProject(p => p && ({ ...p, files: p.files.map(f => f.id === file.id ? { ...f, content } : f) })); }}
         onCursor={() => undefined} onRun={() => undefined} onFormatRequest={() => undefined} onFormatStatus={() => undefined}
