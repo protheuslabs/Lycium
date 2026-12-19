@@ -7,7 +7,7 @@ export interface StudioTestResult { name: string; passed: boolean; durationMs?: 
 export const STUDIO_TEST_TIMEOUT_MS = 30_000;
 
 /** Browser-only test harness. A worker inside the opaque iframe makes runaway tests terminable. */
-export async function buildStudioTestFrame(project: SandboxProject, entry: string, token: string): Promise<{ document: string; sourceMapBase64?: string }> {
+export async function buildStudioTestFrame(project: SandboxProject, entry: string, token: string, nameFilter = ""): Promise<{ document: string; sourceMapBase64?: string }> {
   const paths = entry === "*" ? project.files.filter(file => /(?:\.test|\.spec)\.[cm]?[jt]sx?$/.test(file.name)).map(file => file.name).sort() : [projectPath(entry).slice(1)];
   if (!paths.length || paths.some(path => !/\.[cm]?[jt]sx?$/.test(path) || !project.files.some(file => file.name === path && !file.content.startsWith("data:")))) throw new Error("Select a JavaScript or TypeScript test file.");
   const harness = "__lycium_test_entry__.js";
@@ -28,6 +28,7 @@ try {
   ${paths.map(path => `file = ${JSON.stringify(path)}; await import(${JSON.stringify("/" + path)});`).join("\n")}
   const results = [];
   for (const item of cases.slice(0, 1000)) {
+    if (${JSON.stringify(nameFilter)} && item.name !== ${JSON.stringify(nameFilter)}) continue;
     const started = performance.now();
     const applies = hook => hook.file === item.file && hook.suite.every((part, i) => item.suite[i] === part);
     let failure;
@@ -47,9 +48,9 @@ try {
   return { document: studioTestWorkerDocument(bundle, token), sourceMapBase64: compiled.sourceMapBase64 };
 }
 
-export async function runStudioTests(project: SandboxProject, entry: string, signal?: AbortSignal): Promise<StudioTestResult[]> {
+export async function runStudioTests(project: SandboxProject, entry: string, signal?: AbortSignal, nameFilter = ""): Promise<StudioTestResult[]> {
   const token = crypto.randomUUID();
-  const doc = await buildStudioTestFrame(project, entry, token);
+  const doc = await buildStudioTestFrame(project, entry, token, nameFilter);
   if (signal?.aborted) throw new Error("Tests cancelled.");
   return new Promise((resolve, reject) => {
     const frame = document.createElement("iframe");

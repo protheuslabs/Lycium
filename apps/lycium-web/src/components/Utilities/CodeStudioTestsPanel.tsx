@@ -12,11 +12,11 @@ export function CodeStudioTestsPanel({ project, onLocation }: { project: Sandbox
   const [busy, setBusy] = useState(false);
   const controller = useRef<AbortController | null>(null);
   useEffect(() => () => controller.current?.abort(), []);
-  const run = async () => {
+  const run = async (nameFilter = "") => {
     const current = new AbortController();
     controller.current = current;
     setBusy(true); setError(""); setResults(null);
-    try { setResults(await runStudioTests(project, entry || "*", current.signal)); }
+    try { setResults(await runStudioTests(project, entry || "*", current.signal, nameFilter)); }
     catch (cause) { setError(cause instanceof Error ? cause.message : "Test run failed."); }
     finally { setBusy(false); controller.current = null; }
   };
@@ -32,6 +32,7 @@ export function CodeStudioTestsPanel({ project, onLocation }: { project: Sandbox
     {error && <p role="alert">{error}</p>}
     {results && <><p role="status">{results.filter(item => item.passed).length} passed · {results.filter(item => !item.passed).length} failed</p>
       {results.map((item, index) => <div key={index}>{item.passed ? "PASS" : "FAIL"} · {item.name} · {item.durationMs ?? 0}ms
+        <button type="button" disabled={busy} onClick={() => { void run(item.name); }}>Rerun test</button>
         {item.location && <button type="button" onClick={() => item.location && onLocation(item.location)}>{item.location.fileName}:{item.location.line}:{item.location.column}</button>}
         {item.error && <pre>{item.error}</pre>}</div>)}</>}
   </section>;
