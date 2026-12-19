@@ -367,6 +367,7 @@ export function CodeStudioWorkspace() {
             },
             run: () => { api.runPreview(); },
             diagnostics: () => analyzeCodeStudioProject(currentProject().files, browserPathForRoute("/code-studio/typescript-libs.json")),
+            language: (path, offset, kind) => queryCodeStudioLanguage(studioLanguageFiles(currentProject()), path, offset, kind, browserPathForRoute("/code-studio/typescript-libs.json")),
             python: (path, test, signal) => {
               if (!pythonAgent.current) throw new Error("Python host unavailable.");
               if (!agent.current.authorize(currentProject().id, ["execute", "network"])) throw new Error("Python access changed.");

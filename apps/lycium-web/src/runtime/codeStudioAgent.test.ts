@@ -9,6 +9,20 @@ function setup() {
   return { agent: new CodeStudioAgent(), environment, run, project: () => project };
 }
 describe("Code Studio agent permissions", () => {
+  it("scopes language queries to readable project source and validates offsets and kinds", async () => {
+    const { agent, environment } = setup();
+    environment.update({ ...environment.project(), files: [{ id: "ts", name: "src/main.ts", lang: "js", content: "const x = 1;" }] });
+    const language = vi.fn(async () => ({ hover: "const x: 1" }));
+    environment.language = language;
+    const query = { path: "src/main.ts", offset: 6, kind: "hover" };
+    expect(await agent.invoke("languageQuery", query, environment)).toMatchObject({ error: { code: "PERMISSION_DENIED" } });
+    agent.setPermission("p", "read", true);
+    expect(await agent.invoke("languageQuery", query, environment)).toEqual({ ok: true, value: { hover: "const x: 1" } });
+    for (const invalid of [{ ...query, offset: -1 }, { ...query, offset: 999 }, { ...query, path: "../main.ts" }, { ...query, kind: "rename" }]) {
+      expect(await agent.invoke("languageQuery", invalid, environment)).toMatchObject({ ok: false });
+    }
+    expect(language).toHaveBeenCalledTimes(1);
+  });
   it("separates branch inspection from Git mutations and validates branch and path inputs", async () => {
     const { agent, environment } = setup();
     const git = vi.fn(async () => ({ ref: "feature" }));

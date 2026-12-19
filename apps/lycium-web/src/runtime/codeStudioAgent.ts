@@ -5,11 +5,13 @@ import { StudioOperations } from "./codeStudioOperations";
 import { StudioWatch } from "./codeStudioWatch";
 import { discoverStudioTests } from "./codeStudioTestDiscovery";
 import { inspectStudioRuntimeEnvironment } from "./codeStudioRuntimeEnvironment";
+import type { StudioLanguageQuery } from "../components/Utilities/codeStudioTypeScriptService";
 
 export const AGENT_PERMISSIONS = ["read", "write", "delete", "execute", "network", "dependencies", "export"] as const;
 export type AgentPermission = typeof AGENT_PERMISSIONS[number];
 export const AGENT_OPERATIONS = {
   runtimeEnvironment: { permissions: ["read"], input: "{}", output: "Observed browser prerequisites and runtime availability" },
+  languageQuery: { permissions: ["read"], input: "{ path: string, offset: number, kind: string }", output: "TypeScript symbol information and locations" },
   workspace: { permissions: ["read"], input: "{}", output: "project metadata and paths" },
   read: { permissions: ["read"], input: "{ path: string }", output: "file content" },
   search: { permissions: ["read"], input: "{ query: string }", output: "matching paths and line numbers" },
@@ -60,6 +62,7 @@ export const AGENT_OPERATIONS = {
 const stringField = { type: "string", maxLength: 4096 } as const;
 const inputFields: Record<keyof typeof AGENT_OPERATIONS, Record<string, { type: string; maxLength?: number }>> = {
   runtimeEnvironment: {},
+  languageQuery: { path: stringField, offset: { type: "number" }, kind: stringField },
   operations: {}, cancelOperation: { id: stringField }, exportSource: {}, exportBuild: {}, watch: { revision: { type: "number" } },
   gitStatus: {}, gitHistory: {}, gitDiff: { path: stringField }, gitStage: { paths: { type: "array" } }, gitCommit: { message: stringField, name: stringField, email: stringField },
   gitBranches: {}, gitBranch: { ref: stringField }, gitUnstage: { paths: { type: "array" } },
@@ -72,6 +75,7 @@ const inputFields: Record<keyof typeof AGENT_OPERATIONS, Record<string, { type: 
 };
 const outputTypes: Record<keyof typeof AGENT_OPERATIONS, object> = {
   runtimeEnvironment: { type: "object", required: ["crossOriginIsolated", "isolationPrerequisitesMet", "nodeRuntimeAvailable", "blockers"] },
+  languageQuery: { type: "object" },
   operations: { type: "array" }, cancelOperation: { type: "object", required: ["cancelled"] },
   watch: { type: "object", required: ["revision", "reset", "events"] },
   exportSource: { type: "object", required: ["encoding", "mediaType", "data"] }, exportBuild: { type: "object", required: ["encoding", "mediaType", "data"] },
@@ -125,6 +129,7 @@ export interface AgentEnvironment {
   test?(path: string, id?: string, signal?: AbortSignal): Promise<unknown>;
   python?(path: string, test: boolean, signal: AbortSignal): Promise<unknown>;
   diagnostics?(): Promise<unknown>;
+  language?(path: string, offset: number, kind: StudioLanguageQuery): Promise<unknown>;
   debug?(path: string, line: number, signal: AbortSignal): Promise<unknown>;
   executions(): unknown;
   snapshot(): Promise<unknown>;
@@ -194,6 +199,14 @@ export class CodeStudioAgent {
       let value: unknown;
       switch (op) {
         case "runtimeEnvironment": value = inspectStudioRuntimeEnvironment(); break;
+        case "languageQuery": {
+          const path = string("path"), offset = args.offset as number, kind = string("kind");
+          const file = project.files.find(item => item.name === path && !item.content.startsWith("data:"));
+          if (!file || !/\.[cm]?[jt]sx?$/i.test(path) || !Number.isSafeInteger(offset) || offset < 0 || offset > file.content.length
+            || !["hover", "references", "symbols", "signature", "completion"].includes(kind)) throw new Error("Invalid language query.");
+          if (!environment.language) throw new Error("Language service unavailable.");
+          value = await environment.language(path, offset, kind as StudioLanguageQuery); break;
+        }
         case "operations": value = this.operations.list(project.id); break;
         case "watch": value = this.watch.since(project.id, args.revision as number); break;
         case "exportSource": case "exportBuild": {
