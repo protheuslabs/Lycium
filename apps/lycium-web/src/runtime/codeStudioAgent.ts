@@ -84,7 +84,8 @@ const outputTypes: Record<keyof typeof AGENT_OPERATIONS, object> = {
 export const CODE_STUDIO_AGENT_MANIFEST = Object.fromEntries(
   (Object.keys(AGENT_OPERATIONS) as (keyof typeof AGENT_OPERATIONS)[]).map(op => [op, {
     ...AGENT_OPERATIONS[op],
-    inputSchema: { type: "object", properties: inputFields[op], additionalProperties: false,
+    inputSchema: { type: "object", properties: Object.fromEntries(Object.entries(inputFields[op]).map(([key, field]) =>
+      [key, field.type === "array" ? { type: "array", items: { ...stringField, minLength: 1 }, minItems: op === "configureDependencies" ? 0 : 1, maxItems: op === "buildEntries" ? 12 : op === "gitStage" ? 100 : 50 } : field])), additionalProperties: false,
       required: Object.keys(inputFields[op]).filter(key => key !== "recursive" && !(op === "test" && key === "id")) },
     outputSchema: outputTypes[op],
   }]),
@@ -155,7 +156,10 @@ export class CodeStudioAgent {
       for (const [key, field] of Object.entries(fields)) {
         if ((key === "recursive" || (op === "test" && key === "id")) && args[key] === undefined) continue;
         if (field.type === "array") {
-          if (!Array.isArray(args[key])) throw new Error("Invalid " + key + ".");
+          const values = args[key];
+          const limit = op === "buildEntries" ? 12 : op === "gitStage" ? 100 : 50;
+          if (!Array.isArray(values) || values.length > limit || (op !== "configureDependencies" && !values.length)
+            || values.some(value => typeof value !== "string" || !value.length || value.length > 4096)) throw new Error("Invalid " + key + ".");
           continue;
         }
         if (typeof args[key] !== field.type || (typeof args[key] === "string" && field.maxLength !== undefined && (args[key] as string).length > field.maxLength)) throw new Error("Invalid " + key + ".");

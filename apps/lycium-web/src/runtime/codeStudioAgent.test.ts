@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { CodeStudioAgent, type AgentEnvironment } from "./codeStudioAgent";
+import { CODE_STUDIO_AGENT_MANIFEST, CodeStudioAgent, type AgentEnvironment } from "./codeStudioAgent";
 import type { SandboxProject } from "../components/Utilities/codePlaygroundHelpers";
 function setup() {
   let project: SandboxProject = { id: "p", name: "Test", packages: [], files: [{ id: "f", name: "index.html", lang: "html", content: "hello" }] };
@@ -9,6 +9,18 @@ function setup() {
   return { agent: new CodeStudioAgent(), environment, run, project: () => project };
 }
 describe("Code Studio agent permissions", () => {
+  it("advertises and enforces bounded string-array contracts", async () => {
+    const { agent, environment, project } = setup();
+    agent.setPermission("p", "write", true);
+    agent.setPermission("p", "dependencies", true);
+    expect(CODE_STUDIO_AGENT_MANIFEST.buildEntries.inputSchema).toMatchObject({
+      properties: { entries: { type: "array", minItems: 1, maxItems: 12, items: { type: "string" } } }
+    });
+    expect(await agent.invoke("configureDependencies", { packages: Array(51).fill("pkg") }, environment)).toMatchObject({ ok: false });
+    expect(await agent.invoke("configureDependencies", { packages: [""] }, environment)).toMatchObject({ ok: false });
+    expect(await agent.invoke("configureDependencies", { packages: [] }, environment)).toMatchObject({ ok: true });
+    expect(project().packages).toEqual([]);
+  });
   afterEach(() => vi.unstubAllGlobals());
   it("requires execution and network grants for Python and returns structured results", async () => {
     const { agent, environment } = setup();
