@@ -90,7 +90,7 @@ describe("Job CRM operation service", () => {
   it("keeps two linked reminders intact on routine edits and changing one leaves the other untouched", async () => {
     const { api } = setup();
     const app = await api.create_application({ companyName: "Example", position: "Analyst", stageId: "applied" });
-    const contact = await api.create_contact({ name: "Example Recruiter", companyId: app.companyId, relationship: "recruiter" });
+    const contact = await api.create_contact({ name: "Example Recruiter", companyId: app.companyId, relationship: "recruiter", email: "", notes: "", position: "", phone: "", linkedInUrl: "" });
     const first = await api.schedule_followup({ title: "First check-in", dueAt: "2026-02-04T15:00:00.000Z", applicationId: app.id });
     const second = await api.schedule_followup({ title: "Second check-in", description: "Ask about the timeline.", dueAt: "2026-02-05T15:00:00.000Z", applicationId: app.id, contactId: contact.id });
     const reminders = async () => (await api.list_activities()).filter(x => x.type === "follow-up");
