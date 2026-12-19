@@ -29,6 +29,7 @@ import { browserPathForRoute } from "../../utils/courseRouting";
 import { publishArtifact } from "../../runtime/artifactHandoff";
 import { buildCodeStudioLectureDemo } from "../../runtime/codeStudioLectureDemo";
 import { compileSandboxProject, mapCompiledSourceLocation } from "./codePlaygroundCompiler";
+import type { StudioBuildGraph } from "./codePlaygroundCompiler";
 import { studioStackFrames } from "../../runtime/codeStudioStack";
 const DockableWorkbench = dynamic(() => import("../Workbench/DockableWorkbench").then(module => module.DockableWorkbench), {
   loading: () => <div role="status">Loading advanced workspace…</div>,
@@ -221,6 +222,7 @@ export function CodeStudioWorkspace() {
   const [selectedBuildEntries, setSelectedBuildEntries] = useState<string[]>([]);
   const [entryBuildResults, setEntryBuildResults] = useState<{ entry: string; status: string; durationMs: number; diagnostics: string[] }[]>([]);
   const [buildingEntries, setBuildingEntries] = useState(false);
+  const [inspectedBuildGraph, setInspectedBuildGraph] = useState<StudioBuildGraph | null>(null);
   const [resourceStates, setResourceStates] = useState<Record<string,string>>({});
   const [networkEntries, setNetworkEntries] = useState<{ method: string; url: string; status?: number; durationMs: number; contentType?: string; error?: string; time: string }[]>([]);
   const [performanceEntries, setPerformanceEntries] = useState<{ metric: string; name: string; durationMs: number; startMs: number }[]>([]);
@@ -1539,6 +1541,20 @@ export function CodeStudioWorkspace() {
     if (type === "debug-console") return <CodeStudioDebugConsole entries={logs} clearOnRun={clearOnRun} onClearOnRunChange={setClearOnRun} onClear={() => setLogs([])} onOpenLocation={openConsoleLocation} onCommand={submitDebugCommand} />;
 
     if (type === "build-output") return <><CodeStudioBuildOutput entries={buildOutput} buildState={buildState} onClear={() => setBuildOutput([])} onOpenLocation={(entry) => openConsoleLocation({ ...entry, level: "error" })} />
+      <details className="cp-history-panel"><summary>Inspect build dependency graph</summary>
+        <button type="button" onClick={() => {
+          setInspectedBuildGraph(null);
+          void import("../../runtime/codeStudioBuild").then(({ buildStudioProject }) => buildStudioProject(activeProject))
+            .then(result => { if (result.status === "complete") setInspectedBuildGraph(result.dependencyGraph); else setFormatStatus(result.diagnostics.join("; ")); })
+            .catch((error: unknown) => setFormatStatus(String(error)));
+        }}>Inspect current build</button>
+        {inspectedBuildGraph && <><p>{inspectedBuildGraph.inputs.length} bundled inputs</p>
+          {inspectedBuildGraph.inputs.map(input => <details key={input.path}><summary>{input.path} · {input.bytes} bytes</summary>
+            {input.imports.map((item, index) => <p key={index}>{item.path} · {item.external ? "external" : item.kind}</p>)}
+          </details>)}
+          {inspectedBuildGraph.outputs.map(output => <p key={output.path}>Output: {output.path} · {output.bytes} bytes</p>)}
+        </>}
+      </details>
       <details className="cp-history-panel"><summary>Multiple entry builds</summary>
         {activeProject.files.filter(file => /\.[cm]?[jt]sx?$/.test(file.name) && !file.content.startsWith("data:")).map(file => <label key={file.id}>
           <input type="checkbox" checked={selectedBuildEntries.includes(file.name)} onChange={event => {
