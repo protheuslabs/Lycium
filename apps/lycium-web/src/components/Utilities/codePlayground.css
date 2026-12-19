@@ -297,6 +297,9 @@
 .cp-start-screen > section > div > button:hover { border-color: #3b82f6; background: #222; }
 .cp-start-screen > section > div > button small { color: #888; font-size: 11px; }
 .cp-tab-conflict { justify-content: space-between; gap: 12px; background: #29200f; border-bottom-color: #9a6b18; color: #f4d58a; }
+.cp-codemirror-shell { position: relative; display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; overflow: hidden; }
+.cp-editor-tab-mode { align-self: flex-end; flex: none; padding: 2px 8px; font-size: 11px; color: inherit; background: transparent; border: 1px solid #8885; border-radius: 4px; cursor: pointer; }
+.cp-editor-tab-mode:focus-visible { outline: 2px solid #60a5fa; outline-offset: -2px; }
 .cp-codemirror { width: 100%; min-width: 0; min-height: 0; flex: 1; overflow: hidden; background: #111; }
 .cp-codemirror .cm-editor { height: 100%; font-size: inherit; }
 .cp-asset-preview { display: flex; min-width: 0; min-height: 0; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 12px; overflow: auto; padding: 16px; color: #bdbdbd; background: #111; }
@@ -531,11 +534,11 @@
 .cp-debug-console,.cp-build-output,.cp-network-panel,.cp-inspection-result,.cp-problems-panel,.cp-search-panel,.cp-dependencies,.cp-history-panel,.cp-settings-panel,.cp-change-review-panel { display: flex; width: 100%; height: 100%; min-width: 0; min-height: 0; max-height: none; flex-direction: column; overflow: hidden; border: 0; background: #14161a; color: #d5d8de; }
 .cp-debug-console { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; }
 .cp-console-head,.cp-build-output > header,.cp-network-panel > header,.cp-inspection-result > header,.cp-problems-panel > header,.cp-dependencies > header,.cp-history-panel > header,.cp-settings-panel > header { flex: 0 0 auto; padding: 6px 9px; border-bottom: 1px solid #292c33; }
-.cp-console-logs,.cp-build-output > div,.cp-network-panel > div,.cp-inspection-result pre,.cp-problems-panel > div,.cp-project-search-results,.cp-history-panel,.cp-settings-panel { flex: 1; min-height: 0; overflow: auto; }
+.cp-console-logs,.cp-build-output > .cp-build-log,.cp-network-panel > div,.cp-inspection-result pre,.cp-problems-panel > div,.cp-project-search-results,.cp-history-panel,.cp-settings-panel { flex: 1; min-height: 0; overflow: auto; }
 .cp-build-output > header { display: flex; align-items: center; gap: 10px; font-size: 11px; }
 .cp-build-output > header > span { color: #858b97; }
 .cp-build-output > header > div { display: flex; gap: 4px; margin-left: auto; }
-.cp-build-output > div { padding: 5px 9px; font: 11px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.cp-build-output > .cp-build-log { padding: 5px 9px; font: 11px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 .cp-build-output > div > p { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 9px; margin: 0; padding: 3px 0; color: #c4c9d2; white-space: pre-wrap; overflow-wrap: anywhere; }
 .cp-build-output > div > p.is-error { color: #ff8f8f; }
 .cp-build-output time { color: #727986; }
@@ -548,6 +551,9 @@
 .cp-search-panel > header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 11px; }
 .cp-search-panel > input,.cp-search-panel input[type="search"],.cp-search-panel input[type="text"] { min-width: 0; padding: 6px 7px; border: 1px solid #383d47; border-radius: 4px; background: #101216; color: #e4e7ed; font: inherit; font-size: 11px; }
 .cp-dependencies,.cp-history-panel,.cp-settings-panel,.cp-change-review-panel { gap: 8px; padding: 8px; font-size: 11px; }
+.cp-build-workspace { position: relative; display: flex; flex-direction: column; width: 100%; height: 100%; min-height: 0; overflow: hidden; }
+.cp-build-workspace > .cp-build-output { flex: 1 1 0; height: 100%; min-height: 0; overflow: hidden; }
+.cp-build-workspace > .cp-history-panel { position: static; flex: 0 0 auto; width: 100%; height: auto; max-height: 35%; overflow: auto; background: #17191e; }
 .cp-dependencies > p,.cp-history-panel > p,.cp-settings-panel > small,.cp-inspection-result > p { color: #9299a5; font-size: 10px; line-height: 1.45; }
 .cp-dependencies > div,.cp-history-panel > article { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 6px; border: 1px solid #2e323a; border-radius: 4px; }
 .cp-settings-panel > label { display: flex; min-height: 28px; align-items: center; gap: 7px; color: #c0c5ce; }

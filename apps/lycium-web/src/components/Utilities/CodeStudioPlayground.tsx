@@ -28,6 +28,7 @@ export function CodeStudioPlayground({ project, update, renderEditor, preview, c
   const [panelSizes, setPanelSizes] = useState([1, 1, 1]);
   const [collapsed, setCollapsed] = useState<string[]>([]);
   const [mobileEditor, setMobileEditor] = useState<"html" | "css" | "js">("html");
+  const [selectedFiles, setSelectedFiles] = useState<Partial<Record<"html" | "css" | "js", string>>>({});
   const [maximized, setMaximized] = useState<string | null>(null);
   const [settings, setSettings] = useState(false);
   const [consoleOpen, setConsoleOpen] = useState(false);
@@ -81,6 +82,8 @@ export function CodeStudioPlayground({ project, update, renderEditor, preview, c
     return old.map((size, i) => i === index ? first : i === index + 1 ? total - first : size);
   });
   const panelDrag = React.useRef<{ coordinate: number; size: number } | null>(null);
+  const resizePreview = (direction: number) => setRatio(value =>
+    Math.max(20, Math.min(80, value + direction * (layout === "right" ? -2 : 2))));
   return <section className="cs-playground" aria-label="Playground">
     <header className="cs-playground-bar">
       <strong>Playground</strong>
@@ -139,7 +142,8 @@ export function CodeStudioPlayground({ project, update, renderEditor, preview, c
       </div>}
       {layout !== "preview" && <div className={`cs-playground-editors ${maximized ? "has-max" : ""}`}>
         {(["html", "css", "js"] as const).map((lang, index) => {
-          const file = project.files.find(f => f.lang === lang && !f.content.startsWith("data:"));
+          const files = project.files.filter(f => f.lang === lang && !f.content.startsWith("data:"));
+          const file = files.find(f => f.id === selectedFiles[lang]) ?? files[0];
           const isCollapsed = collapsed.includes(lang);
           if (maximized && maximized !== lang) return null;
           const vertical = layout === "left" || layout === "right";
@@ -147,15 +151,29 @@ export function CodeStudioPlayground({ project, update, renderEditor, preview, c
             <header><button type="button" onClick={() => setCollapsed(old => old.includes(lang) ? old.filter(v => v !== lang) : [...old, lang])} aria-expanded={!isCollapsed}><ChevronDown size={13} />{lang === "js" ? "JavaScript" : lang.toUpperCase()}</button>
               <button type="button" aria-label={maximized === lang ? `Restore ${lang} editor` : `Maximize ${lang} editor`} onClick={() => { setMaximized(maximized === lang ? null : lang); setCollapsed(old => old.filter(v => v !== lang)); }}>{maximized === lang ? <Minimize2 size={13} /> : <Maximize2 size={13} />}</button>
             </header>
+            {!isCollapsed && files.length > 1 && <select className="cs-simple-file-picker" aria-label={`Select ${lang} file`} value={file?.id ?? ""} onChange={event => setSelectedFiles(old => ({ ...old, [lang]: event.target.value }))}>
+              {files.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+            </select>}
             {!isCollapsed && <div className="cs-playground-editor-body">{file ? renderEditor(file, `${project.id}:playground:${file.id}`, true) : !locked ? <button type="button" onClick={() => onAddFile(lang)}>Add {lang.toUpperCase()} file</button> : <p>No source file</p>}</div>}
           </section>{index < 2 && !maximized && !isCollapsed && !collapsed.includes(index === 0 ? "css" : "js") && <div className="cs-editor-divider" role="separator" tabIndex={0} aria-label={`Resize ${lang} editor`} aria-orientation={vertical ? "horizontal" : "vertical"}
+            aria-valuemin={25} aria-valuemax={Math.round((panelSizes[index] + panelSizes[index + 1] - 0.25) * 100)}
+            aria-valuenow={Math.round(panelSizes[index] * 100)} aria-valuetext={`${Math.round(panelSizes[index] * 100)} relative size`}
             onKeyDown={e => { const negative = vertical ? "ArrowUp" : "ArrowLeft"; const positive = vertical ? "ArrowDown" : "ArrowRight"; if (e.key === negative || e.key === positive) { e.preventDefault(); resizePanels(index, e.key === negative ? -0.15 : 0.15); } }}
             onPointerDown={e => { const rect = e.currentTarget.parentElement!.getBoundingClientRect(); panelDrag.current = { coordinate: vertical ? e.clientY : e.clientX, size: vertical ? rect.height : rect.width }; e.currentTarget.setPointerCapture(e.pointerId); }}
             onPointerMove={e => { const drag = panelDrag.current; if (!drag || !e.currentTarget.hasPointerCapture(e.pointerId)) return; const coordinate = vertical ? e.clientY : e.clientX; resizePanels(index, (coordinate - drag.coordinate) / Math.max(1, drag.size) * 3); drag.coordinate = coordinate; }}
             onLostPointerCapture={() => { panelDrag.current = null; }} />}</React.Fragment>;
         })}
       </div>}
-      {layout !== "preview" && layout !== "editors" && <div className="cs-playground-resizer" role="separator" aria-label="Resize editors and preview" tabIndex={0} onKeyDown={e => { if (["ArrowUp", "ArrowLeft", "ArrowDown", "ArrowRight"].includes(e.key)) { e.preventDefault(); setRatio(v => Math.max(20, Math.min(80, v + (["ArrowUp", "ArrowLeft"].includes(e.key) ? -2 : 2)))); } }} onPointerDown={e => e.currentTarget.setPointerCapture(e.pointerId)} onPointerMove={e => { if (e.currentTarget.hasPointerCapture(e.pointerId)) resize(e); }} />}
+      {layout !== "preview" && layout !== "editors" && <div className="cs-playground-resizer" role="separator" aria-label="Resize editors and preview" tabIndex={0}
+        aria-orientation={layout === "top" ? "horizontal" : "vertical"} aria-valuemin={20} aria-valuemax={80} aria-valuenow={Math.round(ratio)}
+        aria-valuetext={`Editors ${Math.round(ratio)} percent`}
+        onKeyDown={e => {
+          const negative = layout === "top" ? "ArrowUp" : "ArrowLeft";
+          const positive = layout === "top" ? "ArrowDown" : "ArrowRight";
+          if (e.key === negative || e.key === positive) { e.preventDefault(); resizePreview(e.key === negative ? -1 : 1); }
+          else if (e.key === "Home" || e.key === "End") { e.preventDefault(); setRatio(e.key === "Home" ? 20 : 80); }
+        }}
+        onPointerDown={e => e.currentTarget.setPointerCapture(e.pointerId)} onPointerMove={e => { if (e.currentTarget.hasPointerCapture(e.pointerId)) resize(e); }} />}
       {layout !== "editors" && <div className="cs-playground-results">
         {error && <div className="cs-playground-error" role="alert"><span>{error}</span><button type="button" onClick={() => setConsoleOpen(true)}>Console</button><button type="button" onClick={onDismissError} aria-label="Dismiss preview error">×</button></div>}
         <div className="cs-playground-preview">{preview}</div>

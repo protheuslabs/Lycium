@@ -1,7 +1,9 @@
 import type { SandboxProject } from "../components/Utilities/codePlaygroundHelpers";
+import { satisfies, validRange } from "semver";
 export interface StudioDependencyReport {
-  packages: { name: string; requested: string; source: "project" | "package.json"; resolution: "cdn" | "unsupported" }[];
+  packages: { name: string; requested: string; source: "project" | "package.json"; resolution: "cdn" | "unsupported"; lockedVersion?: string }[];
   errors: string[];
+  transitive?: { parent: string; name: string; requested: string; kind: "dependency" | "peer"; status: "declared" | "missing" | "conflict" }[];
 }
 export function inspectStudioDependencies(project: SandboxProject): StudioDependencyReport {
   const entries = new Map<string, { requested: string; source: "project" | "package.json" }>();
@@ -22,9 +24,24 @@ export function inspectStudioDependencies(project: SandboxProject): StudioDepend
       }
     } catch { errors.push("package.json is not valid JSON."); }
   }
-  return { errors, packages: [...entries].sort(([a],[b]) => a.localeCompare(b)).map(([name, value]) => {
+  const transitive: NonNullable<StudioDependencyReport["transitive"]> = [];
+  for (const [parent, locked] of Object.entries(project.browserPackageLock ?? {})) {
+    if (entries.get(parent)?.requested !== locked.requested) continue;
+    for (const [kind, dependencies] of [["dependency", locked.dependencies], ["peer", locked.peerDependencies]] as const) {
+      for (const [name, requested] of Object.entries(dependencies ?? {})) {
+        const direct = project.browserPackageLock?.[name];
+        const active = direct && entries.get(name)?.requested === direct.requested ? direct : undefined;
+        const status = !active ? "missing" : validRange(requested) && satisfies(active.version, requested, { includePrerelease: true }) ? "declared" : "conflict";
+        transitive.push({ parent, name, requested, kind, status });
+        if (kind === "peer" && status !== "declared") errors.push("Peer dependency " + name + "@" + requested + " required by " + parent + " (" + status + ").");
+      }
+    }
+  }
+  return { errors, transitive, packages: [...entries].sort(([a],[b]) => a.localeCompare(b)).map(([name, value]) => {
     const supported = /^(?:@[a-z0-9._-]+\/)?[a-z0-9._-]+$/i.test(name) && !/^(?:file:|workspace:|https?:|git|link:)/i.test(value.requested);
     if (!supported) errors.push("Unsupported browser dependency: " + name);
-    return { name, ...value, resolution: supported ? "cdn" : "unsupported" };
+    const lock = project.browserPackageLock?.[name];
+    return { name, ...value, resolution: supported ? "cdn" : "unsupported",
+      ...(lock?.requested === value.requested ? { lockedVersion: lock.version } : {}) };
   }) };
 }

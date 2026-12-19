@@ -27,7 +27,7 @@ function getWorker() {
   return worker;
 }
 
-function request<T>(payload: Omit<{ id: number; action: "analyze" | "definition" | "intelligence"; kind?: StudioLanguageQuery; files: TypeScriptProjectFile[]; librariesUrl: string; fileName?: string; offset?: number }, "id">) {
+function request<T>(payload: Omit<{ id: number; action: "analyze" | "definition" | "intelligence"; kind?: StudioLanguageQuery; files: TypeScriptProjectFile[]; librariesUrl: string; fileName?: string; offset?: number; completionIndex?: number }, "id">) {
   const id = ++nextRequestId;
   return new Promise<T>((resolve, reject) => {
     pending.set(id, { resolve: (response) => resolve(response.result as T), reject });
@@ -44,6 +44,6 @@ export function findCodeStudioDefinition(files: TypeScriptProjectFile[], fileNam
   return request<TypeScriptDefinition | null>({ action: "definition", files, fileName, offset, librariesUrl });
 }
 
-export function queryCodeStudioLanguage(files: TypeScriptProjectFile[], fileName: string, offset: number, kind: StudioLanguageQuery, librariesUrl: string) {
-  return request<StudioLanguageResult>({ action: "intelligence", files, fileName, offset, kind, librariesUrl });
+export function queryCodeStudioLanguage(files: TypeScriptProjectFile[], fileName: string, offset: number, kind: StudioLanguageQuery, librariesUrl: string, completionIndex?: number) {
+  return request<StudioLanguageResult>({ action: "intelligence", files, fileName, offset, kind, librariesUrl, completionIndex });
 }

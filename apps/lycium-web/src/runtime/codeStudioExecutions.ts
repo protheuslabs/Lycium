@@ -58,6 +58,10 @@ export class CodeStudioExecutionHistory {
     const record = this.records.find(item => item.id === this.activeId);
     if (record) record.output = [...record.output.slice(-99), { ...entry, text: String(entry.text).slice(0, 16000) }];
   }
+  remainingMs(id: string): number {
+    const record = this.records.find(item => item.id === id && item.id === this.activeId);
+    return record ? Math.max(0, record.startedAt + record.limits.durationMs - this.now()) : 0;
+  }
   stop(reason: string): void {
     const record = this.records.find(item => item.id === this.activeId);
     if (record) { record.state = "stopped"; record.endedAt = this.now(); record.reason = reason; }

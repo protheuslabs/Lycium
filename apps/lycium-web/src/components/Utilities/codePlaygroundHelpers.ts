@@ -1,9 +1,13 @@
+import { createStudioAssetResolver, studioPreviewCss } from "./codeStudioPreviewAssets";
 import { escapeAttribute, playgroundConfig, resourceTags, type PlaygroundConfig } from "./playgroundPipeline";
+import { studioCdnUrl } from "../../runtime/codeStudioCdnUrl";
 export interface ConsoleEntry {
   level: "log" | "info" | "warn" | "error";
   text: string;
   line?: number;
+  column?: number;
   fileName?: string;
+  frames?: import("../../runtime/codeStudioStack").StudioStackFrame[];
   time: string;
 }
 
@@ -20,11 +24,17 @@ export interface SandboxProject {
   files: IdeFile[];
   folders?: string[];
   packages: string[];
+  /** Exact browser CDN resolutions, not installed packages. */
+  browserPackageLock?: Record<string, { requested: string; version: string; license?: string; integrity?: string; dependencies?: Record<string, string>; peerDependencies?: Record<string, string>; resolvedDependencies?: Record<string, string> }>;
+  /** Read-only declaration snapshots, separate from editable project files. */
+  browserTypeFiles?: Record<string, string>;
   tailwind?: boolean;
   playground?: PlaygroundConfig;
   entryFile?: string;
+  previewDocument?: string;
   /** Present only on an ephemeral compiled preview project. */
   sourceMapBase64?: string;
+  compiledDocumentModules?: boolean;
 }
 
 export const PRESETS: Record<string, { label: string; description?: string; html: string; css: string; js: string; packages?: string[]; files?: IdeFile[]; entryFile?: string; playground?: Partial<PlaygroundConfig> }> = {
@@ -122,6 +132,39 @@ export const PRESETS: Record<string, { label: string; description?: string; html
     css: `body { font-family: system-ui, sans-serif; padding: 24px; background: #101010; color: #f5f5f5; }\n.grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }\n.tile { background: #181818; border: 1px solid #303030; border-radius: 8px; padding: 28px; text-align: center; font-weight: 700; }`,
     js: `console.log("Grid rendered");`,
   },
+  preactCounter: {
+    label: "Preact component counter",
+    description: "Nested components and hooks with a lightweight browser runtime",
+    html: '<div id="app"></div>', css: "", js: "",
+    packages: ["preact@10.27.2"], entryFile: "src/main.js",
+    files: [
+      { id: "html", name: "index.html", lang: "html", content: '<div id="app"></div>' },
+      { id: "main", name: "src/main.js", lang: "js", content: 'import { h, render } from "preact";\nimport Counter from "./Counter.js";\nrender(h(Counter, {}), document.getElementById("app"));' },
+      { id: "counter", name: "src/Counter.js", lang: "js", content: 'import { h } from "preact";\nimport { useState } from "preact/hooks";\nexport default function Counter() {\n  const [count, setCount] = useState(0);\n  return h("button", { onClick: () => setCount(count + 1), style: "padding: 12px; font: 18px system-ui" }, "Count: " + count);\n}' },
+    ],
+  },
+  svelteCounter: {
+    label: "Svelte component counter",
+    description: "Svelte components with reactive state and event handling",
+    html: '<div id="app"></div>', css: "", js: "",
+    packages: ["svelte@5.39.6"], entryFile: "src/main.js",
+    files: [
+      { id: "html", name: "index.html", lang: "html", content: '<div id="app"></div>' },
+      { id: "main", name: "src/main.js", lang: "js", content: 'import { mount } from "svelte";\nimport Counter from "./Counter.svelte";\nmount(Counter, { target: document.getElementById("app") });' },
+      { id: "counter", name: "src/Counter.svelte", lang: "js", content: '<script>\nlet count = $state(0);\n</script>\n<button onclick={() => count++}>Count: {count}</button>\n<style>button { padding: 12px; font: 18px system-ui; }</style>' },
+    ],
+  },
+  vueCounter: {
+    label: "Vue component counter",
+    description: "Vue single-file components with reactive state and scoped styles",
+    html: '<div id="app"></div>', css: "", js: "",
+    packages: ["vue@3.5.22"], entryFile: "src/main.js",
+    files: [
+      { id: "html", name: "index.html", lang: "html", content: '<div id="app"></div>' },
+      { id: "main", name: "src/main.js", lang: "js", content: 'import { createApp } from "vue";\nimport Counter from "./Counter.vue";\ncreateApp(Counter).mount("#app");' },
+      { id: "counter", name: "src/Counter.vue", lang: "js", content: '<script setup>\nimport { ref } from "vue";\nconst count = ref(0);\n</script>\n<template><button @click="count++">Count: {{ count }}</button></template>\n<style scoped>button { padding: 12px; font: 18px system-ui; }</style>' },
+    ],
+  },
   reactTypescript: {
     label: "React + TypeScript",
     description: "React, JSX, hooks, and TypeScript compiled in-browser",
@@ -199,40 +242,83 @@ export function buildSandboxedSrcDoc(project: SandboxProject, sessionToken: stri
   const config = playgroundConfig(project);
   const lyciumOrigin = typeof window === "undefined" ? "" : window.location.origin;
   const previewBaseUrl = typeof window === "undefined" ? "" : window.location.href;
-  const assets = project.files.filter((file) => file.content.startsWith("data:"));
-  const resolveAssets = (content: string) => assets.reduce((result, asset) => result
-    .split(`/${asset.name}`).join(asset.content)
-    .split(asset.name).join(asset.content), content);
-  const htmlAll = resolveAssets(project.files.filter((f) => f.lang === "html" && !f.content.startsWith("data:")).map((f) => {
+  const resolveAssets = createStudioAssetResolver(project);
+  const htmlFiles = project.files.filter((f) => f.lang === "html" && !f.content.startsWith("data:"));
+  // A preview is one document, not a concatenation of every HTML page.
+  // Prefer the page that references the compiled entry, then the root index.
+  const entryPath = project.entryFile?.replace(/^\/+/, "");
+  const htmlPage = htmlFiles.find(file => file.name === project.previewDocument) ?? htmlFiles.find(file => entryPath && [...file.content.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)].some(match => {
+    try {
+      const url = new URL(match[1]!, "https://project.invalid/" + file.name);
+      return url.origin === "https://project.invalid" && decodeURIComponent(url.pathname.slice(1)) === entryPath;
+    } catch { return false; }
+  })) ?? htmlFiles.find(file => file.name === "index.html") ?? htmlFiles[0];
+  // The sandbox supplies its own import map, bridge and compiled entry. Preserve
+  // document-specific head content without loading local scripts or CSS twice.
+  const authoredHead = htmlPage?.content.match(/<head\b[^>]*>([\s\S]*?)<\/head\s*>/i)?.[1] ?? "";
+  const removeCompiledModules = (html: string) => project.compiledDocumentModules
+    ? html.replace(/<script\b(?=[^>]*\btype\s*=\s*["']module["'])(?![^>]*\bsrc\s*=)[^>]*>[\s\S]*?<\/script\s*>/gi, "") : html;
+  const pageTitle = authoredHead.match(/<title\b[^>]*>([\s\S]*?)<\/title\s*>/i)?.[1];
+  const pageHead = htmlPage ? resolveAssets(removeCompiledModules(authoredHead)
+    .replace(/<title\b[^>]*>[\s\S]*?<\/title\s*>/gi, "")
+    .replace(/<meta\b[^>]*\b(?:charset|name=["']viewport["'])[^>]*>/gi, "")
+    .replace(/<script\b(?=[^>]*\bsrc=["'](?!https?:|\/\/))[^>]*>[\s\S]*?<\/script\s*>/gi, "")
+    .replace(/<link\b(?=[^>]*\brel=["']stylesheet["'])(?=[^>]*\bhref=["'](?!https?:|\/\/))[^>]*>/gi, "")
+    .replace(/<script\b(?=[^>]*\btype=["']importmap["'])[^>]*>[\s\S]*?<\/script\s*>/gi, ""), htmlPage.name) : "";
+  const htmlAll = (htmlPage ? [htmlPage] : []).map((f) => {
     const document = f.content;
     const body = document.match(/<body\b[^>]*>([\s\S]*?)<\/body\s*>/i)?.[1] ?? document.replace(/<!doctype[^>]*>|<\/?(?:html|head|body)\b[^>]*>|<title\b[^>]*>[\s\S]*?<\/title\s*>/gi, "");
-    return body.replace(/<script\b(?=[^>]*\bsrc\s*=)[^>]*>[\s\S]*?<\/script\s*>/gi, "");
-  }).join("\n"));
-  const cssAll = resolveAssets(project.files.filter((f) => f.lang === "css" && !f.content.startsWith("data:")).map((f) => f.content).join("\n"));
+    return resolveAssets(removeCompiledModules(body).replace(/<script\b(?=[^>]*\bsrc\s*=)[^>]*>[\s\S]*?<\/script\s*>/gi, ""), f.name);
+  }).join("\n");
+  const cssAll = studioPreviewCss(project);
   const jsFiles = project.files.filter((f) => f.lang === "js" && /\.[cm]?[jt]sx?$/i.test(f.name) && !f.content.startsWith("data:"));
 
   const imports: Record<string, string> = {};
   const blobUrls: string[] = [];
   for (const pkg of project.packages) {
     const packageName = pkg.startsWith("@") ? pkg.replace(/^(@[^/]+\/[^@]+)@.*$/, "$1") : pkg.split("@")[0];
-    const packageUrl = `https://esm.sh/${pkg}`;
+    const packageUrl = studioCdnUrl(packageName, project) ?? `https://esm.sh/${pkg}`;
     imports[packageName] = packageUrl;
-    imports[`${packageName}/`] = `https://esm.sh/${packageName}/`;
+    imports[`${packageName}/`] = `${packageUrl.split("?")[0]}/`;
   }
   const entryFile = jsFiles.find((file) => file.name === project.entryFile) ?? jsFiles[0];
-  const sourceLabel = entryFile?.name ? `lycium-sandbox/${encodeURIComponent(entryFile.name)}` : "";
+  const sourceLabel = project.sourceMapBase64 ? "__lycium_bundle.js" : entryFile?.name ? `lycium-sandbox/${encodeURIComponent(entryFile.name)}` : "";
   const entryUsesModules = Boolean(entryFile && /^\s*(?:import|export)\b/m.test(entryFile.content));
-  const entryScript = !entryFile?.name ? "" : entryUsesModules
+  const hotEntry = Boolean(entryFile && /\bonStudioUpdate\b/.test(entryFile.content) && entryUsesModules);
+  const entryScript = !entryFile?.name ? "" : hotEntry
+    ? `<script type="module">import(${JSON.stringify("data:text/javascript;charset=utf-8," + encodeURIComponent(entryFile.content + "\n//# sourceURL=" + sourceLabel)).replace(/</g, "\\u003c")}).then(module => { window.__lyciumStudioHotUpdate = module.onStudioUpdate; });</script>`
+    : entryUsesModules
     ? `<script type="module">${entryFile.content.replace(/<\/script/gi, "<\\/script")}\n//# sourceURL=${sourceLabel}</script>`
     : `<script>${entryFile.content.replace(/<\/script/gi, "<\\/script")}\n//# sourceURL=${sourceLabel}</script>`;
   const tailwindTag = project.tailwind ? `<script src="https://cdn.tailwindcss.com"></script>` : "";
   const consoleBridge = `<script>
     (function(){
       const token = ${JSON.stringify(sessionToken)};
+      const hotEnabled = ${JSON.stringify(hotEntry)};
+      let hotRevision = 0;
       const lyciumOrigin = ${JSON.stringify(lyciumOrigin)};
       const previewBaseUrl = ${JSON.stringify(previewBaseUrl)};
       const fmt = a => { if (a instanceof Error) return a.stack || a.message; if (typeof a === "string") return a; const seen = new WeakSet(); try { return JSON.stringify(a, (_key, value) => { if (typeof value === "bigint") return value.toString() + "n"; if (value && typeof value === "object") { if (seen.has(value)) return "[Circular]"; seen.add(value); } return value; }, 2) ?? String(a); } catch { return String(a); } };
       let logWindow = performance.now(), logCount = 0, warned = false;
+      let resourceCount = 0;
+      if (typeof PerformanceObserver !== "undefined") {
+        try {
+          const observer = new PerformanceObserver(list => {
+            for (const entry of list.getEntries()) {
+              if (entry.entryType === "resource") {
+                if (["fetch", "xmlhttprequest"].includes(entry.initiatorType) || !(entry.name.startsWith("https://") || entry.name.startsWith("http://")) || resourceCount >= 100) continue;
+                resourceCount++;
+                sendNetwork({ method: "RESOURCE", url: safeUrl(entry.name), durationMs: Math.round(entry.duration), contentType: entry.initiatorType });
+                continue;
+              }
+              parent.postMessage({ source: "lycium-playground", token, type: "performance", metric: entry.entryType, name: String(entry.name).slice(0, 300), durationMs: Math.round(entry.duration * 100) / 100, startMs: Math.round(entry.startTime) }, "*");
+            }
+          });
+          for (const type of ["navigation", "longtask", "paint", "resource"]) {
+            if (PerformanceObserver.supportedEntryTypes?.includes(type)) observer.observe({ type, buffered: true });
+          }
+        } catch { /* Performance entry support varies by browser. */ }
+      }
       const send = (level, args, line, fileName) => {
         const now = performance.now();
         if (now - logWindow >= 1000) { logWindow = now; logCount = 0; warned = false; }
@@ -243,8 +329,9 @@ export function buildSandboxedSrcDoc(project: SandboxProject, sessionToken: stri
         parent.postMessage({ source: "lycium-playground", token, level, text: args.slice(0, 30).map(fmt).join(" ").slice(0, 16000), line, fileName }, "*");
       };
       const sendNetwork = entry => parent.postMessage({ source: "lycium-playground", token, type: "network", ...entry }, "*");
-      const safeUrl = input => { try { const value = new URL(typeof input === "string" ? input : input.url, previewBaseUrl); value.search = value.search ? "?…" : ""; value.hash = ""; return value.href; } catch { return String(input).slice(0, 500); } };
-      const isLyciumAppUrl = input => { try { return Boolean(lyciumOrigin) && new URL(typeof input === "string" ? input : input.url, previewBaseUrl).origin === lyciumOrigin; } catch { return false; } };
+      const requestUrl = input => typeof input === "string" ? input : typeof input?.href === "string" ? input.href : input?.url;
+      const safeUrl = input => { try { const value = new URL(requestUrl(input), previewBaseUrl); value.search = value.search ? "?…" : ""; value.hash = ""; return value.href; } catch { return "[invalid URL]"; } };
+      const isLyciumAppUrl = input => { try { return Boolean(lyciumOrigin) && new URL(requestUrl(input), previewBaseUrl).origin === lyciumOrigin; } catch { return false; } };
       const reportNetwork = (method, url, started, status, contentType, error) => sendNetwork({ method, url: safeUrl(url), status, contentType, error: error ? String(error).slice(0, 240) : undefined, durationMs: Math.round(performance.now() - started) });
       const originalFetch = window.fetch.bind(window);
       window.fetch = async (input, init) => { const started = performance.now(); const method = (init && init.method) || (input && input.method) || "GET"; if (isLyciumAppUrl(input)) { reportNetwork(method.toUpperCase(), input, started, undefined, undefined, "Blocked access to Lycium application data"); throw new TypeError("Access to Lycium application data is blocked in the code preview."); } try { const response = await originalFetch(input, init); reportNetwork(method.toUpperCase(), input, started, response.status, response.headers.get("content-type")); return response; } catch (error) { reportNetwork(method.toUpperCase(), input, started, undefined, undefined, error && error.message || error); throw error; } };
@@ -259,17 +346,47 @@ export function buildSandboxedSrcDoc(project: SandboxProject, sessionToken: stri
       }, true));
       let inspectMode = false;
       document.addEventListener("click", event => { if (!inspectMode) return; event.preventDefault(); event.stopImmediatePropagation(); parent.postMessage({ source: "lycium-playground", token, type: "inspection", result: summarizeElement(event.target) }, "*"); inspectMode = false; document.documentElement.style.cursor = ""; }, true);
-      const reportLocation = () => parent.postMessage({ source: "lycium-playground", token, type: "navigation", path: location.pathname + location.search + location.hash }, "*");
+      const documentPath = ${JSON.stringify(htmlPage?.name ?? "index.html").replace(/</g, "\\u003c")};
+      const reportLocation = () => parent.postMessage({ source: "lycium-playground", token, type: "navigation", path: "/" + documentPath + location.search + location.hash }, "*");
+      document.addEventListener("click", event => {
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        const link = event.target instanceof Element ? event.target.closest("a[href]") : null;
+        const href = link?.getAttribute("href");
+        if (!href || link.hasAttribute("download") || link.getAttribute("target") || /^(?:[a-z][a-z0-9+.-]*:|\\/\\/|#)/i.test(href)) return;
+        try {
+          const url = new URL(href, "https://project.invalid/" + documentPath);
+          if (url.origin !== "https://project.invalid") return;
+          event.preventDefault();
+          parent.postMessage({ source: "lycium-playground", token, type: "document-navigation", path: decodeURIComponent(url.pathname.slice(1)), suffix: url.search + url.hash }, "*");
+        } catch { /* Invalid link. */ }
+      });
       addEventListener("popstate", reportLocation);
       addEventListener("hashchange", reportLocation);
       reportLocation();
       ["log","info","warn","error"].forEach(l => { const orig = console[l]; console[l] = (...a) => { send(l, a); orig.apply(console, a); }; });
-      window.onerror = (msg, src, line, column) => parent.postMessage({ source: "lycium-playground", token, level: "error", text: String(msg), line, column, fileName: src }, "*");
+      window.onerror = (msg, src, line, column, error) => parent.postMessage({ source: "lycium-playground", token, level: "error", text: String(error && error.stack || msg).slice(0, 16000), line, column, fileName: src }, "*");
       window.addEventListener("unhandledrejection", ev => { const stack = String(ev.reason && ev.reason.stack || ""); const location = stack.match(/lycium-sandbox\\/([^:]+):(\\d+):/); send("error", [stack || ev.reason || "Unhandled promise rejection"], location ? Number(location[2]) : undefined, location ? decodeURIComponent(location[1]) : undefined); });
       window.addEventListener("error", (ev) => { if (ev.target && ev.target !== window && (ev.target.src || ev.target.href)) send("error", ["Resource failed to load: " + (ev.target.src || ev.target.href)]); }, true);
       window.addEventListener("message", (ev) => {
         if (ev.source !== parent) return;
         if (ev.data && ev.data.token === token && ev.data.type === "lycium-preview-style") { const style = document.getElementById("lycium-project-style"); if (style) style.textContent = String(ev.data.css); }
+        if (hotEnabled && ev.data && ev.data.token === token && ev.data.type === "lycium-preview-hot" && typeof ev.data.code === "string") {
+          const revision = ++hotRevision;
+          (async () => {
+            try {
+              if (typeof window.__lyciumStudioHotUpdate !== "function") throw new Error("Hot update handler is not ready.");
+              const url = URL.createObjectURL(new Blob([ev.data.code], { type: "text/javascript" }));
+              let module;
+              try { module = await import(url); } finally { URL.revokeObjectURL(url); }
+              if (revision !== hotRevision) return;
+              if (typeof module.onStudioUpdate !== "function") throw new Error("Updated module has no hot handler.");
+              const accepted = await window.__lyciumStudioHotUpdate(module);
+              if (accepted === false) throw new Error("Hot update declined.");
+              window.__lyciumStudioHotUpdate = module.onStudioUpdate;
+              parent.postMessage({ source: "lycium-playground", token, type: "hot-result", id: ev.data.id, ok: true }, "*");
+            } catch { parent.postMessage({ source: "lycium-playground", token, type: "hot-result", id: ev.data.id, ok: false }, "*"); }
+          })();
+        }
         if (ev.data && ev.data.token === token && ev.data.type === "lycium-inspect-mode") { inspectMode = Boolean(ev.data.enabled); document.documentElement.style.cursor = inspectMode ? "crosshair" : ""; }
         if (ev.data && ev.data.token === token && ev.data.type === "lycium-preview-inspect") { let element = null; try { element = ev.data.selector ? document.querySelector(ev.data.selector) : document.activeElement; } catch (error) { element = null; } parent.postMessage({ source: "lycium-playground", token, type: "inspection", requestId: ev.data.requestId, result: element ? summarizeElement(element) : { error: ev.data.selector ? "Selector did not match an element or was invalid." : "No active preview element. Use Inspect and click an element." } }, "*"); }
         if (ev.data && ev.data.type === "lycium-preview-navigate" && ev.data.token === token) {
@@ -288,6 +405,6 @@ export function buildSandboxedSrcDoc(project: SandboxProject, sessionToken: stri
     })();
   </script>`;
 
-  const srcDoc = `<!doctype html><html lang="${escapeAttribute(config.language)}" class="${escapeAttribute(config.htmlClass)}"><head><meta charset="utf-8">${config.viewport ? '<meta name="viewport" content="width=device-width, initial-scale=1">' : ""}<title>${escapeAttribute(config.title || project.name)}</title><script type="importmap">${JSON.stringify({ imports }).replace(/</g, "\\u003c")}</script>${consoleBridge}${config.head}${tailwindTag}${resourceTags(config.resources)}<style id="lycium-project-style">${cssAll.replace(/<\/style/gi, "<\\/style")}</style></head><body class="${escapeAttribute(config.bodyClass)}">${htmlAll}${entryScript}</body></html>`;
+  const srcDoc = `<!doctype html><html lang="${escapeAttribute(config.language)}" class="${escapeAttribute(config.htmlClass)}"><head><meta charset="utf-8">${config.viewport ? '<meta name="viewport" content="width=device-width, initial-scale=1">' : ""}<title>${pageTitle ?? escapeAttribute(config.title || project.name)}</title><script type="importmap">${JSON.stringify({ imports }).replace(/</g, "\\u003c")}</script>${consoleBridge}${config.head}${tailwindTag}${resourceTags(config.resources)}${pageHead}<style id="lycium-project-style">${cssAll.replace(/<\/style/gi, "<\\/style")}</style></head><body class="${escapeAttribute(config.bodyClass)}">${htmlAll}${entryScript}</body></html>`;
   return { srcDoc, blobUrls };
 }

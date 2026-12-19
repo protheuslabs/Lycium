@@ -2,6 +2,7 @@ import { strFromU8 } from "fflate";
 import { MAX_CODE_ARCHIVE_BYTES, readCodeArchive } from "./codeStudioArchive";
 import type { SandboxProject } from "./codePlaygroundHelpers";
 import { DEFAULT_PLAYGROUND_CONFIG, safeResourceUrl, type PlaygroundConfig } from "./playgroundPipeline";
+import { parsePlaygroundManifest } from "./playgroundManifest";
 
 function language(name: string): "html" | "css" | "js" {
   if (/\.(html?|md|markdown|pug)$/i.test(name)) return "html";
@@ -20,9 +21,7 @@ export async function importPlayground(file: File): Promise<SandboxProject> {
   if (/\.zip$/i.test(file.name)) {
     const archive = await readCodeArchive(file);
     if (archive["playground.json"]) {
-      const saved = JSON.parse(strFromU8(archive["playground.json"])) as Partial<SandboxProject>;
-      if (!Array.isArray(saved.files) || !saved.files.every(f => typeof f.name === "string" && typeof f.content === "string" && ["html", "css", "js"].includes(f.lang))) throw new Error("Invalid playground manifest.");
-      return { ...saved, id: crypto.randomUUID(), name: saved.name || name, packages: Array.isArray(saved.packages) ? saved.packages : [], files: saved.files.map(f => ({ ...f, id: crypto.randomUUID() })) };
+      return parsePlaygroundManifest(JSON.parse(strFromU8(archive["playground.json"])));
     }
     const names = Object.keys(archive);
     const hasSrc = names.some(n => /^src\/.*\.(html?|md|markdown|pug|css|scss|sass|less|styl|[cm]?js|tsx?|jsx|coffee)$/i.test(n));

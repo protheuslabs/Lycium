@@ -1,8 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { makeProject } from "./codePlaygroundHelpers";
-import { checkCodeStudioOutput, codeStudioArtifactSchema, createCodeStudioArtifact, learnerProject } from "./codeStudioArtifact";
+import { checkCodeStudioOutput, codeStudioArtifactSchema, createCodeStudioArtifact, learnerProject, restoreLearnerWork } from "./codeStudioArtifact";
 
 describe("instructional code artifacts", () => {
+  it("restores known source contents without changing artifact configuration", () => {
+    const artifact = createCodeStudioArtifact(makeProject("Lesson", "counter"));
+    const initial = learnerProject(artifact);
+    const file = initial.files[0];
+    const restored = restoreLearnerWork(initial, [{ name: file.name, content: "edited" }, { name: "../other.js", content: "ignored" }]);
+    expect(restored.files[0]).toEqual({ ...file, content: "edited" });
+    expect(restored.files).toHaveLength(initial.files.length);
+    expect(artifact.project.files[0].content).not.toBe("edited");
+    expect(restoreLearnerWork(initial, "bad")).toEqual(initial);
+  });
   it("validates optional author control preferences independently of permissions", () => {
     const artifact = createCodeStudioArtifact(makeProject("Lesson", "counter"));
     expect(codeStudioArtifactSchema.parse({ ...artifact, controls: { copySource: false } }).controls?.copySource).toBe(false);

@@ -1,23 +1,69 @@
 import { expect, test } from "@playwright/test";
 import { unzipSync, strFromU8 } from "fflate";
-import { readFile, mkdtemp, writeFile } from "node:fs/promises";
+import { readFile, mkdtemp, writeFile, mkdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, dirname } from "node:path";
 import { pathToFileURL } from "node:url";
+import { grantCodeStudioPermissions } from "./code-studio-permissions";
 
-async function cssEditor(page: import("@playwright/test").Page) {
+test("portable build exports navigable pages with individual titles", async ({ page, context }) => {
+  test.setTimeout(120_000);
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "Advanced", exact: true }).click();
+  await grantCodeStudioPermissions(page, ["write"]);
+  await page.evaluate(() => window.lyciumCodeStudio!.proposeChanges([
+    { path: "index.html", content: '<html><head><title>Home</title></head><body><a href="pages/about.html">About</a></body></html>' },
+    { path: "pages/about.html", content: '<html><head><title>About us</title><meta name="description" content="About page"></head><body><h1>About content</h1><a href="../index.html">Home</a></body></html>' },
+  ]));
+  const review = page.locator(".cp-change-review-panel");
+  for (let i = 0; i < 2; i++) await review.getByRole("button", { name: "Accept file" }).first().click();
+  await page.getByRole("button", { name: "Project Options" }).click();
+  const pending = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export build" }).click();
+  const archive = unzipSync(new Uint8Array(await readFile((await (await pending).path())!)));
+  const dir = await mkdtemp(join(tmpdir(), "lycium-pages-"));
+  const standalone = await context.newPage();
+  try {
+    for (const name of ["dist/index.html", "dist/pages/about.html"]) {
+      const path = join(dir, name); await mkdir(dirname(path), { recursive: true });
+      await writeFile(path, archive[name]!);
+    }
+    await standalone.goto(pathToFileURL(join(dir, "dist/index.html")).href);
+    await expect(standalone).toHaveTitle("Home");
+    await standalone.getByRole("link", { name: "About" }).click();
+    await expect(standalone).toHaveTitle("About us");
+    await expect(standalone.getByRole("heading", { name: "About content" })).toBeVisible();
+    await standalone.getByRole("link", { name: "Home" }).click();
+    await expect(standalone).toHaveTitle("Home");
+  } finally { await standalone.close(); await rm(dir, { recursive: true, force: true }); }
+});
+
+for (const framework of ["Vue", "Svelte", "Preact"]) {
+  test(framework + " component template renders and responds to input", async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.goto("/Lycium/utilities/code-playground");
+    await page.getByRole("button", { name: "Templates", exact: true }).click();
+    await page.getByRole("button", { name: new RegExp(framework + " component counter") }).click();
+    const preview = page.frameLocator('iframe[title="Code Studio Preview"]');
+    await preview.getByRole("button", { name: "Count: 0" }).click({ timeout: 90_000 });
+    await expect(preview.getByRole("button", { name: "Count: 1" })).toBeVisible();
+  });
+}
+
+async function cssEditor(page: import("@playwright/test").Page, mobile = false) {
   const tabs = page.getByRole("group", { name: "Editor tabs" });
-  if (await tabs.isVisible()) {
+  if (mobile || await tabs.isVisible()) {
+    await expect(tabs).toBeVisible();
     await tabs.getByRole("button", { name: "CSS" }).click();
     return page.locator(".cs-playground-editor[data-mobile-active=true] .cm-content");
   }
   return page.locator(".cs-playground-editor").filter({ has: page.getByRole("button", { name: "CSS", exact: true }) }).locator(".cm-content");
 }
 
-test("PostCSS nesting transforms preview without changing authored CSS", async ({ page }) => {
+test("PostCSS nesting transforms preview without changing authored CSS", async ({ page, isMobile }) => {
   test.setTimeout(90_000);
   await page.goto("/Lycium/utilities/code-playground");
-  const editor = await cssEditor(page);
+  const editor = await cssEditor(page, isMobile);
   await editor.fill("body { & #count { color: rgb(12, 34, 56); } }");
   await page.getByRole("button", { name: "Settings", exact: true }).click();
   await page.getByLabel("PostCSS nesting").check();
@@ -58,9 +104,9 @@ test("Playground edits, preserves CSS-only runtime state, switches modes and exp
   await expect(css).toContainText("rgb(12, 34, 56)");
   await expect(preview.locator("body")).toHaveCSS("color", "rgb(12, 34, 56)");
   await expect(preview.getByText("1", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "IDE", exact: true }).click();
+  await page.getByRole("button", { name: "Advanced", exact: true }).click();
   await expect(page.getByLabel("Workspace layout")).toBeVisible();
-  await page.getByRole("button", { name: "Playground", exact: true }).click();
+  await page.getByRole("button", { name: "Simple", exact: true }).click();
   await expect(page.getByRole("region", { name: "Playground" })).toBeVisible();
   await page.getByRole("button", { name: "Project Options" }).click();
   const downloadPromise = page.waitForEvent("download");
@@ -308,7 +354,7 @@ test("Code block handoff opens the full IDE for a reviewed copy", async ({ page,
   const opened = context.waitForEvent("page");
   await page.getByRole("button", { name: "Open in Code Studio" }).click();
   const ide = await opened;
-  await expect(ide.getByRole("button", { name: "IDE", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(ide.getByRole("button", { name: "Advanced", exact: true })).toHaveAttribute("aria-pressed", "true");
   await expect(ide.getByRole("button", { name: "Save Copy & Run" })).toBeVisible();
   await ide.close();
 });

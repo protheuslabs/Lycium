@@ -28,7 +28,7 @@ export function CodeStudioNetworkPanel({ entries, onClear }: { entries: CodeStud
     </PanelToolbar>
     <div className="cp-network-rows" role="log" aria-label="Network requests" aria-live="polite" aria-relevant="additions text">
       {visible.length ? visible.map((request, index) => <article key={`${request.time}-${request.method}-${request.url}-${index}`} className={request.error ? "is-error" : ""}>
-        <span className="cp-network-status" title={request.error ?? (request.status ? `HTTP ${request.status}` : "Pending")}>{request.status ?? (request.error ? "ERR" : "…")}</span>
+        <span className="cp-network-status" title={request.error ?? (request.status ? `HTTP ${request.status}` : request.method === "RESOURCE" ? "Resource timing only; HTTP status unavailable" : "Status unavailable")}>{request.status ?? (request.error ? "ERR" : "—")}</span>
         <code className="cp-network-method">{request.method}</code>
         <code className="cp-network-url" title={request.url}>{request.url}</code>
         <time>{request.time}</time>

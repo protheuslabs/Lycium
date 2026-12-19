@@ -29,16 +29,15 @@
 
 ### Browser build and Node.js runtime
 
-- Bundle local multi-file imports and resolve package dependencies during builds. The current browser compiler transforms individual files; it does not bundle a project graph or install npm dependencies.
+- Browser esbuild already bundles local multi-file projects and resolves supported browser package modules. This is not npm installation or Node process execution.
 - Add a WebContainer or equivalent runtime for Node.js, npm scripts, package installation, framework dev servers, hot module replacement, and forwarded preview ports.
 - Production WebContainers require `SharedArrayBuffer` and cross-origin isolation headers (`Cross-Origin-Opener-Policy` and `Cross-Origin-Embedder-Policy`). This repo deploys a static export through GitHub Pages (`.github/workflows/deploy-pages.yml`), which does not allow configuring those response headers. Move to a host that supports them before enabling that runtime.
-- Inline source maps are generated for browser-transformed files. Connect source maps to runtime error reporting so transformed-code errors reliably navigate to original TS/JSX lines; generate project maps for future bundled builds.
+- Browser build source maps and mapped runtime stacks support navigation to original source. Native debugger breakpoints and stepping remain unavailable in the iframe runtime.
 - Check browser support, package registry access, and runtime licensing when selecting the provider.
 
 ### Type and source-map intelligence
 
-- Load type definitions for package modules when a browser package installation/runtime is added. Current browser checks intentionally report external packages as `any` because the static sandbox does not install npm dependencies.
-- Map runtime stack locations through inline TS/JSX source maps so diagnostics reliably select original source lines.
+- The TypeScript worker resolves project declarations and project-wide symbols. External packages without available declarations still need explicit type acquisition; do not treat browser resolution as npm installation.
 
 ### Lecture demonstrations and browser test coverage
 
