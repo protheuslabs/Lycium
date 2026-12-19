@@ -31,6 +31,34 @@ function tokenize(command: string): string[] {
 
 export const resolveProjectPath = projectPath;
 
+const terminalCommands = ["help", "pwd", "clear", "ls", "cd", "mkdir", "touch", "cat", "echo", "find", "grep", "head", "tail", "cp", "mv", "rm"];
+
+/** Complete the current unquoted token using only the project filesystem. */
+export function completeBrowserTerminal(input: string, cwd: string, project: SandboxProject): { prefix: string; matches: string[] } {
+  const match = input.match(/(?:^|[\s|>])([^\s|>"']*)$/);
+  if (!match) return { prefix: input, matches: [] };
+  const token = match[1];
+  const prefix = input.slice(0, input.length - token.length);
+  if (!prefix.trim() || /[|>]\s*$/.test(prefix)) return { prefix, matches: terminalCommands.filter(command => command.startsWith(token)).sort() };
+  const slash = token.lastIndexOf("/");
+  const directory = slash < 0 ? "." : token.slice(0, slash + 1);
+  let absolute: string;
+  try { absolute = projectPath(directory, cwd); } catch { return { prefix, matches: [] }; }
+  const start = absolute === "/" ? "/" : absolute + "/";
+  const partial = token.slice(slash + 1);
+  const paths = new Map<string, boolean>();
+  for (const folder of projectDirectories(project)) if (folder.startsWith(start) && folder !== absolute) {
+    const name = folder.slice(start.length).split("/")[0];
+    if (name) paths.set(name, true);
+  }
+  for (const file of project.files) {
+    const path = "/" + file.name;
+    if (parentPath(path) === absolute) paths.set(basename(path), false);
+  }
+  return { prefix, matches: [...paths].filter(([name]) => name.startsWith(partial) && !/[\s"'|>]/.test(name))
+    .map(([name, folder]) => token.slice(0, slash + 1) + name + (folder ? "/" : "")).sort() };
+}
+
 function projectFolders(project: SandboxProject): Set<string> {
   return projectDirectories(project);
 }
