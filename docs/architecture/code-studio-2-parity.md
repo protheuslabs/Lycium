@@ -218,3 +218,10 @@ passed locally. The focused visual and responsive rerun passed 12 tests after
 refreshing the affected macOS baselines. These are local results, not deployment
 verification. PR #68 remains subject to hosted CI and visual checks; queued jobs
 are not passing checks. Do not promote the branch until those gates complete.
+
+At dff2afe0, both the Next server build and the explicit static export
+completed locally. The exported workspace passed 12 focused desktop and
+emulated-mobile browser checks covering workspace modes, visual baselines and
+multi-file React. Subsequent config, JSX, HTML and module-asset changes also
+passed focused compiler/service tests and typechecking. These checks do not
+establish a hosted deployment or genuine Node process support.
