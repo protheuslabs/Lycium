@@ -232,7 +232,16 @@ export function buildSandboxedSrcDoc(project: SandboxProject, sessionToken: stri
       const lyciumOrigin = ${JSON.stringify(lyciumOrigin)};
       const previewBaseUrl = ${JSON.stringify(previewBaseUrl)};
       const fmt = a => { if (a instanceof Error) return a.stack || a.message; if (typeof a === "string") return a; const seen = new WeakSet(); try { return JSON.stringify(a, (_key, value) => { if (typeof value === "bigint") return value.toString() + "n"; if (value && typeof value === "object") { if (seen.has(value)) return "[Circular]"; seen.add(value); } return value; }, 2) ?? String(a); } catch { return String(a); } };
-      const send = (level, args, line, fileName) => parent.postMessage({ source: "lycium-playground", token, level, text: args.map(fmt).join(" "), line, fileName }, "*");
+      let logWindow = performance.now(), logCount = 0, warned = false;
+      const send = (level, args, line, fileName) => {
+        const now = performance.now();
+        if (now - logWindow >= 1000) { logWindow = now; logCount = 0; warned = false; }
+        if (++logCount > 100) {
+          if (!warned) { warned = true; parent.postMessage({ source: "lycium-playground", token, level: "warn", text: "Console output throttled (100 messages per second)." }, "*"); }
+          return;
+        }
+        parent.postMessage({ source: "lycium-playground", token, level, text: args.slice(0, 30).map(fmt).join(" ").slice(0, 16000), line, fileName }, "*");
+      };
       const sendNetwork = entry => parent.postMessage({ source: "lycium-playground", token, type: "network", ...entry }, "*");
       const safeUrl = input => { try { const value = new URL(typeof input === "string" ? input : input.url, previewBaseUrl); value.search = value.search ? "?…" : ""; value.hash = ""; return value.href; } catch { return String(input).slice(0, 500); } };
       const isLyciumAppUrl = input => { try { return Boolean(lyciumOrigin) && new URL(typeof input === "string" ? input : input.url, previewBaseUrl).origin === lyciumOrigin; } catch { return false; } };

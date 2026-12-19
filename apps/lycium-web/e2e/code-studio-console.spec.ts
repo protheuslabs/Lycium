@@ -19,3 +19,18 @@ test("preview console evaluates expressions and rejected promises", async ({ pag
   await page.getByRole("button", { name: "Clear console" }).click();
   await expect(log).not.toContainText("console rejection marker");
 });
+
+test("preview console throttles excessive output and remains usable", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "IDE", exact: true }).click();
+  await page.getByLabel("Workspace layout").selectOption("debugging");
+  await expect(page.frameLocator(".cp-iframe").getByRole("heading", { name: "Counter" })).toBeVisible({ timeout: 60_000 });
+  const input = page.getByLabel("Debug Console input");
+  await input.fill('for (let i = 0; i < 150; i++) console.log("flood", i)');
+  await input.press("Enter");
+  const log = page.getByRole("log", { name: "Preview console messages" });
+  await expect(log).toContainText("Console output throttled");
+  await page.getByRole("button", { name: "Clear console" }).click();
+  await expect(log).not.toContainText("flood");
+});

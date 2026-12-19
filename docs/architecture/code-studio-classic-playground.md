@@ -85,3 +85,5 @@ Static code blocks now use lazy syntax highlighting without mounting an editor o
 Both IDE and Playground ZIP imports now share bounded extraction: 10 MiB compressed and expanded limits, 512 entries, rejection of unsafe paths and case-conflicting names. Focused tests cover Unicode, nested paths, traversal, collisions, malformed ZIPs and oversized expansion.
 
 Production-browser acceptance also verifies three consecutive embedded runs, interactive state reset, and iframe removal on stop. This establishes document teardown, not a guarantee of browser process memory reclamation or interruption of a synchronous infinite loop.
+
+The console bridge limits output to 100 messages per second and 16,000 characters per message, with a throttling warning. Production-browser tests verify flooding and subsequent clearing. Synchronous runaway code still cannot be reliably interrupted by the host when the browser shares its event loop.
