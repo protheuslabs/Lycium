@@ -3,6 +3,25 @@ import { escapeAttribute, playgroundConfig, preparePlaygroundProject, resourceTa
 import { compileSandboxProject } from "./codePlaygroundCompiler";
 import { studioCdnUrl } from "../../runtime/codeStudioCdnUrl";
 
+/** Inline only literal local media references, not arbitrary matching text. */
+export function inlinePortableAssets(source: string, filename: string, files: SandboxProject["files"], kind: "html" | "css") {
+  const assets = new Map(files.filter(file => file.content.startsWith("data:")).map(file => [file.name, file.content]));
+  const resolve = (reference: string) => {
+    if (!reference || /^(?:[a-z][a-z\d+.-]*:|\/\/|#)/i.test(reference)) return reference;
+    try {
+      const url = new URL(reference, "https://project.invalid/" + filename);
+      const path = decodeURIComponent(url.pathname.slice(1));
+      const data = (reference.startsWith("/") ? assets.get("public/" + path) : undefined) ?? assets.get(path);
+      return data ? data + url.hash : reference;
+    } catch { return reference; }
+  };
+  const css = (text: string) => text.replace(/url\(\s*(["']?)([^)"'\s]+)\1\s*\)/gi, (_match, quote: string, ref: string) => `url(${quote}${resolve(ref)}${quote})`);
+  if (kind === "css") return css(source);
+  return source.replace(/<[^>]+>/g, tag => tag.replace(/(\s(?:src|href|poster)\s*=\s*)(["'])(.*?)\2/gi,
+    (_match, prefix: string, quote: string, ref: string) => prefix + quote + resolve(ref) + quote))
+    .replace(/(<style\b[^>]*>)([\s\S]*?)(<\/style\s*>)/gi, (_match, open: string, body: string, close: string) => open + css(body) + close);
+}
+
 function packageName(pkg: string) {
   return pkg.startsWith("@") ? pkg.replace(/^(@[^/]+\/[^@]+)@.*$/, "$1") : pkg.split("@")[0];
 }
@@ -18,15 +37,14 @@ export function portablePlaygroundHtml(compiled: SandboxProject): string {
     const versioned = pinned?.split("?")[0] ?? `https://esm.sh/${pkg}`;
     imports[`${name}/`] = `${versioned}/`;
   }
-  const assets = compiled.files.filter(f => f.content.startsWith("data:"));
-  const resolve = (text: string) => assets.reduce((out, asset) => out.split(`/${asset.name}`).join(asset.content).split(asset.name).join(asset.content), text);
-  const html = resolve(compiled.files.filter(f => f.lang === "html" && !f.content.startsWith("data:")).map(f => {
-    const body = f.content.match(/<body\b[^>]*>([\s\S]*?)<\/body\s*>/i)?.[1] ?? f.content.replace(/<!doctype[^>]*>|<\/?(?:html|head|body)\b[^>]*>|<title\b[^>]*>[\s\S]*?<\/title\s*>/gi, "");
+  const html = compiled.files.filter(f => f.lang === "html" && !f.content.startsWith("data:")).map(f => {
+    const content = inlinePortableAssets(f.content, f.name, compiled.files, "html");
+    const body = content.match(/<body\b[^>]*>([\s\S]*?)<\/body\s*>/i)?.[1] ?? content.replace(/<!doctype[^>]*>|<\/?(?:html|head|body)\b[^>]*>|<title\b[^>]*>[\s\S]*?<\/title\s*>/gi, "");
     return body.replace(/<script\b(?=[^>]*\bsrc\s*=)[^>]*>[\s\S]*?<\/script\s*>/gi, "");
-  }).join("\n"));
-  const css = resolve(compiled.files.filter(f => f.lang === "css").map(f => f.content).join("\n")).replace(/<\/style/gi, "<\\/style");
+  }).join("\n");
+  const css = compiled.files.filter(f => f.lang === "css").map(f => inlinePortableAssets(f.content, f.name, compiled.files, "css")).join("\n").replace(/<\/style/gi, "<\\/style");
   const js = compiled.files.find(f => f.name === compiled.entryFile && f.lang === "js") ?? compiled.files.find(f => f.lang === "js" && !f.content.startsWith("data:"));
-  const script = js ? resolve(js.content).replace(/<\/script/gi, "<\\/script") : "";
+  const script = js ? js.content.replace(/<\/script/gi, "<\\/script") : "";
   return `<!doctype html>
 <html lang="${escapeAttribute(config.language)}" class="${escapeAttribute(config.htmlClass)}">
 <head><meta charset="utf-8">${config.viewport ? '<meta name="viewport" content="width=device-width, initial-scale=1">' : ""}

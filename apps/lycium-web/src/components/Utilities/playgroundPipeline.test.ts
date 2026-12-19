@@ -1,9 +1,21 @@
 import { describe, expect, it } from "vitest";
 import { makeProject, buildSandboxedSrcDoc } from "./codePlaygroundHelpers";
 import { DEFAULT_PLAYGROUND_CONFIG, preparePlaygroundProject, resourceTags, safeResourceUrl } from "./playgroundPipeline";
-import { portablePlaygroundHtml } from "./playgroundExport";
+import { inlinePortableAssets, portablePlaygroundHtml } from "./playgroundExport";
 
 describe("Playground pipeline", () => {
+  it("inlines relative and public assets without rewriting prose or external URLs", () => {
+    const files = [
+      { id: "image", name: "images/logo.png", lang: "js" as const, content: "data:image/png;base64,YWJj" },
+      { id: "public", name: "public/icon.png", lang: "js" as const, content: "data:image/png;base64,ZGVm" },
+    ];
+    const html = inlinePortableAssets('<p>images/logo.png</p><img src="../images/logo.png?v=1#x"><img src="/icon.png"><a href="https://example.org/images/logo.png">link</a>', "pages/index.html", files, "html");
+    expect(html).toContain('<p>images/logo.png</p>');
+    expect(html).toContain('src="data:image/png;base64,YWJj#x"');
+    expect(html).toContain('src="data:image/png;base64,ZGVm"');
+    expect(html).toContain('href="https://example.org/images/logo.png"');
+    expect(inlinePortableAssets("body{background:url('../images/logo.png')}", "styles/main.css", files, "css")).toContain("url('data:image/png;base64,YWJj')");
+  });
   it("compiles SCSS and Less without modifying the source project", async () => {
     const project = makeProject("Test", "blank");
     project.playground = { ...DEFAULT_PLAYGROUND_CONFIG, css: "scss" };
