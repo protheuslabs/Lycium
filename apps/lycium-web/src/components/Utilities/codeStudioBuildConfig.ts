@@ -43,5 +43,9 @@ export function studioAliasPaths(specifier: string, config: ReturnType<typeof st
       if (!path.startsWith("/") && !path.split("/").includes("..")) paths.push(path);
     }
   }
+  if (config.baseUrl && !specifier.startsWith("/") && !specifier.split("/").includes("..")) {
+    const basePath = config.baseUrl.replace(/^\.\//, "");
+    if (!basePath.startsWith("/") && !basePath.split("/").includes("..")) paths.push(basePath + "/" + specifier);
+  }
   return paths;
 }

@@ -23,6 +23,14 @@ const project: SandboxProject = {
 };
 
 describe("Code Studio browser project bundler", () => {
+  it("resolves bare imports relative to baseUrl", async () => {
+    const fixture: SandboxProject = { id: "base-url", name: "Base URL", packages: [], files: [
+      { id: "main", name: "main.ts", lang: "js", content: 'import { value } from "value"; console.log(value);' },
+      { id: "value", name: "src/value.ts", lang: "js", content: 'export const value = "base URL resolved";' },
+      { id: "config", name: "tsconfig.json", lang: "js", content: '{"compilerOptions":{"baseUrl":"src"}}' },
+    ] };
+    expect((await compileSandboxProject(fixture)).files.find(file => file.id === "main")?.content).toContain("base URL resolved");
+  });
   it("validates configuration even without a script entry", async () => {
     const fixture: SandboxProject = { id: "html-config", name: "HTML", packages: [], files: [
       { id: "html", name: "index.html", lang: "html", content: "<h1>Hello</h1>" },
