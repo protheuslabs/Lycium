@@ -83,3 +83,5 @@ A subsequent local production-build run measured desktop editor/preview at 1,056
 Static code blocks now use lazy syntax highlighting without mounting an editor or execution runtime. Production-build Chromium desktop and mobile tests verified highlighting and the absence of editing and run controls.
 
 Both IDE and Playground ZIP imports now share bounded extraction: 10 MiB compressed and expanded limits, 512 entries, rejection of unsafe paths and case-conflicting names. Focused tests cover Unicode, nested paths, traversal, collisions, malformed ZIPs and oversized expansion.
+
+Production-browser acceptance also verifies three consecutive embedded runs, interactive state reset, and iframe removal on stop. This establishes document teardown, not a guarantee of browser process memory reclamation or interruption of a synchronous infinite loop.

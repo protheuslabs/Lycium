@@ -213,6 +213,26 @@ test("Static code blocks highlight source without mounting an editor or runtime"
   await expect(page.getByRole("button", { name: "Run", exact: true })).toHaveCount(0);
 });
 
+test("Repeated embedded runs release their iframe and reset execution state", async ({ page }) => {
+  test.setTimeout(120_000);
+  const artifact = { version: 2, artifactId: "lifecycle", language: "javascript", runtime: "browser", mode: "split",
+    execution: { autoRun: false }, permissions: { edit: true, run: true, handoff: false },
+    project: { id: "lifecycle", name: "Lifecycle", packages: [], files: [
+      { id: "html", name: "index.html", lang: "html", content: "<button>Ready</button>" },
+      { id: "js", name: "script.js", lang: "js", content: "let n = 0; document.querySelector('button').onclick = () => { document.querySelector('button').textContent = String(++n); }; setInterval(() => console.log('tick'), 1000);" },
+    ] } };
+  const encoded = Buffer.from(encodeURIComponent(JSON.stringify(artifact))).toString("base64");
+  await page.goto(`/Lycium/embed/code-studio#code=${encoded}`);
+  const result = page.frameLocator('iframe[title="Example result"]');
+  for (let i = 0; i < 3; i++) {
+    await page.getByRole("button", { name: "Run", exact: true }).click();
+    await result.getByRole("button", { name: "Ready" }).click({ timeout: 60_000 });
+    await expect(result.getByRole("button", { name: "1", exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Stop", exact: true }).click();
+    await expect(page.locator('iframe[title="Example result"]')).toHaveCount(0);
+  }
+});
+
 test("Python code blocks load the isolated kernel only on run", async ({ page }) => {
   test.setTimeout(180_000);
   const artifact = {
