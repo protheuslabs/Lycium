@@ -53,9 +53,32 @@ def __lycium_project_run():
                     def startTest(self, test):
                         super().startTest(test)
                         self.started = time.perf_counter()
+                        self.problems = []
+                        self._active = True
+                    def addFailure(self, test, err):
+                        super().addFailure(test, err)
+                        self.problems.append(self._exc_info_to_string(err, test))
+                    def addError(self, test, err):
+                        super().addError(test, err)
+                        message = self._exc_info_to_string(err, test)
+                        if getattr(self, "_active", False): self.problems.append(message)
+                        else: tests.append({"name": test.id(), "passed": False, "durationMs": 0, "error": message[-8000:]})
+                    def addSubTest(self, test, subtest, err):
+                        super().addSubTest(test, subtest, err)
+                        if err is not None: self.problems.append(self._exc_info_to_string(err, subtest))
+                    def addSkip(self, test, reason):
+                        super().addSkip(test, reason)
+                        if getattr(self, "_active", False): self.problems.append("Skipped: " + reason)
+                        else: tests.append({"name": test.id(), "passed": False, "durationMs": 0, "error": "Skipped: " + reason})
+                    def addExpectedFailure(self, test, err):
+                        super().addExpectedFailure(test, err)
+                        self.problems.append("Expected failure: " + self._exc_info_to_string(err, test))
+                    def addUnexpectedSuccess(self, test):
+                        super().addUnexpectedSuccess(test)
+                        self.problems.append("Unexpected success")
                     def stopTest(self, test):
-                        errors = [message for item, message in self.errors + self.failures if item is test]
-                        tests.append({"name": test.id(), "passed": not errors and not any(item is test for item, _ in self.skipped), "durationMs": round((time.perf_counter() - self.started) * 1000), **({"error": errors[0][-8000:]} if errors else {})})
+                        self._active = False
+                        tests.append({"name": test.id(), "passed": not self.problems, "durationMs": round((time.perf_counter() - self.started) * 1000), **({"error": "\\n".join(self.problems)[-8000:]} if self.problems else {})})
                         super().stopTest(test)
                 namespace = runpy.run_path(os.path.join(root, payload["entry"]), run_name="lycium_test_module")
                 import types

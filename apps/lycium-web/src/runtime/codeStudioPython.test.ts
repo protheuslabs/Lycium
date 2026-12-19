@@ -11,6 +11,20 @@ const project: SandboxProject = { id: "p", name: "Science", packages: [], files:
   { id: "helper", name: "helper.py", lang: "js", content: "def square(n): return n*n" },
 ] };
 describe("Python project adapter", () => {
+  it("reports failed subtests and skips without marking their parent as passed", () => {
+    const temporary = mkdtempSync(join(tmpdir(), "lycium-python-test-"));
+    try {
+      const input = { ...project, files: [{ id: "test", name: "test_cases.py", lang: "js" as const,
+        content: "import unittest\nclass Cases(unittest.TestCase):\n def test_sub(self):\n  with self.subTest(n=1): self.assertEqual(1, 2)\n @unittest.skip('not available')\n def test_skip(self): pass" }] };
+      const code = buildPythonProjectCode(input, "test_cases.py", [], true).replace('"/tmp/lycium-code-project"', JSON.stringify(join(temporary, "project")));
+      const collector = new PythonResultCollector();
+      collector.add(execFileSync("python3", ["-c", code], { encoding: "utf8" }));
+      expect(collector.result().tests).toEqual([
+        expect.objectContaining({ passed: false, error: expect.stringContaining("Skipped") }),
+        expect.objectContaining({ passed: false, error: expect.stringContaining("AssertionError") }),
+      ]);
+    } finally { rmSync(temporary, { recursive: true, force: true }); }
+  });
   it("reports individual unittest outcomes and durations", () => {
     const temporary = mkdtempSync(join(tmpdir(), "lycium-python-test-"));
     try {
