@@ -12,6 +12,7 @@ export function CodeStudioStepperPanel({ project, onLocation }: {
   const [allFiles, setAllFiles] = useState(false);
   const [points, setPoints] = useState("");
   const [condition, setCondition] = useState("");
+  const [watches, setWatches] = useState("");
   const [result, setResult] = useState<StepResult | null>(null);
   const [busy, setBusy] = useState(false);
   const worker = useRef<Worker | null>(null);
@@ -50,7 +51,7 @@ export function CodeStudioStepperPanel({ project, onLocation }: {
     worker.current.postMessage({ command, source: command === "start" && !allFiles ? file.content : undefined,
       scripts: command === "start" && allFiles ? files.map(item => ({ fileName: item.name, source: item.content })) : undefined,
       breakpoints: allFiles ? [] : fileBreakpoints.filter(point => point.fileName === file.name).map(point => point.line),
-      fileBreakpoints: allFiles ? fileBreakpoints : [], condition });
+      fileBreakpoints: allFiles ? fileBreakpoints : [], condition, watches: watches.split(",").map(value => value.trim()).filter(Boolean) });
   };
   const paused = result?.state === "paused";
   return <section className="cp-dock-panel cp-history-panel" aria-label="JavaScript step debugger">
@@ -64,12 +65,14 @@ export function CodeStudioStepperPanel({ project, onLocation }: {
     <label>Breakpoint lines <input value={points} onChange={event => setPoints(event.target.value)} placeholder={allFiles ? "main.js:3, utils.js:8" : "3, 8"} /></label>
     <label>Condition <input value={condition} onChange={event => setCondition(event.target.value)} placeholder="count >= 3" /></label>
     <p>Optional condition: one variable compared with a literal.</p>
+    <label>Watch expressions <input value={watches} onChange={event => setWatches(event.target.value)} placeholder="count, total / 2" /></label>
     <div>{(["start", "continue", "into", "over", "out"] as const).map(command => <button className="cp-btn" key={command} type="button" disabled={busy || !file || (command !== "start" && !paused)}
       onClick={() => run(command)}>{({ start: "Start debugging", continue: "Continue", into: "Step into", over: "Step over", out: "Step out" })[command]}</button>)}
       <button className="cp-btn" type="button" onClick={stop}>Stop</button></div>
     {result && <><p role="status">{result.state}{result.line ? ` · ${result.fileName ? `${result.fileName} · ` : ""}Line ${result.line}` : ""}{result.error ? ` · ${result.error}` : ""}</p>
       {result.line && file && <button type="button" className="cp-btn" onClick={() => onLocation({ fileName: result.fileName ?? file.name, line: result.line!, column: result.column ?? 1 })}>Open source location</button>}
       {paused && <><strong>Scope</strong><pre>{JSON.stringify(result.scope, null, 2)}</pre></>}
+      {paused && Object.keys(result.watches ?? {}).length > 0 && <><strong>Watches</strong><pre>{JSON.stringify(result.watches, null, 2)}</pre></>}
       <strong>Console</strong><pre>{result.output?.join("\n")}</pre></>}
   </section>;
 }

@@ -1,10 +1,10 @@
 export type StepCommand = "start" | "continue" | "into" | "over" | "out";
 export type StepScript = { fileName: string; source: string };
-export type StepRequest = { command: StepCommand; source?: string; scripts?: StepScript[]; breakpoints?: number[]; fileBreakpoints?: { fileName: string; line: number }[]; condition?: string };
+export type StepRequest = { command: StepCommand; source?: string; scripts?: StepScript[]; breakpoints?: number[]; fileBreakpoints?: { fileName: string; line: number }[]; condition?: string; watches?: string[] };
 export type StepResult = {
   state: "paused" | "finished" | "error" | "limit";
   fileName?: string; line?: number; column?: number; depth?: number;
-  scope?: Record<string, string>; output?: string[]; error?: string;
+  scope?: Record<string, string>; watches?: Record<string, string>; output?: string[]; error?: string;
 };
 
 interface Scope { object: { properties: Record<string, unknown> }; parentScope?: Scope }
@@ -76,7 +76,7 @@ export class StudioStepper {
           const step = request.command === "into" || (request.command === "over" && depth <= startingDepth) || (request.command === "out" && depth < startingDepth);
           if (hit || step || (request.command === "start" && !this.points.size)) {
             const file = this.files.find(item => loc!.line >= item.start && loc!.line <= item.end);
-            return { state: "paused", ...(file ? { fileName: file.fileName } : {}), line: file ? loc!.line - file.start + 1 : loc!.line, column: loc!.column + 1, depth, scope: this.scope(i), output: [...this.output] };
+            return { state: "paused", ...(file ? { fileName: file.fileName } : {}), line: file ? loc!.line - file.start + 1 : loc!.line, column: loc!.column + 1, depth, scope: this.scope(i), watches: this.watch(i, request.watches), output: [...this.output] };
           }
         }
         if (!i.step()) return { state: "finished", output: [...this.output] };
@@ -85,6 +85,59 @@ export class StudioStepper {
       }
       return { state: "limit", output: [...this.output], error: "Execution limit reached. Start a new session." };
     } catch (error) { return { state: "error", error: String(error), output: [...this.output] }; }
+  }
+  private watch(i: InterpreterInstance, expressions: string[] | undefined) {
+    const values: Record<string, string> = Object.create(null);
+    for (const expression of (expressions ?? []).slice(0, 30)) {
+      const name = expression.trim();
+      if (!name) continue;
+      // Only read bindings and numeric arithmetic. Never execute user code.
+      try {
+        const value = this.watchValue(i, name);
+        values[name] = value === null || ["string", "number", "boolean", "undefined"].includes(typeof value)
+          ? String(value).slice(0, 200) : "[object]";
+      } catch (error) { values[name] = error instanceof SyntaxError ? "Unsupported expression" : "Not in scope"; }
+    }
+    return values;
+  }
+  private watchValue(i: InterpreterInstance, expression: string): unknown {
+    if (expression.length > 200) throw new SyntaxError();
+    if (/^[A-Za-z_$][\w$]*$/.test(expression)) return i.getValueFromScope(expression);
+    const tokens = expression.match(/(?:\d+(?:\.\d+)?|[A-Za-z_$][\w$]*|[()+*/%-])/g) ?? [];
+    if (tokens.join("") !== expression.replace(/\s/g, "")) throw new SyntaxError();
+    let pos = 0;
+    const atom = (): number => {
+      const token = tokens[pos++];
+      if (token === "-") return -atom();
+      if (token === "(") {
+        const value = sum();
+        if (tokens[pos++] !== ")") throw new SyntaxError();
+        return value;
+      }
+      if (!token || !/^(?:\d|[A-Za-z_$])/.test(token)) throw new SyntaxError();
+      const value = /^\d/.test(token) ? Number(token) : i.getValueFromScope(token);
+      if (typeof value !== "number") throw new SyntaxError();
+      return value;
+    };
+    const product = (): number => {
+      let value = atom();
+      while (["*", "/", "%"].includes(tokens[pos])) {
+        const op = tokens[pos++], right = atom();
+        value = op === "*" ? value * right : op === "/" ? value / right : value % right;
+      }
+      return value;
+    };
+    const sum = (): number => {
+      let value = product();
+      while (["+", "-"].includes(tokens[pos])) {
+        const op = tokens[pos++], right = product();
+        value = op === "+" ? value + right : value - right;
+      }
+      return value;
+    };
+    const value = sum();
+    if (pos !== tokens.length) throw new SyntaxError();
+    return value;
   }
   private conditionMatches(condition: string | undefined, i: InterpreterInstance) {
     if (!condition?.trim()) return true;

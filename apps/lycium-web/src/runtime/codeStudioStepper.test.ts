@@ -4,6 +4,14 @@ import { StudioStepper, type InterpreterConstructor } from "./codeStudioStepper"
 
 const create = () => new StudioStepper(Interpreter as InterpreterConstructor);
 describe("isolated JavaScript stepping", () => {
+  it("refreshes watches at each pause without evaluating expressions", () => {
+    const debuggerInstance = create();
+    const watches = ["count", "count++", "(count + 2) * 3"];
+    expect(debuggerInstance.run({ command: "start", source: "var count = 2;\ncount += 3;\nconsole.log(count);", breakpoints: [2], watches }))
+      .toMatchObject({ state: "paused", watches: { count: "2", "count++": "Unsupported expression", "(count + 2) * 3": "12" } });
+    expect(debuggerInstance.run({ command: "over", watches })).toMatchObject({ state: "paused", watches: { count: "5", "(count + 2) * 3": "21" } });
+    expect(debuggerInstance.run({ command: "continue" })).toMatchObject({ state: "finished", output: ["5"] });
+  });
   it("maps multi-file breakpoints and steps across classic scripts", () => {
     const debuggerInstance = create();
     const result = debuggerInstance.run({ command: "start", scripts: [
