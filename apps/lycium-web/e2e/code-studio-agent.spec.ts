@@ -141,3 +141,19 @@ test("a runaway test can be cancelled without blocking the workspace", async ({ 
   });
   await expect(page.getByRole("button", { name: "Simple", exact: true })).toBeVisible();
 });
+
+test("a timed-out suite retains completed results and leaves the workspace usable", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "Advanced", exact: true }).click();
+  await grantCodeStudioPermissions(page, ["read", "write", "execute"]);
+  const result = await page.evaluate(async () => {
+    const api = window.lyciumCodeStudio!;
+    await api.invoke("write", { path: "timeout.test.js", content: "test('finished', () => assert.equal(1, 1)); test('stuck', () => { while (true) {} });" });
+    return api.invoke("test", { path: "timeout.test.js" });
+  });
+  expect(result).toMatchObject({ ok: true, value: [
+    { name: "finished", passed: true }, { name: "Test run timeout", passed: false },
+  ] });
+  await expect(page.getByRole("button", { name: "Simple", exact: true })).toBeVisible();
+});
