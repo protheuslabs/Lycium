@@ -56,6 +56,7 @@ import { CodeStudioCapabilitiesPanel } from "./CodeStudioCapabilitiesPanel";
 import { studioAgentAdapters } from "./codeStudioAgentAdapters";
 const CodeStudioStepperPanel = dynamic(() => import("./CodeStudioStepperPanel").then(module => module.CodeStudioStepperPanel), { ssr: false });
 import { CodeStudioBuildOutput, type BuildOutputEntry } from "./CodeStudioBuildOutput";
+import { studioBuildDiagnostics } from "../../runtime/codeStudioBuild";
 import { CodeStudioNetworkPanel } from "./CodeStudioNetworkPanel";
 import { CodeStudioProblemsPanel, type CodeStudioProblem } from "./CodeStudioProblemsPanel";
 import { PanelIconButton, PanelOverflowMenu, PanelToolbar } from "./CodeStudioPanelPrimitives";
@@ -743,7 +744,13 @@ export function CodeStudioWorkspace() {
         const message = error instanceof Error ? error.message : "Could not compile this project for the browser preview.";
         previewSourceMapRef.current = undefined;
         const location = message.match(/(?:^|\n)([^:\n]+\.(?:tsx?|jsx)):(\d+):/);
-        addBuildOutput({ level: "error", text: message, time: timestamp(), fileName: location?.[1], line: location ? Number(location[2]) : undefined });
+        const diagnostics = studioBuildDiagnostics(error);
+        for (const diagnostic of diagnostics) {
+          const fileName = diagnostic.file?.replace(/^lycium-project:/, "");
+          const knownFile = previewProject.files.some(file => file.name === fileName) ? fileName : location?.[1];
+          addBuildOutput({ level: "error", text: diagnostic.message, time: timestamp(), fileName: knownFile,
+            line: knownFile ? diagnostic.line ?? (location ? Number(location[2]) : undefined) : undefined });
+        }
         executionHistory.current.transition(id, "failed", message);
         refreshExecutions();
         setBuildState("failed");

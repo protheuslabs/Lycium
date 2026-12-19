@@ -3,6 +3,25 @@ import { compileSandboxProject } from "../components/Utilities/codePlaygroundCom
 import { inspectStudioDependencies } from "./codeStudioDependencies";
 import { waitForStudioTask } from "./codeStudioAbort";
 
+export type StudioBuildDiagnostic = { message: string; file?: string; line?: number; column?: number; length?: number };
+
+/** Preserve compiler locations without trusting arbitrary thrown values. */
+export function studioBuildDiagnostics(error: unknown): StudioBuildDiagnostic[] {
+  const messages = error && typeof error === "object" && "errors" in error ? error.errors : undefined;
+  if (Array.isArray(messages)) {
+    const diagnostics = messages.slice(0, 100).flatMap(item => {
+      if (!item || typeof item.text !== "string") return [];
+      const location = item.location;
+      return [{ message: item.text, ...(location && typeof location.file === "string" ? {
+        file: location.file, line: location.line, column: typeof location.column === "number" ? location.column + 1 : undefined,
+        length: location.length,
+      } : {}) }];
+    });
+    if (diagnostics.length) return diagnostics;
+  }
+  return [{ message: error instanceof Error ? error.message : String(error) }];
+}
+
 export async function buildStudioProject(project: SandboxProject, entry?: string, signal?: AbortSignal) {
   signal?.throwIfAborted();
   const started = performance.now();
@@ -16,12 +35,12 @@ export async function buildStudioProject(project: SandboxProject, entry?: string
     const compiled = await waitForStudioTask(compileSandboxProject(project, entry, signal), signal);
     signal?.throwIfAborted();
     return { ...common, status: "complete" as const, durationMs: Math.round(performance.now() - started),
-      diagnostics: [] as string[], generatedFiles: compiled.files.map(({ name, content }) => ({ name, content })),
+      diagnostics: [] as string[], structuredDiagnostics: [] as StudioBuildDiagnostic[], generatedFiles: compiled.files.map(({ name, content }) => ({ name, content })),
       sourceMapBase64: compiled.sourceMapBase64, dependencyGraph: compiled.buildGraph ?? { inputs: [], outputs: [] } };
   } catch (error) {
     signal?.throwIfAborted();
     return { ...common, status: "failed" as const, durationMs: Math.round(performance.now() - started),
-      diagnostics: [error instanceof Error ? error.message : String(error)], generatedFiles: [], dependencyGraph: { inputs: [], outputs: [] } };
+      diagnostics: [error instanceof Error ? error.message : String(error)], structuredDiagnostics: studioBuildDiagnostics(error), generatedFiles: [], dependencyGraph: { inputs: [], outputs: [] } };
   }
 }
 
