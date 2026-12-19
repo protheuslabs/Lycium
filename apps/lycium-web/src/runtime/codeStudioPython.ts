@@ -82,18 +82,28 @@ def __lycium_project_run():
                         self._active = False
                         tests.append({"name": test.id(), "passed": not self.problems and not self.skips, "skipped": bool(self.skips and not self.problems), "durationMs": round((time.perf_counter() - self.started) * 1000), **({"error": "\\n".join(self.problems + self.skips)[-8000:]} if self.problems or self.skips else {})})
                         super().stopTest(test)
-                import importlib.util
+                import importlib, importlib.util
                 entries = sorted(item["name"] for item in payload["files"] if not item["binary"] and item["name"].split("/")[-1].startswith("test") and item["name"].endswith(".py")) if payload["entry"] == "*" else [payload["entry"]]
-                suite = unittest.TestSuite()
-                for index, entry in enumerate(entries):
-                    module_name = "lycium_test_module_" + str(index)
-                    spec = importlib.util.spec_from_file_location(module_name, os.path.join(root, entry))
-                    module = importlib.util.module_from_spec(spec)
-                    sys.modules[module_name] = module
-                    spec.loader.exec_module(module)
-                    suite.addTests(unittest.defaultTestLoader.loadTestsFromModule(module))
                 result = Result()
-                suite.run(result)
+                for index, entry in enumerate(entries):
+                    parts = entry[:-3].split("/")
+                    packaged = all(os.path.isfile(os.path.join(root, *parts[:i], "__init__.py")) for i in range(1, len(parts)))
+                    local_dir = os.path.dirname(os.path.join(root, entry))
+                    sys.path.insert(0, local_dir)
+                    try:
+                        if packaged and len(parts) > 1:
+                            module = importlib.import_module(".".join(parts))
+                        else:
+                            module_name = "lycium_test_module_" + str(index)
+                            spec = importlib.util.spec_from_file_location(module_name, os.path.join(root, entry))
+                            module = importlib.util.module_from_spec(spec)
+                            sys.modules[module_name] = module
+                            spec.loader.exec_module(module)
+                        unittest.defaultTestLoader.loadTestsFromModule(module).run(result)
+                    except Exception:
+                        tests.append({"name": entry, "passed": False, "durationMs": 0, "error": traceback.format_exc()[-8000:]})
+                    finally:
+                        sys.path.remove(local_dir)
             else:
                 runpy.run_path(os.path.join(root, payload["entry"]), run_name="__main__")
     except BaseException:

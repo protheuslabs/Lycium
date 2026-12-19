@@ -11,6 +11,24 @@ const project: SandboxProject = { id: "p", name: "Science", packages: [], files:
   { id: "helper", name: "helper.py", lang: "js", content: "def square(n): return n*n" },
 ] };
 describe("Python project adapter", () => {
+  it("supports package-relative imports and continues after a test import failure", () => {
+    const temporary = mkdtempSync(join(tmpdir(), "lycium-python-test-"));
+    try {
+      const files = [
+        ["pkg/__init__.py", ""],
+        ["pkg/helper.py", "value = 42"],
+        ["pkg/test_relative.py", "import unittest\nfrom .helper import value\nclass Cases(unittest.TestCase):\n def test_value(self): self.assertEqual(value, 42)"],
+        ["test_broken.py", "raise ValueError('broken import')"],
+      ].map(([name, content]) => ({ id: name!, name: name!, content: content!, lang: "js" as const }));
+      const code = buildPythonProjectCode({ ...project, files }, "*", [], true).replace('"/tmp/lycium-code-project"', JSON.stringify(join(temporary, "project")));
+      const collector = new PythonResultCollector();
+      collector.add(execFileSync("python3", ["-c", code], { encoding: "utf8" }));
+      expect(collector.result().tests).toEqual([
+        expect.objectContaining({ name: "pkg.test_relative.Cases.test_value", passed: true }),
+        expect.objectContaining({ name: "test_broken.py", passed: false, error: expect.stringContaining("broken import") }),
+      ]);
+    } finally { rmSync(temporary, { recursive: true, force: true }); }
+  });
   it("discovers nested test files with distinct identities", () => {
     const temporary = mkdtempSync(join(tmpdir(), "lycium-python-test-"));
     try {
