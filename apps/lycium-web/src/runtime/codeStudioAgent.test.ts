@@ -21,7 +21,10 @@ describe("Code Studio agent permissions", () => {
     expect(await agent.invoke("gitUnstage", { paths: [".git/config"] }, environment)).toMatchObject({ ok: false });
     expect(await agent.invoke("gitBranch", { ref: "feature" }, environment)).toMatchObject({ ok: true });
     expect(await agent.invoke("gitUnstage", { paths: ["src/main.ts"] }, environment)).toMatchObject({ ok: true });
-    expect(git).toHaveBeenCalledTimes(3);
+    expect(await agent.invoke("gitCheckout", { ref: "feature" }, environment)).toMatchObject({ ok: true });
+    expect(await agent.invoke("gitPlanMerge", { ref: "../bad" }, environment)).toMatchObject({ ok: false });
+    expect(await agent.invoke("gitPlanMerge", { ref: "feature" }, environment)).toMatchObject({ ok: true });
+    expect(git).toHaveBeenCalledTimes(5);
   });
   it("advertises and enforces bounded string-array contracts", async () => {
     const { agent, environment, project } = setup();

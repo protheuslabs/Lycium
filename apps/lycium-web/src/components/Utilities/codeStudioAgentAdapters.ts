@@ -5,14 +5,30 @@ export function studioAgentAdapters(context: {
   currentProject(): SandboxProject;
   isCurrent(id: string): boolean;
   canDebug(id: string): boolean;
+  replaceProject(expected: SandboxProject, next: SandboxProject): Promise<void>;
 }) {
   return {
-    git: async (operation: "gitStatus" | "gitHistory" | "gitDiff" | "gitStage" | "gitCommit" | "gitBranches" | "gitBranch" | "gitUnstage", args: Record<string, unknown>) => {
+    git: async (operation: "gitStatus" | "gitHistory" | "gitDiff" | "gitStage" | "gitCommit" | "gitBranches" | "gitBranch" | "gitUnstage" | "gitCheckout" | "gitPlanMerge", args: Record<string, unknown>) => {
       const project = context.currentProject();
       const repo = await (await import("../../runtime/codeStudioGit")).openStudioGit(project);
       if (!context.isCurrent(project.id)) throw new Error("Active project changed.");
       if (operation === "gitStatus") return { branch: await repo.currentBranch(), rows: await repo.status() };
       if (operation === "gitBranches") return repo.branches();
+      if (operation === "gitCheckout" || operation === "gitPlanMerge") {
+        const ref = args.ref as string;
+        await repo.sync(project);
+        const status = await repo.status();
+        if (status.some(([, head, work, stage]) => head !== 1 || work !== 1 || stage !== 1)) {
+          throw new Error("Commit or remove working changes before switching or planning a merge.");
+        }
+        if (operation === "gitPlanMerge") return repo.planMerge(ref);
+        if (!((await repo.branches()).includes(ref))) throw new Error("Local branch not found.");
+        if (!context.isCurrent(project.id)) throw new Error("Active project changed.");
+        await repo.checkout(ref);
+        const next = await repo.readWorkingTree(project);
+        await context.replaceProject(project, next);
+        return { ref };
+      }
       if (operation === "gitBranch") {
         const ref = args.ref as string;
         await repo.branch(ref);

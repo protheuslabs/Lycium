@@ -345,7 +345,15 @@ export function CodeStudioWorkspace() {
         try {
           return await agent.current.invoke(operation, input, {
             project: currentProject, update: updateProjectFromAgent,
-            ...studioAgentAdapters({ currentProject, isCurrent: id => activeId() === id, canDebug: id => agent.current.authorize(id, ["read", "execute"]) }),
+            ...studioAgentAdapters({ currentProject, isCurrent: id => activeId() === id, canDebug: id => agent.current.authorize(id, ["read", "execute"]),
+              replaceProject: async (expected, next) => {
+                if (currentProject() !== expected || !agent.current.authorize(expected.id, ["write"])) throw new Error("Project or permission changed.");
+                await saveProjectSnapshot(expected);
+                if (currentProject() !== expected || !agent.current.authorize(expected.id, ["write"])) throw new Error("Project or permission changed.");
+                updateProjectFromAgent(next);
+                setActiveFileId(next.files[0]!.id); setRunProject(next); setPreviewStopped(false); setRunKey(key => key + 1);
+              },
+            }),
             baseline: () => {
               const saved = knownProjectsRef.current.get(activeId());
               if (!saved) throw new Error("Save the project to establish a comparison baseline.");
