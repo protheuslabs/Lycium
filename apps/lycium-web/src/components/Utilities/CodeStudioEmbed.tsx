@@ -23,6 +23,7 @@ export function CodeStudioEmbed() {
   const [allowRun, setAllowRun] = useState(true);
   const [allowHandoff, setAllowHandoff] = useState(true);
   const [staticSource, setStaticSource] = useState(false);
+  const [presentation, setPresentation] = useState<"static" | "editable" | "console" | "split" | "results" | "sandbox" | "playground" | null>(null);
   const [tab, setTab] = useState<"html" | "css" | "js">("html");
   const [srcDoc, setSrcDoc] = useState("");
   const [error, setError] = useState("");
@@ -45,6 +46,7 @@ export function CodeStudioEmbed() {
       if (decoded.version === 2) {
         const artifact = codeStudioArtifactSchema.parse(decoded);
         const imported = learnerProject(artifact);
+        setPresentation(artifact.mode);
         setView(artifact.mode === "results" ? "results" : artifact.mode === "static" || artifact.mode === "editable" ? "editor" : "split");
         setStaticSource(artifact.mode === "static");
         setReadOnly(artifact.mode === "static" || !artifact.permissions.edit);
@@ -102,7 +104,7 @@ export function CodeStudioEmbed() {
     {project && <div className="cs-embed-actions" aria-label="Example controls">
       {allowRun && <button type="button" onClick={() => { setLogs([]); setError(""); setRunProject(structuredClone(project)); setRunning(true); }}>Run</button>}
       <button type="button" onClick={() => { setRunning(false); setSrcDoc(""); }}>Stop</button>
-      {!readOnly && <button type="button" onClick={() => { if (initial) { setProject(structuredClone(initial)); setRunProject(structuredClone(initial)); setRunning(true); setLogs([]); } }}>Reset</button>}
+      {!readOnly && <button type="button" onClick={() => { if (initial) { setProject(structuredClone(initial)); setRunProject(null); setRunning(false); setSrcDoc(""); setLogs([]); } }}>Reset</button>}
       <button type="button" onClick={() => { if (file) void navigator.clipboard.writeText(file.content).catch(() => setError("Clipboard unavailable.")); }}>Copy source</button>
       <button type="button" disabled={!file} onClick={downloadSource}>Download source</button>
       <button type="button" onClick={() => { void navigator.clipboard.writeText(logs.join("\n")).catch(() => setError("Clipboard unavailable.")); }}>Copy output</button>
@@ -118,7 +120,7 @@ export function CodeStudioEmbed() {
         onLanguageQuery={async () => ({})} onLanguageAction={() => undefined} /> : <p>No source for this tab.</p>}
     </section>}
     {error && <div role="alert" className="cs-playground-error">{error}</div>}
-    {view !== "editor" && running && srcDoc && <iframe ref={frame} title="Example result" sandbox="allow-scripts" srcDoc={srcDoc} />}
+    {view !== "editor" && running && srcDoc && <iframe ref={frame} title="Example result" sandbox="allow-scripts" srcDoc={srcDoc} style={presentation === "console" ? { display: "none" } : undefined} />}
     {logs.length > 0 && <pre className="cs-embed-console" aria-label="Console output">{logs.join("\n")}</pre>}
   </main>;
 }
