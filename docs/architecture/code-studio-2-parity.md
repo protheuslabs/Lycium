@@ -1,5 +1,9 @@
 # Code Studio 2.0 development record
 
+## Static export verification
+
+At dff36150, the Next.js static export succeeded with the `/Lycium` base path. A local HTTP server served the exported files under that path. Ten Playwright tests passed across Chromium desktop and mobile emulation: agent correction, cancellation, Git archive transfer, Git branch/merge and workspace switching. This verifies the local static output, not a hosted Pages deployment. PR #68's hosted checks remain queued without assigned runners.
+
 ## Current local production-build checkpoint
 
 Revision bef21d3a passed the local webpack production build and TypeScript check. Seven Chromium desktop tests passed, including the Slideshow demonstration, agent correction, cancellation, local Git, workspace switching and opt-in performance tests. Mobile Chrome emulation passed four workflows; the lecture demo was skipped. These are local production-build results, not hosted deployment or physical-device results.
