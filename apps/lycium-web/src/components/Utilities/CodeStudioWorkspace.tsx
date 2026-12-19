@@ -23,6 +23,7 @@ import { CodeStudioExecutionHistory, type CodeStudioExecution } from "../../runt
 import { startExplorerDrag, readExplorerDrop } from "./codeStudioExplorerDrag";
 import { transferProjectPath, projectPath, createProjectDirectory, writeProjectText, editProjectSelection, removeProjectPath, projectDirectories } from "../../runtime/codeStudioFilesystem";
 import { searchStudioProject, replaceStudioMatches } from "../../runtime/codeStudioProjectSearch";
+import { runStudioRegex } from "../../runtime/codeStudioSearchClient";
 import { CODE_STUDIO_CAPABILITIES, MAX_PREVIEW_SESSION_MS, MAX_PREVIEW_SOURCE_BYTES } from "./codeStudioCapabilities";
 import { analyzeProjectImports, type ProjectLanguageDiagnostic } from "./codeStudioLanguageIntelligence";
 import { analyzeCodeStudioProject, findCodeStudioDefinition, queryCodeStudioLanguage } from "./codeStudioTypecheckClient";
@@ -1028,7 +1029,21 @@ export function CodeStudioWorkspace() {
     ];
   })() : [];
   const searchOptions = { query: searchQuery, caseSensitive: searchCaseSensitive, regex: searchRegex };
-  const searchResults = searchStudioProject(activeProject, searchOptions);
+  const [regexResults, setRegexResults] = useState<ReturnType<typeof searchStudioProject>>([]);
+  const [searchError, setSearchError] = useState("");
+  useEffect(() => {
+    setRegexResults([]);
+    setSearchError("");
+    if (!searchRegex || !searchQuery.trim()) return;
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => {
+      void runStudioRegex(activeProject, { query: searchQuery, caseSensitive: searchCaseSensitive, regex: true }, controller.signal)
+        .then(result => { if (!controller.signal.aborted && Array.isArray(result)) setRegexResults(result); })
+        .catch((error: unknown) => { if (!controller.signal.aborted) setSearchError(error instanceof Error ? error.message : "Search failed."); });
+    }, 200);
+    return () => { clearTimeout(timer); controller.abort(); };
+  }, [activeProject, searchQuery, searchCaseSensitive, searchRegex]);
+  const searchResults = searchRegex ? regexResults : searchStudioProject(activeProject, searchOptions);
 
   const openSearchResult = (result: (typeof searchResults)[number]) => {
     openFile(result.file.id);
@@ -1090,9 +1105,21 @@ export function CodeStudioWorkspace() {
   const replaceAllSearchResults = (fileId?: string) => {
     if (!searchQuery.trim() || !searchResults.length) return;
     if (!window.confirm(fileId ? "Replace matching text in this file?" : "Replace all matching text across this project?")) return;
-    void saveProjectSnapshot(activeProject).then(() => {
-      updateProject(project => replaceStudioMatches(project, searchOptions, replaceQuery, fileId ? new Set([fileId]) : undefined));
-    }).catch(() => setSaveState("error"));
+    void saveProjectSnapshot(activeProject).then(async () => {
+      if (!searchRegex) {
+        updateProject(project => replaceStudioMatches(project, searchOptions, replaceQuery, fileId ? new Set([fileId]) : undefined));
+        return;
+      }
+      const result = await runStudioRegex(activeProject, searchOptions, new AbortController().signal, replaceQuery, fileId);
+      if (Array.isArray(result)) throw new Error("Invalid replacement result.");
+      updateProject(project => {
+        if (JSON.stringify(project.files) !== JSON.stringify(activeProject.files)) {
+          setSearchError("Project changed during replacement. Search again.");
+          return project;
+        }
+        return { ...project, files: result.files };
+      });
+    }).catch((error: unknown) => setSearchError(error instanceof Error ? error.message : "Replacement failed."));
   };
 
   const organizeActiveImports = () => {
@@ -1364,6 +1391,7 @@ export function CodeStudioWorkspace() {
         {selectionMode && <><button type="button" disabled={!selectedPaths.length} onClick={() => applySelection("copy")}>Copy</button><button type="button" disabled={!selectedPaths.length} onClick={() => applySelection("move")}>Move</button><button type="button" disabled={!selectedPaths.length} onClick={() => applySelection("delete")}>Delete</button></>}
       </div>
       {showSearch && <section className="cp-project-search" aria-label="Search project files">
+        {searchError && <p role="alert">{searchError}</p>}
         <input autoFocus type="search" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Search files…" aria-label="Search project files" />
         <div className="cp-search-options"><label><input type="checkbox" checked={searchCaseSensitive} onChange={(event) => setSearchCaseSensitive(event.target.checked)} />Match case</label><label><input type="checkbox" checked={searchRegex} onChange={(event) => setSearchRegex(event.target.checked)} />Regex</label></div>
         <div className="cp-search-replace"><input type="text" value={replaceQuery} onChange={(event) => setReplaceQuery(event.target.value)} placeholder="Replace with…" aria-label="Replace with" /><button type="button" disabled={!searchResults.length} onClick={() => replaceAllSearchResults()}>Replace all</button></div>
@@ -1567,6 +1595,7 @@ export function CodeStudioWorkspace() {
     </section>;
 
     if (type === "search") return <section className="cp-search-panel cp-dock-panel" aria-label="Project Search"><header><strong>Project Search</strong><label><input type="checkbox" checked={searchCaseSensitive} onChange={(event) => setSearchCaseSensitive(event.target.checked)} />Match case</label><label><input type="checkbox" checked={searchRegex} onChange={(event) => setSearchRegex(event.target.checked)} />Regex</label></header>
+      {searchError && <p role="alert">{searchError}</p>}
       <input type="search" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Search all project files…" aria-label="Search all project files" /><div className="cp-search-replace"><input type="text" value={replaceQuery} onChange={(event) => setReplaceQuery(event.target.value)} placeholder="Replace with…" aria-label="Replace with" /><button type="button" disabled={!searchResults.length} onClick={() => replaceAllSearchResults()}>Replace all</button></div>
       {searchResults.length > 0 && <details><summary>Replace in one file</summary>{[...new Map(searchResults.map(result => [result.file.id, result.file])).values()].map(file => <button type="button" key={file.id} onClick={() => replaceAllSearchResults(file.id)}>Replace in {file.name}</button>)}</details>}
       <div className="cp-project-search-results" role="list" aria-live="polite">{searchResults.slice(0, 200).map((result) => <button type="button" role="listitem" key={`${result.file.id}-${result.from}`} onClick={() => openSearchResult(result)}><strong>{result.file.name}:{result.line}</strong><span>{result.snippet}</span></button>)}{searchQuery.trim() && !searchResults.length && <small>No matches</small>}</div>

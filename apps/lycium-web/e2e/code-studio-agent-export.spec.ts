@@ -34,6 +34,25 @@ test("editor call tips highlight the active argument", async ({ page }) => {
   await expect(page.locator(".cm-studio-signature strong")).toHaveText("second: string", { timeout: 15_000 });
 });
 
+test("regex search is isolated and supports capture replacement", async ({ page }) => {
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "Advanced", exact: true }).click();
+  await grantCodeStudioPermissions(page, ["read", "write"]);
+  await page.evaluate(() => window.lyciumCodeStudio!.invoke("write", { path: "regex.js", content: "item12" }));
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+  const panel = page.getByRole("region", { name: "Project Search" });
+  await panel.getByLabel("Regex").check();
+  await panel.getByLabel("Search all project files").fill("item([0-9]+)");
+  await expect(panel.getByText("regex.js:1")).toBeVisible();
+  await panel.getByLabel("Replace with").fill("value$1");
+  page.once("dialog", dialog => dialog.accept());
+  await panel.getByRole("button", { name: "Replace all" }).click();
+  await expect.poll(() => page.evaluate(() => window.lyciumCodeStudio!.invoke("read", { path: "regex.js" })))
+    .toMatchObject({ ok: true, value: expect.objectContaining({ content: "value12" }) });
+  await panel.getByLabel("Search all project files").fill("[");
+  await expect(panel.getByRole("alert")).toBeVisible();
+});
+
 test("project replacement confirms and retains a recovery snapshot", async ({ page }) => {
   test.setTimeout(120_000);
   await page.goto("/Lycium/utilities/code-playground");
