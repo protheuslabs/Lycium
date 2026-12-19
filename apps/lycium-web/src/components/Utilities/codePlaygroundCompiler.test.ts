@@ -24,6 +24,16 @@ const project: SandboxProject = {
 };
 
 describe("Code Studio browser project bundler", () => {
+  it("resolves a nested HTML script entry relative to the document", async () => {
+    const fixture: SandboxProject = { id: "nested-html", name: "Nested HTML", packages: [], entryFile: "wrong.js", files: [
+      { id: "html", name: "pages/demo.html", lang: "html", content: '<script type="module" src="./src/main.ts"></script>' },
+      { id: "wrong", name: "wrong.js", lang: "js", content: 'console.log("wrong-entry");' },
+      { id: "main", name: "pages/src/main.ts", lang: "js", content: 'console.log("nested-entry");' }
+    ] };
+    const result = await compileSandboxProject(fixture);
+    expect(result.entryFile).toBe("pages/src/main.ts");
+    expect(result.files.find(file => file.id === "main")?.content).toContain("nested-entry");
+  });
   it("honors classic JSX factory configuration instead of injecting the automatic runtime", async () => {
     const fixture: SandboxProject = { id: "classic-jsx", name: "Classic JSX", packages: [], entryFile: "main.tsx", files: [
       { id: "main", name: "main.tsx", lang: "js", content: "const h = (tag: string) => tag; console.log(<div />);" },

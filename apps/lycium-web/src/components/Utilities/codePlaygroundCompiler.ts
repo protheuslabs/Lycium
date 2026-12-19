@@ -131,9 +131,10 @@ async function compileProjectUncached(project: SandboxProject, explicitEntry?: s
   if (!entries.length) return project;
   const htmlEntry = project.files
     .filter((file) => /\.html?$/i.test(file.name) && !file.content.startsWith("data:"))
-    .map((file) => file.content.match(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/i)?.[1])
-    .find((path) => path && !/^(?:[a-z]+:|\/\/)/i.test(path));
-  const declaredHtmlEntry = htmlEntry ? cleanPath(htmlEntry.replace(/^\.\//, "").replace(/^\//, "")) : "";
+    .flatMap(file => [...file.content.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)]
+      .map(match => ({ html: file.name, src: match[1]! })))
+    .find(({ src }) => !/^(?:[a-z]+:|\/\/)/i.test(src));
+  const declaredHtmlEntry = htmlEntry ? cleanPath(new URL(htmlEntry.src, "https://project.invalid/" + cleanPath(htmlEntry.html)).pathname.slice(1)) : "";
   const entry = entries.find(file => explicitEntry && cleanPath(file.name) === cleanPath(explicitEntry))
     ?? entries.find((file) => cleanPath(file.name) === declaredHtmlEntry)
     ?? entries.find((file) => cleanPath(file.name) === cleanPath(project.entryFile ?? ""))
