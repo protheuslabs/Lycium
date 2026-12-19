@@ -10,6 +10,11 @@ const libraries = Object.fromEntries(readdirSync(libraryDirectory)
   .map((name) => [name, readFileSync(join(libraryDirectory, name), "utf8")]));
 
 describe("Code Studio TypeScript language service", () => {
+  it("reports syntax errors in project problems", () => {
+    const service = createCodeStudioTypeScriptService(ts, libraries);
+    service.update([{ id: "broken", name: "broken.ts", content: "const value = ;" }]);
+    expect(service.diagnostics()).toEqual(expect.arrayContaining([expect.objectContaining({ fileId: "broken", code: 1109 })]));
+  });
   it("navigates bare imports using baseUrl", () => {
     const service = createCodeStudioTypeScriptService(ts, libraries);
     const app = { id: "app", name: "app.ts", content: 'import { value } from "value"; value.toFixed();' };

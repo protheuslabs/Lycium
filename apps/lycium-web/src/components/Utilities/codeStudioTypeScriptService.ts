@@ -145,7 +145,7 @@ export function createCodeStudioTypeScriptService(ts: typeof TypeScript, standar
     const result: TypeScriptDiagnostic[] = [];
     for (const file of sourceFiles.values()) {
       const path = projectPath(file.name);
-      for (const diagnostic of service.getSemanticDiagnostics(path)) {
+      for (const diagnostic of [...service.getSyntacticDiagnostics(path), ...service.getSemanticDiagnostics(path)]) {
         if (!diagnostic.file || diagnostic.start === undefined) continue;
         const location = diagnostic.file.getLineAndCharacterOfPosition(diagnostic.start);
         result.push({ fileId: file.id, fileName: file.name, line: location.line + 1, column: location.character + 1, code: diagnostic.code, message: ts.flattenDiagnosticMessageText(diagnostic.messageText, "\n") });
