@@ -96,6 +96,13 @@ describe("Code Studio TypeScript language service", () => {
     service.update([app, manifest, { ...declaration, content: declaration.content.replace("number", "string") }]);
     expect(service.diagnostics().filter(item => item.fileId === "app")).toEqual([]);
   });
+  it("identifies the active signature argument", () => {
+    const service = createCodeStudioTypeScriptService(ts, libraries);
+    const app = { id: "app", name: "app.ts", content: "declare function mix(first: number, second: string): void;\nmix(1, 'x');" };
+    service.update([app]);
+    const help = service.intelligence("signature", app.name, app.content.indexOf("'x'") + 1);
+    expect(help.signatureParts?.filter(part => part.active)).toEqual([{ label: "second: string", active: true }]);
+  });
   it("checks types across project files and resolves imported symbol definitions", () => {
     const service = createCodeStudioTypeScriptService(ts, libraries);
     const user = { id: "user", name: "src/user.ts", content: "export type User = { name: string };\nexport const getUser = (): User => ({ name: 'Ada' });" };

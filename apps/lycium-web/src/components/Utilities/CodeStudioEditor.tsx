@@ -14,8 +14,8 @@ import { lintGutter, linter } from "@codemirror/lint";
 import { expand as expandEmmet } from "@emmetio/expand-abbreviation";
 import { search, searchKeymap } from "@codemirror/search";
 import type { StudioLanguageQuery, StudioLanguageResult } from "./codeStudioTypeScriptService";
-import { Compartment, EditorState } from "@codemirror/state";
-import { drawSelection, hoverTooltip, EditorView, highlightActiveLine, highlightActiveLineGutter, keymap, lineNumbers } from "@codemirror/view";
+import { Compartment, EditorState, StateEffect, StateField } from "@codemirror/state";
+import { drawSelection, hoverTooltip, showTooltip, type Tooltip, EditorView, highlightActiveLine, highlightActiveLineGutter, keymap, lineNumbers } from "@codemirror/view";
 
 type Props = {
   fileId: string;
@@ -43,8 +43,19 @@ type Props = {
 
 const editorStates = new Map<string, EditorState>();
 const scrollPositions = new Map<string, { top: number; left: number }>();
+const setSignatureTip = StateEffect.define<Tooltip | null>();
+const signatureTip = StateField.define<Tooltip | null>({
+  create: () => null,
+  update(value, transaction) {
+    if (transaction.docChanged || transaction.selection) value = null;
+    for (const effect of transaction.effects) if (effect.is(setSignatureTip)) value = effect.value;
+    return value;
+  },
+  provide: field => showTooltip.from(field),
+});
 
 const darkTheme = EditorView.theme({
+  ".cm-studio-signature": { padding: "6px 10px", fontFamily: "ui-monospace, monospace", whiteSpace: "pre-wrap" },
   "&": { height: "100%", color: "#d4d4d4", backgroundColor: "#111111" },
   ".cm-content": { minHeight: "100%", padding: "12px 0", fontFamily: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" },
   ".cm-gutters": { background: "#111111", color: "#525252", border: "none", borderRight: "1px solid #262626" },
@@ -55,6 +66,7 @@ const darkTheme = EditorView.theme({
   ".cm-scroller": { overflow: "auto", lineHeight: "1.55" },
 });
 const lightTheme = EditorView.theme({
+  ".cm-studio-signature": { padding: "6px 10px", fontFamily: "ui-monospace, monospace", whiteSpace: "pre-wrap" },
   "&": { height: "100%", color: "#24292f", backgroundColor: "#ffffff" },
   ".cm-content": { minHeight: "100%", padding: "12px 0", fontFamily: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" },
   ".cm-gutters": { background: "#f6f8fa", color: "#8c959f", border: "none", borderRight: "1px solid #d8dee4" },
@@ -84,6 +96,7 @@ export function CodeStudioEditor({ fileId, name, syntaxName, readOnly = false, v
     if (!hostRef.current) return;
     const cacheKey = `${fileId}:${editorName.split(".").at(-1)?.toLowerCase()}`;
     const savedState = editorStates.get(cacheKey);
+    let signatureTimer: ReturnType<typeof setTimeout> | undefined;
     const initialState = savedState && savedState.doc.toString() === value ? savedState : EditorState.create({
       doc: value,
       extensions: [
@@ -131,6 +144,24 @@ export function CodeStudioEditor({ fileId, name, syntaxName, readOnly = false, v
             if (!text) return null;
             return { pos: position, create: () => { const dom = document.createElement("div"); dom.style.whiteSpace = "pre-wrap"; dom.textContent = text; return { dom }; } };
           } catch { return null; }
+        }), signatureTip, EditorView.updateListener.of(update => {
+          if (!update.docChanged && !update.selectionSet) return;
+          clearTimeout(signatureTimer);
+          const view = update.view;
+          const state = update.state;
+          const position = state.selection.main.head;
+          // Dispatch outside the update cycle and discard stale asynchronous answers.
+          signatureTimer = setTimeout(() => { void callbacks.current.onLanguageQuery("signature", position).then(result => {
+            if (view.state.doc !== state.doc || view.state.selection.main.head !== position || !view.dom.isConnected) return;
+            const tip: Tooltip | null = result.signature ? { pos: position, above: true, create: () => {
+              const dom = document.createElement("div"); dom.className = "cm-studio-signature";
+              for (const part of result.signatureParts ?? [{ label: result.signature!, active: false }]) {
+                const span = document.createElement(part.active ? "strong" : "span"); span.textContent = part.label; dom.appendChild(span);
+              }
+              return { dom };
+            } } : null;
+            view.dispatch({ effects: setSignatureTip.of(tip) });
+          }).catch(() => undefined); }, 180);
         })] : []),
         syntaxHighlighting(defaultHighlightStyle, { fallback: true }), language,
         indentCompartment.of(indentUnit.of(" ".repeat(indentSize))), wrapCompartment.of(wordWrap ? EditorView.lineWrapping : []), themeCompartment.of(editorTheme === "light" ? lightTheme : darkTheme),
@@ -191,6 +222,7 @@ export function CodeStudioEditor({ fileId, name, syntaxName, readOnly = false, v
     const savedScroll = scrollPositions.get(cacheKey);
     if (savedScroll) { view.scrollDOM.scrollTop = savedScroll.top; view.scrollDOM.scrollLeft = savedScroll.left; }
     return () => {
+      clearTimeout(signatureTimer);
       editorStates.set(cacheKey, view.state);
       scrollPositions.set(cacheKey, { top: view.scrollDOM.scrollTop, left: view.scrollDOM.scrollLeft });
       view.destroy();

@@ -11,6 +11,7 @@ export type StudioLanguageResult = {
   completionDetails?: { detail: string; documentation: string; changes: { fileName: string; start: number; length: number; text: string }[] };
   hover?: string;
   signature?: string;
+  signatureParts?: { label: string; active: boolean }[];
   fixes?: StudioCodeFix[];
   locations?: (TypeScriptDefinition & { start: number; length: number; prefix?: string; suffix?: string; name?: string })[];
 };
@@ -256,7 +257,13 @@ export function createCodeStudioTypeScriptService(ts: typeof TypeScript, standar
       if (!item) return {};
       const display = ts.displayPartsToString;
       const parameters = item.parameters.map(parameter => display(parameter.displayParts));
-      return { signature: display(item.prefixDisplayParts) + parameters.join(display(item.separatorDisplayParts)) + display(item.suffixDisplayParts) };
+      const parts = [{ label: display(item.prefixDisplayParts), active: false }];
+      parameters.forEach((label, index) => {
+        if (index) parts.push({ label: display(item.separatorDisplayParts), active: false });
+        parts.push({ label, active: index === (help?.argumentIndex ?? 0) });
+      });
+      parts.push({ label: display(item.suffixDisplayParts), active: false });
+      return { signature: parts.map(part => part.label).join(""), signatureParts: parts };
     }
     if (kind === "hover") {
       const info = service.getQuickInfoAtPosition(path, offset);

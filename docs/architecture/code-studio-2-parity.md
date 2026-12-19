@@ -1,5 +1,9 @@
 # Code Studio 2.0 development record
 
+## Inline signature help
+
+The CodeMirror editor displays TypeScript signature help at the cursor while editing a call, emphasizing the active parameter. Requests are debounced and stale responses discarded. The language service test and desktop/mobile browser tests passed using the regenerated worker. Hover help remains available separately.
+
 ## Project search and replacement
 
 Project search and replacement share literal and regex matching rules, skip binary assets, and bound displayed results. Replace-all requires confirmation and saves a recovery snapshot before editing. Literal replacement preserves dollar signs. Focused tests and desktop/mobile browser replacement checks passed locally.

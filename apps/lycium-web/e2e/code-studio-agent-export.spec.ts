@@ -2,6 +2,22 @@ import { expect, test } from "@playwright/test";
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import { grantCodeStudioPermissions } from "./code-studio-permissions";
 
+test("editor call tips highlight the active argument", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "Advanced", exact: true }).click();
+  await page.getByRole("button", { name: "Templates", exact: true }).click();
+  await page.getByRole("button", { name: /Interactive Counter/ }).click();
+  await grantCodeStudioPermissions(page, ["write"]);
+  await page.evaluate(() => window.lyciumCodeStudio!.invoke("write", { path: "signature.ts", content: "declare function mix(first: number, second: string): void;\nmix(1, 'x');" }));
+  await page.getByRole("button", { name: "signature.ts", exact: true }).click();
+  const editor = page.getByLabel("Code editor signature.ts");
+  await editor.click();
+  await editor.press("ControlOrMeta+a");
+  await page.keyboard.insertText("declare function mix(first: number, second: string): void;\nmix(1, ");
+  await expect(page.locator(".cm-studio-signature strong")).toHaveText("second: string", { timeout: 15_000 });
+});
+
 test("project replacement confirms and retains a recovery snapshot", async ({ page }) => {
   test.setTimeout(120_000);
   await page.goto("/Lycium/utilities/code-playground");
