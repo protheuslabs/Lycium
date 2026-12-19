@@ -89,3 +89,7 @@ Production-browser acceptance also verifies three consecutive embedded runs, int
 The console bridge limits output to 100 messages per second and 16,000 characters per message, with a throttling warning. Production-browser tests verify flooding and subsequent clearing. Synchronous runaway code still cannot be reliably interrupted by the host when the browser shares its event loop.
 
 Individual desktop editor dividers support pointer and keyboard resizing and persist locally. Mobile retains tab navigation instead. The production-browser test checks keyboard resizing, persistence and reset.
+
+Version 2 instructional artifacts accept optional per-action visibility controls for run, stop, reset, source/output copy, source download and handoff. Visibility cannot grant execution or handoff permissions. Schema and production-browser tests cover restricted controls.
+
+Playground artifacts reuse the Playground component with isolated learner state. Handoff explicitly opens the IDE after the shared-project review step. Production-browser tests cover both workflows.

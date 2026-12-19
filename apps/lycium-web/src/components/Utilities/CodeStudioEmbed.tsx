@@ -8,6 +8,7 @@ import { browserPathForRoute } from "../../utils/courseRouting";
 import { preparePlaygroundProject } from "./playgroundPipeline";
 import { checkCodeStudioOutput, codeStudioArtifactSchema, learnerProject, type CodeStudioArtifact } from "./codeStudioArtifact";
 import { MAX_PREVIEW_SESSION_MS } from "./codeStudioCapabilities";
+import { CodeStudioPlayground } from "./CodeStudioPlayground";
 import "./codePlayground.css";
 import "./codeStudioPlayground.css";
 
@@ -108,6 +109,7 @@ export function CodeStudioEmbed() {
   const [selectedFileId, setSelectedFileId] = useState<string | null>(null);
   const file = project?.files.find(f => f.id === selectedFileId && !f.content.startsWith("data:"))
     ?? project?.files.find(f => f.lang === tab && !f.content.startsWith("data:"));
+  const control = (name: "run" | "stop" | "reset" | "copySource" | "copyOutput" | "downloadSource" | "handoff") => artifact?.controls?.[name] !== false;
   const downloadSource = () => {
     if (!file) return;
     const url = URL.createObjectURL(new Blob([file.content], { type: "text/plain;charset=utf-8" }));
@@ -119,20 +121,32 @@ export function CodeStudioEmbed() {
     if (!project) return;
     const encoded = btoa(encodeURIComponent(JSON.stringify({ version: 1, project })));
     if (encoded.length > 16000) { setError("Example is too large for a handoff link."); return; }
-    window.open(browserPathForRoute("/utilities/code-playground") + "#code=" + encoded, "_blank", "noopener,noreferrer");
+    window.open(browserPathForRoute("/utilities/code-playground") + "?workspace=ide#code=" + encoded, "_blank", "noopener,noreferrer");
   };
   return <main className="cs-embed" aria-label="Code Studio example">
     {project && <div className="cs-embed-actions" aria-label="Example controls">
-      {allowRun && <button type="button" onClick={() => { setLogs([]); setChecks(null); setError(""); setRunProject(structuredClone(project)); setPythonRun(n => n + 1); setRunId(n => n + 1); setRunning(true); }}>Run</button>}
-      <button type="button" onClick={() => { setRunning(false); setSrcDoc(""); }}>Stop</button>
-      {!readOnly && <button type="button" onClick={() => { if (initial) { setProject(structuredClone(initial)); setRunProject(null); setRunning(false); setSrcDoc(""); setLogs([]); setChecks(null); } }}>Reset</button>}
+      {allowRun && control("run") && <button type="button" onClick={() => { setLogs([]); setChecks(null); setError(""); setRunProject(structuredClone(project)); setPythonRun(n => n + 1); setRunId(n => n + 1); setRunning(true); }}>Run</button>}
+      {allowRun && control("stop") && <button type="button" onClick={() => { setRunning(false); setSrcDoc(""); }}>Stop</button>}
+      {!readOnly && control("reset") && <button type="button" onClick={() => { if (initial) { setProject(structuredClone(initial)); setRunProject(null); setRunning(false); setSrcDoc(""); setLogs([]); setChecks(null); } }}>Reset</button>}
       {allowRun && artifact && (artifact.expectedOutput || artifact.tests?.length) ? <button type="button" disabled={!running || (artifact.runtime !== "pyodide" && !srcDoc)} onClick={() => setChecks(checkCodeStudioOutput(artifact, logs))}>Check output</button> : null}
-      <button type="button" onClick={() => { if (file) void navigator.clipboard.writeText(file.content).catch(() => setError("Clipboard unavailable.")); }}>Copy source</button>
-      <button type="button" disabled={!file} onClick={downloadSource}>Download source</button>
-      <button type="button" onClick={() => { void navigator.clipboard.writeText(logs.join("\n")).catch(() => setError("Clipboard unavailable.")); }}>Copy output</button>
-      {allowHandoff && <button type="button" onClick={handoff}>Open in Code Studio</button>}
+      {control("copySource") && <button type="button" onClick={() => { if (file) void navigator.clipboard.writeText(file.content).catch(() => setError("Clipboard unavailable.")); }}>Copy source</button>}
+      {control("downloadSource") && <button type="button" disabled={!file} onClick={downloadSource}>Download source</button>}
+      {allowRun && control("copyOutput") && <button type="button" onClick={() => { void navigator.clipboard.writeText(logs.join("\n")).catch(() => setError("Clipboard unavailable.")); }}>Copy output</button>}
+      {allowHandoff && control("handoff") && <button type="button" onClick={handoff}>Open in Code Studio</button>}
     </div>}
-    {view !== "results" && project && <section className="cs-embed-editor">
+    {presentation === "playground" && project ? <CodeStudioPlayground project={project} locked={readOnly}
+      update={update => { if (!readOnly) setProject(p => p && update(p)); }} resourceStates={{}}
+      onAddFile={lang => { if (!readOnly) setProject(p => p && ({ ...p, files: [...p.files, { id: crypto.randomUUID(), name: lang === "html" ? "index.html" : lang === "css" ? "styles.css" : "script.js", lang, content: "" }] })); }}
+      fullscreen={() => { void document.documentElement.requestFullscreen?.(); }} error={error} onDismissError={() => setError("")}
+      preview={running && srcDoc ? <iframe key={runId} ref={frame} title="Example result" sandbox="allow-scripts" srcDoc={srcDoc} /> : <p>Run to preview</p>}
+      consolePanel={<pre className="cs-embed-console" aria-label="Console output">{logs.join("\n")}</pre>}
+      renderEditor={(file, id) => <CodeStudioEditor key={id} fileId={id} name={file.name} value={file.content} readOnly={readOnly}
+        fontSize={13} wordWrap editorTheme="dark" formatRequest={0}
+        onChange={content => { if (!readOnly) setProject(p => p && ({ ...p, files: p.files.map(f => f.id === file.id ? { ...f, content } : f) })); }}
+        onCursor={() => undefined} onRun={() => { if (allowRun) { setRunProject(structuredClone(project)); setRunId(n => n + 1); setRunning(true); } }}
+        onFormatRequest={() => undefined} onFormatStatus={() => undefined} onDiagnostics={() => undefined} onOpenFile={() => false}
+        onOpenSymbol={() => undefined} onLanguageQuery={async () => ({})} onLanguageAction={() => undefined} />} /> :
+    view !== "results" && project && <section className="cs-embed-editor">
       <nav aria-label="Example files">{project.files.filter(f => !f.content.startsWith("data:")).map(f => <button key={f.id} type="button" aria-pressed={file?.id === f.id} onClick={() => { setSelectedFileId(f.id); setTab(f.lang); }}>{f.name}</button>)}</nav>
       {file && staticSource ? <Suspense fallback={<pre>{file.content}</pre>}><StaticSource name={file.name} source={file.content} /></Suspense> : file ? <CodeStudioEditor key={file.id} fileId={`embed:${project.id}:${file.id}`} name={file.name} value={file.content} readOnly={readOnly}
         fontSize={13} wordWrap editorTheme="dark" formatRequest={0}
@@ -142,7 +156,7 @@ export function CodeStudioEmbed() {
         onLanguageQuery={async () => ({})} onLanguageAction={() => undefined} /> : <p>No source for this tab.</p>}
     </section>}
     {error && <div role="alert" className="cs-playground-error">{error}</div>}
-    {view !== "editor" && running && srcDoc && <iframe key={runId} ref={frame} title="Example result" sandbox="allow-scripts" srcDoc={srcDoc} style={presentation === "console" ? { display: "none" } : undefined} />}
+    {presentation !== "playground" && view !== "editor" && running && srcDoc && <iframe key={runId} ref={frame} title="Example result" sandbox="allow-scripts" srcDoc={srcDoc} style={presentation === "console" ? { display: "none" } : undefined} />}
     {running && artifact?.runtime === "pyodide" && runProject && <Suspense fallback={<p role="status">Loading Python runner</p>}>
       <PythonEmbed source={runProject.files[0].content} runId={pythonRun || 1} onOutput={(text, failed) => {
         setLogs(old => [...old.slice(-99), text.slice(0, 4000)]); if (failed) setError(text.slice(0, 1000));
