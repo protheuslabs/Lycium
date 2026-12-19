@@ -46,6 +46,20 @@ export function parsePlaygroundManifest(value: unknown): SandboxProject {
     }
     project.browserPackageLock = lock;
   }
+  if (value.browserTypeFiles !== undefined) {
+    if (!record(value.browserTypeFiles)) throw new Error("Invalid playground type snapshots.");
+    const entries = Object.entries(value.browserTypeFiles);
+    let size = 0;
+    if (entries.length > 100) throw new Error("Invalid playground type snapshots.");
+    const types: Record<string, string> = {};
+    for (const [path, content] of entries) {
+      if (!safePath(path) || !path.startsWith("node_modules/") || !/\.d\.[cm]?ts$/.test(path) || typeof content !== "string") throw new Error("Invalid playground type snapshot.");
+      size += new TextEncoder().encode(content).byteLength;
+      if (size > 2 * 1024 * 1024) throw new Error("Playground type snapshots exceed 2 MiB.");
+      types[path] = content;
+    }
+    project.browserTypeFiles = types;
+  }
   if (value.playground !== undefined) {
     const config = value.playground;
     if (!record(config) || !["html", "markdown", "pug"].includes(String(config.html)) || !["css", "scss", "sass", "less", "stylus"].includes(String(config.css)) || !["javascript", "typescript", "jsx", "tsx", "coffee"].includes(String(config.javascript))) throw new Error("Invalid playground configuration.");
