@@ -23,6 +23,14 @@ const project: SandboxProject = {
 };
 
 describe("Code Studio browser project bundler", () => {
+  it("lowers syntax to the configured target", async () => {
+    const fixture: SandboxProject = { id: "target", name: "Target", packages: [], files: [
+      { id: "main", name: "main.ts", lang: "js", content: 'const value = globalThis.example?.field; console.log(value);' },
+      { id: "config", name: "tsconfig.json", lang: "js", content: '{"compilerOptions":{"target":"ES2019"}}' },
+    ] };
+    const result = await compileSandboxProject(fixture);
+    expect(result.files.find(file => file.id === "main")?.content).not.toContain("?.");
+  });
   it("decodes UTF-8 source map filenames", () => {
     const json = JSON.stringify({ version: 3, sources: ["src/café.ts"], names: [], mappings: "AAAA" });
     const encoded = btoa(Array.from(new TextEncoder().encode(json), byte => String.fromCharCode(byte)).join(""));

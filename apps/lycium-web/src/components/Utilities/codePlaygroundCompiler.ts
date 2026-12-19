@@ -125,7 +125,7 @@ async function compileProjectUncached(project: SandboxProject, explicitEntry?: s
     write: false,
     format: "esm",
     platform: "browser",
-    target: "es2022",
+    target: typeof config.compilerOptions.target === "string" ? config.compilerOptions.target.toLowerCase() : "es2022",
     sourcemap: "inline",
     sourcesContent: true,
     outfile: "/__lycium_bundle.js",
