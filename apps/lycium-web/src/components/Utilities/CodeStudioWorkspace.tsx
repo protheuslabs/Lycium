@@ -29,6 +29,7 @@ import { browserPathForRoute } from "../../utils/courseRouting";
 import { publishArtifact } from "../../runtime/artifactHandoff";
 import { buildCodeStudioLectureDemo } from "../../runtime/codeStudioLectureDemo";
 import { compileSandboxProject, mapCompiledSourceLocation } from "./codePlaygroundCompiler";
+import { studioStackFrames } from "../../runtime/codeStudioStack";
 const DockableWorkbench = dynamic(() => import("../Workbench/DockableWorkbench").then(module => module.DockableWorkbench), {
   loading: () => <div role="status">Loading advanced workspace…</div>,
 });
@@ -549,6 +550,7 @@ export function CodeStudioWorkspace() {
           : null;
         const fileName = mapped?.fileName ?? generatedFileName;
         const entry: ConsoleEntry = { level: e.data.level === "error" || e.data.level === "warn" || e.data.level === "info" ? e.data.level : "log", text: String(e.data.text ?? "").slice(0, 16000), line: mapped?.line ?? e.data.line, fileName, time };
+        if (entry.level === "error") entry.frames = studioStackFrames(entry.text, (line, column) => mapCompiledSourceLocation(previewSourceMapRef.current, line, column));
         if (entry.level === "error") setPreviewError(entry.text);
         executionHistory.current.append(entry);
         refreshExecutions();

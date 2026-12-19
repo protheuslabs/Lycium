@@ -23,6 +23,15 @@ const project: SandboxProject = {
 };
 
 describe("Code Studio browser project bundler", () => {
+  it("honors an HTML entry over a stale template entry, unless explicitly overridden", async () => {
+    const fixture: SandboxProject = { id: "entry", name: "Entry", packages: [], entryFile: "old.ts", files: [
+      { id: "html", name: "index.html", lang: "html", content: '<script type="module" src="./src/main.ts"></script>' },
+      { id: "old", name: "old.ts", lang: "js", content: 'console.log("old");' },
+      { id: "new", name: "src/main.ts", lang: "js", content: 'console.log("new");' },
+    ] };
+    expect((await compileSandboxProject(fixture)).entryFile).toBe("src/main.ts");
+    expect((await compileSandboxProject(fixture, "old.ts")).entryFile).toBe("old.ts");
+  });
   it("emits pinned CDN imports for locked package subpaths", async () => {
     const result = await compileSandboxProject({ id: "pins", name: "Pins", packages: ["react@19.2.0", "react-dom@19.2.0"],
       browserPackageLock: { react: { requested: "19.2.0", version: "19.2.0" }, "react-dom": { requested: "19.2.0", version: "19.2.0", peerDependencies: { react: "^19.2.0" } } },

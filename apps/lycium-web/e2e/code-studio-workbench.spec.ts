@@ -103,6 +103,7 @@ test("Code Studio runs a conventional multi-file React project in its browser WA
     const api = (window as Window & { lyciumCodeStudio?: { getConsole: () => { fileName?: string; line?: number; text: string }[] } }).lyciumCodeStudio;
     return api?.getConsole().find((entry) => entry.text.includes("source-map-runtime-marker"));
   })).toMatchObject({ fileName: "src/components/App.tsx", line: 1 });
+  await expect(page.getByRole("button", { name: /src\/components\/App\.tsx:1:/ }).first()).toBeVisible();
 });
 
 test("stopping Code Studio removes the running preview and restarting creates a fresh one", async ({ page }) => {

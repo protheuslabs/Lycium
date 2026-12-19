@@ -82,7 +82,8 @@ export function CodeStudioDebugConsole({
         return <article key={`${entry.time}-${entry.level}-${index}`} className={`cp-console-entry is-${entry.level}`}>
           <time className="cp-console-time">{entry.time}</time>
           <span className="cp-console-message">
-            {stack ? <details className="cp-console-structured cp-console-error-stack"><summary>{summary}</summary><pre>{entry.text}</pre></details>
+            {entry.frames?.length ? <details className="cp-console-structured" open><summary>{summary}</summary>{entry.frames.map((frame, frameIndex) => <button key={frameIndex} type="button" className="cp-console-source" onClick={() => onOpenLocation({ ...entry, fileName: frame.fileName, line: frame.line })}>{frame.fileName}:{frame.line}:{frame.column}</button>)}</details>
+              : stack ? <details className="cp-console-structured cp-console-error-stack"><summary>{summary}</summary><pre>{entry.text}</pre></details>
               : structured ? <details className="cp-console-structured"><summary>{Array.isArray(structured) ? `Array(${structured.length})` : `Object · ${Object.keys(structured).length} keys`}</summary><pre>{JSON.stringify(structured, null, 2)}</pre></details>
                 : <span>{entry.text}</span>}
             {entry.repeatCount > 1 && <span className="cp-console-repeat" aria-label={`${entry.repeatCount} repeated messages`}>×{entry.repeatCount}</span>}
