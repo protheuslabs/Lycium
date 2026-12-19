@@ -132,7 +132,9 @@ async function compileProjectUncached(project: SandboxProject, explicitEntry?: s
   const entries = sourceFiles.filter((file) => jsLike.test(file.name));
   const config = studioBuildConfig(project);
   const previewPage = project.files.find(file => file.name === project.previewDocument && file.lang === "html");
-  if (!explicitEntry && previewPage && !/<script\b[^>]*(?:\bsrc=["']([^"']+)["']|\btype\s*=\s*["']module["'])[^>]*>/i.test(previewPage.content)) {
+  const implicitClassicEntry = previewPage && project.files.filter(file => file.lang === "html").length === 1
+    ? entries.find(file => file.name === (project.entryFile ?? "script.js")) : undefined;
+  if (!explicitEntry && previewPage && !implicitClassicEntry && !/<script\b[^>]*(?:\bsrc=["']([^"']+)["']|\btype\s*=\s*["']module["'])[^>]*>/i.test(previewPage.content)) {
     return { ...project, entryFile: undefined, files: project.files.filter(file => !jsLike.test(file.name)) };
   }
   const jsxMode = config.compilerOptions.jsx;

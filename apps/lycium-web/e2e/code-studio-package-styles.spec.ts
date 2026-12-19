@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { grantCodeStudioPermissions } from "./code-studio-permissions";
 
-test("compiled package stylesheet imports load in a browser", async ({ page, context }) => {
+test("package stylesheet imports load in the Classic preview", async ({ page }) => {
   await page.route("https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css", route =>
     route.fulfill({ contentType: "text/css", body: ".package-style-probe { color: rgb(12, 34, 56); }" }));
   await page.goto("/Lycium/utilities/code-playground");
@@ -12,17 +12,10 @@ test("compiled package stylesheet imports load in a browser", async ({ page, con
     await api.invoke("configureDependencies", { packages: ["bootstrap@5.3.3"] });
     await api.invoke("write", { path: "script.js", content:
       'import "bootstrap/dist/css/bootstrap.min.css"; document.body.className = "package-style-probe";' });
-    return api.invoke("build", {});
+    return api.invoke("read", { path: "script.js" });
   });
   expect(result, JSON.stringify(result)).toMatchObject({ ok: true });
-  const build = result as { value: { status: string; generatedFiles: { name: string; content: string }[] } };
-  expect(build.value.status).toBe("complete");
-  const js = build.value.generatedFiles.find(file => file.name === "script.js");
-  expect(js).toBeTruthy();
-  const document = await context.newPage();
-  await document.route("https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css", route =>
-    route.fulfill({ contentType: "text/css", body: ".package-style-probe { color: rgb(12, 34, 56); }" }));
-  await document.setContent("<body></body>");
-  await document.addScriptTag({ content: js!.content });
-  await expect(document.locator("body")).toHaveCSS("color", "rgb(12, 34, 56)");
+  await page.evaluate(() => window.lyciumCodeStudio!.invoke("run", {}));
+  await expect(page.frameLocator('iframe[title="Code Studio Preview"]').locator("body"))
+    .toHaveCSS("color", "rgb(12, 34, 56)", { timeout: 30000 });
 });
