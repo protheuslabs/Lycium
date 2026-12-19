@@ -238,16 +238,24 @@ export function buildSandboxedSrcDoc(project: SandboxProject, sessionToken: stri
   const config = playgroundConfig(project);
   const lyciumOrigin = typeof window === "undefined" ? "" : window.location.origin;
   const previewBaseUrl = typeof window === "undefined" ? "" : window.location.href;
-  const assets = project.files.filter((file) => file.content.startsWith("data:"));
-  const resolveAssets = (content: string) => assets.reduce((result, asset) => result
-    .split(`/${asset.name}`).join(asset.content)
-    .split(asset.name).join(asset.content), content);
-  const htmlAll = resolveAssets(project.files.filter((f) => f.lang === "html" && !f.content.startsWith("data:")).map((f) => {
+  const assets = new Map(project.files.filter(file => file.content.startsWith("data:")).map(file => [file.name.replace(/^\/+/, ""), file.content]));
+  const resolveAssets = (content: string, source: string) => {
+    const resolve = (reference: string) => {
+      if (/^(?:[a-z][a-z\d+.-]*:|\/\/|#)/i.test(reference)) return reference;
+      try {
+        const url = new URL(reference, "https://project.invalid/" + source.replace(/^\/+/, ""));
+        return url.origin === "https://project.invalid" ? assets.get(decodeURIComponent(url.pathname.slice(1))) ?? reference : reference;
+      } catch { return reference; }
+    };
+    return content.replace(/(\b(?:src|href|poster)\s*=\s*)(["'])([^"']*)\2/gi, (_, prefix: string, quote: string, reference: string) => prefix + quote + resolve(reference) + quote)
+      .replace(/(url\(\s*)(["']?)([^)'"\s]+)\2(\s*\))/gi, (_, prefix: string, quote: string, reference: string, suffix: string) => prefix + quote + resolve(reference) + quote + suffix);
+  };
+  const htmlAll = project.files.filter((f) => f.lang === "html" && !f.content.startsWith("data:")).map((f) => {
     const document = f.content;
     const body = document.match(/<body\b[^>]*>([\s\S]*?)<\/body\s*>/i)?.[1] ?? document.replace(/<!doctype[^>]*>|<\/?(?:html|head|body)\b[^>]*>|<title\b[^>]*>[\s\S]*?<\/title\s*>/gi, "");
-    return body.replace(/<script\b(?=[^>]*\bsrc\s*=)[^>]*>[\s\S]*?<\/script\s*>/gi, "");
-  }).join("\n"));
-  const cssAll = resolveAssets(project.files.filter((f) => f.lang === "css" && !f.content.startsWith("data:")).map((f) => f.content).join("\n"));
+    return resolveAssets(body.replace(/<script\b(?=[^>]*\bsrc\s*=)[^>]*>[\s\S]*?<\/script\s*>/gi, ""), f.name);
+  }).join("\n");
+  const cssAll = project.files.filter((f) => f.lang === "css" && !f.content.startsWith("data:")).map(f => resolveAssets(f.content, f.name)).join("\n");
   const jsFiles = project.files.filter((f) => f.lang === "js" && /\.[cm]?[jt]sx?$/i.test(f.name) && !f.content.startsWith("data:"));
 
   const imports: Record<string, string> = {};
