@@ -32,7 +32,8 @@ import { analyzeCodeStudioProject, findCodeStudioDefinition, queryCodeStudioLang
 import { studioLanguageFiles } from "../../runtime/codeStudioBrowserPackages";
 import type { TypeScriptDiagnostic, StudioLanguageQuery, StudioLanguageResult } from "./codeStudioTypeScriptService";
 import { browserPathForRoute } from "../../utils/courseRouting";
-import { publishArtifact } from "../../runtime/artifactHandoff";
+import { getArtifact, publishArtifact } from "../../runtime/artifactHandoff";
+import { demoStageProject, parseCodeStudioLectureDemo } from "../../runtime/codeStudioLectureDemo";
 import { buildCodeStudioLectureDemo } from "../../runtime/codeStudioLectureDemo";
 import { compileSandboxProject, mapCompiledSourceLocation } from "./codePlaygroundCompiler";
 import type { StudioBuildGraph } from "./codePlaygroundCompiler";
@@ -427,6 +428,22 @@ export function CodeStudioWorkspace() {
         setSaveState("error");
       }
       const hash = window.location.hash;
+      const query = new URLSearchParams(window.location.search);
+      const demoId = query.get("demo");
+      if (demoId) {
+        try {
+          const step = Number(query.get("step") ?? "0");
+          const artifact = await getArtifact<unknown>(demoId, "code-studio-demo");
+          if (!artifact?.payload || !Number.isInteger(step) || step < 0) throw new Error("Demo unavailable.");
+          const project = demoStageProject(parseCodeStudioLectureDemo(artifact.payload), step, crypto.randomUUID());
+          setProjects(current => [...current, project]);
+          setActiveProjectId(project.id);
+          setActiveFileId(project.files[0]?.id ?? "");
+          setRunProject(project);
+          setShowStartScreen(false);
+          window.history.replaceState(null, "", window.location.pathname);
+        } catch { setLectureDemoStatus("This demonstration could not be opened from local storage."); }
+      }
       if (hash.startsWith("#code=")) {
         try {
           const decoded: unknown = JSON.parse(decodeURIComponent(atob(hash.slice(6))));
@@ -436,7 +453,7 @@ export function CodeStudioWorkspace() {
           } else setLectureDemoStatus("This shared project is invalid.");
         } catch { setLectureDemoStatus("This shared project link could not be read."); }
       }
-      if (!hasSavedProjects && !hash.startsWith("#code=")) setShowStartScreen(false);
+      if (!hasSavedProjects && !hash.startsWith("#code=") && !demoId) setShowStartScreen(false);
       setProjectsLoaded(true);
     })();
   }, []);

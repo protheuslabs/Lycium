@@ -8,6 +8,17 @@ export type CodeStudioDemoStage = { id: string; title: string; files: CodeStudio
 export type CodeStudioLectureDemo = { version: 1; projectName: string; entryFile?: string; stages: CodeStudioDemoStage[] };
 
 export type DemoEdits = Record<string, Record<string, string>>;
+/** Copy an authored stage into an independent editable Studio project. */
+export function demoStageProject(demo: CodeStudioLectureDemo, index: number, id: string) {
+  const stage = demo.stages[index];
+  if (!stage || !Number.isInteger(index)) throw new Error("Unknown demonstration step.");
+  const files = [...stage.files, ...(stage.assets ?? [])].map(file => ({
+    id: file.name, name: file.name, content: file.content,
+    lang: (/\.(html?|md|markdown|pug)$/i.test(file.name) ? "html" : /\.(css|scss|sass|less|styl)$/i.test(file.name) ? "css" : "js") as "html" | "css" | "js",
+  }));
+  return { id, name: demo.projectName + " - " + stage.title, files, entryFile: demo.entryFile,
+    packages: [...(stage.packages ?? [])], browserPackageLock: structuredClone(stage.packageLock ?? {}) };
+}
 /** Restore only edits for files in this exact authored artifact revision. */
 export function parseDemoEdits(value: unknown, demo: CodeStudioLectureDemo): DemoEdits {
   if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("Invalid saved demo work.");

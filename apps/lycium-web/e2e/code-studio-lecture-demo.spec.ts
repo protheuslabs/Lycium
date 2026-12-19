@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 
 test("publish Code Studio changes into a live Slideshow demonstration", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "chromium", "Exercise the full authoring flow once on desktop.");
-  test.setTimeout(420_000);
+  test.setTimeout(180_000);
   const typecheckWorkerResponse = page.waitForResponse((response) => new URL(response.url()).pathname.endsWith("/code-studio/typecheck-worker.js"));
   const standardLibraryResponse = page.waitForResponse((response) => new URL(response.url()).pathname.endsWith("/code-studio/typescript-libs.json"));
   await page.goto("/Lycium/utilities/code-playground");
@@ -54,6 +54,12 @@ test("publish Code Studio changes into a live Slideshow demonstration", async ({
   await page.getByRole("button", { name: new RegExp(`${createdDemo.title} ·`) }).first().click();
   const demo = page.getByRole("region", { name: `Code Studio demonstration: ${createdDemo.title}` });
   await expect(demo).toBeVisible();
+  const [studio] = await Promise.all([
+    page.context().waitForEvent("page", { timeout: 20_000 }),
+    demo.getByRole("link", { name: "Open authored step in Code Studio" }).click(),
+  ]);
+  await expect(studio.getByLabel("Select project").locator("option:checked")).toHaveText("Untitled Project - Step 1", { timeout: 60_000 });
+  await studio.close();
   await expect(demo.locator(".code-demo-source pre")).not.toContainText("Second demo state");
   await demo.getByRole("button", { name: "Run demo preview" }).click();
   await expect(demo.locator(".code-demo-preview iframe").contentFrame().getByRole("heading", { name: "Counter" })).toBeVisible();

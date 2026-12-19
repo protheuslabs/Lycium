@@ -126,6 +126,7 @@ export function CodeStudioDemoSlide({ artifactId, title, stageCount, stageIndex,
     </header>
     <div className="code-demo-content">
       <div className="code-demo-source" onPointerDown={event => { if ((event.target as Element).closest("button, select, details")) event.stopPropagation(); }}>
+        {!passivePresentation && <a onPointerDown={event => event.stopPropagation()} onClick={event => event.stopPropagation()} href={`${(process.env.NEXT_PUBLIC_LYCIUM_BASE_PATH ?? "/Lycium").replace(/\/$/, "")}/utilities/code-playground?demo=${encodeURIComponent(artifactId)}&step=${step}`} target="_blank" rel="noopener noreferrer">Open authored step in Code Studio</a>}
         {canControlSteps && <select aria-label="Demo source file" value={sourceFile.name} onChange={(event) => setSelectedFile(event.target.value)}>{activeStage.files.map((file) => <option key={file.name} value={file.name}>{file.name}</option>)}</select>}
         <div className="code-demo-source-title">{sourceFile.name}</div>
         {step > 0 && <button type="button" aria-expanded={showChanges} onClick={() => setShowChanges(value => !value)}>Changes from previous step ({changes.length})</button>}

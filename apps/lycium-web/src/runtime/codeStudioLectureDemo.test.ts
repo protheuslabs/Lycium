@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { buildCodeStudioLectureDemo, compareDemoStageFiles, parseCodeStudioLectureDemo, parseDemoEdits, restrictLecturePreview } from "./codeStudioLectureDemo";
+import { buildCodeStudioLectureDemo, compareDemoStageFiles, demoStageProject, parseCodeStudioLectureDemo, parseDemoEdits, restrictLecturePreview } from "./codeStudioLectureDemo";
+
+it("copies the selected stage into an independent project", () => {
+  const demo = buildCodeStudioLectureDemo({ name: "Example", files: [{ name: "main.js", lang: "js", content: "original" }] }, []);
+  const project = demoStageProject(demo, 0, "new-id");
+  expect(project.id).toBe("new-id");
+  project.files[0]!.content = "changed";
+  expect(demo.stages[0]!.files[0]!.content).toBe("original");
+  expect(() => demoStageProject(demo, 2, "bad")).toThrow();
+});
 
 it("restores only authored files and bounds saved learner edits", () => {
   const demo = buildCodeStudioLectureDemo({ name: "Example", files: [{ name: "main.js", lang: "js", content: "original" }] }, []);
