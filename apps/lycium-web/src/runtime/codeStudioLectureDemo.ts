@@ -1,3 +1,7 @@
+import { assetPreviewKind } from "./codeStudioAssets";
+
+const isDemoAsset = (content: string) => Boolean(assetPreviewKind(content)) || /^data:application\/(?:octet-stream|pdf);base64,[a-z0-9+/=]+$/i.test(content);
+
 export type CodeStudioDemoFile = { name: string; lang: string; content: string };
 type DemoPackageLock = Record<string, { requested: string; version: string; license?: string; dependencies?: Record<string, string>; peerDependencies?: Record<string, string>; resolvedDependencies?: Record<string, string> }>;
 export type CodeStudioDemoStage = { id: string; title: string; files: CodeStudioDemoFile[]; assets?: CodeStudioDemoFile[]; packages?: string[]; packageLock?: DemoPackageLock };
@@ -26,7 +30,7 @@ export function compareDemoStageFiles(previous: CodeStudioDemoFile[], current: C
 function demoInputs(project: DemoProject) {
   return {
     files: project.files.filter(file => !file.content.startsWith("data:")).map(({ name, lang, content }) => ({ name, lang, content })),
-    assets: project.files.filter(file => /^data:(?:image\/(?:png|jpeg|gif|webp|avif|svg\+xml)|font\/(?:woff2?|ttf)|application\/(?:font-woff|octet-stream));base64,[a-z0-9+/=]+$/i.test(file.content)).map(({ name, lang, content }) => ({ name, lang, content })),
+    assets: project.files.filter(file => isDemoAsset(file.content)).map(({ name, lang, content }) => ({ name, lang, content })),
     packages: project.packages ?? [],
     packageLock: Object.fromEntries(Object.entries(project.browserPackageLock ?? {}).map(([name, lock]) => [
       name, { requested: lock.requested, version: lock.version, ...(lock.license ? { license: lock.license } : {}), ...(lock.dependencies ? { dependencies: lock.dependencies } : {}), ...(lock.peerDependencies ? { peerDependencies: lock.peerDependencies } : {}), ...(lock.resolvedDependencies ? { resolvedDependencies: lock.resolvedDependencies } : {}) },
@@ -68,7 +72,7 @@ export function parseCodeStudioLectureDemo(value: unknown): CodeStudioLectureDem
     });
     if (!files.length) throw new Error(`Code Studio demo step ${index + 1} has no source files.`);
     const assets = (stage.assets ?? []).map(asset => {
-      if (!asset || typeof asset.name !== "string" || asset.name.startsWith("/") || asset.name.split(/[\\/]/).includes("..") || asset.name.length > 240 || seen.has(asset.name) || typeof asset.content !== "string" || !/^data:(?:image\/(?:png|jpeg|gif|webp|avif|svg\+xml)|font\/(?:woff2?|ttf)|application\/(?:font-woff|octet-stream));base64,[a-z0-9+/=]+$/i.test(asset.content)) throw new Error("Invalid demonstration asset.");
+      if (!asset || typeof asset.name !== "string" || asset.name.startsWith("/") || asset.name.split(/[\\/]/).includes("..") || asset.name.length > 240 || seen.has(asset.name) || typeof asset.content !== "string" || !isDemoAsset(asset.content)) throw new Error("Invalid demonstration asset.");
       seen.add(asset.name);
       totalBytes += new TextEncoder().encode(asset.content).byteLength;
       return { name: asset.name, lang: typeof asset.lang === "string" ? asset.lang : "js", content: asset.content };

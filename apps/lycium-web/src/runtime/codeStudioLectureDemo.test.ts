@@ -19,6 +19,16 @@ it("compares added, removed and modified source files between lecture steps", ()
 });
 
 describe("Code Studio lecture demos", () => {
+  it("preserves audio and video assets without accepting executable data URLs", () => {
+    const files = [
+      { name: "index.html", lang: "html", content: "<audio src='audio/clip.mp3'></audio>" },
+      { name: "audio/clip.mp3", lang: "js", content: "data:audio/mpeg;base64,YWJj" },
+      { name: "video/clip.mp4", lang: "js", content: "data:video/mp4;base64,YWJj" },
+    ];
+    const demo = buildCodeStudioLectureDemo({ name: "Media", files }, []);
+    expect(parseCodeStudioLectureDemo(demo).stages[0]?.assets).toEqual(files.slice(1));
+    expect(() => parseCodeStudioLectureDemo({ ...demo, stages: [{ ...demo.stages[0], assets: [{ name: "evil.html", content: "data:text/html;base64,YWJj" }] }] })).toThrow(/asset/);
+  });
   it("preserves approved binary assets and dependencies in each lecture stage", () => {
     const project = { name: "Image demo", packages: ["react@19.1.0"], browserPackageLock: { react: { requested: "19.1.0", version: "19.1.0", dependencies: { scheduler: "^0.26.0" }, peerDependencies: { example: "^1.0.0" } } }, files: [
       { name: "index.html", lang: "html", content: "<img src='photo.png'>" },
