@@ -1,6 +1,25 @@
 import { grantCodeStudioPermissions } from "./code-studio-permissions";
 import { expect, test } from "@playwright/test";
 
+test("inline HTML modules resolve nested project imports", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "Advanced", exact: true }).click();
+  await grantCodeStudioPermissions(page, ["read", "write"]);
+  const proposal = await page.evaluate(() => {
+    const api = (window as Window & { lyciumCodeStudio?: { proposeChanges: (changes: { path: string; content: string }[]) => unknown } }).lyciumCodeStudio;
+    return api?.proposeChanges([
+      { path: "index.html", content: '<body><script type="module">import { value } from "./src/value.js"; document.body.dataset.result = value;</script></body>' },
+      { path: "src/value.js", content: 'export const value = "nested-ready";' },
+    ]);
+  });
+  expect(proposal).toEqual({ queuedForReview: 2 });
+  const review = page.locator(".cp-change-review-panel");
+  for (let index = 0; index < 2; index++) await review.getByRole("button", { name: "Accept file" }).first().click();
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await expect(page.frameLocator(".cp-iframe").locator("body")).toHaveAttribute("data-result", "nested-ready", { timeout: 60_000 });
+});
+
 test("multiple local module scripts run in the same preview", async ({ page }) => {
   test.setTimeout(120_000);
   await page.goto("/Lycium/utilities/code-playground");
