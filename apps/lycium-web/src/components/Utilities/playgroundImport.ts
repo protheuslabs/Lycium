@@ -31,7 +31,7 @@ export async function importPlayground(file: File): Promise<SandboxProject> {
       return { ...saved, id: crypto.randomUUID(), name: saved.name || name, packages: Array.isArray(saved.packages) ? saved.packages : [], files: saved.files.map(f => ({ ...f, id: crypto.randomUUID() })) };
     }
     const names = Object.keys(archive);
-    const hasSrc = names.some(n => /^src\/.*\.html?$/i.test(n));
+    const hasSrc = names.some(n => /^src\/.*\.(html?|md|markdown)$/i.test(n));
     const importedPaths = new Set<string>();
     for (const [raw, bytes] of Object.entries(archive)) {
       if (raw.endsWith("/") || raw.startsWith("/") || raw.split(/[\\/]/).some(part => part === "..")) continue;
@@ -63,7 +63,7 @@ export async function importPlayground(file: File): Promise<SandboxProject> {
   } else throw new Error("Choose an HTML file or ZIP archive.");
   if (!files.length) throw new Error("No supported source files found.");
   const html = files.find(f => f.lang === "html");
-  if (html && typeof DOMParser !== "undefined") {
+  if (html && config.html !== "markdown" && typeof DOMParser !== "undefined") {
     const doc = new DOMParser().parseFromString(html.content, "text/html");
     config.title = doc.title;
     config.language = doc.documentElement.lang || "en";
