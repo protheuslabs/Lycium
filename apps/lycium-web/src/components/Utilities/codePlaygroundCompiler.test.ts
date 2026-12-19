@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { compileSandboxProject, mapCompiledSourceLocation } from "./codePlaygroundCompiler";
 import { buildSandboxedSrcDoc, type SandboxProject } from "./codePlaygroundHelpers";
 import * as esbuild from "esbuild-wasm";
+import { buildStudioTestFrame } from "./codeStudioTests";
 
 vi.mock("esbuild-wasm", async () => {
   const esbuild = await import("esbuild");
@@ -24,6 +25,17 @@ const project: SandboxProject = {
 };
 
 describe("Code Studio browser project bundler", () => {
+  it("builds tests independently of a selected static HTML preview", async () => {
+    const fixture: SandboxProject = { id: "test-static-page", name: "Tests", packages: [], previewDocument: "about.html", files: [
+      { id: "html", name: "about.html", lang: "html", content: "<h1>About</h1>" },
+      { id: "module", name: "sum.ts", lang: "js", content: "export const sum = (a: number, b: number) => a + b;" },
+      { id: "test", name: "sum.test.ts", lang: "js", content: 'import { sum } from "./sum"; test("sum", () => assert.equal(sum(1, 2), 3));' }
+    ] };
+    const frame = await buildStudioTestFrame(fixture, "sum.test.ts", "test-token");
+    expect(frame.document).toContain("data:text/javascript;base64,");
+    expect(frame.sourceMapBase64).toBeTruthy();
+    expect(fixture.previewDocument).toBe("about.html");
+  });
   it("preserves the selected document head without loading bundled scripts twice", async () => {
     const fixture: SandboxProject = { id: "page-head", name: "Pages", packages: [], previewDocument: "pages/about.html", files: [
       { id: "index", name: "index.html", lang: "html", content: "<head><title>Home</title></head><body>Home</body>" },

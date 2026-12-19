@@ -137,7 +137,9 @@ try {
   send(results);
 } catch (error) { send([{ name: "Module loading", passed: false, error: String(error?.stack || error).slice(0, 8000) }]); }
 `;
-  const compiled = await compileSandboxProject({ ...project, packages: [], entryFile: harness,
+  // Test execution has its own entry, independent of the selected preview page.
+  // Otherwise a static HTML preview can short-circuit compilation entirely.
+  const compiled = await compileSandboxProject({ ...project, packages: [], previewDocument: undefined, entryFile: harness,
     files: [...project.files.filter(file => !/\.html?$/i.test(file.name) && file.name !== "package.json"),
       { id: "test-harness", name: harness, lang: "js", content },
       { id: "test-vitest-shim", name: "__lycium_vitest_shim__.js", lang: "js",
