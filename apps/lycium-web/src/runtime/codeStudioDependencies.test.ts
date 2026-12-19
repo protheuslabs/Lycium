@@ -15,7 +15,7 @@ it("reports missing peers and incompatible direct versions from locked metadata"
   ]));
   expect(report.errors.join(" ")).toContain("Peer dependency react");
 });
-const project: SandboxProject = { id: "p", name: "Test", packages: ["react@19"], files: [
+const project: SandboxProject = { id: "p", name: "Test", packages: ["react"], files: [
   { id: "manifest", name: "package.json", lang: "js", content: '{"dependencies":{"react":"19.2.0","local":"file:../local"}}' },
 ] };
 describe("dependency inspection", () => {

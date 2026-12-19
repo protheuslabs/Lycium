@@ -3,6 +3,7 @@ import { SourceMapConsumer, type RawSourceMap } from "source-map-js";
 import { parseCsv } from "./csvJsonModel";
 import { studioBuildConfig, studioAliasPaths } from "./codeStudioBuildConfig";
 import { studioCdnUrl } from "../../runtime/codeStudioCdnUrl";
+import { inspectStudioDependencies } from "../../runtime/codeStudioDependencies";
 
 type EsbuildBrowser = typeof import("esbuild-wasm");
 let esbuildPromise: Promise<EsbuildBrowser> | undefined;
@@ -44,25 +45,12 @@ function packageName(specifier: string) {
 }
 
 function packagesFromProject(project: SandboxProject) {
-  const listed = new Map(project.packages.map((pkg) => [packageName(pkg), pkg]));
-  const manifest = project.files.find((file) => cleanPath(file.name) === "package.json" && !file.content.startsWith("data:"));
-  if (manifest) {
-    try {
-      const json = JSON.parse(manifest.content) as { dependencies?: Record<string, string>; devDependencies?: Record<string, string> };
-      for (const [name, version] of Object.entries({ ...json.dependencies, ...json.devDependencies })) {
-        if (typeof version === "string" && !version.startsWith("file:") && !version.startsWith("workspace:")) {
-          const current = listed.get(name);
-          if (!current || current === name) listed.set(name, `${name}@${version}`);
-        }
-      }
-    } catch {
-      throw new Error("package.json is not valid JSON. Fix it before building the preview.");
-    }
-  }
-  return [...listed].map(([name, declaration]) => {
-    const requested = declaration === name ? "latest" : declaration.slice(name.length + 1);
+  const report = inspectStudioDependencies(project);
+  const errors = report.errors.filter(error => !error.startsWith("Peer dependency "));
+  if (errors.length) throw new Error(errors.join(" "));
+  return report.packages.map(({ name, requested }) => {
     const locked = project.browserPackageLock?.[name];
-    return locked?.requested === requested ? name + "@" + locked.version : declaration;
+    return name + (locked?.requested === requested ? "@" + locked.version : requested === "latest" ? "" : "@" + requested);
   });
 }
 

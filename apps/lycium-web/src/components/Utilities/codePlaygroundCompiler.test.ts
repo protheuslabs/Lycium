@@ -212,11 +212,11 @@ describe("Code Studio browser project bundler", () => {
     expect(compiled.packages).toEqual(expect.arrayContaining(["react@^18.3.1", "react-dom@18.3.1"]));
   });
 
-  it("keeps explicitly pinned project packages when package.json disagrees", async () => {
+  it("uses package.json as the authoritative manifest when declarations disagree", async () => {
     const withManifest = { ...project, files: [...project.files, { id: "manifest", name: "package.json", lang: "js" as const, content: '{"dependencies":{"react":"18.3.1","react-dom":"18.3.1"}}' }] };
     const compiled = await compileSandboxProject(withManifest);
-    expect(compiled.packages).toContain("react@19.2.0");
-    expect(compiled.packages).not.toContain("react@18.3.1");
+    expect(compiled.packages).toContain("react@18.3.1");
+    expect(compiled.packages).not.toContain("react@19.2.0");
   });
 
   it("maps bundled runtime coordinates to their original TSX file and line", async () => {

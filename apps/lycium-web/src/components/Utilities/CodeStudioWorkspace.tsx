@@ -630,7 +630,13 @@ export function CodeStudioWorkspace() {
   }, [activeProject.files, activeProject.browserTypeFiles]);
 
   const updateProject = (updater: (p: SandboxProject) => SandboxProject) => {
-    setProjects((prev) => prev.map((p) => (p.id === activeProject.id ? updater(p) : p)));
+    setProjects((prev) => prev.map((p) => {
+      if (p.id !== activeProject.id) return p;
+      const next = updater(p);
+      const manifest = (project: SandboxProject) => project.files.find(file => file.name === "package.json")?.content;
+      return manifest(p) !== manifest(next) || JSON.stringify(p.packages) !== JSON.stringify(next.packages)
+        ? { ...next, browserPackageLock: undefined, browserTypeFiles: undefined } : next;
+    }));
   };
 
   useEffect(() => {

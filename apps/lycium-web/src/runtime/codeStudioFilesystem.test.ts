@@ -2,6 +2,17 @@ import { describe, expect, it } from "vitest";
 import type { SandboxProject } from "../components/Utilities/codePlaygroundHelpers";
 import { createProjectDirectory, editProjectSelection, projectPath, removeProjectPath, transferProjectPath, writeProjectText } from "./codeStudioFilesystem";
 
+it("invalidates dependency snapshots when an agent edits package.json", () => {
+  const project: SandboxProject = { id: "p", name: "p", packages: ["react"], files: [
+    { id: "m", name: "package.json", lang: "js", content: '{"dependencies":{"react":"^19"}}' },
+  ], browserPackageLock: { react: { requested: "^19", version: "19.2.0" } }, browserTypeFiles: { "node_modules/react/index.d.ts": "export {}" } };
+  expect(writeProjectText(project, "package.json", project.files[0]!.content).browserPackageLock).toEqual(project.browserPackageLock);
+  const changed = writeProjectText(project, "package.json", '{"dependencies":{"react":"^18"}}');
+  expect(changed.browserPackageLock).toBeUndefined();
+  expect(changed.browserTypeFiles).toBeUndefined();
+  expect(project.browserPackageLock?.react?.version).toBe("19.2.0");
+});
+
 const project: SandboxProject = {
   id: "p", name: "Test", packages: [], entryFile: "src/main.ts", folders: ["src", "src/empty", "assets"],
   files: [
