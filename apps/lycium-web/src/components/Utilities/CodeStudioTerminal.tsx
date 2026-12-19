@@ -8,7 +8,7 @@ import { Terminal } from "@xterm/xterm";
 import { Pencil, Plus, Search, Split, Square, X } from "lucide-react";
 import { PanelIconButton, PanelOverflowMenu, PanelToolbar } from "./CodeStudioPanelPrimitives";
 import type { SandboxProject } from "./codePlaygroundHelpers";
-import { browserFilesystemBackend, type BrowserTerminalContext } from "../../runtime/browserFilesystemTerminal";
+import { browserFilesystemBackend, completeBrowserTerminal, type BrowserTerminalContext } from "../../runtime/browserFilesystemTerminal";
 import { TerminalSessionService, type TerminalSessionRecord } from "../../runtime/terminalSessionService";
 import "@xterm/xterm/css/xterm.css";
 
@@ -85,6 +85,17 @@ function TerminalSurface({ project, session, service, onProjectChange }: Termina
     observer.observe(hostRef.current);
     requestAnimationFrame(resize);
     const inputSubscription = terminal.onData((data) => {
+      if (data === "\t") {
+        const cursor = inputCursorRef.current;
+        const completion = completeBrowserTerminal(inputRef.current.slice(0, cursor), sessionRef.current.cwd, projectRef.current);
+        if (!completion.matches.length) return;
+        if (completion.matches.length > 1) terminal.write(`\r\n${completion.matches.join("  ")}\r\n`);
+        const replacement = completion.matches.length === 1 ? completion.prefix + completion.matches[0] : inputRef.current.slice(0, cursor);
+        inputRef.current = replacement + inputRef.current.slice(cursor);
+        inputCursorRef.current = replacement.length;
+        redraw();
+        return;
+      }
       if (data === "\u001b[D") {
         if (inputCursorRef.current > 0) { inputCursorRef.current -= 1; terminal.write("\x1b[D"); }
         return;

@@ -3,11 +3,11 @@ import { expect, test } from "@playwright/test";
 
 test("publish Code Studio changes into a live Slideshow demonstration", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "chromium", "Exercise the full authoring flow once on desktop.");
-  test.setTimeout(420_000);
+  test.setTimeout(180_000);
   const typecheckWorkerResponse = page.waitForResponse((response) => new URL(response.url()).pathname.endsWith("/code-studio/typecheck-worker.js"));
   const standardLibraryResponse = page.waitForResponse((response) => new URL(response.url()).pathname.endsWith("/code-studio/typescript-libs.json"));
   await page.goto("/Lycium/utilities/code-playground");
-  await page.getByRole("button", { name: "IDE", exact: true }).click();
+  await page.getByRole("button", { name: "Advanced", exact: true }).click();
   await page.getByRole("button", { name: "Templates", exact: true }).click();
   await page.getByRole("button", { name: /Interactive Counter/ }).click();
   expect((await typecheckWorkerResponse).status()).toBe(200);
@@ -54,7 +54,36 @@ test("publish Code Studio changes into a live Slideshow demonstration", async ({
   await page.getByRole("button", { name: new RegExp(`${createdDemo.title} ·`) }).first().click();
   const demo = page.getByRole("region", { name: `Code Studio demonstration: ${createdDemo.title}` });
   await expect(demo).toBeVisible();
+  const [studio] = await Promise.all([
+    page.context().waitForEvent("page", { timeout: 20_000 }),
+    demo.getByRole("link", { name: "Open authored step in Code Studio" }).click(),
+  ]);
+  await expect(studio.getByLabel("Select project").locator("option:checked")).toHaveText("Untitled Project - Step 1", { timeout: 60_000 });
+  await studio.close();
   await expect(demo.locator(".code-demo-source pre")).not.toContainText("Second demo state");
+  await demo.getByRole("button", { name: "Run demo preview" }).click();
+  await expect(demo.locator(".code-demo-preview iframe").contentFrame().getByRole("heading", { name: "Counter" })).toBeVisible();
+  await demo.getByRole("button", { name: "Experiment with source" }).click();
+  await demo.getByRole("textbox", { name: "Experiment source" }).fill("é".repeat(1_100_000));
+  await demo.getByRole("button", { name: "Run changes" }).click();
+  await expect(demo.getByRole("status")).toContainText("source limit");
+  await expect(demo.getByRole("textbox", { name: "Experiment source" })).toBeVisible();
+  await demo.getByRole("button", { name: "Reset step" }).click();
+  await expect(demo.locator(".code-demo-preview iframe").contentFrame().getByRole("heading", { name: "Counter" })).toBeVisible();
+  await demo.getByRole("textbox", { name: "Experiment source" }).fill("<h1>Learner experiment</h1>");
+  await demo.getByRole("button", { name: "Run changes" }).click();
+  await expect(demo.locator(".code-demo-preview iframe").contentFrame().getByRole("heading", { name: "Learner experiment" })).toBeVisible();
+  await demo.getByRole("button", { name: "Save work locally" }).click();
+  await expect(demo.getByRole("status")).toContainText("Work saved");
+  await demo.getByRole("button", { name: "Reset step" }).click();
+  await demo.getByRole("button", { name: "Restore saved work" }).click();
+  await expect(demo.getByRole("textbox", { name: "Experiment source" })).toHaveValue("<h1>Learner experiment</h1>");
+  await expect(demo.locator(".code-demo-preview iframe").contentFrame().getByRole("heading", { name: "Learner experiment" })).toBeVisible();
+  await demo.getByRole("button", { name: "View original source" }).click();
+  await expect(demo.locator(".code-demo-source pre")).toContainText("Learner experiment");
+  await demo.getByRole("button", { name: "Experiment with source" }).click();
+  await demo.getByRole("button", { name: "Reset step" }).click();
+  await expect(demo.getByRole("textbox", { name: "Experiment source" })).not.toHaveValue(/Learner experiment/);
   await expect(demo.locator(".code-demo-preview iframe").contentFrame().getByRole("heading", { name: "Counter" })).toBeVisible();
   await page.getByText("Code demo", { exact: true }).click();
   await page.locator(".slideshow-slide").click({ position: { x: 20, y: 20 } });
@@ -77,5 +106,9 @@ test("publish Code Studio changes into a live Slideshow demonstration", async ({
   await playback.getByRole("button", { name: "Next sentence" }).click();
   await expect(playback.locator(".code-demo-source pre")).toContainText("Second demo state");
   await expect(playback.locator(".code-demo-preview iframe")).toHaveAttribute("sandbox", "allow-scripts");
+  await expect(playback.frameLocator(".code-demo-preview iframe").getByRole("heading", { name: "Second demo state" })).toBeVisible();
+  await playback.getByRole("button", { name: "Previous sentence" }).click();
+  await expect(playback.frameLocator(".code-demo-preview iframe").getByRole("heading", { name: "Counter" })).toBeVisible();
+  await expect(playback.getByRole("button", { name: "Experiment with source" })).toBeVisible();
   await playback.locator(".slideshow-present-close").click({ force: true });
 });

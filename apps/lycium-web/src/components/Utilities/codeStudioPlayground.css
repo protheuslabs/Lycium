@@ -27,6 +27,8 @@
 .cs-playground-editor header button,.cs-console-toggle{border:0;background:transparent;font-size:12px}
 .cs-playground-editor-body{flex:1;min-height:0;overflow:hidden}
 .cs-playground-editor-body .cm-editor{height:100%}
+.cs-simple-file-picker{width:100%;min-width:0;flex:0 0 auto;background:#252830;color:#d5d8de;border:0;border-bottom:1px solid #363a43;padding:4px 8px;font-family:inherit;font-size:12px}
+.cs-simple-file-picker:focus-visible{outline:2px solid #6299ec;outline-offset:-2px}
 .cs-playground-resizer{background:#ffffff20;touch-action:none;cursor:col-resize}
 .cs-layout-top .cs-playground-resizer{cursor:row-resize}
 .cs-playground-results,.cs-playground-preview{display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden}

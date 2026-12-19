@@ -281,7 +281,7 @@ export function DockableWorkbench({ id, layoutStorageKey, definitions, presets, 
         </div>
         <div className="ly-workbench-toolbar-end">
           {layoutMessage && <span role="status" className="ly-workbench-status">{layoutMessage}</span>}
-          <button type="button" className="ly-workbench-toolbar-button ly-workbench-add" onClick={() => { catalogTargetGroup.current = null; setCatalogQuery(""); setCatalogOpen(true); }}><Plus size={15} /><span>Add panel</span></button>
+          <button type="button" aria-label="Add panel" className="ly-workbench-toolbar-button ly-workbench-add" onClick={() => { catalogTargetGroup.current = null; setCatalogQuery(""); setCatalogOpen(true); }}><Plus size={15} /><span>Add panel</span></button>
         </div>
       </header>
       <div className="ly-workbench-main">

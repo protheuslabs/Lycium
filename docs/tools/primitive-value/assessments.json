@@ -21,7 +21,7 @@
       "portability": 4,
       "strategy": 5
     },
-    "rationale": "Browser-local execution, project filesystem, structured agent operations and testing compose into a development workbench. The implemented runtimes remain browser-bound.",
+    "rationale": "Browser-local filesystem, build, test, local Git and permissioned agent operations compose into a development workbench. Slideshow consumes executable artifacts; other runtimes remain browser-bound.",
     "opportunities": [
       "Managed execution and stronger project-wide agent permissions",
       "Python project execution using the existing notebook runtime"
@@ -289,6 +289,93 @@
           "Agent-controlled development"
         ],
         "portability": "Limited test API and browser-compatible modules."
+      },
+      {
+        "id": "CS-PACKAGES",
+        "description": "Browser dependency resolution",
+        "category": "Computing and execution",
+        "owner": "code-playground",
+        "paths": [
+          "apps/lycium-web/src/runtime/codeStudioBrowserPackages.ts"
+        ],
+        "interfaces": [
+          "resolveBrowserPackages"
+        ],
+        "contract": "Browser dependency resolution",
+        "runtime": "Browser",
+        "dependencies": [],
+        "origin": "internal",
+        "state": "verified locally",
+        "evidence": [
+          "apps/lycium-web/src/runtime/codeStudioBrowserPackages.test.ts"
+        ],
+        "limitations": [
+          "Direct and bounded transitive browser locks; CDN delivery is not integrity-verified npm installation."
+        ],
+        "consumers": [
+          "code-playground"
+        ],
+        "potentialConsumers": [],
+        "portability": "Direct and bounded transitive browser locks; CDN delivery is not integrity-verified npm installation."
+      },
+      {
+        "id": "CS-GIT",
+        "description": "Local Git repository integration",
+        "category": "Computing and execution",
+        "owner": "code-playground",
+        "paths": [
+          "apps/lycium-web/src/runtime/codeStudioGit.ts"
+        ],
+        "interfaces": [
+          "openStudioGit"
+        ],
+        "contract": "Local Git repository integration",
+        "runtime": "Browser",
+        "dependencies": [
+          "isomorphic-git",
+          "LightningFS"
+        ],
+        "origin": "integration",
+        "state": "verified locally",
+        "evidence": [
+          "apps/lycium-web/e2e/code-studio-agent.spec.ts"
+        ],
+        "limitations": [
+          "IndexedDB local Git only; no remote credentials or interactive conflict resolution."
+        ],
+        "consumers": [
+          "code-playground"
+        ],
+        "potentialConsumers": [],
+        "portability": "IndexedDB local Git only; no remote credentials or interactive conflict resolution."
+      },
+      {
+        "id": "CS-OPS",
+        "description": "Cancellable agent operation lifecycle",
+        "category": "Automation and orchestration",
+        "owner": "code-playground",
+        "paths": [
+          "apps/lycium-web/src/runtime/codeStudioOperations.ts"
+        ],
+        "interfaces": [
+          "StudioOperations"
+        ],
+        "contract": "Cancellable agent operation lifecycle",
+        "runtime": "Browser",
+        "dependencies": [],
+        "origin": "internal",
+        "state": "verified locally",
+        "evidence": [
+          "apps/lycium-web/e2e/code-studio-agent.spec.ts"
+        ],
+        "limitations": [
+          "Compiler work cannot be interrupted mid-build; cancelled results are discarded."
+        ],
+        "consumers": [
+          "code-playground"
+        ],
+        "potentialConsumers": [],
+        "portability": "Compiler work cannot be interrupted mid-build; cancelled results are discarded."
       }
     ]
   },

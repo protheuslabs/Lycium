@@ -4,12 +4,13 @@ import { createProjectDirectory, projectPath, writeProjectText } from "./codeStu
 export const PYTHON_SCIENCE_PACKAGES = ["numpy", "pandas", "scipy", "matplotlib", "sympy"] as const;
 export const PYTHON_RESULT_MARKER = "__LYCIUM_PROJECT__";
 export interface PythonArtifact { path: string; base64: string }
-export interface PythonProjectResult { stdout: string; stderr: string; error: string | null; artifacts: PythonArtifact[] }
+export interface PythonProjectResult { stdout: string; stderr: string; error: string | null; artifacts: PythonArtifact[]; tests?: { name: string; passed: boolean; skipped?: boolean; durationMs: number; error?: string }[] }
 
 /** Builds a project entry point for the existing isolated Notebook Pyodide kernel. */
-export function buildPythonProjectCode(project: SandboxProject, entry: string, packages: readonly string[] = []): string {
-  const path = projectPath(entry).slice(1);
-  if (!path.endsWith(".py") || !project.files.some(file => file.name === path && !file.content.startsWith("data:"))) throw new Error("Select an existing Python entry file.");
+export function buildPythonProjectCode(project: SandboxProject, entry: string, packages: readonly string[] = [], testMode = false): string {
+  const allTests = testMode && entry === "*";
+  const path = allTests ? "*" : projectPath(entry).slice(1);
+  if (allTests ? !project.files.some(file => /(?:^|\/)test[^/]*\.py$/.test(file.name) && !file.content.startsWith("data:")) : !path.endsWith(".py") || !project.files.some(file => file.name === path && !file.content.startsWith("data:"))) throw new Error("Select an existing Python entry file.");
   if (packages.some(name => !(PYTHON_SCIENCE_PACKAGES as readonly string[]).includes(name))) throw new Error("Unsupported Python package.");
   if (project.files.length > 100) throw new Error("Python projects support up to 100 files.");
   const files = project.files.map(file => {
@@ -46,7 +47,65 @@ def __lycium_project_run():
     sys.path.insert(0, root)
     try:
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            runpy.run_path(os.path.join(root, payload["entry"]), run_name="__main__")
+            tests = []
+            if ${testMode ? "True" : "False"}:
+                import unittest, time
+                class Result(unittest.TestResult):
+                    def startTest(self, test):
+                        super().startTest(test)
+                        self.started = time.perf_counter()
+                        self.problems = []
+                        self.skips = []
+                        self._active = True
+                    def addFailure(self, test, err):
+                        super().addFailure(test, err)
+                        self.problems.append(self._exc_info_to_string(err, test))
+                    def addError(self, test, err):
+                        super().addError(test, err)
+                        message = self._exc_info_to_string(err, test)
+                        if getattr(self, "_active", False): self.problems.append(message)
+                        else: tests.append({"name": test.id(), "passed": False, "durationMs": 0, "error": message[-8000:]})
+                    def addSubTest(self, test, subtest, err):
+                        super().addSubTest(test, subtest, err)
+                        if err is not None: self.problems.append(self._exc_info_to_string(err, subtest))
+                    def addSkip(self, test, reason):
+                        super().addSkip(test, reason)
+                        if getattr(self, "_active", False): self.skips.append(reason)
+                        else: tests.append({"name": test.id(), "passed": False, "skipped": True, "durationMs": 0, "error": reason})
+                    def addExpectedFailure(self, test, err):
+                        super().addExpectedFailure(test, err)
+                        self.problems.append("Expected failure: " + self._exc_info_to_string(err, test))
+                    def addUnexpectedSuccess(self, test):
+                        super().addUnexpectedSuccess(test)
+                        self.problems.append("Unexpected success")
+                    def stopTest(self, test):
+                        self._active = False
+                        tests.append({"name": test.id(), "passed": not self.problems and not self.skips, "skipped": bool(self.skips and not self.problems), "durationMs": round((time.perf_counter() - self.started) * 1000), **({"error": "\\n".join(self.problems + self.skips)[-8000:]} if self.problems or self.skips else {})})
+                        super().stopTest(test)
+                import importlib, importlib.util
+                entries = sorted(item["name"] for item in payload["files"] if not item["binary"] and item["name"].split("/")[-1].startswith("test") and item["name"].endswith(".py")) if payload["entry"] == "*" else [payload["entry"]]
+                result = Result()
+                for index, entry in enumerate(entries):
+                    parts = entry[:-3].split("/")
+                    packaged = all(os.path.isfile(os.path.join(root, *parts[:i], "__init__.py")) for i in range(1, len(parts)))
+                    local_dir = os.path.dirname(os.path.join(root, entry))
+                    sys.path.insert(0, local_dir)
+                    try:
+                        if packaged and len(parts) > 1:
+                            module = importlib.import_module(".".join(parts))
+                        else:
+                            module_name = "lycium_test_module_" + str(index)
+                            spec = importlib.util.spec_from_file_location(module_name, os.path.join(root, entry))
+                            module = importlib.util.module_from_spec(spec)
+                            sys.modules[module_name] = module
+                            spec.loader.exec_module(module)
+                        unittest.defaultTestLoader.loadTestsFromModule(module).run(result)
+                    except Exception:
+                        tests.append({"name": entry, "passed": False, "durationMs": 0, "error": traceback.format_exc()[-8000:]})
+                    finally:
+                        sys.path.remove(local_dir)
+            else:
+                runpy.run_path(os.path.join(root, payload["entry"]), run_name="__main__")
     except BaseException:
         failure = traceback.format_exc()[-16000:]
     finally:
@@ -70,7 +129,7 @@ def __lycium_project_run():
             if total + len(data) > 262144 or len(artifacts) >= 100: continue
             total += len(data)
             artifacts.append({"path": relative, "base64": base64.b64encode(data).decode("ascii")})
-    result = {"stdout": out.getvalue(), "stderr": err.getvalue(), "error": failure, "artifacts": artifacts}
+    result = {"stdout": out.getvalue(), "stderr": err.getvalue(), "error": failure, "artifacts": artifacts, "tests": tests}
     encoded = base64.b64encode(json.dumps(result).encode()).decode("ascii")
     chunks = [encoded[i:i+8000] for i in range(0, len(encoded), 8000)]
     for i, chunk in enumerate(chunks):

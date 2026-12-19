@@ -4,7 +4,7 @@ import { grantCodeStudioPermissions } from "./code-studio-permissions";
 test("Code Studio runs a Python project and applies its generated artifact", async ({ page }) => {
   test.setTimeout(240_000);
   await page.goto("/Lycium/utilities/code-playground");
-  await page.getByRole("button", { name: "IDE", exact: true }).click();
+  await page.getByRole("button", { name: "Advanced", exact: true }).click();
   await page.getByRole("button", { name: "Templates", exact: true }).click();
   await page.getByRole("button", { name: /Interactive Counter/ }).click();
   const denied = await page.evaluate(async () => window.lyciumCodeStudio?.invoke("workspace", {}));

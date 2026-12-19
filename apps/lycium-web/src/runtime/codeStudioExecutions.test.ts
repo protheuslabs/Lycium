@@ -3,6 +3,20 @@ import { CodeStudioExecutionHistory } from "./codeStudioExecutions";
 import type { SandboxProject } from "../components/Utilities/codePlaygroundHelpers";
 const project: SandboxProject = { id: "p", name: "Test", files: [], packages: [], entryFile: "main.ts" };
 describe("preview execution history", () => {
+  it("keeps the original deadline across preview updates", () => {
+    let now = 100;
+    const history = new CodeStudioExecutionHistory(1000, 2000, () => now);
+    const id = history.start(project);
+    now = 850;
+    expect(history.remainingMs(id)).toBe(250);
+    now = 1200;
+    expect(history.remainingMs(id)).toBe(0);
+    history.stop("duration limit");
+    expect(history.remainingMs(id)).toBe(0);
+    const next = history.start(project);
+    expect(history.remainingMs(next)).toBe(1000);
+    expect(history.remainingMs(id)).toBe(0);
+  });
   it("records lifecycle, supersession, bounded output and failure", () => {
     const history = new CodeStudioExecutionHistory(1000, 2000, () => 42);
     const first = history.start(project);

@@ -13,16 +13,20 @@ export function CodeStudioPythonPanel({ project, onChange }: { project: SandboxP
   const original = useRef(project);
   const entries = project.files.filter(file => file.name.endsWith(".py") && !file.content.startsWith("data:"));
   const [entry, setEntry] = useState("");
+  const [testEntry, setTestEntry] = useState("*");
+  const testFiles = entries.filter(file => /(?:^|\/)test[^/]*\.py$/.test(file.name));
   const [packages, setPackages] = useState<string[]>([]);
   const [status, setStatus] = useState("Starting isolated kernel");
   const [ready, setReady] = useState(false);
   const [running, setRunning] = useState(false);
   const [result, setResult] = useState<PythonProjectResult | null>(null);
   const [error, setError] = useState("");
-  const run = async () => {
+  const run = async (testMode = false) => {
     setError(""); setResult(null); setRunning(true);
     try {
-      const code = buildPythonProjectCode(project, entry || entries[0]?.name || "", packages);
+      const selected = testMode ? testEntry : entry || entries[0]?.name;
+      if (!selected) throw new Error("Create a test*.py file containing unittest cases first.");
+      const code = buildPythonProjectCode(project, selected, packages, testMode);
       original.current = structuredClone(project);
       collector.current = new PythonResultCollector();
       const output = await kernel.current!.run(crypto.randomUUID(), code, "python");
@@ -44,9 +48,15 @@ export function CodeStudioPythonPanel({ project, onChange }: { project: SandboxP
     </label>)}</fieldset>
     <p role="status">{status}</p>
     <button type="button" className="cp-btn" disabled={!ready || running || !entries.length} onClick={() => { void run(); }}>Run Python</button>
+    <label>Test suite <select value={testEntry} onChange={event => setTestEntry(event.target.value)}>
+      <option value="*">All test files</option>{testFiles.map(file => <option key={file.id} value={file.name}>{file.name}</option>)}
+    </select></label>
+    <button type="button" className="cp-btn" disabled={!ready || running || !testFiles.length || testEntry !== "*" && !testFiles.some(file => file.name === testEntry)} onClick={() => { void run(true); }}>Run unittest</button>
     <button type="button" className="cp-btn" disabled={!running} onClick={() => { kernel.current?.restart("Execution cancelled."); }}>Cancel</button>
     {error && <p role="alert">{error}</p>}
     {result && <><pre>{result.stdout}{result.stderr}{result.error}</pre>
+      {result.tests && <p role="status">{result.tests.filter(test => test.passed).length} passed · {result.tests.filter(test => !test.passed && !test.skipped).length} failed · {result.tests.filter(test => test.skipped).length} skipped</p>}
+      {result.tests?.map(test => <div key={test.name}>{test.skipped ? "SKIP" : test.passed ? "PASS" : "FAIL"} · {test.name} · {test.durationMs}ms{test.error && <pre>{test.error}</pre>}</div>)}
       {result.artifacts.map(artifact => <p key={artifact.path}><code>{artifact.path}</code></p>)}
       {result.artifacts.length > 0 && <button type="button" className="cp-btn" onClick={() => {
         try { onChange(applyPythonArtifacts(project, original.current, result.artifacts)); setResult(null); }
