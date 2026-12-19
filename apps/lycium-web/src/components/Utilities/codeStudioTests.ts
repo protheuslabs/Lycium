@@ -1,6 +1,7 @@
 import type { SandboxProject } from "./codePlaygroundHelpers";
 import { compileSandboxProject, mapCompiledSourceLocation } from "./codePlaygroundCompiler";
 import { projectPath } from "../../runtime/codeStudioFilesystem";
+import { studioTestWorkerDocument } from "../../runtime/codeStudioTestWorker";
 
 export interface StudioTestResult { name: string; passed: boolean; durationMs?: number; error?: string; location?: { fileName: string; line: number; column: number } }
 export const STUDIO_TEST_TIMEOUT_MS = 30_000;
@@ -43,21 +44,7 @@ try {
       { id: "test-harness", name: harness, lang: "js", content }] });
   const bundle = compiled.files.find(file => file.name === harness)?.content;
   if (!bundle) throw new Error("Could not compile test entry.");
-  const bytes = new TextEncoder().encode(bundle + "\n//# sourceURL=lycium-test-bundle.js");
-  let binary = "";
-  for (const byte of bytes) binary += String.fromCharCode(byte);
-  const data = btoa(binary);
-  // The bootstrap is trusted; user code runs in a disposable module worker.
-  // CSP prevents network access from the worker and the opaque iframe cannot
-  // access the parent application's DOM or storage.
-  const bootstrap = `try {
-    const worker = new Worker("data:text/javascript;base64,${data}", {type: "module"});
-    worker.onmessage = event => { parent.postMessage(event.data, "*"); worker.terminate(); };
-    worker.onerror = event => { parent.postMessage({type: "lycium-studio-test", token: ${JSON.stringify(token)}, results: [{name: "Worker execution", passed: false, error: event.message || "Test worker failed."}]}, "*"); worker.terminate(); };
-  } catch (error) {
-    parent.postMessage({type: "lycium-studio-test", token: ${JSON.stringify(token)}, results: [{name: "Worker initialization", passed: false, error: String(error)}]}, "*");
-  }`;
-  return { document: `<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' data:; worker-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'"></head><body><script>${bootstrap}</script></body></html>`, sourceMapBase64: compiled.sourceMapBase64 };
+  return { document: studioTestWorkerDocument(bundle, token), sourceMapBase64: compiled.sourceMapBase64 };
 }
 
 export async function runStudioTests(project: SandboxProject, entry: string, signal?: AbortSignal): Promise<StudioTestResult[]> {
