@@ -270,6 +270,18 @@ export function buildSandboxedSrcDoc(project: SandboxProject, sessionToken: stri
       const previewBaseUrl = ${JSON.stringify(previewBaseUrl)};
       const fmt = a => { if (a instanceof Error) return a.stack || a.message; if (typeof a === "string") return a; const seen = new WeakSet(); try { return JSON.stringify(a, (_key, value) => { if (typeof value === "bigint") return value.toString() + "n"; if (value && typeof value === "object") { if (seen.has(value)) return "[Circular]"; seen.add(value); } return value; }, 2) ?? String(a); } catch { return String(a); } };
       let logWindow = performance.now(), logCount = 0, warned = false;
+      if (typeof PerformanceObserver !== "undefined") {
+        try {
+          const observer = new PerformanceObserver(list => {
+            for (const entry of list.getEntries()) {
+              parent.postMessage({ source: "lycium-playground", token, type: "performance", metric: entry.entryType, name: String(entry.name).slice(0, 300), durationMs: Math.round(entry.duration * 100) / 100, startMs: Math.round(entry.startTime) }, "*");
+            }
+          });
+          for (const type of ["navigation", "longtask", "paint"]) {
+            if (PerformanceObserver.supportedEntryTypes?.includes(type)) observer.observe({ type, buffered: true });
+          }
+        } catch { /* Performance entry support varies by browser. */ }
+      }
       const send = (level, args, line, fileName) => {
         const now = performance.now();
         if (now - logWindow >= 1000) { logWindow = now; logCount = 0; warned = false; }

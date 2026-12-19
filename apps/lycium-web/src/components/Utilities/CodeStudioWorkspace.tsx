@@ -218,6 +218,7 @@ export function CodeStudioWorkspace() {
   const [buildState, setBuildState] = useState<"building" | "complete" | "failed" | "idle">("idle");
   const [resourceStates, setResourceStates] = useState<Record<string,string>>({});
   const [networkEntries, setNetworkEntries] = useState<{ method: string; url: string; status?: number; durationMs: number; contentType?: string; error?: string; time: string }[]>([]);
+  const [performanceEntries, setPerformanceEntries] = useState<{ metric: string; name: string; durationMs: number; startMs: number }[]>([]);
   const [inspectionMode, setInspectionMode] = useState(false);
   const [inspectionResult, setInspectionResult] = useState<Record<string, unknown> | null>(null);
   const [showCapabilities, setShowCapabilities] = useState(false);
@@ -524,6 +525,11 @@ export function CodeStudioWorkspace() {
         setPreviewPath(e.data.path || "/");
       } else if (e.data?.source === "lycium-playground" && e.data.token === sessionToken && e.data.type === "resource-status") {
         if (typeof e.data.id === "string" && ["loaded","failed"].includes(e.data.state)) setResourceStates(old => ({ ...old, [e.data.id]: e.data.state }));
+      } else if (e.data?.source === "lycium-playground" && e.data.token === sessionToken && e.data.type === "performance") {
+        const { metric, name, durationMs, startMs } = e.data;
+        if (typeof metric === "string" && typeof name === "string" && Number.isFinite(durationMs) && Number.isFinite(startMs)) {
+          setPerformanceEntries(previous => [...previous.slice(-99), { metric: metric.slice(0, 40), name: name.slice(0, 300), durationMs, startMs }]);
+        }
       } else if (e.data?.source === "lycium-playground" && e.data.token === sessionToken && e.data.type === "network") {
         setNetworkEntries((previous) => [...previous.slice(-99), { method: String(e.data.method ?? "GET"), url: String(e.data.url ?? ""), status: Number(e.data.status) || undefined, durationMs: Number(e.data.durationMs) || 0, contentType: e.data.contentType ? String(e.data.contentType) : undefined, error: e.data.error ? String(e.data.error) : undefined, time: new Date().toLocaleTimeString([], { hour12: false }) }]);
       } else if (e.data?.source === "lycium-playground" && e.data.token === sessionToken && e.data.type === "inspection") {
@@ -671,6 +677,7 @@ export function CodeStudioWorkspace() {
         setSrcDoc(generated.srcDoc);
         setBlobUrls(generated.blobUrls);
         setNetworkEntries([]);
+        setPerformanceEntries([]);
         setResourceStates({});
         setInspectionResult(null);
         executionHistory.current.transition(id, "ready");
@@ -1491,7 +1498,12 @@ export function CodeStudioWorkspace() {
 
     if (type === "problems") return <CodeStudioProblemsPanel problems={problems} serviceError={languageServiceError} />;
 
-    if (type === "network") return <CodeStudioNetworkPanel entries={networkEntries} onClear={() => setNetworkEntries([])} />;
+    if (type === "network") return <><CodeStudioNetworkPanel entries={networkEntries} onClear={() => setNetworkEntries([])} />
+      <details><summary>Runtime performance events ({performanceEntries.length})</summary>
+        <p>Browser-observed navigation, paint and long tasks where supported. Not a CPU profiler.</p>
+        <button type="button" onClick={() => setPerformanceEntries([])}>Clear events</button>
+        {performanceEntries.map((entry, index) => <p key={index}>{entry.metric} · {entry.name} · {entry.durationMs} ms at {entry.startMs} ms</p>)}
+      </details></>;
 
     if (type === "dom-inspector") return <section className="cp-inspection-result cp-dock-panel" aria-label="DOM Inspector"><header><strong>DOM Inspector</strong><button type="button" className="cp-btn" onClick={() => setInspectionResult(null)}>Clear result</button></header>
       <p>Choose Inspect in the Preview panel, then select an element. Inspection data stays in this browser.</p>{inspectionResult ? <pre>{JSON.stringify(inspectionResult, null, 2)}</pre> : <small>No element selected.</small>}

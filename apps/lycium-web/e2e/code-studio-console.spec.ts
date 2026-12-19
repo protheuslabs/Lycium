@@ -1,5 +1,15 @@
 import { expect, test } from "@playwright/test";
 
+test("preview exposes browser performance events", async ({ page }) => {
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "Advanced", exact: true }).click();
+  await page.getByRole("button", { name: "Network", exact: true }).click();
+  const events = page.getByText(/Runtime performance events/);
+  await expect(events).toBeVisible();
+  await events.click();
+  await expect(page.getByText(/Browser-observed navigation/)).toBeVisible();
+});
+
 test("preview console evaluates expressions and rejected promises", async ({ page }) => {
   test.setTimeout(120_000);
   await page.goto("/Lycium/utilities/code-playground");
