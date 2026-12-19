@@ -10,6 +10,14 @@ const libraries = Object.fromEntries(readdirSync(libraryDirectory)
   .map((name) => [name, readFileSync(join(libraryDirectory, name), "utf8")]));
 
 describe("Code Studio TypeScript language service", () => {
+  it("applies project null checking settings", () => {
+    const service = createCodeStudioTypeScriptService(ts, libraries);
+    const source = { id: "app", name: "app.ts", content: "const value: string = null;" };
+    service.update([source, { id: "config", name: "tsconfig.json", content: '{"compilerOptions":{"strict":false}}' }]);
+    expect(service.diagnostics().filter(item => item.fileId === "app")).toEqual([]);
+    service.update([source, { id: "config", name: "tsconfig.json", content: '{"compilerOptions":{"strict":true}}' }]);
+    expect(service.diagnostics()).toEqual(expect.arrayContaining([expect.objectContaining({ fileId: "app", code: 2322 })]));
+  });
   it("navigates tsconfig path aliases", () => {
     const service = createCodeStudioTypeScriptService(ts, libraries);
     const app = { id: "app", name: "app.ts", content: 'import { value } from "@/value"; value.toFixed();' };

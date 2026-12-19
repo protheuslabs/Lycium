@@ -3,13 +3,13 @@ import type { SandboxProject } from "./codePlaygroundHelpers";
 /** Supported browser-build options only; never execute project configuration. */
 export function studioBuildConfig(project: { files: Pick<SandboxProject["files"][number], "name" | "content">[] }) {
   const file = project.files.find(item => item.name === "tsconfig.json");
-  const defaults = { jsx: "react-jsx", target: "ES2022", useDefineForClassFields: true };
+  const defaults: Record<string, unknown> = { jsx: "react-jsx", target: "ES2022", useDefineForClassFields: true };
   if (!file) return { compilerOptions: defaults, aliases: [] as [string, string[]][], baseUrl: "" };
   let config: { compilerOptions?: Record<string, unknown>; extends?: unknown };
   try { config = JSON.parse(file.content); } catch { throw new Error("tsconfig.json must contain valid JSON."); }
   if (!config || typeof config !== "object" || config.extends) throw new Error("tsconfig extends is not supported in browser builds.");
   const options = config.compilerOptions ?? {};
-  const allowed = ["jsx", "jsxFactory", "jsxFragmentFactory", "jsxImportSource", "useDefineForClassFields", "experimentalDecorators", "verbatimModuleSyntax", "target"];
+  const allowed = ["jsx", "jsxFactory", "jsxFragmentFactory", "jsxImportSource", "useDefineForClassFields", "experimentalDecorators", "verbatimModuleSyntax", "target", "strict", "noImplicitAny", "noUncheckedIndexedAccess"];
   const compilerOptions = { ...defaults, ...Object.fromEntries(allowed.filter(key => options[key] !== undefined).map(key => [key, options[key]])) };
   const baseUrl = typeof options.baseUrl === "string" ? options.baseUrl.replace(/^\.\//, "").replace(/\/$/, "") : "";
   const aliases = options.paths && typeof options.paths === "object" ? Object.entries(options.paths).flatMap(([key, value]): [string, string[]][] =>
