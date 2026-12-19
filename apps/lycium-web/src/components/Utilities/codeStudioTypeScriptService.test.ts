@@ -10,6 +10,14 @@ const libraries = Object.fromEntries(readdirSync(libraryDirectory)
   .map((name) => [name, readFileSync(join(libraryDirectory, name), "utf8")]));
 
 describe("Code Studio TypeScript language service", () => {
+  it("navigates bare imports using baseUrl", () => {
+    const service = createCodeStudioTypeScriptService(ts, libraries);
+    const app = { id: "app", name: "app.ts", content: 'import { value } from "value"; value.toFixed();' };
+    service.update([app, { id: "value", name: "src/value.ts", content: "export const value = 42;" },
+      { id: "config", name: "tsconfig.json", content: '{"compilerOptions":{"baseUrl":"src"}}' }]);
+    expect(service.definition(app.name, app.content.lastIndexOf("value"))).toMatchObject({ fileId: "value" });
+    expect(service.diagnostics().filter(item => item.fileId === "app")).toEqual([]);
+  });
   it("applies project null checking settings", () => {
     const service = createCodeStudioTypeScriptService(ts, libraries);
     const source = { id: "app", name: "app.ts", content: "const value: string = null;" };
