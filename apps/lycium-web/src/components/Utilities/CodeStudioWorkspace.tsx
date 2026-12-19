@@ -702,7 +702,9 @@ export function CodeStudioWorkspace() {
         const generated = buildSandboxedSrcDoc(compiledProject, sessionToken);
         if (cancelled) { generated.blobUrls.forEach((url) => URL.revokeObjectURL(url)); return; }
         lastPreviewProject.current = structuredClone(previewProject);
-        setSrcDoc(generated.srcDoc);
+        // A manual rerun must reload even identical source, but must not mount
+        // the previous document while the replacement is still compiling.
+        setSrcDoc(generated.srcDoc + `<!-- execution ${id} -->`);
         setBlobUrls(generated.blobUrls);
         setNetworkEntries([]);
         setPerformanceEntries([]);
@@ -1430,7 +1432,7 @@ export function CodeStudioWorkspace() {
           <button type="button" className="cs-panel-overflow-item" onClick={() => setPreviewFullscreen((fullscreen) => !fullscreen)}>{previewFullscreen ? <Minimize2 size={13} /> : <Maximize2 size={13} />}{previewFullscreen ? "Exit fullscreen" : "Fullscreen preview"}</button>
         </PanelOverflowMenu>
       </PanelToolbar>
-      <div className="cp-preview-wrap" style={{ background: previewDark ? "#101010" : "#e5e5e5" }}>{!previewStopped && <iframe ref={iframeRef} key={runKey} title="Code Studio Preview" sandbox="allow-scripts" srcDoc={srcDoc} className="cp-iframe" style={{ width: viewport }} onLoad={() => { executionHistory.current.transition(executionId.current, "running"); refreshExecutions(); }} />}</div>
+      <div className="cp-preview-wrap" style={{ background: previewDark ? "#101010" : "#e5e5e5" }}>{!previewStopped && <iframe ref={iframeRef} title="Code Studio Preview" sandbox="allow-scripts" srcDoc={srcDoc} className="cp-iframe" style={{ width: viewport }} onLoad={() => { executionHistory.current.transition(executionId.current, "running"); refreshExecutions(); }} />}</div>
       {previewStopped && <div className="cp-preview-stopped"><span>Preview stopped · Run to resume</span><button type="button" className="cp-btn cp-btn-primary" onClick={triggerRun}><Play size={13} />Run preview</button></div>}
     </div></PreviewInactivityGuard>;
 
