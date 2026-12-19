@@ -24,6 +24,16 @@ const project: SandboxProject = {
 };
 
 describe("Code Studio browser project bundler", () => {
+  it("serves root URLs from the Vite public directory in module and HTML assets", async () => {
+    const fixture: SandboxProject = { id: "public-assets", name: "Public assets", packages: [], entryFile: "main.ts", files: [
+      { id: "html", name: "index.html", lang: "html", content: '<body><img src="/logo.png"><script src="./main.ts"></script></body>' },
+      { id: "main", name: "main.ts", lang: "js", content: 'console.log(new URL("/logo.png", import.meta.url));' },
+      { id: "logo", name: "public/logo.png", lang: "js", content: "data:image/png;base64,AQID" }
+    ] };
+    const compiled = await compileSandboxProject(fixture);
+    expect(compiled.files.find(file => file.id === "main")?.content).toContain("data:image/png;base64,AQID");
+    expect(buildSandboxedSrcDoc(compiled, "public").srcDoc).toContain('src="data:image/png;base64,AQID"');
+  });
   it("resolves module-relative binary URLs and rebuilds when assets change", async () => {
     const fixture: SandboxProject = { id: "module-assets", name: "Assets", packages: [], entryFile: "src/main.ts", files: [
       { id: "main", name: "src/main.ts", lang: "js", content: 'console.log(new URL("../assets/icon.png", import.meta.url));' },

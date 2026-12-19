@@ -244,7 +244,10 @@ export function buildSandboxedSrcDoc(project: SandboxProject, sessionToken: stri
       if (/^(?:[a-z][a-z\d+.-]*:|\/\/|#)/i.test(reference)) return reference;
       try {
         const url = new URL(reference, "https://project.invalid/" + source.replace(/^\/+/, ""));
-        return url.origin === "https://project.invalid" ? assets.get(decodeURIComponent(url.pathname.slice(1))) ?? reference : reference;
+        if (url.origin !== "https://project.invalid") return reference;
+        const path = decodeURIComponent(url.pathname.slice(1));
+        const asset = (reference.startsWith("/") ? assets.get("public/" + path) : undefined) ?? assets.get(path);
+        return asset ? asset + url.hash : reference;
       } catch { return reference; }
     };
     return content.replace(/(\bsrcset\s*=\s*)(["'])([^"']*)\2/gi, (original, prefix: string, quote: string, candidates: string) => {

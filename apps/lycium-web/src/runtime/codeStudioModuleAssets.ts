@@ -7,7 +7,8 @@ export function resolveStudioModuleAssets(
     const url = new URL(reference, "https://project.invalid/" + filename);
     if (url.origin !== "https://project.invalid") return original;
     const path = decodeURIComponent(url.pathname.slice(1));
-    const file = files.find(item => item.name === path);
+    const file = (reference.startsWith("/") ? files.find(item => item.name === "public/" + path) : undefined)
+      ?? files.find(item => item.name === path);
     if (!file) throw new Error("Missing module asset '" + reference + "' imported by '" + filename + "'.");
     if (!file.content.startsWith("data:")) throw new Error("Module URL asset must be imported as a binary asset: " + path);
     return "new URL(" + JSON.stringify(file.content + url.hash) + ")";
