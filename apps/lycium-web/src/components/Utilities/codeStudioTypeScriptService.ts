@@ -106,6 +106,7 @@ export function createCodeStudioTypeScriptService(ts: typeof TypeScript, standar
   const service = ts.createLanguageService(languageServiceHost, ts.createDocumentRegistry());
 
   function update(files: TypeScriptProjectFile[]) {
+    const previousConfig = JSON.stringify(buildConfig);
     try { buildConfig = studioBuildConfig({ files }); }
     catch { buildConfig = studioBuildConfig({ files: [] }); }
     const previous = new Map([...sourceFiles.values()].map(file => [projectPath(file.name), file.content]));
@@ -126,8 +127,9 @@ export function createCodeStudioTypeScriptService(ts: typeof TypeScript, standar
     externalDeclarations = `declare module "*";\ndeclare namespace JSX { interface IntrinsicElements { [name: string]: any } }\ndeclare module "react/jsx-runtime" { export const jsx: any; export const jsxs: any; export const Fragment: any; }\ndeclare module "react" { export type ReactNode = any; export type CSSProperties = Record<string, unknown>; export function useState<T>(initial: T | (() => T)): [T, (next: T | ((current: T) => T)) => void]; export function useEffect(effect: () => void | (() => void), deps?: unknown[]): void; export function useMemo<T>(factory: () => T, deps: unknown[]): T; export function useCallback<T extends (...args: any[]) => any>(callback: T, deps: unknown[]): T; export function useRef<T>(initial: T): { current: T }; export function createElement(...args: any[]): any; const React: any; export default React; }\n`;
     virtualFiles.set("/project/__code_studio_external_modules.d.ts", externalDeclarations);
     const current = new Map([...virtualFiles, ...[...sourceFiles.values()].map(file => [projectPath(file.name), file.content] as const)]);
+    const configChanged = previousConfig !== JSON.stringify(buildConfig);
     for (const [path, content] of current) {
-      if ((previous.get(path) ?? previousVirtual.get(path)) !== content) versions.set(path, (versions.get(path) ?? 0) + 1);
+      if (configChanged || (previous.get(path) ?? previousVirtual.get(path)) !== content) versions.set(path, (versions.get(path) ?? 0) + 1);
     }
     for (const path of [...previous.keys(), ...previousVirtual.keys()]) {
       if (!current.has(path)) versions.set(path, (versions.get(path) ?? 0) + 1);
