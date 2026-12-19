@@ -1,4 +1,5 @@
 import type { SandboxProject } from "../components/Utilities/codePlaygroundHelpers";
+import { inferLang } from "../components/Utilities/codePlaygroundHelpers";
 
 export function projectPath(path: string, cwd = "/"): string {
   if (/[\\\0]/.test(path)) throw new Error("Path contains an invalid character.");
@@ -78,7 +79,9 @@ export function transferProjectPath(project: SandboxProject, from: string, to: s
   const nextFiles = project.files.flatMap(file => {
     const path = projectPath(file.name);
     if (!selected(path)) return [file];
-    const updated = { ...file, id: mode === "copy" ? crypto.randomUUID() : file.id, name: rewrite(path).slice(1) };
+    const name = rewrite(path).slice(1);
+    const updated = { ...file, id: mode === "copy" ? crypto.randomUUID() : file.id, name,
+      lang: file.content.startsWith("data:") ? file.lang : inferLang(name) };
     return mode === "copy" ? [file, updated] : [updated];
   });
   const nextFolders = [...directories].filter(path => path !== "/").flatMap(path => {

@@ -39,3 +39,19 @@ test("agent observes project changes with a scoped revision cursor", async ({ pa
   expect(result.write.ok).toBe(true);
   expect(result.changes).toMatchObject({ ok: true, value: { revision: 1, events: [{ changes: [{ path: "watched.js", kind: "added" }] }] } });
 });
+
+test("root explorer rename repairs references", async ({ page }) => {
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "Advanced", exact: true }).click();
+  await grantCodeStudioPermissions(page, ["read", "write"]);
+  const setup = await page.evaluate(async () => {
+    const api = window.lyciumCodeStudio!;
+    await api.invoke("write", { path: "rename-target.js", content: "export const n = 1;" });
+    return api.invoke("write", { path: "consumer.js", content: 'import { n } from "./rename-target.js";' });
+  });
+  expect(setup.ok).toBe(true);
+  page.once("dialog", dialog => dialog.accept("renamed.js"));
+  await page.locator(".cp-file-btn").filter({ hasText: "rename-target.js" }).dblclick();
+  const consumer = await page.evaluate(() => window.lyciumCodeStudio!.invoke("read", { path: "consumer.js" }));
+  expect(consumer).toMatchObject({ ok: true, value: { content: expect.stringContaining("./renamed.js") } });
+});

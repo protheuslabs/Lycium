@@ -246,8 +246,6 @@ export function CodeStudioWorkspace() {
   const [blobUrls, setBlobUrls] = useState<string[]>([]);
   const [previewPath, setPreviewPath] = useState("/");
   const [shared, setShared] = useState(false);
-  const [renamingId, setRenamingId] = useState<string | null>(null);
-  const [renameValue, setRenameValue] = useState("");
   const [openFileActionsId, setOpenFileActionsId] = useState<string | null>(null);
   const [creatingFile, setCreatingFile] = useState(false);
   const [creatingFolder, setCreatingFolder] = useState(false);
@@ -1493,7 +1491,7 @@ export function CodeStudioWorkspace() {
         {(activeProject.folders ?? []).filter((folder) => !folder.includes("/")).map((folder) => renderFolder(folder))}
         {files.filter((file) => !(activeProject.folders ?? []).some((folder) => file.name.startsWith(`${folder}/`))).map((file) => <div key={file.id} className="cp-file-row" role="treeitem" aria-selected={activeFile.id === file.id}>
           {selectionMode && <input type="checkbox" aria-label={`Select file ${file.name}`} checked={selectedPaths.includes(file.name)} onChange={() => togglePathSelection(file.name)} />}
-          {renamingId === file.id ? <input type="text" value={renameValue} autoFocus onChange={(event) => setRenameValue(event.target.value)} onBlur={() => { const value = renameValue.trim(); if (value) updateProject((project) => ({ ...project, files: project.files.map((item) => item.id === file.id ? { ...item, name: value, lang: inferLang(value) } : item) })); setRenamingId(null); }} onKeyDown={(event) => { if (event.key === "Enter") event.currentTarget.blur(); if (event.key === "Escape") setRenamingId(null); }} /> : <button type="button" draggable onDragStart={(event) => { event.dataTransfer.setData("application/x-lycium-file", file.id); event.dataTransfer.effectAllowed = "move"; }} onClick={() => openFile(file.id)} onDoubleClick={() => { setRenamingId(file.id); setRenameValue(file.name); }} className={`cp-file-btn ${activeFile.id === file.id ? "is-active" : ""}`} title="Drag to move, double-click to rename"><FileIcon name={file.name} /><span>{file.name}{isFileDirty(file) ? " •" : ""}</span></button>}
+          <button type="button" draggable onDragStart={(event) => { event.dataTransfer.setData("application/x-lycium-file", file.id); event.dataTransfer.effectAllowed = "move"; }} onClick={() => openFile(file.id)} onDoubleClick={() => renameFile(file)} className={`cp-file-btn ${activeFile.id === file.id ? "is-active" : ""}`} title="Drag to move, double-click to rename"><FileIcon name={file.name} /><span>{file.name}{isFileDirty(file) ? " •" : ""}</span></button>
           {renderFileActions(file)}
         </div>)}
       </div>

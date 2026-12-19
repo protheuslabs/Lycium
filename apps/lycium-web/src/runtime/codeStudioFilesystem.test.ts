@@ -21,6 +21,13 @@ const project: SandboxProject = {
   ],
 };
 describe("project filesystem", () => {
+  it("updates language and entry metadata on rename without altering the original", () => {
+    const renamed = transferProjectPath(project, "src/main.ts", "src/main.css", "move");
+    expect(renamed.files.find(file => file.id === "main")).toMatchObject({ name: "src/main.css", lang: "css" });
+    expect(renamed.entryFile).toBe("src/main.css");
+    expect(() => transferProjectPath(project, "src/main.ts", "assets/image.png", "move")).toThrow();
+    expect(project.entryFile).toBe("src/main.ts");
+  });
   it("repairs HTML and CSS asset references when moving an asset", () => {
     const source: SandboxProject = { ...project, files: [
       { id: "html", name: "index.html", lang: "html", content: '<img src="./assets/image.png">' },
