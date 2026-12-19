@@ -87,3 +87,5 @@ Both IDE and Playground ZIP imports now share bounded extraction: 10 MiB compres
 Production-browser acceptance also verifies three consecutive embedded runs, interactive state reset, and iframe removal on stop. This establishes document teardown, not a guarantee of browser process memory reclamation or interruption of a synchronous infinite loop.
 
 The console bridge limits output to 100 messages per second and 16,000 characters per message, with a throttling warning. Production-browser tests verify flooding and subsequent clearing. Synchronous runaway code still cannot be reliably interrupted by the host when the browser shares its event loop.
+
+Individual desktop editor dividers support pointer and keyboard resizing and persist locally. Mobile retains tab navigation instead. The production-browser test checks keyboard resizing, persistence and reset.

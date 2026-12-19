@@ -14,6 +14,23 @@ async function cssEditor(page: import("@playwright/test").Page) {
   return page.locator(".cs-playground-editor").filter({ has: page.getByRole("button", { name: "CSS", exact: true }) }).locator(".cm-content");
 }
 
+test("Individual editor dividers resize and persist on desktop", async ({ page, isMobile }) => {
+  test.skip(isMobile, "Mobile uses editor tabs instead of dividers.");
+  await page.goto("/Lycium/utilities/code-playground");
+  const divider = page.getByRole("separator", { name: "Resize html editor" });
+  await expect(divider).toBeVisible();
+  const panel = page.locator(".cs-playground-editor").first();
+  const before = (await panel.boundingBox())!.width;
+  await divider.focus();
+  await divider.press("ArrowRight");
+  await expect.poll(async () => (await panel.boundingBox())!.width).toBeGreaterThan(before);
+  await page.reload();
+  await expect(divider).toBeVisible();
+  await expect.poll(async () => (await panel.boundingBox())!.width).toBeGreaterThan(before);
+  await page.getByRole("button", { name: "Reset layout" }).click();
+  await expect.poll(async () => (await panel.boundingBox())!.width).toBeCloseTo(before, 0);
+});
+
 test("Playground edits, preserves CSS-only runtime state, switches modes and exports", async ({ page, context }) => {
   test.setTimeout(90_000);
   await page.goto("/Lycium/utilities/code-playground");

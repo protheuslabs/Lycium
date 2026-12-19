@@ -17,6 +17,9 @@
 .cs-layout-right .cs-playground-results{grid-column:1;grid-row:1}
 .cs-layout-preview,.cs-layout-editors{grid-template:1fr / 1fr}
 .cs-playground-editors{display:flex;min-width:0;min-height:0;overflow:auto;gap:1px;background:#ffffff20}
+.cs-editor-divider{flex:0 0 5px;background:#ffffff20;cursor:col-resize;touch-action:none}
+.cs-layout-left .cs-editor-divider,.cs-layout-right .cs-editor-divider{cursor:row-resize}
+.cs-editor-divider:focus-visible,.cs-editor-divider:hover{background:#6299ec;outline:none}
 .cs-layout-left .cs-playground-editors,.cs-layout-right .cs-playground-editors{flex-direction:column}
 .cs-playground-editor{flex:1 1 0;min-width:0;min-height:0;display:flex;flex-direction:column;background:#181a1e}
 .cs-playground-editor.is-collapsed{flex:0 0 auto}
@@ -50,6 +53,7 @@
 .cs-mobile-tabs{display:none}
 .cs-playground-preview .cp-preview-location{font-size:11px}
 @media(max-width:700px){
+ .cs-playground .cs-editor-divider{display:none}
  .cp-playground-toolbar{padding:4px 6px;justify-content:flex-start}
  .cp-playground-toolbar .cp-btn,.cp-playground-toolbar .cp-select{font-size:11px;padding:4px 6px}
  .cp-playground-toolbar .cp-toolbar-group{gap:3px}
