@@ -159,5 +159,5 @@ test("jQuery template performs its interaction and reports resource loading", as
   await preview.getByRole("button", { name: "Toggle message" }).click();
   await expect(preview.getByText("Hello from jQuery.")).toBeVisible();
   await page.getByRole("button", { name: "Settings", exact: true }).click();
-  await expect(page.locator(".cs-resource-state").first()).toHaveText("Loaded");
+  await expect(page.locator(".cs-resource-state").first()).toHaveText("loaded");
 });
