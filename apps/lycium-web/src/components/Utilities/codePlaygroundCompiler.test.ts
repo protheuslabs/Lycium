@@ -24,6 +24,22 @@ const project: SandboxProject = {
 };
 
 describe("Code Studio browser project bundler", () => {
+  it("preserves the selected document head without loading bundled scripts twice", async () => {
+    const fixture: SandboxProject = { id: "page-head", name: "Pages", packages: [], previewDocument: "pages/about.html", files: [
+      { id: "index", name: "index.html", lang: "html", content: "<head><title>Home</title></head><body>Home</body>" },
+      { id: "about", name: "pages/about.html", lang: "html", content: '<html><head><title>About</title><meta name="description" content="About us"><style>h1{color:red}</style><link rel="stylesheet" href="./style.css"><script type="module" src="./main.js"></script></head><body>About us</body></html>' },
+      { id: "main", name: "pages/main.js", lang: "js", content: 'console.log("about");' },
+      { id: "style", name: "pages/style.css", lang: "css", content: "p{color:blue}" }
+    ] };
+    const compiled = await compileSandboxProject(fixture);
+    const { srcDoc } = buildSandboxedSrcDoc(compiled, "head");
+    expect(srcDoc).toContain("<title>About</title>");
+    expect(srcDoc).toContain('name="description"');
+    expect(srcDoc).toContain("h1{color:red}");
+    expect(srcDoc).not.toContain('src="./main.js"');
+    expect(srcDoc).not.toContain('href="./style.css"');
+    expect(srcDoc).not.toContain("<title>Home</title>");
+  });
   it("serves root URLs from the Vite public directory in module and HTML assets", async () => {
     const fixture: SandboxProject = { id: "public-assets", name: "Public assets", packages: [], entryFile: "main.ts", files: [
       { id: "html", name: "index.html", lang: "html", content: '<body><img src="/logo.png"><script src="./main.ts"></script></body>' },

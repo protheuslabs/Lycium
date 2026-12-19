@@ -268,6 +268,16 @@ export function buildSandboxedSrcDoc(project: SandboxProject, sessionToken: stri
       return url.origin === "https://project.invalid" && decodeURIComponent(url.pathname.slice(1)) === entryPath;
     } catch { return false; }
   })) ?? htmlFiles.find(file => file.name === "index.html") ?? htmlFiles[0];
+  // The sandbox supplies its own import map, bridge and compiled entry. Preserve
+  // document-specific head content without loading local scripts or CSS twice.
+  const authoredHead = htmlPage?.content.match(/<head\b[^>]*>([\s\S]*?)<\/head\s*>/i)?.[1] ?? "";
+  const pageTitle = authoredHead.match(/<title\b[^>]*>([\s\S]*?)<\/title\s*>/i)?.[1];
+  const pageHead = htmlPage ? resolveAssets(authoredHead
+    .replace(/<title\b[^>]*>[\s\S]*?<\/title\s*>/gi, "")
+    .replace(/<meta\b[^>]*\b(?:charset|name=["']viewport["'])[^>]*>/gi, "")
+    .replace(/<script\b(?=[^>]*\bsrc=["'](?!https?:|\/\/))[^>]*>[\s\S]*?<\/script\s*>/gi, "")
+    .replace(/<link\b(?=[^>]*\brel=["']stylesheet["'])(?=[^>]*\bhref=["'](?!https?:|\/\/))[^>]*>/gi, "")
+    .replace(/<script\b(?=[^>]*\btype=["']importmap["'])[^>]*>[\s\S]*?<\/script\s*>/gi, ""), htmlPage.name) : "";
   const htmlAll = (htmlPage ? [htmlPage] : []).map((f) => {
     const document = f.content;
     const body = document.match(/<body\b[^>]*>([\s\S]*?)<\/body\s*>/i)?.[1] ?? document.replace(/<!doctype[^>]*>|<\/?(?:html|head|body)\b[^>]*>|<title\b[^>]*>[\s\S]*?<\/title\s*>/gi, "");
@@ -387,6 +397,6 @@ export function buildSandboxedSrcDoc(project: SandboxProject, sessionToken: stri
     })();
   </script>`;
 
-  const srcDoc = `<!doctype html><html lang="${escapeAttribute(config.language)}" class="${escapeAttribute(config.htmlClass)}"><head><meta charset="utf-8">${config.viewport ? '<meta name="viewport" content="width=device-width, initial-scale=1">' : ""}<title>${escapeAttribute(config.title || project.name)}</title><script type="importmap">${JSON.stringify({ imports }).replace(/</g, "\\u003c")}</script>${consoleBridge}${config.head}${tailwindTag}${resourceTags(config.resources)}<style id="lycium-project-style">${cssAll.replace(/<\/style/gi, "<\\/style")}</style></head><body class="${escapeAttribute(config.bodyClass)}">${htmlAll}${entryScript}</body></html>`;
+  const srcDoc = `<!doctype html><html lang="${escapeAttribute(config.language)}" class="${escapeAttribute(config.htmlClass)}"><head><meta charset="utf-8">${config.viewport ? '<meta name="viewport" content="width=device-width, initial-scale=1">' : ""}<title>${pageTitle ?? escapeAttribute(config.title || project.name)}</title><script type="importmap">${JSON.stringify({ imports }).replace(/</g, "\\u003c")}</script>${consoleBridge}${config.head}${tailwindTag}${resourceTags(config.resources)}${pageHead}<style id="lycium-project-style">${cssAll.replace(/<\/style/gi, "<\\/style")}</style></head><body class="${escapeAttribute(config.bodyClass)}">${htmlAll}${entryScript}</body></html>`;
   return { srcDoc, blobUrls };
 }
