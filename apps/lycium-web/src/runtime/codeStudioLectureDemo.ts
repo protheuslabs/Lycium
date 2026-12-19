@@ -7,6 +7,26 @@ type DemoPackageLock = Record<string, { requested: string; version: string; lice
 export type CodeStudioDemoStage = { id: string; title: string; files: CodeStudioDemoFile[]; assets?: CodeStudioDemoFile[]; packages?: string[]; packageLock?: DemoPackageLock };
 export type CodeStudioLectureDemo = { version: 1; projectName: string; entryFile?: string; stages: CodeStudioDemoStage[] };
 
+export type DemoEdits = Record<string, Record<string, string>>;
+/** Restore only edits for files in this exact authored artifact revision. */
+export function parseDemoEdits(value: unknown, demo: CodeStudioLectureDemo): DemoEdits {
+  if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("Invalid saved demo work.");
+  const result: DemoEdits = {};
+  let bytes = 0;
+  for (const stage of demo.stages) {
+    const edits = (value as Record<string, unknown>)[stage.id];
+    if (!edits || typeof edits !== "object" || Array.isArray(edits)) continue;
+    for (const file of stage.files) {
+      const text = (edits as Record<string, unknown>)[file.name];
+      if (typeof text !== "string") continue;
+      bytes += new TextEncoder().encode(text).byteLength;
+      if (bytes > 2 * 1024 * 1024) throw new Error("Saved demo work exceeds 2 MiB.");
+      (result[stage.id] ??= {})[file.name] = text;
+    }
+  }
+  return result;
+}
+
 /** Restrict authored playback to bundled assets and the existing browser module CDN. */
 export function restrictLecturePreview(srcDoc: string): string {
   const policy = "default-src 'none'; script-src 'unsafe-inline' blob: data: https://esm.sh; style-src 'unsafe-inline' https://esm.sh; img-src data: blob: https://esm.sh; font-src data: https://esm.sh; media-src data: blob:; connect-src 'none'; worker-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'";

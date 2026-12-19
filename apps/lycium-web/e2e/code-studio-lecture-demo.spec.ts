@@ -67,6 +67,12 @@ test("publish Code Studio changes into a live Slideshow demonstration", async ({
   await demo.getByRole("textbox", { name: "Experiment source" }).fill("<h1>Learner experiment</h1>");
   await demo.getByRole("button", { name: "Run changes" }).click();
   await expect(demo.locator(".code-demo-preview iframe").contentFrame().getByRole("heading", { name: "Learner experiment" })).toBeVisible();
+  await demo.getByRole("button", { name: "Save work locally" }).click();
+  await expect(demo.getByRole("status")).toContainText("Work saved");
+  await demo.getByRole("button", { name: "Reset step" }).click();
+  await demo.getByRole("button", { name: "Restore saved work" }).click();
+  await expect(demo.getByRole("textbox", { name: "Experiment source" })).toHaveValue("<h1>Learner experiment</h1>");
+  await expect(demo.locator(".code-demo-preview iframe").contentFrame().getByRole("heading", { name: "Learner experiment" })).toBeVisible();
   await demo.getByRole("button", { name: "View original source" }).click();
   await expect(demo.locator(".code-demo-source pre")).toContainText("Learner experiment");
   await demo.getByRole("button", { name: "Experiment with source" }).click();

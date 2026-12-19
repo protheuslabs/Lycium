@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, Code2 } from "lucide-react";
 import { getArtifact } from "../../runtime/artifactHandoff";
-import { compareDemoStageFiles, parseCodeStudioLectureDemo, restrictLecturePreview, type CodeStudioLectureDemo } from "../../runtime/codeStudioLectureDemo";
+import { compareDemoStageFiles, parseCodeStudioLectureDemo, parseDemoEdits, restrictLecturePreview, type CodeStudioLectureDemo } from "../../runtime/codeStudioLectureDemo";
 import { MAX_PREVIEW_RUNTIME_MS, MAX_PREVIEW_SOURCE_BYTES } from "../Utilities/codeStudioCapabilities";
 import { buildSandboxedSrcDoc, inferLang, type SandboxProject } from "../Utilities/codePlaygroundHelpers";
 
@@ -23,6 +23,8 @@ export function CodeStudioDemoSlide({ artifactId, title, stageCount, stageIndex,
   const [editing, setEditing] = useState(false);
   const [drafts, setDrafts] = useState<Record<string, Record<string, string>>>({});
   const [applied, setApplied] = useState<Record<string, Record<string, string>>>({});
+  const [saveMessage, setSaveMessage] = useState("");
+  const storageKey = "lycium-code-demo-work:v1:" + artifactId;
   // Authored stages execute in an opaque-origin sandbox in playback as well.
   // The parent owns playback and prevents learner input reaching the frame.
   const canExecute = allowPreviewExecution || passivePresentation || authorPreview;
@@ -48,6 +50,26 @@ export function CodeStudioDemoSlide({ artifactId, title, stageCount, stageIndex,
     setDrafts(old => ({ ...old, [id]: {} }));
     setApplied(old => ({ ...old, [id]: {} }));
     setPreviewRevision(value => value + 1);
+  };
+  const saveWork = () => {
+    if (!demo) return;
+    try {
+      const merged = { ...applied };
+      for (const [id, files] of Object.entries(drafts)) merged[id] = { ...merged[id], ...files };
+      const work = parseDemoEdits(merged, demo);
+      localStorage.setItem(storageKey, JSON.stringify(work));
+      setSaveMessage("Work saved in this browser.");
+    } catch { setSaveMessage("Could not save work in this browser."); }
+  };
+  const restoreWork = () => {
+    if (!demo) return;
+    try {
+      const saved = localStorage.getItem(storageKey);
+      if (!saved) { setSaveMessage("No saved work in this browser."); return; }
+      const work = parseDemoEdits(JSON.parse(saved), demo);
+      setDrafts(work); setApplied(work); setPreviewRevision(value => value + 1);
+      setSaveMessage("Saved work restored.");
+    } catch { setSaveMessage("Could not restore saved work."); }
   };
 
   useEffect(() => {
@@ -115,7 +137,10 @@ export function CodeStudioDemoSlide({ artifactId, title, stageCount, stageIndex,
         {canControlSteps && <div className="code-demo-experiment" onPointerDown={event => event.stopPropagation()}>
           <button type="button" aria-pressed={editing} onClick={() => setEditing(value => !value)}>{editing ? "View original source" : "Experiment with source"}</button>
           {editing && <><button type="button" onClick={() => { setApplied(old => ({ ...old, [activeStage.id]: { ...drafts[activeStage.id] } })); setAuthorPreview(true); setPreviewRevision(value => value + 1); }}>Run changes</button>
-            <button type="button" onClick={() => resetStep(activeStage.id)}>Reset step</button></>}
+            <button type="button" onClick={() => resetStep(activeStage.id)}>Reset step</button>
+            <button type="button" onClick={saveWork}>Save work locally</button>
+            <button type="button" onClick={restoreWork}>Restore saved work</button>
+            {saveMessage && <span role="status">{saveMessage}</span>}</>}
         </div>}
         {canControlSteps && editing ? <textarea aria-label="Experiment source" spellCheck={false} value={draftText} onPointerDown={event => event.stopPropagation()} onChange={event => { const value = event.target.value; if (value.length <= MAX_PREVIEW_SOURCE_BYTES) setDrafts(old => ({ ...old, [activeStage.id]: { ...old[activeStage.id], [sourceFile.name]: value } })); }} /> : <pre><code>{stageSource}</code></pre>}
       </div>

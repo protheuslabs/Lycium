@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { buildCodeStudioLectureDemo, compareDemoStageFiles, parseCodeStudioLectureDemo, restrictLecturePreview } from "./codeStudioLectureDemo";
+import { buildCodeStudioLectureDemo, compareDemoStageFiles, parseCodeStudioLectureDemo, parseDemoEdits, restrictLecturePreview } from "./codeStudioLectureDemo";
+
+it("restores only authored files and bounds saved learner edits", () => {
+  const demo = buildCodeStudioLectureDemo({ name: "Example", files: [{ name: "main.js", lang: "js", content: "original" }] }, []);
+  const id = demo.stages[0]!.id;
+  expect(parseDemoEdits({ [id]: { "main.js": "edited", "../other": "bad" }, unknown: { "main.js": "bad" } }, demo))
+    .toEqual({ [id]: { "main.js": "edited" } });
+  expect(() => parseDemoEdits({ [id]: { "main.js": "x".repeat(2 * 1024 * 1024 + 1) } }, demo)).toThrow(/exceeds/);
+  expect(demo.stages[0]!.files[0]!.content).toBe("original");
+});
 
 it("places the network policy before authored scripts in lecture previews", () => {
   const html = restrictLecturePreview("<!doctype html><html><head><script>run()</script></head><body></body></html>");
