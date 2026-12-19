@@ -1,5 +1,9 @@
 # Code Studio 2.0 development record
 
+## Imported CSS live preview
+
+Plain CSS edits, including imported stylesheets, can update the preview without restarting its JavaScript state. Styles are compiled through the existing pipeline. CSS modules, preprocessors, binary assets and structural changes still use full reloads. Focused unit tests and desktop/mobile browser tests verified state preservation locally. This is CSS replacement, not JavaScript HMR.
+
 ## Portable project restoration
 
 Export build archives can be reopened through Import. The manifest is validated before creating a new project identity: paths, duplicate names, entry points, configuration, HTTPS resources, package locks and bounded declaration snapshots are checked. The original project is not replaced. Portable HTML preserves resolved dependency pins but still requires CDN access when external packages are used. Focused import tests, TypeScript and the static production export passed locally. Hosted checks and deployment remain unverified.

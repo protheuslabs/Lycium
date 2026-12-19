@@ -11,6 +11,7 @@ import { CodeStudioEditor } from "./CodeStudioEditor";
 import { CodeStudioPlayground } from "./CodeStudioPlayground";
 import { CodeStudioGitPanel } from "./CodeStudioGitPanel";
 import { playgroundConfig, preparePlaygroundProject } from "./playgroundPipeline";
+import { isStudioStyleOnlyUpdate } from "./codeStudioStyleUpdate";
 import { CodeStudioCompiledSource } from "./CodeStudioCompiledSource";
 import { buildPlaygroundExport } from "./playgroundExport";
 import { createCodeStudioArtifact } from "./codeStudioArtifact";
@@ -628,22 +629,22 @@ export function CodeStudioWorkspace() {
     if (!autoRun || pendingShared) return;
     const t = setTimeout(() => {
       const previous = lastPreviewProject.current;
-      const config = playgroundConfig(activeProject);
-      const cssOnly = !config.cssProcessing?.prefixes && !config.cssProcessing?.nesting && (!config.cssProcessing?.reset || config.cssProcessing.reset === "none") && previous && previous.id === activeProject.id && !previewStopped && config.css === "css"
-        && !activeProject.files.some(file => file.content.startsWith("data:") || (file.lang === "js" && /\bimport\b/.test(file.content)))
-        && JSON.stringify({ ...previous, files: previous.files.map(f => f.lang === "css" ? { ...f, content: "" } : f) })
-          === JSON.stringify({ ...activeProject, files: activeProject.files.map(f => f.lang === "css" ? { ...f, content: "" } : f) })
-        && previous.files.some((f, i) => f.lang === "css" && f.content !== activeProject.files[i]?.content);
+      const cssOnly = !previewStopped && isStudioStyleOnlyUpdate(previous, activeProject);
       if (cssOnly && iframeRef.current?.contentWindow) {
-        const css = activeProject.files.filter(f => f.lang === "css").map(f => f.content).join("\n");
-        iframeRef.current.contentWindow.postMessage({ type: "lycium-preview-style", token: sessionToken, css }, "*");
-        lastPreviewProject.current = structuredClone(activeProject);
+        // Compile styles through the same pipeline as a full preview, including imported CSS.
+        void preparePlaygroundProject(activeProject).then(project => compileSandboxProject(project)).then(compiled => {
+          if (cancelledStyleUpdate) return;
+          const css = compiled.files.filter(f => f.lang === "css" && !f.content.startsWith("data:")).map(f => f.content).join("\n");
+          iframeRef.current?.contentWindow?.postMessage({ type: "lycium-preview-style", token: sessionToken, css }, "*");
+          lastPreviewProject.current = structuredClone(activeProject);
+        }).catch(error => { if (!cancelledStyleUpdate) setPreviewError(error instanceof Error ? error.message : "Style update failed."); });
       } else {
         setRunProject(activeProject);
         setPreviewStopped(false);
       }
     }, debounceMs);
-    return () => clearTimeout(t);
+    let cancelledStyleUpdate = false;
+    return () => { cancelledStyleUpdate = true; clearTimeout(t); };
   }, [activeProject, autoRun, pendingShared, debounceMs, previewStopped, sessionToken]);
 
   const previewProject = runProject ?? activeProject;

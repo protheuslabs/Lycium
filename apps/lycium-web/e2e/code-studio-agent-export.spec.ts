@@ -2,6 +2,29 @@ import { expect, test } from "@playwright/test";
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import { grantCodeStudioPermissions } from "./code-studio-permissions";
 
+test("imported CSS updates preserve live preview state", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "Advanced", exact: true }).click();
+  await page.getByRole("button", { name: "Templates", exact: true }).click();
+  await page.getByRole("button", { name: /Interactive Counter/ }).click();
+  await grantCodeStudioPermissions(page, ["write", "execute"]);
+  await page.evaluate(async () => {
+    const api = window.lyciumCodeStudio!;
+    await api.invoke("write", { path: "theme.css", content: "button { color: rgb(12, 34, 56) }" });
+    await api.invoke("write", { path: "script.js", content: 'import "./theme.css"; let n = 0; document.querySelector("#result").innerHTML = \'<button id="counter">0</button>\'; document.querySelector("#counter").onclick = e => e.target.textContent = String(++n);' });
+    await api.invoke("write", { path: "index.html", content: '<main id="result"></main><script type="module" src="./script.js"></script>' });
+    await api.invoke("run", {});
+  });
+  const counter = page.frameLocator('iframe[title="Code Studio Preview"]').locator("#counter");
+  await expect(counter).toHaveCSS("color", "rgb(12, 34, 56)", { timeout: 60_000 });
+  await counter.click();
+  await expect(counter).toHaveText("1");
+  await page.evaluate(() => window.lyciumCodeStudio!.invoke("write", { path: "theme.css", content: "button { color: rgb(65, 43, 21) }" }));
+  await expect(counter).toHaveCSS("color", "rgb(65, 43, 21)", { timeout: 60_000 });
+  await expect(counter).toHaveText("1");
+});
+
 test("falsy thrown values and failed suite setup never pass tests", async ({ page }) => {
   test.setTimeout(120_000);
   await page.goto("/Lycium/utilities/code-playground");
