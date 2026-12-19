@@ -44,6 +44,22 @@ test("agent corrects a data-driven project, verifies output and snapshots it", a
   });
   expect(rerun).toMatchObject({ ok: true, value: [{ name: "failure", passed: false }] });
   expect((rerun as { value: unknown[] }).value).toHaveLength(1);
+  const hooks = await page.evaluate(async () => {
+    const api = window.lyciumCodeStudio!;
+    await api.invoke("write", { path: "hooks.test.js", content: `
+      let count = 0;
+      describe("suite", () => {
+        beforeAll(() => { count = 1; });
+        beforeEach(() => { count++; });
+        afterEach(() => { count++; });
+        afterAll(() => { assert.equal(count, 5); });
+        test("first", () => assert.equal(count, 2));
+        test("second", () => assert.equal(count, 4));
+      });` });
+    return api.invoke("test", { path: "hooks.test.js" });
+  });
+  expect(hooks).toMatchObject({ ok: true, value: [{ name: "suite › first", passed: true }, { name: "suite › second", passed: true }] });
+  expect((hooks as { value: unknown[] }).value).toHaveLength(2);
 });
 
 test("a runaway test can be cancelled without blocking the workspace", async ({ page }) => {

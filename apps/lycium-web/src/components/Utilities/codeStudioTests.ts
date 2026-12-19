@@ -15,10 +15,12 @@ export async function buildStudioTestFrame(project: SandboxProject, entry: strin
   const content = `
 const cases = [];
 let suite = [], file = "";
-const before = [], after = [];
+const before = [], after = [], beforeAll = [], afterAll = [];
 globalThis.describe = (name, run) => { suite.push(name); try { run(); } finally { suite.pop(); } };
 globalThis.beforeEach = run => before.push({ file, suite: [...suite], run });
 globalThis.afterEach = run => after.push({ file, suite: [...suite], run });
+globalThis.beforeAll = run => beforeAll.push({ file, suite: [...suite], run });
+globalThis.afterAll = run => afterAll.push({ file, suite: [...suite], run });
 globalThis.test = (name, run) => { if (typeof name !== "string" || typeof run !== "function") throw Error("Invalid test"); cases.push({id: JSON.stringify([file, cases.length]), name: [${paths.length > 1 ? "file" : '""'}, ...suite, name].filter(Boolean).join(" › "), suite: [...suite], file, run}); };
 const assert = (condition, message = "Assertion failed") => { if (!condition) throw Error(message); };
 assert.equal = (actual, expected) => { if (!Object.is(actual, expected)) throw Error("Expected " + String(expected) + ", received " + String(actual)); };
@@ -27,15 +29,25 @@ const send = results => self.postMessage({ type: "lycium-studio-test", token: ${
 try {
   ${paths.map(path => `file = ${JSON.stringify(path)}; await import(${JSON.stringify("/" + path)});`).join("\n")}
   const results = [];
+  const startedSuites = new Map();
   for (const item of cases.slice(0, 1000)) {
     if (${JSON.stringify(nameFilter)} && item.id !== ${JSON.stringify(nameFilter)}) continue;
     const started = performance.now();
     const applies = hook => hook.file === item.file && hook.suite.every((part, i) => item.suite[i] === part);
     let failure;
-    try { for (const hook of before.filter(applies)) await hook.run(); await item.run(); }
+    try {
+      for (const hook of beforeAll.filter(applies)) {
+        if (!startedSuites.has(hook)) { startedSuites.set(hook, true); await hook.run(); }
+      }
+      for (const hook of before.filter(applies)) await hook.run(); await item.run();
+    }
     catch (error) { failure = error; }
     finally { for (const hook of after.filter(applies).reverse()) { try { await hook.run(); } catch (error) { failure ||= error; } } }
     results.push({ id: item.id, name: item.name.slice(0, 200), passed: !failure, durationMs: Math.round(performance.now() - started), ...(failure ? { error: String(failure?.stack || failure).slice(0, 8000) } : {}) });
+  }
+  for (const hook of [...afterAll].reverse()) {
+    if (!cases.some(item => (!${JSON.stringify(nameFilter)} || item.id === ${JSON.stringify(nameFilter)}) && hook.file === item.file && hook.suite.every((part, i) => item.suite[i] === part))) continue;
+    try { await hook.run(); } catch (error) { results.push({ name: "Suite teardown", passed: false, error: String(error?.stack || error).slice(0, 8000) }); }
   }
   send(results);
 } catch (error) { send([{ name: "Module loading", passed: false, error: String(error?.stack || error).slice(0, 8000) }]); }
