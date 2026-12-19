@@ -3,6 +3,25 @@ import { escapeAttribute, playgroundConfig, preparePlaygroundProject, resourceTa
 import { compileSandboxProject } from "./codePlaygroundCompiler";
 import { studioCdnUrl } from "../../runtime/codeStudioCdnUrl";
 
+/** Srcset URLs may contain commas (notably data URLs); descriptors end at commas. */
+function rewriteSrcset(input: string, resolve: (url: string) => string) {
+  let result = "", pos = 0;
+  while (pos < input.length) {
+    const separators = input.slice(pos).match(/^[\s,]+/)?.[0] ?? "";
+    result += separators; pos += separators.length;
+    if (pos >= input.length) break;
+    const token = input.slice(pos).match(/^\S+/)?.[0] ?? "";
+    if (!token) break;
+    const trailing = token.match(/,+$/)?.[0] ?? "";
+    const url = token.slice(0, token.length - trailing.length);
+    result += resolve(url) + trailing; pos += token.length;
+    if (trailing) continue;
+    const descriptors = input.slice(pos).match(/^[^,]*/)?.[0] ?? "";
+    result += descriptors; pos += descriptors.length;
+  }
+  return result;
+}
+
 /** Inline only literal local media references, not arbitrary matching text. */
 export function inlinePortableAssets(source: string, filename: string, files: SandboxProject["files"], kind: "html" | "css") {
   const assets = new Map(files.filter(file => file.content.startsWith("data:")).map(file => [file.name, file.content]));
@@ -18,8 +37,7 @@ export function inlinePortableAssets(source: string, filename: string, files: Sa
   const css = (text: string) => text.replace(/url\(\s*(["']?)([^)"'\s]+)\1\s*\)/gi, (_match, quote: string, ref: string) => `url(${quote}${resolve(ref)}${quote})`);
   if (kind === "css") return css(source);
   return source.replace(/<[^>]+>/g, tag => tag.replace(/(\ssrcset\s*=\s*)(["'])(.*?)\2/gi,
-    (match, prefix: string, quote: string, candidates: string) => /\bdata:/i.test(candidates) ? match : prefix + quote + candidates.split(",").map(candidate =>
-      candidate.replace(/^(\s*)(\S+)/, (_part, space: string, ref: string) => space + resolve(ref))).join(",") + quote)
+    (_match, prefix: string, quote: string, candidates: string) => prefix + quote + rewriteSrcset(candidates, resolve) + quote)
     .replace(/(\s(?:src|href|poster)\s*=\s*)(["'])(.*?)\2/gi,
       (_match, prefix: string, quote: string, ref: string) => prefix + quote + resolve(ref) + quote))
     .replace(/(<style\b[^>]*>)([\s\S]*?)(<\/style\s*>)/gi, (_match, open: string, body: string, close: string) => open + css(body) + close);

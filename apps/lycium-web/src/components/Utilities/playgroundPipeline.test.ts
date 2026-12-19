@@ -10,6 +10,8 @@ describe("Playground pipeline", () => {
     const html = inlinePortableAssets('<img srcset="../img/small.png 1x, /large.png 2x"><img srcset="data:image/png;base64,YWJj 1x">', "pages/index.html", files, "html");
     expect(html).toContain('srcset="data:image/png;base64,YWJj 1x, data:image/png;base64,ZGVm 2x"');
     expect(html).toContain('<img srcset="data:image/png;base64,YWJj 1x">');
+    expect(inlinePortableAssets('<img srcset="data:image/png;base64,YWJj 1x, /large.png 2x">', "pages/index.html", files, "html"))
+      .toContain('srcset="data:image/png;base64,YWJj 1x, data:image/png;base64,ZGVm 2x"');
   });
   it("relativizes root navigation only for known pages", () => {
     const project = makeProject("Test", "counter");
