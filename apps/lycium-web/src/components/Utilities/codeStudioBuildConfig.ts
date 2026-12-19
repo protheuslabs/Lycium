@@ -67,7 +67,9 @@ export function studioBuildConfig(project: { files: Pick<SandboxProject["files"]
       throw new Error("Invalid tsconfig path mapping: " + key);
     }
   }
-  const allowed = ["jsx", "jsxFactory", "jsxFragmentFactory", "jsxImportSource", "useDefineForClassFields", "experimentalDecorators", "verbatimModuleSyntax", "target", "strict", "noImplicitAny", "noUncheckedIndexedAccess"];
+  const allowed = ["jsx", "jsxFactory", "jsxFragmentFactory", "jsxImportSource", "useDefineForClassFields", "experimentalDecorators", "verbatimModuleSyntax", "target", "strict", "noImplicitAny", "noUncheckedIndexedAccess",
+    "strictNullChecks", "strictFunctionTypes", "strictBindCallApply", "strictPropertyInitialization", "noImplicitThis", "alwaysStrict",
+    "noUnusedLocals", "noUnusedParameters", "noImplicitReturns", "noFallthroughCasesInSwitch", "exactOptionalPropertyTypes"];
   const compilerOptions = { ...defaults, ...Object.fromEntries(allowed.filter(key => options[key] !== undefined).map(key => [key, options[key]])) };
   const baseUrl = typeof options.baseUrl === "string" ? options.baseUrl.replace(/^\.\//, "").replace(/\/$/, "").replace(/^\.$/, "") : "";
   const aliases = options.paths && typeof options.paths === "object" ? Object.entries(options.paths).flatMap(([key, value]): [string, string[]][] =>

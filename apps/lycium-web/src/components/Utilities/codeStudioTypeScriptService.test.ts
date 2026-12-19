@@ -69,6 +69,16 @@ describe("Code Studio TypeScript language service", () => {
     service.update([source, { id: "config", name: "tsconfig.json", content: '{"compilerOptions":{"strict":true}}' }]);
     expect(service.diagnostics()).toEqual(expect.arrayContaining([expect.objectContaining({ fileId: "app", code: 2322 })]));
   });
+  it("applies inherited checking options and refreshes diagnostics after edits", () => {
+    const service = createCodeStudioTypeScriptService(ts, libraries);
+    const source = { id: "app", name: "app.ts", content: "export function example() { const unused = 1; return 2; }" };
+    const config = { id: "config", name: "tsconfig.json", content: '{"extends":"./base"}' };
+    const base = { id: "base", name: "base.json", content: '{"compilerOptions":{"noUnusedLocals":true}}' };
+    service.update([source, config, base]);
+    expect(service.diagnostics()).toEqual(expect.arrayContaining([expect.objectContaining({ fileId: "app", code: 6133 })]));
+    service.update([source, config, { ...base, content: '{"compilerOptions":{"noUnusedLocals":false}}' }]);
+    expect(service.diagnostics().filter(item => item.fileId === "app")).toEqual([]);
+  });
   it("navigates tsconfig path aliases", () => {
     const service = createCodeStudioTypeScriptService(ts, libraries);
     const app = { id: "app", name: "app.ts", content: 'import { value } from "@/value"; value.toFixed();' };

@@ -41,12 +41,13 @@ export function createCodeStudioTypeScriptService(ts: typeof TypeScript, standar
   const toLibName = (fileName: string) => fileName.split("/").at(-1) ?? fileName;
   const languageServiceHost: TypeScript.LanguageServiceHost = {
     getCompilationSettings: () => ({
+      ...ts.convertCompilerOptionsFromJson(buildConfig.compilerOptions, "/project").options,
       target: typeof buildConfig.compilerOptions.target === "string"
         ? (ts.convertCompilerOptionsFromJson({ target: buildConfig.compilerOptions.target }, "/project").options.target ?? ts.ScriptTarget.ES2022)
         : ts.ScriptTarget.ES2022,
       module: ts.ModuleKind.ESNext,
       moduleResolution: ts.ModuleResolutionKind.Bundler,
-      jsx: ts.JsxEmit.ReactJSX,
+      jsx: ts.convertCompilerOptionsFromJson(buildConfig.compilerOptions, "/project").options.jsx ?? ts.JsxEmit.ReactJSX,
       strict: typeof buildConfig.compilerOptions.strict === "boolean" ? buildConfig.compilerOptions.strict : true,
       noImplicitAny: typeof buildConfig.compilerOptions.noImplicitAny === "boolean" ? buildConfig.compilerOptions.noImplicitAny : false,
       ...(typeof buildConfig.compilerOptions.noUncheckedIndexedAccess === "boolean" ? { noUncheckedIndexedAccess: buildConfig.compilerOptions.noUncheckedIndexedAccess } : {}),
