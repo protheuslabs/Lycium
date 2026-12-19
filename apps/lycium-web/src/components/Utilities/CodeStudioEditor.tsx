@@ -23,6 +23,7 @@ type Props = {
   value: string;
   fontSize: number;
   wordWrap: boolean;
+  indentSize?: number;
   editorTheme: "dark" | "light";
   selection?: { from: number; to: number; id: number };
   formatRequest: number;
@@ -62,11 +63,12 @@ const lightTheme = EditorView.theme({
   ".cm-scroller": { overflow: "auto", lineHeight: "1.55" },
 }, { dark: false });
 
-export function CodeStudioEditor({ fileId, name, syntaxName, readOnly = false, value, fontSize, wordWrap, editorTheme, selection, formatRequest, onChange, onCursor, onRun, onFormatRequest, onFormatStatus, onDiagnostics, onOpenFile, onOpenSymbol, onLanguageQuery, onLanguageAction }: Props) {
+export function CodeStudioEditor({ fileId, name, syntaxName, readOnly = false, value, fontSize, wordWrap, indentSize = 2, editorTheme, selection, formatRequest, onChange, onCursor, onRun, onFormatRequest, onFormatStatus, onDiagnostics, onOpenFile, onOpenSymbol, onLanguageQuery, onLanguageAction }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
   const callbacks = useRef({ onChange, onCursor, onRun, onFormatRequest, onFormatStatus, onDiagnostics, onOpenFile, onOpenSymbol, onLanguageQuery, onLanguageAction });
   const wrapCompartment = useMemo(() => new Compartment(), []);
+  const indentCompartment = useMemo(() => new Compartment(), []);
   const themeCompartment = useMemo(() => new Compartment(), []);
   callbacks.current = { onChange, onCursor, onRun, onFormatRequest, onFormatStatus, onDiagnostics, onOpenFile, onOpenSymbol, onLanguageQuery, onLanguageAction };
   const editorName = syntaxName ?? name;
@@ -110,7 +112,7 @@ export function CodeStudioEditor({ fileId, name, syntaxName, readOnly = false, v
           } catch { return null; }
         })] : []),
         syntaxHighlighting(defaultHighlightStyle, { fallback: true }), language,
-        indentUnit.of("  "), wrapCompartment.of(wordWrap ? EditorView.lineWrapping : []), themeCompartment.of(editorTheme === "light" ? lightTheme : darkTheme),
+        indentCompartment.of(indentUnit.of(" ".repeat(indentSize))), wrapCompartment.of(wordWrap ? EditorView.lineWrapping : []), themeCompartment.of(editorTheme === "light" ? lightTheme : darkTheme),
         EditorView.contentAttributes.of({ "aria-label": `Code editor ${name}`, spellcheck: "false" }),
         EditorView.domEventHandlers({ click: (event, view) => {
           if (!event.metaKey && !event.ctrlKey) return false;
@@ -216,6 +218,7 @@ export function CodeStudioEditor({ fileId, name, syntaxName, readOnly = false, v
     viewRef.current?.dispatch({ effects: themeCompartment.reconfigure(editorTheme === "light" ? lightTheme : darkTheme) });
   }, [editorTheme, themeCompartment]);
 
+  useEffect(() => { viewRef.current?.dispatch({ effects: indentCompartment.reconfigure(indentUnit.of(" ".repeat(indentSize))) }); }, [indentSize, indentCompartment]);
   useEffect(() => { viewRef.current?.dom.style.setProperty("--cm-code-font-size", `${fontSize}px`); }, [fontSize]);
   return <div className="cp-codemirror" ref={hostRef} style={{ fontSize }} />;
 }

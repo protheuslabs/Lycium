@@ -159,6 +159,10 @@ export function CodeStudioWorkspace() {
   const [autoSave, setAutoSave] = useState(true);
   const [formatOnSave, setFormatOnSave] = useState(false);
   const [debounceMs, setDebounceMs] = useState(400);
+  const [wordWrap, setWordWrap] = useState(true);
+  const [fontSize, setFontSize] = useState(13);
+  const [indentSize, setIndentSize] = useState(2);
+  const [editorTheme, setEditorTheme] = useState<"dark" | "light">("dark");
   const lastPreviewProject = useRef<SandboxProject | null>(null);
   useEffect(() => {
     try {
@@ -167,16 +171,17 @@ export function CodeStudioWorkspace() {
       if (typeof prefs.autoSave === "boolean") setAutoSave(prefs.autoSave);
       if (typeof prefs.formatOnSave === "boolean") setFormatOnSave(prefs.formatOnSave);
       if (typeof prefs.debounceMs === "number") setDebounceMs(Math.max(100, Math.min(5000, prefs.debounceMs)));
+      if (typeof prefs.wordWrap === "boolean") setWordWrap(prefs.wordWrap);
+      if ([12, 13, 14, 16].includes(prefs.fontSize)) setFontSize(prefs.fontSize);
+      if ([2, 4, 8].includes(prefs.indentSize)) setIndentSize(prefs.indentSize);
+      if (prefs.editorTheme === "light" || prefs.editorTheme === "dark") setEditorTheme(prefs.editorTheme);
     } catch { /* use defaults */ }
     setModeLoaded(true);
   }, []);
   useEffect(() => {
-    if (modeLoaded) localStorage.setItem("lycium.code-studio.playground.preferences.v1", JSON.stringify({ mode: playgroundMode ? "playground" : "ide", autoSave, debounceMs, formatOnSave }));
-  }, [modeLoaded, playgroundMode, autoSave, debounceMs, formatOnSave]);
+    if (modeLoaded) localStorage.setItem("lycium.code-studio.playground.preferences.v1", JSON.stringify({ mode: playgroundMode ? "playground" : "ide", autoSave, debounceMs, formatOnSave, wordWrap, fontSize, indentSize, editorTheme }));
+  }, [modeLoaded, playgroundMode, autoSave, debounceMs, formatOnSave, wordWrap, fontSize, indentSize, editorTheme]);
   const [clearOnRun, setClearOnRun] = useState(true);
-  const [wordWrap, setWordWrap] = useState(true);
-  const [fontSize, setFontSize] = useState(13);
-  const [editorTheme, setEditorTheme] = useState<"dark" | "light">("dark");
   const [formatRequest, setFormatRequest] = useState(0);
   const [formatRequestFileId, setFormatRequestFileId] = useState<string | null>(null);
   const [formatStatus, setFormatStatus] = useState("");
@@ -1255,6 +1260,7 @@ export function CodeStudioWorkspace() {
     value={file.content}
     fontSize={fontSize}
     wordWrap={wordWrap}
+    indentSize={indentSize}
     editorTheme={editorTheme}
     selection={isActive && searchSelection && file.id === activeFileId ? searchSelection : undefined}
     formatRequest={isActive && file.id === formatRequestFileId ? formatRequest : 0}
@@ -1443,6 +1449,7 @@ export function CodeStudioWorkspace() {
       <label><input type="checkbox" checked={autoRun} onChange={(event) => setAutoRun(event.target.checked)} /> Auto-run preview after edits</label><label><input type="checkbox" checked={wordWrap} onChange={(event) => setWordWrap(event.target.checked)} /> Word wrap</label>
       <label>Editor theme <select value={editorTheme} onChange={(event) => setEditorTheme(event.target.value as "dark" | "light")}><option value="dark">Dark</option><option value="light">Light</option></select></label>
       <label>Font size <select value={fontSize} onChange={(event) => setFontSize(Number(event.target.value))}>{[12, 13, 14, 16].map((size) => <option key={size} value={size}>{size}px</option>)}</select></label>
+      <label>Indentation <select value={indentSize} onChange={event => setIndentSize(Number(event.target.value))}>{[2, 4, 8].map(size => <option key={size} value={size}>{size} spaces</option>)}</select></label>
       <label>Preview viewport <select value={viewport} onChange={(event) => setViewport(event.target.value as typeof viewport)}><option value="100%">Responsive</option><option value="768px">Tablet · 768px</option><option value="375px">Mobile · 375px</option></select></label>
       <label><input type="checkbox" checked={Boolean(activeProject.tailwind)} onChange={(event) => updateProject((project) => ({ ...project, tailwind: event.target.checked }))} /> Tailwind CDN in preview</label>
       <label>Entry file <select value={activeProject.entryFile ?? activeProject.files.find((file) => file.lang === "js")?.name ?? ""} onChange={(event) => updateProject((project) => ({ ...project, entryFile: event.target.value || undefined }))} disabled={!activeProject.files.some((file) => file.lang === "js")}>{activeProject.files.filter((file) => file.lang === "js" && !file.content.startsWith("data:")).map((file) => <option key={file.id} value={file.name}>{file.name}</option>)}</select></label>
