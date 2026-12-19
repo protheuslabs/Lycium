@@ -1077,10 +1077,27 @@ export function CodeStudioWorkspace() {
     updateProject((project) => ({ ...project, files: project.files.map((file) => file.content.startsWith("data:") ? file : { ...file, content: file.content.replace(matcher, replaceQuery) }) }));
   };
 
+  const organizeActiveImports = () => {
+    void queryLanguage(activeFile.name, 0, "organizeImports").then(result => {
+      const edits = result.fixes?.[0]?.changes ?? [];
+      if (!edits.length) { setFormatStatus("Imports are already organized."); return; }
+      updateProject(project => ({ ...project, files: project.files.map(file => {
+        if (file.name !== activeFile.name || file.content !== activeFile.content) return file;
+        let content = file.content;
+        for (const edit of edits.filter(item => item.fileName === file.name).sort((a, b) => b.start - a.start)) {
+          content = content.slice(0, edit.start) + edit.text + content.slice(edit.start + edit.length);
+        }
+        return { ...file, content };
+      }) }));
+      setFormatStatus("Organized imports.");
+    }).catch((error: unknown) => setFormatStatus(error instanceof Error ? error.message : "Organize imports failed."));
+  };
+
   const quickOpenItems = quickOpenMode === "files"
     ? files.filter((file) => file.name.toLowerCase().includes(quickOpenQuery.trim().toLowerCase())).slice(0, 30).map((file) => ({ id: file.id, label: file.name, detail: "File", run: () => openFile(file.id) }))
     : [
       { id: "symbols", label: "Workspace Symbols", detail: "Browse project-wide TypeScript symbols", run: () => { void languageAction(activeFile.name, 0, "symbols"); } },
+      { id: "organize-imports", label: "Organize Imports", detail: "Remove unused imports and sort the active file (Ctrl/Cmd+Alt+O)", run: organizeActiveImports },
       { id: "run", label: "Run Preview", detail: "Execute the current project", run: triggerRun },
       { id: "format", label: "Format File", detail: "Format the current file (Ctrl/Cmd+Shift+F)", run: requestFormat },
       { id: "stop", label: "Stop Preview", detail: "Stop the current preview", run: () => setPreviewStopped(true) },

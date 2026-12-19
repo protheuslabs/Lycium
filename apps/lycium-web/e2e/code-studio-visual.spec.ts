@@ -1,7 +1,8 @@
 import { grantCodeStudioPermissions } from "./code-studio-permissions";
 import { expect, test } from "@playwright/test";
 
-test("Code Studio workspace stays visually consistent", async ({ page }) => {
+test("Code Studio workspace stays visually consistent", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name === "chromium-audio-capture", "Audio capture uses the same desktop visual baseline.");
   test.skip(process.platform !== "darwin", "Visual baselines are pinned to the macOS runner to keep font rendering consistent.");
   test.setTimeout(120_000);
   await page.clock.setFixedTime(new Date("2026-12-13T10:00:00.000Z"));
