@@ -1,6 +1,17 @@
 import { expect, test } from "@playwright/test";
-import { strFromU8, unzipSync } from "fflate";
+import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import { grantCodeStudioPermissions } from "./code-studio-permissions";
+
+test("nested ZIP imports preserve source and assets in the workspace", async ({ page }) => {
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "Advanced", exact: true }).click();
+  const archive = zipSync({ "src/nested/example.ts": strToU8("export const answer = 42;"), "public/example.svg": strToU8('<svg xmlns="http://www.w3.org/2000/svg"/>') });
+  await page.locator('input[type="file"][accept=".zip,application/zip"]').setInputFiles({ name: "nested.zip", mimeType: "application/zip", buffer: Buffer.from(archive) });
+  await grantCodeStudioPermissions(page, ["read"]);
+  await expect.poll(async () => page.evaluate(() => window.lyciumCodeStudio!.invoke("read", { path: "src/nested/example.ts" }))).toMatchObject({ ok: true, value: { content: "export const answer = 42;" } });
+  const asset = await page.evaluate(() => window.lyciumCodeStudio!.invoke("read", { path: "public/example.svg" }));
+  expect(asset).toMatchObject({ ok: true, value: { content: '<svg xmlns="http://www.w3.org/2000/svg"/>' } });
+});
 
 test("agent exports an authorized portable source archive", async ({ page }) => {
   await page.goto("/Lycium/utilities/code-playground");

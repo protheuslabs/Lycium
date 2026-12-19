@@ -131,6 +131,13 @@ Substantial shared primitives must remain:
 - **Limits:** CDN dependency availability is external; browser isolation is not OS isolation. Reuse the compiler and artifact contracts where applicable rather than assuming support for arbitrary server code.
 - **Verification:** Compiler and runtime unit tests plus `e2e/code-studio-agent.spec.ts` and `e2e/code-studio-lecture-demo.spec.ts`. See `docs/architecture/code-studio-2-parity.md` for measured results and release gates.
 
+### Code Studio project change journal and asset workflows
+
+- **Location:** `apps/lycium-web/src/runtime/codeStudioWatch.ts` and `apps/lycium-web/src/components/Utilities/codeStudioProjectImports.ts`.
+- **Consumers:** Permission-aware agent change polling and the Code Studio workspace respectively.
+- **Limits:** The journal is bounded and session-local, not a persistent filesystem watcher. Archive imports are bounded to 512 entries and 10 MiB expanded. Asset previews and Python execution load on demand; Python uses the existing Pyodide runtime.
+- **Verification:** `codeStudioProjectImports.test.ts`, agent tests and desktop/mobile browser acceptance in `e2e/code-studio-agent-export.spec.ts` and `e2e/code-studio-playground.spec.ts`.
+
 ### `SVC-13` — Timed Assessment Attempt and Results Model
 - **Location:** `apps/lycium-web/src/components/Assessments/fullLengthExam.ts`; blueprint inputs in `docs/assessments/blueprints/`; grading and inventory in `examPrepEngine.ts`
 - **API:** Deterministic blueprint module assembly, seeded question and answer ordering, serializable attempt state, timestamp-based section deadlines, interruption-safe transitions, per-question/module time accounting, raw skill/domain results in the shared player, revision-pinned generated questions, and weighted multipart grading with explicit carried-forward policies in `multipartGrading.ts`.

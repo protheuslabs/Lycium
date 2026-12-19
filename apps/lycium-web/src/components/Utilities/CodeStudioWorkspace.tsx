@@ -1097,7 +1097,7 @@ export function CodeStudioWorkspace() {
     if (choice !== "replace" && choice !== "skip" && choice !== "keep-both") return;
     const merged = mergeStudioImports(activeProject, incoming, folders, choice);
     setUndoProject(structuredClone(activeProject));
-    updateProject(() => merged.project);
+    updateProject(project => mergeStudioImports(project, incoming, folders, choice).project);
     if (merged.firstId) setActiveFileId(merged.firstId);
   };
   const uploadFiles = async (uploaded: FileList | null) => {

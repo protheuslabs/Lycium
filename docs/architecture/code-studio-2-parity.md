@@ -1,5 +1,11 @@
 # Code Studio 2.0 development record
 
+## Latest local checkpoint
+
+The static production export passed at `542a744c`. Against that export, 79 Playwright cases passed and one was skipped across Chromium desktop and emulated mobile. TypeScript and the focused archive-import tests passed. Archive imports preserve nested paths and binary content, reject traversal, and support explicit conflict choices. Workspace asset previews load on demand. Python agent execution uses the existing permission-gated Pyodide kernel, not a Node process.
+
+PR #68 remains open with hosted checks queued. These local results do not establish deployment; merge and hosted verification remain outstanding. Browser runtime isolation and package delivery remain subject to the limitations below.
+
 ## Hosted Classic baseline verification
 
 The deployed Code Studio URL returned HTTP 200 and hydrated in Chromium at desktop and emulated iPhone 13 sizes. Switching to IDE and back, running the default project and clicking the counter produced 1 on both. This verifies the currently hosted Classic experience, not this branch. The latest main SHA at inspection was `aeb192b1`; the Pages workflow for it was pending. PR #68 checks were queued with no assigned runner, so the new workspace has not been deployed or verified on the hosted site. No release checks were bypassed.
@@ -104,7 +110,7 @@ Reference: [CodePen 2.0 launch](https://blog.codepen.io/2026/07/23/two-point-oh/
 | Accessibility | Partial | Keyboard and labeled controls; comprehensive audit outstanding |
 | Hosted deployment and collaboration | Excluded | Requires separate hosting, identity and collaboration decisions |
 | Node processes and npm install | Missing | Browser bundling is not Node execution |
-| Git | Partial | Local isomorphic-git and LightningFS repository panel supports explicit working-tree sync, staging, unstaging, commits, history and branch creation. No remote operations or editor checkout; browser verification pending. |
+| Git | Partial | Local isomorphic-git and LightningFS support working-tree sync, staging, commits, history, branch checkout and conflict-detecting merges. Browser tested locally; remote operations are unsupported. |
 
 ## Workspace checkpoint
 
