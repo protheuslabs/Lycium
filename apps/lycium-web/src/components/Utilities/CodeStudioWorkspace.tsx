@@ -47,6 +47,7 @@ import { CodeStudioAssetsPanel } from "./CodeStudioAssetsPanel";
 import { CodeStudioTerminal } from "./CodeStudioTerminal";
 import { CodeStudioEditorGroup, type EditorNavigationRequest } from "./CodeStudioEditorGroup";
 import { CodeStudioDebugConsole } from "./CodeStudioDebugConsole";
+const CodeStudioStepperPanel = dynamic(() => import("./CodeStudioStepperPanel").then(module => module.CodeStudioStepperPanel), { ssr: false });
 import { CodeStudioBuildOutput, type BuildOutputEntry } from "./CodeStudioBuildOutput";
 import { CodeStudioNetworkPanel } from "./CodeStudioNetworkPanel";
 import { CodeStudioProblemsPanel, type CodeStudioProblem } from "./CodeStudioProblemsPanel";
@@ -1562,6 +1563,10 @@ export function CodeStudioWorkspace() {
       <small>{CODE_STUDIO_CAPABILITIES.runtime} · {CODE_STUDIO_CAPABILITIES.security}</small>
     </section>;
 
+    if (type === "step-debugger") return <CodeStudioStepperPanel key={activeProject.id} project={activeProject} onLocation={location => {
+      const file = activeProject.files.find(item => item.name === location.fileName);
+      if (file) { setActiveFileId(file.id); openWorkbenchPanel("editor"); }
+    }} />;
     if (type === "terminal") return <CodeStudioTerminal project={activeProject} onProjectChange={(nextProject) => updateProject(() => nextProject)} />;
 
     if (type === "diff-review") return <section className="cp-change-review-panel cp-dock-panel" aria-label="Change Review"><header><strong>{pendingReview ? `Review proposed changes (${pendingReview.changes.length})` : "Change Review"}</strong>{pendingReview && <button type="button" className="cp-btn" onClick={() => setPendingReview(null)}>Reject all</button>}</header>
@@ -1806,6 +1811,7 @@ export function CodeStudioWorkspace() {
           { type: "history", label: "History", icon: <History size={15} /> },
           { type: "git", label: "Git", icon: <FileCode2 size={15} /> },
           { type: "tests", label: "Tests", icon: <Bug size={15} /> },
+          { type: "step-debugger", label: "JS Debugger", icon: <Bug size={15} /> },
           { type: "python", label: "Python", icon: <Command size={15} /> },
           { type: "terminal", label: "Terminal", icon: <Square size={15} /> },
         ]}

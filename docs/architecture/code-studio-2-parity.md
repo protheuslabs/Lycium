@@ -132,7 +132,7 @@ Reference: [CodePen 2.0 launch](https://blog.codepen.io/2026/07/23/two-point-oh/
 | Editor intelligence | Partial | CodeMirror and TypeScript project service; package types limited |
 | Configuration | Partial | Shared project configuration; no general build config execution |
 | Preview | Verified locally | Isolated iframe, CSS-only updates and full rebuilds, not HMR |
-| Debugging | Partial | Console, mapped errors and network inspection; no suspendable debugger |
+| Debugging | Partial | Console, mapped errors and network inspection; isolated single-file JS stepping is separate from the live browser preview. |
 | Templates | Partial | Local templates and Classic examples |
 | Import/export | Verified locally | Bounded ZIP and portable HTML workflows |
 | Embedding | Verified locally | Shared and instructional artifacts reuse Playground |
@@ -191,3 +191,20 @@ Standalone Slideshow presentation playback supports stage-local source experimen
 ### Opt-in browser module updates
 
 An entry module may export `function onStudioUpdate(nextModule)` to accept a newly compiled module in the existing preview. The current handler owns state migration and DOM updates; returning `false`, throwing, or timing out falls back to a full reload. New module top-level code executes during import, so keep it side-effect-free for updates. This is an explicit application-level accept protocol, not framework HMR or automatic state preservation. CSS updates remain separate. Desktop and mobile browser tests verify a counter retains its state across an accepted update.
+
+## Isolated JavaScript stepping
+
+Advanced > JS Debugger runs a selected JavaScript file in a disposable worker using
+JS-Interpreter 6.0.2 (Apache-2.0). The npm distribution is vendored with its license
+and notices because the existing repository lockfile fails the current pnpm
+supply-chain policy for the unrelated SheetJS tarball. The original npm tarball
+SHA-512 was checked against registry metadata:
+`I6a360J54bx4MF81llKQ59qcP4T4b+7/8VKMiC96l/Lm4sWeNhl6zyFtj/aV9pqYKGJYyqmhIW+JYB7hV1peFQ==`.
+Only the distribution source-map comment was removed.
+
+Line breakpoints, simple literal comparison conditions, step into/over/out,
+scope inspection and console output operate on actual interpreter state.
+The worker is terminated on stop, file changes, timeout or panel unmount;
+execution has an additional instruction limit. This is a limited interpreter
+for isolated scripts, not a debugger for the DOM preview, ES modules,
+TypeScript or framework applications. Live preview exceptions remain source mapped.

@@ -1,0 +1,99 @@
+export type StepCommand = "start" | "continue" | "into" | "over" | "out";
+export type StepRequest = { command: StepCommand; source?: string; breakpoints?: number[]; condition?: string };
+export type StepResult = {
+  state: "paused" | "finished" | "error" | "limit";
+  line?: number; column?: number; depth?: number;
+  scope?: Record<string, string>; output?: string[]; error?: string;
+};
+
+interface Scope { object: { properties: Record<string, unknown> }; parentScope?: Scope }
+interface State { node: { loc?: { start: { line: number; column: number }; end: { line: number; column: number } }; type: string }; scope?: Scope }
+export interface InterpreterInstance {
+  stateStack: State[];
+  step(): boolean;
+  getScope(): Scope;
+  getValueFromScope(name: string): unknown;
+  nativeToPseudo(value: unknown): unknown;
+  setProperty(object: unknown, name: string, value: unknown): void;
+  createObjectProto(proto: unknown): unknown;
+  createNativeFunction(fn: (...args: unknown[]) => unknown): unknown;
+}
+export type InterpreterConstructor = new (source: string, init: (interpreter: InterpreterInstance, global: unknown) => void) => InterpreterInstance;
+
+/** Cooperative interpreter stepping; only statement boundaries are user-visible. */
+export class StudioStepper {
+  private interpreter?: InterpreterInstance;
+  private output: string[] = [];
+  private total = 0;
+  private points = new Set<number>();
+  private seen = new WeakSet<State>();
+  private Interpreter: InterpreterConstructor;
+  constructor(Interpreter: InterpreterConstructor) { this.Interpreter = Interpreter; }
+  run(request: StepRequest): StepResult {
+    try {
+      if (request.command === "start") {
+        this.output = []; this.total = 0; this.seen = new WeakSet();
+        this.points = new Set(request.breakpoints ?? []);
+        this.interpreter = new this.Interpreter(request.source ?? "", (i, global) => {
+          const consoleObject = i.createObjectProto(null);
+          i.setProperty(consoleObject, "log", i.createNativeFunction((...args) => {
+            if (this.output.length < 200) this.output.push(args.map(value => typeof value === "object" ? "[object]" : String(value)).join(" ").slice(0, 1000));
+          }));
+          i.setProperty(global, "console", consoleObject);
+        });
+      }
+      const i = this.interpreter;
+      if (!i) return { state: "error", error: "Start a debugging session first." };
+      const depthOf = () => i.stateStack.filter(state => state.node.type === "CallExpression" || state.node.type === "NewExpression").length;
+      const startingDepth = depthOf();
+      let progressed = false;
+      for (let count = 0; count < 250000; count++) {
+        const state = i.stateStack[i.stateStack.length - 1];
+        const loc = state?.node.loc?.start;
+        const boundary = Boolean(loc && /(?:Statement|Declaration)$/.test(state.node.type) && state.node.type !== "BlockStatement");
+        const changed = boundary && !this.seen.has(state);
+        if (boundary) this.seen.add(state);
+        if (progressed && changed) {
+          const depth = depthOf();
+          const hit = this.points.has(loc!.line) && this.conditionMatches(request.condition, i);
+          const step = request.command === "into" || (request.command === "over" && depth <= startingDepth) || (request.command === "out" && depth < startingDepth);
+          if (hit || step || (request.command === "start" && !this.points.size)) {
+            return { state: "paused", line: loc!.line, column: loc!.column + 1, depth, scope: this.scope(i), output: [...this.output] };
+          }
+        }
+        if (!i.step()) return { state: "finished", output: [...this.output] };
+        progressed = true;
+        if (++this.total > 5000000) break;
+      }
+      return { state: "limit", output: [...this.output], error: "Execution limit reached. Start a new session." };
+    } catch (error) { return { state: "error", error: String(error), output: [...this.output] }; }
+  }
+  private conditionMatches(condition: string | undefined, i: InterpreterInstance) {
+    if (!condition?.trim()) return true;
+    // Deliberately limited, side-effect-free comparisons; never evaluate host code.
+    const match = condition.trim().match(/^([A-Za-z_$][\w$]*)\s*(===|!==|>=|<=|>|<)\s*(-?\d+(?:\.\d+)?|true|false|null|"[^"]*"|'[^']*')$/);
+    if (!match) return false;
+    try {
+      const a = i.getValueFromScope(match[1]);
+      const raw = match[3];
+      const b = raw[0] === "'" || raw[0] === '"' ? raw.slice(1, -1) : raw === "true" ? true : raw === "false" ? false : raw === "null" ? null : Number(raw);
+      if (match[2] === "===") return a === b;
+      if (match[2] === "!==") return a !== b;
+      if (typeof a !== "number" || typeof b !== "number") return false;
+      return match[2] === ">" ? a > b : match[2] === "<" ? a < b : match[2] === ">=" ? a >= b : a <= b;
+    } catch { return false; }
+  }
+  private scope(i: InterpreterInstance) {
+    const result: Record<string, string> = {};
+    let scope: Scope | undefined;
+    try { scope = i.getScope(); } catch { return result; }
+    while (scope && Object.keys(result).length < 100) {
+      for (const [name, value] of Object.entries(scope.object.properties)) {
+        if (Object.keys(result).length >= 100) break;
+        if (!(name in result)) result[name] = value === null || ["string", "number", "boolean", "undefined"].includes(typeof value) ? String(value).slice(0, 200) : "[object]";
+      }
+      scope = scope.parentScope;
+    }
+    return result;
+  }
+}

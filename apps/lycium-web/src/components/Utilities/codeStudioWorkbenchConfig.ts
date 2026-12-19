@@ -9,6 +9,7 @@ export const CODE_STUDIO_PANEL_DEFINITIONS: WorkbenchPanelDefinition[] = [
   { id: "history", title: "Project History", description: "Compare and restore saved project snapshots.", keywords: ["versions", "snapshots", "diff"] },
   { id: "git", title: "Local Git", description: "Stage and commit browser-local project files.", keywords: ["git", "version control", "commit"] },
   { id: "debug-console", title: "Debug Console", description: "Inspect preview logs and evaluate JavaScript in the preview.", keywords: ["console", "logs", "repl"] },
+  { id: "step-debugger", title: "JS Step Debugger", description: "Step through isolated single-file JavaScript with breakpoints and scope inspection.", keywords: ["debug", "breakpoint", "javascript"] },
   { id: "build-output", title: "Build Output", description: "Review compiler and preview build messages separately from runtime logs.", keywords: ["compile", "errors", "output"] },
   { id: "problems", title: "Problems", description: "Review syntax, module, type, and runtime diagnostics.", keywords: ["errors", "warnings", "diagnostics"] },
   { id: "network", title: "Network Inspector", description: "Review network requests observed by the sandboxed preview.", keywords: ["fetch", "xhr", "requests"] },
