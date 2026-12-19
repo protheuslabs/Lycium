@@ -21,6 +21,26 @@ export function findAssetReferences(project: SandboxProject) {
   const paths = new Set(project.files.map(file => file.name));
   for (const file of project.files) {
     if (file.content.startsWith("data:") || !/\.(?:html?|css|[cm]?[jt]sx?|vue|svelte|scss|less|md)$/i.test(file.name)) continue;
+    if (/\.(?:html?|vue|svelte|[cm]?[jt]sx?)$/i.test(file.name)) {
+      // HTML srcset entries are unquoted within the attribute value.
+      const attributes = /\b(srcset|src|href|poster)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/gi;
+      for (const match of file.content.matchAll(attributes)) {
+        const value = match[2] ?? match[3] ?? match[4] ?? "";
+        const offset = (match.index ?? 0) + match[0].indexOf(value, match[0].indexOf("=") + 1);
+        const entries = match[1]?.toLowerCase() === "srcset" ? [...value.matchAll(/(?:^|,)\s*([^\s,]+)(?:\s+[^,]*)?/g)] : null;
+        for (const entry of entries ?? [null]) {
+          const literal = entry?.[1] ?? value;
+          if (!assetPattern.test(literal) || /^(?:[a-z]+:|\/\/|#)/i.test(literal)) continue;
+          try {
+            const clean = literal.split(/[?#]/)[0]!;
+            const resolved = projectPath(clean, file.name.split("/").slice(0, -1).join("/")).slice(1);
+            const target = clean.startsWith("/") && paths.has("public/" + resolved) ? "public/" + resolved : resolved;
+            const start = offset + (entry ? (entry.index ?? 0) + entry[0].indexOf(literal) : 0);
+            references.push({ from: file.name, target, literal, start, end: start + literal.length });
+          } catch { /* Outside the project. */ }
+        }
+      }
+    }
     const pattern = /(["'`])([^"'`\n]+)\1|url\(\s*([^\s)'"]+)\s*\)/g;
     for (const match of file.content.matchAll(pattern)) {
       const literal = match[2] ?? match[3];
@@ -30,6 +50,7 @@ export function findAssetReferences(project: SandboxProject) {
         const resolved = projectPath(clean, file.name.split("/").slice(0, -1).join("/")).slice(1);
         const target = clean.startsWith("/") && paths.has("public/" + resolved) ? "public/" + resolved : resolved;
         const start = (match.index ?? 0) + match[0].indexOf(literal);
+        if (references.some(ref => ref.from === file.name && ref.start === start)) continue;
         references.push({ from: file.name, target, literal, start, end: start + literal.length });
       } catch { /* Outside the project. */ }
     }

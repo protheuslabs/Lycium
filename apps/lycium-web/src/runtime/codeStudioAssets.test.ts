@@ -7,6 +7,17 @@ const project: SandboxProject = { id: "p", name: "Assets", packages: [], files: 
   { id: "img", name: "img/a.png", lang: "js", content: "data:image/png;base64,YWJj" },
   { id: "other", name: "img/b.png", lang: "js", content: "data:image/png;base64,YWJj" },
 ] };
+it("protects and relocates responsive and unquoted HTML assets", () => {
+  const source: SandboxProject = { ...project, files: [
+    { id: "html", name: "index.html", lang: "html", content: '<img src=img/a.png srcset="img/a.png 1x, img/b.png 2x">' },
+    ...project.files.slice(1),
+  ] };
+  expect(inspectProjectAssets(source).missing).toEqual([]);
+  expect(() => removeUnreferencedAsset(source, "img/b.png")).toThrow(/references/);
+  const moved = moveReferencedAsset(source, "img/b.png", "img/large.png");
+  expect(moved.files[0]?.content).toBe('<img src=img/a.png srcset="img/a.png 1x, ./img/large.png 2x">');
+  expect(inspectProjectAssets(moved).missing).toEqual([]);
+});
 it("only permits supported passive asset previews", () => {
   expect(assetPreviewKind("data:image/png;base64,YWJj")).toBe("image");
   expect(assetPreviewKind("data:audio/ogg;base64,YWJj")).toBe("audio");
