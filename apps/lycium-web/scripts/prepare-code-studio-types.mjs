@@ -1,4 +1,4 @@
-import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
@@ -14,3 +14,5 @@ await mkdir(dirname(output), { recursive: true });
 await writeFile(output, JSON.stringify({ version: "5.9.3", libraries }));
 await build({ entryPoints: [workerEntry], outfile: workerOutput, bundle: true, format: "iife", platform: "browser", target: "es2022", minify: true });
 console.log(`Prepared ${names.length} TypeScript standard libraries and the Code Studio language worker.`);
+
+await copyFile(join(appRoot, "node_modules/lightningcss-wasm/lightningcss_node.wasm"), join(appRoot, "public/code-studio/lightningcss.wasm"));

@@ -1,50 +1,54 @@
-import { strFromU8, unzipSync } from "fflate";
+import { strFromU8 } from "fflate";
+import { MAX_CODE_ARCHIVE_BYTES, readCodeArchive } from "./codeStudioArchive";
 import type { SandboxProject } from "./codePlaygroundHelpers";
 import { DEFAULT_PLAYGROUND_CONFIG, safeResourceUrl, type PlaygroundConfig } from "./playgroundPipeline";
 
-const MAX_IMPORT_BYTES = 10 * 1024 * 1024;
-
 function language(name: string): "html" | "css" | "js" {
-  if (/\.html?$/i.test(name)) return "html";
-  if (/\.(css|scss|sass|less)$/i.test(name)) return "css";
+  if (/\.(html?|md|markdown|pug)$/i.test(name)) return "html";
+  if (/\.(css|scss|sass|less|styl)$/i.test(name)) return "css";
   return "js";
 }
 
 /** Import local files only. No remote source is fetched during import. */
 export async function importPlayground(file: File): Promise<SandboxProject> {
-  if (file.size > MAX_IMPORT_BYTES) throw new Error("Import exceeds the 10 MiB limit.");
+  if (file.size > MAX_CODE_ARCHIVE_BYTES) throw new Error("Import exceeds the 10 MiB limit.");
   const files: SandboxProject["files"] = [];
   let name = file.name.replace(/\.(zip|html?)$/i, "") || "Imported playground";
   let config: PlaygroundConfig = structuredClone(DEFAULT_PLAYGROUND_CONFIG);
   let packages: string[] = [];
   let entryFile: string | undefined;
   if (/\.zip$/i.test(file.name)) {
-    let total = 0;
-    const archive = unzipSync(new Uint8Array(await file.arrayBuffer()), { filter: entry => {
-      total += entry.originalSize;
-      if (total > MAX_IMPORT_BYTES) throw new Error("Expanded archive exceeds the 10 MiB limit.");
-      return true;
-    } });
+    const archive = await readCodeArchive(file);
     if (archive["playground.json"]) {
       const saved = JSON.parse(strFromU8(archive["playground.json"])) as Partial<SandboxProject>;
       if (!Array.isArray(saved.files) || !saved.files.every(f => typeof f.name === "string" && typeof f.content === "string" && ["html", "css", "js"].includes(f.lang))) throw new Error("Invalid playground manifest.");
       return { ...saved, id: crypto.randomUUID(), name: saved.name || name, packages: Array.isArray(saved.packages) ? saved.packages : [], files: saved.files.map(f => ({ ...f, id: crypto.randomUUID() })) };
     }
     const names = Object.keys(archive);
-    const hasSrc = names.some(n => /^src\/.*\.html?$/i.test(n));
+    const hasSrc = names.some(n => /^src\/.*\.(html?|md|markdown|pug|css|scss|sass|less|styl|[cm]?js|tsx?|jsx|coffee)$/i.test(n));
+    const importedPaths = new Set<string>();
     for (const [raw, bytes] of Object.entries(archive)) {
       if (raw.endsWith("/") || raw.startsWith("/") || raw.split(/[\\/]/).some(part => part === "..")) continue;
       const path = raw.replace(/\\/g, "/");
       if (hasSrc && !path.startsWith("src/")) continue;
       const clean = hasSrc ? path.slice(4) : path;
-      if (!/\.(html?|css|scss|sass|less|[cm]?js|tsx?|jsx|json|md|svg|txt)$/i.test(clean)) continue;
+      if (!/\.(html?|css|scss|sass|less|styl|[cm]?js|tsx?|jsx|coffee|json|md|markdown|pug|svg|txt)$/i.test(clean)) continue;
+      const normalized = clean.toLowerCase();
+      if (importedPaths.has(normalized)) throw new Error(`Conflicting archive path: ${clean}`);
+      importedPaths.add(normalized);
       files.push({ id: crypto.randomUUID(), name: clean, lang: language(clean), content: strFromU8(bytes) });
     }
     const cssFile = files.find(f => f.lang === "css");
     const cssExt = cssFile?.name.split(".").at(-1)?.toLowerCase();
     if (cssExt === "scss" || cssExt === "sass" || cssExt === "less") config.css = cssExt;
+    if (cssExt === "styl") config.css = "stylus";
+    const htmlFile = files.find(f => f.lang === "html");
+    if (htmlFile && /\.(md|markdown)$/i.test(htmlFile.name)) config.html = "markdown";
+    if (htmlFile && /\.pug$/i.test(htmlFile.name)) config.html = "pug";
     const jsFile = files.find(f => /\.(tsx?|jsx)$/i.test(f.name));
     if (jsFile) entryFile = jsFile.name;
+    const coffeeFile = files.find(f => /\.coffee$/i.test(f.name));
+    if (coffeeFile) config.javascript = "coffee";
     const manifest = files.find(f => f.name === "package.json");
     if (manifest) {
       const json = JSON.parse(manifest.content) as { dependencies?: Record<string, string> };
@@ -55,7 +59,7 @@ export async function importPlayground(file: File): Promise<SandboxProject> {
   } else throw new Error("Choose an HTML file or ZIP archive.");
   if (!files.length) throw new Error("No supported source files found.");
   const html = files.find(f => f.lang === "html");
-  if (html && typeof DOMParser !== "undefined") {
+  if (html && config.html === "html" && typeof DOMParser !== "undefined") {
     const doc = new DOMParser().parseFromString(html.content, "text/html");
     config.title = doc.title;
     config.language = doc.documentElement.lang || "en";

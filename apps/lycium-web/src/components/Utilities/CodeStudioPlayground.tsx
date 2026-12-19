@@ -3,15 +3,16 @@
 import React, { useEffect, useState } from "react";
 import { ChevronDown, Maximize2, Minimize2, RotateCcw, Settings, X } from "lucide-react";
 import type { SandboxProject } from "./codePlaygroundHelpers";
-import { PLAYGROUND_LIBRARIES, playgroundConfig, safeResourceUrl, type PlaygroundConfig, type PlaygroundResource } from "./playgroundPipeline";
+import { PLAYGROUND_LIBRARIES, playgroundConfig, resourceVersion, safeResourceUrl, type PlaygroundConfig, type PlaygroundResource } from "./playgroundPipeline";
 import "./codeStudioPlayground.css";
 
 type Layout = "top" | "left" | "right" | "preview" | "editors";
 const layouts: [Layout, string][] = [["top", "Editors above"], ["left", "Editors left"], ["right", "Editors right"], ["preview", "Preview only"], ["editors", "Editors only"]];
 const storageKey = "lycium.code-studio.playground.layout.v1";
 
-export function CodeStudioPlayground({ project, update, renderEditor, preview, consolePanel, onAddFile, fullscreen, error, onDismissError }: {
+export function CodeStudioPlayground({ project, update, renderEditor, preview, consolePanel, onAddFile, fullscreen, error, onDismissError, resourceStates }: {
   project: SandboxProject;
+  resourceStates: Record<string,string>;
   update: (fn: (p: SandboxProject) => SandboxProject) => void;
   renderEditor: (file: SandboxProject["files"][number], id: string, active: boolean) => React.ReactNode;
   preview: React.ReactNode;
@@ -54,6 +55,7 @@ export function CodeStudioPlayground({ project, update, renderEditor, preview, c
   const addResource = (url: string, kind: PlaygroundResource["kind"]) => {
     const valid = safeResourceUrl(url);
     if (!valid) { setResourceError("Enter a valid HTTPS URL without credentials."); return; }
+    if (resources.some(r => safeResourceUrl(r.url) === valid && r.kind === kind)) { setResourceError("This resource is already listed."); return; }
     changeResources([...resources, { id: crypto.randomUUID(), url: valid, kind, enabled: true }]);
     setResourceUrl(""); setResourceError("");
   };
@@ -81,19 +83,32 @@ export function CodeStudioPlayground({ project, update, renderEditor, preview, c
     {settings && <section className="cs-playground-settings" aria-label="Playground settings">
       <header><strong>Playground settings</strong><button type="button" onClick={() => setSettings(false)} aria-label="Close settings"><X size={15} /></button></header>
       <div className="cs-playground-fields">
-        <label>HTML <select aria-label="HTML preprocessor" value={config.html} onChange={e => change({ html: e.target.value as PlaygroundConfig["html"] })}><option value="html">HTML</option><option value="markdown">Markdown</option></select></label>
-        <label>CSS <select aria-label="CSS preprocessor" value={config.css} onChange={e => change({ css: e.target.value as PlaygroundConfig["css"] })}>{["css", "scss", "sass", "less"].map(v => <option key={v}>{v}</option>)}</select></label>
-        <label>JavaScript <select aria-label="JavaScript preprocessor" value={config.javascript} onChange={e => change({ javascript: e.target.value as PlaygroundConfig["javascript"] })}>{["javascript", "typescript", "jsx", "tsx"].map(v => <option key={v}>{v}</option>)}</select></label>
+        <label>HTML <select aria-label="HTML preprocessor" value={config.html} onChange={e => change({ html: e.target.value as PlaygroundConfig["html"] })}><option value="html">HTML</option><option value="markdown">Markdown</option><option value="pug">Pug</option></select></label>
+        <label>CSS <select aria-label="CSS preprocessor" value={config.css} onChange={e => change({ css: e.target.value as PlaygroundConfig["css"] })}>{["css", "scss", "sass", "less", "stylus"].map(v => <option key={v}>{v}</option>)}</select></label>
+        <label>JavaScript <select aria-label="JavaScript preprocessor" value={config.javascript} onChange={e => change({ javascript: e.target.value as PlaygroundConfig["javascript"] })}>{["javascript", "typescript", "jsx", "tsx", "coffee"].map(v => <option key={v}>{v}</option>)}</select></label>
         {(["title", "language", "htmlClass", "bodyClass"] as const).map(key => <label key={key}>{({ title: "Page title", language: "Language", htmlClass: "HTML classes", bodyClass: "Body classes" })[key]}<input value={config[key]} onChange={e => change({ [key]: e.target.value })} /></label>)}
         <label className="cs-wide">Head content<textarea value={config.head} onChange={e => change({ head: e.target.value })} /></label>
         <label><input type="checkbox" checked={config.viewport} onChange={e => change({ viewport: e.target.checked })} /> Viewport metadata</label>
       </div>
+      <h3>CSS processing</h3>
+      <div className="cs-playground-fields">
+        <label>Reset <select aria-label="CSS reset" value={config.cssProcessing?.reset ?? "none"} onChange={e => change({ cssProcessing: { ...config.cssProcessing!, reset: e.target.value as "none" | "normalize" | "reset" } })}>
+          <option value="none">No reset</option><option value="normalize">Normalize.css</option><option value="reset">Minimal reset</option>
+        </select></label>
+        <label>Order <select value={config.cssProcessing?.order ?? "reset-first"} onChange={e => change({ cssProcessing: { ...config.cssProcessing!, order: e.target.value as "reset-first" | "reset-last" } })}>
+          <option value="reset-first">Reset before source</option><option value="reset-last">Reset after source</option>
+        </select></label>
+        <label><input type="checkbox" checked={config.cssProcessing?.prefixes ?? false} onChange={e => change({ cssProcessing: { ...config.cssProcessing!, prefixes: e.target.checked } })} /> Browser prefixes</label>
+      </div>
       <h3>External resources</h3>
       <p>Scripts run only in the sandbox. External resources require network access.</p>
       {resources.map((resource, index) => <div className="cs-resource-row" key={resource.id}>
+        <span className="cs-resource-state" role="status">{resource.enabled ? resourceStates[resource.id] ?? "Awaiting load result" : "Disabled"}</span>
+        <small>{resourceVersion(resource.url) ? `Version ${resourceVersion(resource.url)}` : "Unpinned version"}</small>
         <input aria-label="Enable resource" type="checkbox" checked={resource.enabled} onChange={e => changeResources(resources.map(r => r.id === resource.id ? { ...r, enabled: e.target.checked } : r))} />
         <select aria-label="Resource type" value={resource.kind} onChange={e => changeResources(resources.map(r => r.id === resource.id ? { ...r, kind: e.target.value as PlaygroundResource["kind"] } : r))}>{["css", "script", "module", "asset"].map(v => <option key={v}>{v}</option>)}</select>
-        <input aria-label="Resource URL" value={resource.url} onChange={e => changeResources(resources.map(r => r.id === resource.id ? { ...r, url: e.target.value } : r))} />
+        <input aria-label="Resource URL" value={resource.url} onChange={e => changeResources(resources.map(r => r.id === resource.id ? { ...r, url: e.target.value } : r))} onBlur={() => { if (!safeResourceUrl(resource.url)) setResourceError("Resource URLs must use HTTPS without credentials."); }} />
+        <button type="button" onClick={() => { void navigator.clipboard?.writeText(resource.url).catch(() => setResourceError("Clipboard unavailable.")); }} aria-label="Copy resource URL">Copy</button>
         <button type="button" onClick={() => moveResource(index, -1)} disabled={!index} aria-label="Move resource up">↑</button>
         <button type="button" onClick={() => moveResource(index, 1)} disabled={index === resources.length - 1} aria-label="Move resource down">↓</button>
         <button type="button" onClick={() => changeResources(resources.filter(r => r.id !== resource.id))} aria-label="Remove resource">×</button>

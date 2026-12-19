@@ -50,6 +50,68 @@ test("Playground edits, preserves CSS-only runtime state, switches modes and exp
   await expect(standalone.getByText("1", { exact: true })).toBeVisible();
 });
 
+test("Project duplication is independent and deleted copies can be restored after reload", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/Lycium/utilities/code-playground");
+  await expect(page.getByRole("region", { name: "Playground" })).toBeVisible();
+  const projectPicker = page.getByLabel("Select project");
+  const originalId = await projectPicker.inputValue();
+  await page.getByRole("button", { name: "Project Options" }).click();
+  await page.getByRole("button", { name: "Duplicate", exact: true }).click();
+  const copyId = await projectPicker.inputValue();
+  expect(copyId).not.toBe(originalId);
+  const css = await cssEditor(page);
+  await css.fill("body { color: rgb(12, 34, 56); }");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByText(/Local project · Saved/)).toBeVisible();
+  await projectPicker.selectOption(originalId);
+  await expect(page.frameLocator('iframe[title="Code Studio Preview"]').getByRole("heading", { name: "Counter" })).toBeVisible();
+  await expect(await cssEditor(page)).not.toContainText("rgb(12, 34, 56)");
+  await projectPicker.selectOption(copyId);
+  await page.getByRole("button", { name: "Project Options" }).click();
+  page.once("dialog", dialog => dialog.accept());
+  await page.getByRole("button", { name: "Delete", exact: true }).click();
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await page.reload();
+  await expect(page.getByRole("region", { name: "Playground" })).toBeVisible();
+  await page.getByRole("button", { name: "Project Options" }).click();
+  await page.getByRole("button", { name: "Restore project" }).click();
+  await expect(page.frameLocator('iframe[title="Code Studio Preview"]').locator("body")).toHaveCSS("color", "rgb(12, 34, 56)", { timeout: 60_000 });
+});
+
+test("Stylus compiles variables and nesting, rejects file imports and recovers", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await page.getByLabel("CSS preprocessor").selectOption("stylus");
+  const source = await cssEditor(page);
+  await source.fill("accent = #123456\nbody\n  color accent\n  h1\n    color accent");
+  const preview = page.frameLocator('iframe[title="Code Studio Preview"]');
+  await expect(preview.locator("body")).toHaveCSS("color", "rgb(18, 52, 86)", { timeout: 60_000 });
+  await expect(preview.getByRole("heading", { name: "Counter" })).toHaveCSS("color", "rgb(18, 52, 86)");
+  await source.fill('@import "private"');
+  await expect(page.getByText(/Filesystem imports and file functions are unavailable/).first()).toBeVisible({ timeout: 60_000 });
+  await source.fill("body\n  color red");
+  await expect(preview.locator("body")).toHaveCSS("color", "rgb(255, 0, 0)", { timeout: 60_000 });
+});
+
+test("Pug renders expressions and reports unsupported includes", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await page.getByLabel("HTML preprocessor").selectOption("pug");
+  const tabs = page.getByRole("group", { name: "Editor tabs" });
+  if (await tabs.isVisible()) await tabs.getByRole("button", { name: "HTML" }).click();
+  const editor = page.locator(".cs-playground-editor").filter({ has: page.getByRole("button", { name: "HTML", exact: true }) }).locator(".cm-content");
+  const source = await editor.count() ? editor : page.locator('.cs-playground-editor[data-mobile-active="true"] .cm-content');
+  await source.fill("- const total = 6 * 7\nh1.answer= total");
+  await expect(page.frameLocator('iframe[title="Code Studio Preview"]').getByRole("heading", { name: "42" })).toBeVisible({ timeout: 60_000 });
+  await source.fill("include missing.pug");
+  await expect(page.getByText(/Pug includes and inheritance require a filesystem/).first()).toBeVisible({ timeout: 60_000 });
+  await source.fill("h1 Recovered");
+  await expect(page.frameLocator('iframe[title="Code Studio Preview"]').getByRole("heading", { name: "Recovered" })).toBeVisible({ timeout: 60_000 });
+});
+
 test("Playground compiles SCSS and reports invalid resources", async ({ page }) => {
   test.setTimeout(90_000);
   await page.goto("/Lycium/utilities/code-playground");
@@ -106,8 +168,189 @@ test("Shared examples render in a read-only or results-only embed without local 
   await page.goto(`/Lycium/embed/code-studio?view=split&readonly=1#code=${encoded}`);
   await expect(page.getByRole("main", { name: "Code Studio example" })).toBeVisible();
   await expect(page.locator(".cm-content")).toHaveAttribute("contenteditable", "false");
+  await expect(page.locator('iframe[title="Example result"]')).toHaveCount(0);
+  await page.getByRole("button", { name: "Run", exact: true }).click();
   await expect(page.frameLocator('iframe[title="Example result"]').getByRole("heading", { name: "Embedded example" })).toHaveCSS("color", "rgb(12, 34, 56)", { timeout: 60_000 });
   await page.goto(`/Lycium/embed/code-studio?view=results#code=${encoded}`);
   await expect(page.locator(".cm-content")).toHaveCount(0);
+  await page.getByRole("button", { name: "Run", exact: true }).click();
   await expect(page.frameLocator('iframe[title="Example result"]').getByRole("heading", { name: "Embedded example" })).toBeVisible({ timeout: 60_000 });
+});
+
+test("Editable instructional artifacts run isolated edits and reset", async ({ page }) => {
+  test.setTimeout(90_000);
+  const artifact = {
+    version: 2, artifactId: "lesson", language: "html", runtime: "browser", mode: "editable",
+    execution: { autoRun: false }, permissions: { edit: true, run: true, handoff: false },
+    project: { id: "lesson", name: "Lesson", packages: [], files: [
+      { id: "html", name: "index.html", lang: "html", content: "<h1>Original</h1>" },
+    ] },
+  };
+  const encoded = Buffer.from(encodeURIComponent(JSON.stringify(artifact))).toString("base64");
+  await page.goto(`/Lycium/embed/code-studio#code=${encoded}`);
+  const editor = page.locator(".cm-content");
+  await expect(editor).toBeEditable();
+  await expect(page.getByRole("button", { name: "Open in Code Studio" })).toHaveCount(0);
+  await editor.fill("<h1>Edited</h1>");
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  const preview = page.frameLocator('iframe[title="Example result"]');
+  await expect(preview.getByRole("heading", { name: "Edited" })).toBeVisible({ timeout: 60_000 });
+  await page.getByRole("button", { name: "Reset" }).click();
+  await expect(editor).toContainText("Original");
+  await expect(page.locator('iframe[title="Example result"]')).toHaveCount(0);
+});
+
+test("Static code blocks highlight source without mounting an editor or runtime", async ({ page }) => {
+  test.setTimeout(120_000);
+  const artifact = { version: 2, artifactId: "static", language: "javascript", runtime: "browser", mode: "static",
+    execution: { autoRun: false }, permissions: { edit: false, run: false, handoff: false },
+    project: { id: "static", name: "Static", packages: [], files: [{ id: "js", name: "script.js", lang: "js", content: "const answer = 42;" }] } };
+  const encoded = Buffer.from(encodeURIComponent(JSON.stringify(artifact))).toString("base64");
+  await page.goto(`/Lycium/embed/code-studio#code=${encoded}`);
+  await expect(page.locator(".cs-static-source .tok-keyword")).toHaveText("const");
+  await expect(page.locator(".cs-static-source")).toContainText("const answer = 42;");
+  await expect(page.locator(".cm-editor, iframe")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Run", exact: true })).toHaveCount(0);
+});
+
+test("Python code blocks load the isolated kernel only on run", async ({ page }) => {
+  test.setTimeout(180_000);
+  const artifact = {
+    version: 2, artifactId: "python-lesson", language: "python", runtime: "pyodide", mode: "console",
+    execution: { autoRun: false }, permissions: { edit: false, run: true, handoff: false }, expectedOutput: "42",
+    project: { id: "python", name: "Python", packages: [], files: [
+      { id: "py", name: "main.py", lang: "js", content: "print(6 * 7)" },
+    ] },
+  };
+  const encoded = Buffer.from(encodeURIComponent(JSON.stringify(artifact))).toString("base64");
+  await page.goto(`/Lycium/embed/code-studio#code=${encoded}`);
+  await expect(page.locator('iframe[title="Isolated notebook code execution"]')).toHaveCount(0);
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await expect(page.getByLabel("Console output")).toContainText("42", { timeout: 140_000 });
+  await page.getByRole("button", { name: "Check output" }).click();
+  await expect(page.getByLabel("Output checks")).toContainText("Passed");
+  await page.getByRole("button", { name: "Stop", exact: true }).click();
+  await expect(page.locator('iframe[title="Isolated notebook code execution"]')).toHaveCount(0);
+});
+
+test("Compiled source is inspectable without changing the editor", async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "Project Options" }).click();
+  await page.getByRole("button", { name: "Inspect compiled source" }).click();
+  const panel = page.getByRole("region", { name: "Compiled source" });
+  await expect(panel.getByRole("textbox", { name: "Compiled output", exact: true })).toBeVisible({ timeout: 60_000 });
+  await panel.getByRole("button", { name: "Authored", exact: true }).click();
+  await panel.getByLabel("Source file").selectOption({ label: "styles.css" });
+  await expect(panel.getByRole("textbox", { name: "Compiled output" })).toHaveValue(/body|\.card/);
+  await panel.getByRole("button", { name: "Compiled", exact: true }).click();
+  await panel.getByRole("button", { name: "JS", exact: true }).click();
+  await expect(panel.getByRole("textbox", { name: "Compiled output", exact: true })).toHaveAttribute("readonly", "");
+  await panel.getByRole("button", { name: "Browser document" }).click();
+  await expect(panel.getByRole("textbox", { name: "Compiled output", exact: true })).toHaveValue(/<!doctype html>/i);
+  await panel.getByRole("button", { name: "Close" }).click();
+  await expect(panel).toHaveCount(0);
+});
+
+test("Browser CSS processing and CoffeeScript execute in preview", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await page.getByLabel("CSS reset", { exact: true }).selectOption("normalize");
+  await page.getByLabel("Browser prefixes").check();
+  const css = await cssEditor(page);
+  await css.fill(".card { user-select: none; color: rgb(12, 34, 56); }");
+  await expect(page.frameLocator('iframe[title="Code Studio Preview"]').locator(".card")).toHaveCSS("color", "rgb(12, 34, 56)", { timeout: 60_000 });
+  await page.getByLabel("JavaScript preprocessor").selectOption("coffee");
+  const tabs = page.getByRole("group", { name: "Editor tabs" });
+  if (await tabs.isVisible()) await tabs.getByRole("button", { name: "JavaScript" }).click();
+  const editor = await tabs.isVisible()
+    ? page.locator(".cs-playground-editor[data-mobile-active=true] .cm-content")
+    : page.locator(".cs-playground-editor").filter({ has: page.getByRole("button", { name: "JavaScript", exact: true }) }).locator(".cm-content");
+  await editor.fill('document.querySelector(".card").textContent = "Coffee works"');
+  await expect(page.frameLocator('iframe[title="Code Studio Preview"]').getByText("Coffee works")).toBeVisible({ timeout: 60_000 });
+});
+
+test("jQuery template performs its interaction and reports resource loading", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "Templates", exact: true }).click();
+  await page.getByRole("button", { name: /jQuery interaction/ }).click();
+  const preview = page.frameLocator('iframe[title="Code Studio Preview"]');
+  await expect(preview.getByText("Hello from jQuery.")).toBeVisible({ timeout: 60_000 });
+  await preview.getByRole("button", { name: "Toggle message" }).click();
+  await expect(preview.getByText("Hello from jQuery.")).toBeHidden();
+  await preview.getByRole("button", { name: "Toggle message" }).click();
+  await expect(preview.getByText("Hello from jQuery.")).toBeVisible();
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await expect(page.locator(".cs-resource-state").first()).toHaveText("loaded");
+});
+
+test("Chart.js template draws a chart in the isolated preview", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "Templates", exact: true }).click();
+  await page.getByRole("button", { name: /Chart.js chart/ }).click();
+  const canvas = page.frameLocator('iframe[title="Code Studio Preview"]').locator("canvas#chart");
+  await expect(canvas).toBeVisible({ timeout: 60_000 });
+  await expect.poll(() => canvas.evaluate((element: HTMLCanvasElement) => {
+    const context = element.getContext("2d");
+    if (!context) return false;
+    return context.getImageData(0, 0, element.width, element.height).data.some((value, index) => index % 4 === 3 && value > 0);
+  }), { timeout: 60_000 }).toBe(true);
+});
+
+test("Bootstrap template applies the external button styling", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "Templates", exact: true }).click();
+  await page.getByRole("button", { name: /Bootstrap layout/ }).click();
+  const button = page.frameLocator('iframe[title="Code Studio Preview"]').getByRole("button", { name: "Continue" });
+  await expect(button).toHaveCSS("background-color", "rgb(13, 110, 253)", { timeout: 60_000 });
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await expect(page.locator(".cs-resource-state").first()).toHaveText("loaded");
+});
+
+test("React TypeScript template renders and updates state", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "Templates", exact: true }).click();
+  await page.getByRole("button", { name: /React \+ TypeScript/ }).click();
+  const preview = page.frameLocator('iframe[title="Code Studio Preview"]');
+  await expect(preview.getByRole("heading", { name: "React + TypeScript" })).toBeVisible({ timeout: 60_000 });
+  await preview.getByRole("button", { name: "Count: 0" }).click();
+  await expect(preview.getByRole("button", { name: "Count: 1" })).toBeVisible();
+});
+
+test("Three.js template renders an animated WebGL canvas", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "Templates", exact: true }).click();
+  await page.getByRole("button", { name: /Three.js scene/ }).click();
+  const canvas = page.frameLocator('iframe[title="Code Studio Preview"]').locator("#scene canvas");
+  await expect(canvas).toBeVisible({ timeout: 60_000 });
+  await expect.poll(() => canvas.evaluate((el: HTMLCanvasElement) => el.width > 0 && el.height > 0 && Boolean(el.getContext("webgl2"))), { timeout: 60_000 }).toBe(true);
+});
+
+test("Failed external resources are reported and can be removed", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.route("https://example.com/failed-library.js", route => route.abort());
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await page.getByLabel("New resource URL").fill("https://example.com/failed-library.js");
+  await page.getByRole("button", { name: "Add", exact: true }).click();
+  await expect(page.locator(".cs-resource-state").first()).toHaveText("failed", { timeout: 60_000 });
+  await page.getByRole("button", { name: "Remove resource" }).click();
+  await expect(page.locator(".cs-resource-state")).toHaveCount(0);
+  await expect(page.frameLocator('iframe[title="Code Studio Preview"]').getByRole("heading", { name: "Counter" })).toBeVisible({ timeout: 60_000 });
+});
+
+test("GSAP template animates the preview element", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "Templates", exact: true }).click();
+  await page.getByRole("button", { name: /GSAP animation/ }).click();
+  const preview = page.frameLocator('iframe[title="Code Studio Preview"]');
+  await preview.getByRole("button", { name: "Animate" }).click();
+  await expect.poll(() => preview.locator("#box").evaluate(el => el.getBoundingClientRect().left), { timeout: 60_000 }).toBeGreaterThan(100);
 });

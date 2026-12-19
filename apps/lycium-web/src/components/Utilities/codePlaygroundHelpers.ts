@@ -1,6 +1,6 @@
 import { escapeAttribute, playgroundConfig, resourceTags, type PlaygroundConfig } from "./playgroundPipeline";
 export interface ConsoleEntry {
-  level: "log" | "warn" | "error";
+  level: "log" | "info" | "warn" | "error";
   text: string;
   line?: number;
   fileName?: string;
@@ -86,6 +86,12 @@ export const PRESETS: Record<string, { label: string; description?: string; html
     label: "jQuery interaction", html: '<button id="toggle">Toggle message</button><p id="message">Hello from jQuery.</p>',
     css: 'body{font:18px system-ui;padding:2rem}button{padding:8px 16px}',
     js: '$("#toggle").on("click", () => $("#message").slideToggle());',
+  },
+  gsap: {
+    label: "GSAP animation", html: '<button id="animate">Animate</button><div id="box"></div>',
+    css: '#box{width:48px;height:48px;margin:24px;background:#3878d8;border-radius:8px}',
+    js: 'document.querySelector("#animate").onclick = () => gsap.to("#box", { x: 120, duration: 0.5 });',
+    playground: { resources: [{ id: "gsap", kind: "script", enabled: true, url: "https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" }] },
   },
   three: {
     label: "Three.js scene", html: '<div id="scene"></div>', css: 'body{margin:0}canvas{display:block}',
@@ -238,13 +244,17 @@ export function buildSandboxedSrcDoc(project: SandboxProject, sessionToken: stri
       const originalXhrSend = XMLHttpRequest.prototype.send;
       XMLHttpRequest.prototype.send = function(...args) { const request = this.__lyciumRequest; if (request && request.blocked) { reportNetwork(request.method, request.url, request.started, undefined, undefined, "Blocked access to Lycium application data"); queueMicrotask(() => { this.dispatchEvent(new ProgressEvent("error")); this.dispatchEvent(new ProgressEvent("loadend")); }); return; } if (request) this.addEventListener("loadend", () => reportNetwork(request.method, request.url, request.started, this.status || undefined, this.getResponseHeader("content-type") || undefined, this.status ? undefined : "Network request failed"), { once: true }); return originalXhrSend.apply(this, args); };
       const summarizeElement = element => { if (!(element instanceof Element)) return { error: "No element selected" }; const style = getComputedStyle(element); const rect = element.getBoundingClientRect(); const describe = node => ({ tag: node.tagName.toLowerCase(), id: node.id || undefined, classes: [...node.classList] }); return { tag: element.tagName.toLowerCase(), id: element.id || undefined, classes: [...element.classList], text: (element.textContent || "").trim().slice(0, 240), attributes: Object.fromEntries([...element.attributes].slice(0, 20).map(attribute => [attribute.name, attribute.value.slice(0, 240)])), parent: element.parentElement ? describe(element.parentElement) : null, children: [...element.children].slice(0, 30).map(describe), rect: { x: Math.round(rect.x), y: Math.round(rect.y), width: Math.round(rect.width), height: Math.round(rect.height) }, computed: { display: style.display, position: style.position, color: style.color, backgroundColor: style.backgroundColor, font: style.font, padding: style.padding, margin: style.margin, border: style.border, width: style.width, height: style.height } }; };
+      ["load","error"].forEach(type => document.addEventListener(type, event => {
+        const target = event.target;
+        if (target && target.dataset && target.dataset.lyciumResource) parent.postMessage({ source: "lycium-playground", token, type: "resource-status", id: target.dataset.lyciumResource, state: type === "load" ? "loaded" : "failed" }, "*");
+      }, true));
       let inspectMode = false;
       document.addEventListener("click", event => { if (!inspectMode) return; event.preventDefault(); event.stopImmediatePropagation(); parent.postMessage({ source: "lycium-playground", token, type: "inspection", result: summarizeElement(event.target) }, "*"); inspectMode = false; document.documentElement.style.cursor = ""; }, true);
       const reportLocation = () => parent.postMessage({ source: "lycium-playground", token, type: "navigation", path: location.pathname + location.search + location.hash }, "*");
       addEventListener("popstate", reportLocation);
       addEventListener("hashchange", reportLocation);
       reportLocation();
-      ["log","info","warn","error"].forEach(l => { const orig = console[l]; console[l] = (...a) => { send(l === "info" ? "log" : l, a); orig.apply(console, a); }; });
+      ["log","info","warn","error"].forEach(l => { const orig = console[l]; console[l] = (...a) => { send(l, a); orig.apply(console, a); }; });
       window.onerror = (msg, src, line, column) => parent.postMessage({ source: "lycium-playground", token, level: "error", text: String(msg), line, column, fileName: src }, "*");
       window.addEventListener("unhandledrejection", ev => { const stack = String(ev.reason && ev.reason.stack || ""); const location = stack.match(/lycium-sandbox\\/([^:]+):(\\d+):/); send("error", [stack || ev.reason || "Unhandled promise rejection"], location ? Number(location[2]) : undefined, location ? decodeURIComponent(location[1]) : undefined); });
       window.addEventListener("error", (ev) => { if (ev.target && ev.target !== window && (ev.target.src || ev.target.href)) send("error", ["Resource failed to load: " + (ev.target.src || ev.target.href)]); }, true);
@@ -257,7 +267,13 @@ export function buildSandboxedSrcDoc(project: SandboxProject, sessionToken: stri
           try { history.pushState({}, "", ev.data.path); reportLocation(); } catch (err) { send("error", [err.message]); }
         }
         if (ev.data && ev.data.type === "lycium-repl" && ev.data.token === token) {
-          try { send("log", [eval(ev.data.code)]); } catch (err) { send("error", [err.message]); }
+          try {
+            const result = eval(ev.data.code);
+            if (result && typeof result.then === "function") {
+              send("info", ["Promise pending"]);
+              Promise.resolve(result).then(value => send("log", [value]), error => send("error", [error]));
+            } else send("log", [result]);
+          } catch (err) { send("error", [err]); }
         }
       });
     })();

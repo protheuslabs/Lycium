@@ -172,3 +172,7 @@ Substantial shared primitives must remain:
 ## Application-local capability discovery
 
 The [Primitive Value assessment catalog](tools/primitive-value/methodology.md) links application-local capabilities to their owners, contracts, evidence, limitations and potential consumers. These entries do not imply shared extraction. The [portfolio report](tools/primitive-value/portfolio.md) distinguishes source review from unassessed applications. Existing shared primitive entries remain authoritative for independently reused infrastructure.
+
+## Code Studio compilation checkpoint
+
+The application-local `playgroundPipeline`, `playgroundCssProcessing`, `codePlaygroundCompiler` and `playgroundExport` compose source transformations, optional browser-target CSS processing, source maps and portable output. Preview, export and compiled-source inspection share this pipeline. The existing sandbox embed consumes it for educational handoffs. This is a reusable application-local candidate, not a new cross-product service; browser-specific execution and external network limits remain explicit.

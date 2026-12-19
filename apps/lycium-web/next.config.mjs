@@ -29,11 +29,13 @@ const nextConfig = {
   devIndicators: false,
   outputFileTracingRoot: new URL("../..", import.meta.url).pathname,
   webpack(config, { isServer, webpack }) {
+    config.module.rules.push({ test: /stylus-renderer\.min\.js$/, resourceQuery: /stylus-raw/, type: "asset/source" });
     config.module.rules.push({ test: /\.csl$/, resourceQuery: /raw/, type: "asset/source" });
     // PGlite's generated WASM glue contains a Node-only dynamic import guarded
     // by a runtime environment check. Webpack still resolves the import in
     // browser workers, so rewrite it to the package's browser-false mapping.
     if (!isServer) {
+      config.resolve.fallback = { ...config.resolve.fallback, fs: false };
       config.plugins.push(new webpack.NormalModuleReplacementPlugin(/^node:module$/, "module"));
     }
     // These packages publish explicit browser entry points alongside Node
