@@ -13,7 +13,8 @@ export function studioBuildConfig(project: { files: Pick<SandboxProject["files"]
   let config: { compilerOptions?: Record<string, unknown>; extends?: unknown };
   try { config = parseConfigJson(file.content) as typeof config; }
   catch { throw new Error("tsconfig.json must contain valid JSON or JSON with comments."); }
-  if (!config || typeof config !== "object" || config.extends) throw new Error("tsconfig extends is not supported in browser builds.");
+  if (!config || typeof config !== "object" || Array.isArray(config)) throw new Error("tsconfig must be an object.");
+  if (config.extends !== undefined) throw new Error("tsconfig extends is not supported in browser builds.");
   const options = config.compilerOptions ?? {};
   if (typeof options !== "object" || Array.isArray(options)) throw new Error("tsconfig compilerOptions must be an object.");
   if (options.paths !== undefined && (!options.paths || typeof options.paths !== "object" || Array.isArray(options.paths))) {
@@ -26,7 +27,7 @@ export function studioBuildConfig(project: { files: Pick<SandboxProject["files"]
   }
   const allowed = ["jsx", "jsxFactory", "jsxFragmentFactory", "jsxImportSource", "useDefineForClassFields", "experimentalDecorators", "verbatimModuleSyntax", "target", "strict", "noImplicitAny", "noUncheckedIndexedAccess"];
   const compilerOptions = { ...defaults, ...Object.fromEntries(allowed.filter(key => options[key] !== undefined).map(key => [key, options[key]])) };
-  const baseUrl = typeof options.baseUrl === "string" ? options.baseUrl.replace(/^\.\//, "").replace(/\/$/, "") : "";
+  const baseUrl = typeof options.baseUrl === "string" ? options.baseUrl.replace(/^\.\//, "").replace(/\/$/, "").replace(/^\.$/, "") : "";
   const aliases = options.paths && typeof options.paths === "object" ? Object.entries(options.paths).flatMap(([key, value]): [string, string[]][] =>
     Array.isArray(value) && value.every(item => typeof item === "string") && (key.match(/\*/g)?.length ?? 0) <= 1 ? [[key, value]] : []) : [];
   return { compilerOptions, aliases, baseUrl };
@@ -43,9 +44,9 @@ export function studioAliasPaths(specifier: string, config: ReturnType<typeof st
       if (!path.startsWith("/") && !path.split("/").includes("..")) paths.push(path);
     }
   }
-  if (config.baseUrl && !specifier.startsWith("/") && !specifier.split("/").includes("..")) {
+  if (!specifier.startsWith("/") && !specifier.split("/").includes("..")) {
     const basePath = config.baseUrl.replace(/^\.\//, "");
-    if (!basePath.startsWith("/") && !basePath.split("/").includes("..")) paths.push(basePath + "/" + specifier);
+    if (basePath && !basePath.startsWith("/") && !basePath.split("/").includes("..")) paths.push(basePath + "/" + specifier);
   }
   return paths;
 }

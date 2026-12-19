@@ -23,6 +23,13 @@ const project: SandboxProject = {
 };
 
 describe("Code Studio browser project bundler", () => {
+  it("rejects array configuration roots", async () => {
+    const fixture: SandboxProject = { id: "array-config", name: "Invalid", packages: [], files: [
+      { id: "main", name: "main.ts", lang: "js", content: "console.log(1)" },
+      { id: "config", name: "tsconfig.json", lang: "js", content: "[]" },
+    ] };
+    await expect(compileSandboxProject(fixture)).rejects.toThrow(/tsconfig must be an object/);
+  });
   it("resolves bare imports relative to baseUrl", async () => {
     const fixture: SandboxProject = { id: "base-url", name: "Base URL", packages: [], files: [
       { id: "main", name: "main.ts", lang: "js", content: 'import { value } from "value"; console.log(value);' },
