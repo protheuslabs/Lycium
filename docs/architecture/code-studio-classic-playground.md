@@ -22,7 +22,7 @@ Reference [CodePen editor](https://blog.codepen.io/documentation/pen-editor/), [
 | Sharing | Partial | Explicit size-limited self-contained links and existing artifact handoff; no hosted gallery or cloud sharing |
 | Embedding | Implemented | Explicitly copied iframe with split/editor/results views and optional read-only mode; existing Slideshow handoff retained |
 | Community | Excluded | Accounts, social features, collaboration and public hosting need separate infrastructure |
-| Other preprocessors | Excluded | Pug, Stylus, CoffeeScript, Autoprefixer and arbitrary npm installation are not implemented |
+| Other preprocessors | Implemented with limits | CoffeeScript, Pug, Stylus and browser-target CSS prefixing are supported; arbitrary npm installation is not. |
 
 ## Acceptance projects
 
@@ -53,3 +53,45 @@ Remaining work includes independent browser tests for all external library inter
 ## Workspace size review
 
 CodeStudioWorkspace owns the stateful IDE and Playground interface, including existing dock panels, project actions and preview lifecycle. Its former CodePlaygroundUtility filename obscured its role as a complex Studio interface. The workspace is reviewed under the existing Studio interface limit. The new Playground presentation, preprocessing, import and export are separate modules with independent tests. Further splitting the remaining dock panel orchestration would require moving shared state and callbacks across boundaries without a current independent consumer.
+
+## Final parity checkpoint
+
+| Capability | Status | Evidence / limits |
+| --- | --- | --- |
+| Compiled inspection | Implemented, browser test added | Read-only HTML, CSS, JS and portable document; copy/download. Uses the export pipeline and existing JS source maps. HTML view is transformed body source, not a separate HTML bundle. |
+| CSS processing | Browser verified | Optional normalize.css 8.0.1 (MIT), minimal reset, ordering, PostCSS nesting and Lightning CSS WASM 1.33.0 (MPL-2.0) browser target prefixing. Shared preview/export pipeline; no arbitrary PostCSS plugins. |
+| CoffeeScript and Pug | Verified | CoffeeScript 2.7.1 (MIT) compiles scripts. Pug lexer 5, parser 6 and code generator 3 (MIT) compile in a disposable worker; expressions execute in an opaque, network-disabled frame. Browser tests cover expression rendering, include rejection and recovery. |
+| Stylus | Browser verified | Lazy `stylus-lang-bundle` 0.64.0 (MIT) runs in a disposable worker. Browser tests cover variables, nesting, rejected filesystem imports and recovery. |
+| Resource diagnostics | Partial | Duplicate insertion prevented, URL copying, ordered enable/reorder controls and observed iframe load/error status. Module execution errors may still require the console; load does not prove correct behavior. CDN references are not package installs. |
+| Embedded execution | Browser verified with limits | Existing sandbox embed supports read-only/editable, split/results views, run/stop/reset, source download and IDE handoff. Playground artifacts reuse the workspace with isolated learner state and configurable actions. Versioned Zod artifact contract supports explicit permissions. Editable run/reset, handoff, resource failure and lazy Pyodide execution have browser coverage. Textual console output checks are supported. Static mode avoids editor initialization. |
+| Console and lifecycle | Existing, partial verification | Existing isolated console and project snapshots remain in use; exhaustive runaway-script, archive and external library interaction coverage remains outstanding. |
+
+CodePen's [Classic editor](https://blog.codepen.io/documentation/pen-editor/) is the interaction reference. [Lightning CSS](https://lightningcss.dev/) supplies browser-target prefixing; PostCSS and postcss-nested supply curated browser-compatible nesting. [Normalize.css](https://github.com/necolas/normalize.css) is bundled only when selected. Browser execution remains in the opaque-origin iframe. No paid compute or hosted project service is introduced.
+
+Pug's [upstream browser guidance](https://github.com/pugjs/pug#browser-support) recommends precompilation. Its templates can execute JavaScript; the worker generates code and a network-disabled sandbox renders it, with a five-second timeout. Filesystem includes and inheritance are rejected. The MIT [Stylus browser bundle](https://github.com/openstyles/stylus-lang-bundle) runs in a disposable worker with a five-second timeout; filesystem imports and file functions are rejected.
+
+Release gate: run focused pipeline tests, the compiled inspection browser test, existing Playground/IDE/Python regressions and a production build. Production latency and memory measurements, comprehensive CDN behavior tests, and full CodePen parity are not yet established. Prioritize those before CodePen 2.0 or StackBlitz work.
+
+Additional Chromium acceptance checks passed for jQuery toggling, Bootstrap button styling, Chart.js canvas output, React/TypeScript state updates, Three.js WebGL initialization, and failed resource removal. These are development-server checks, not production deployment evidence. The archive import and artifact contract have focused unit coverage. Full release checks and production measurements remain outstanding.
+
+## Production-build measurement
+
+The opt-in `code-studio-performance.spec.ts` measures local production-build readiness with Playwright. On one local run, Chromium 1280x720 measured 602 ms to editor and 1,418 ms to preview, with 39.6 MB reported JS heap; emulated mobile 412x839 measured 598 ms, 1,430 ms and 37.3 MB. These include navigation and automation overhead and are not deployed production or physical-device measurements. The desktop/mobile development acceptance suite passed 33 of 34 on its first run; the mobile editor selector was corrected and that case passed on rerun.
+
+A subsequent local production-build run measured desktop editor/preview at 1,056/2,340 ms and mobile at 1,173/2,137 ms. CSS/JS edits took 866/847 ms desktop and 846/836 ms mobile, including debounce and automation. One embed took 124/84 ms and four additional embeds 259/226 ms respectively; reported page JS heap after embed creation was 60.3/68 MB. These are single-run browser measurements, not total process memory or physical-device benchmarks. Python lazy execution, output checks, and duplicate/delete/restore after reload were separately verified in Chromium.
+
+Static code blocks now use lazy syntax highlighting without mounting an editor or execution runtime. Production-build Chromium desktop and mobile tests verified highlighting and the absence of editing and run controls.
+
+Both IDE and Playground ZIP imports now share bounded extraction: 10 MiB compressed and expanded limits, 512 entries, rejection of unsafe paths and case-conflicting names. Focused tests cover Unicode, nested paths, traversal, collisions, malformed ZIPs and oversized expansion.
+
+Production-browser acceptance also verifies three consecutive embedded runs, interactive state reset, and iframe removal on stop. This establishes document teardown, not a guarantee of browser process memory reclamation or interruption of a synchronous infinite loop.
+
+The console bridge limits output to 100 messages per second and 16,000 characters per message, with a throttling warning. Production-browser tests verify flooding and subsequent clearing. Synchronous runaway code still cannot be reliably interrupted by the host when the browser shares its event loop.
+
+Individual desktop editor dividers support pointer and keyboard resizing and persist locally. Mobile retains tab navigation instead. The production-browser test checks keyboard resizing, persistence and reset.
+
+Optional PostCSS 8 and postcss-nested processing runs before browser prefixing. Both are lazy-loaded, shared by preview and export, and report source errors. This is a curated plugin, not arbitrary user-supplied Node plugins. Production-browser tests cover nesting and unchanged authored source.
+
+Version 2 instructional artifacts accept optional per-action visibility controls for run, stop, reset, source/output copy, source download and handoff. Visibility cannot grant execution or handoff permissions. Schema and production-browser tests cover restricted controls.
+
+Playground artifacts reuse the Playground component with isolated learner state. Handoff explicitly opens the IDE after the shared-project review step. Production-browser tests cover both workflows.

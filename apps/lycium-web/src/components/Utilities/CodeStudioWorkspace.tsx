@@ -2,13 +2,16 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { AlignLeft, Bug, Command, Copy, Download, ExternalLink, FileCode2, FileJson, FileText, Folder, FolderDown, History, Maximize2, Minimize2, Monitor, MoreHorizontal, MoreVertical, Network, PanelLeft, Pencil, Play, Plus, RefreshCw, ScanSearch, Search, Settings, Share2, Smartphone, Square, Tablet, Trash2, Upload } from "lucide-react";
-import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
-import { deleteProjectSnapshots, loadProjectSnapshots, loadSandboxProjects, saveProjectSnapshot, saveSandboxProjects, type SandboxSnapshot } from "./codePlaygroundStorage";
+import { strFromU8, strToU8, zipSync } from "fflate";
+import { readCodeArchive } from "./codeStudioArchive";
+import { loadProjectSnapshots, loadSandboxProjects, saveProjectSnapshot, saveSandboxProjects, type SandboxSnapshot } from "./codePlaygroundStorage";
 import "./codePlayground.css";
 import { CodeStudioEditor } from "./CodeStudioEditor";
 import { CodeStudioPlayground } from "./CodeStudioPlayground";
 import { playgroundConfig, preparePlaygroundProject } from "./playgroundPipeline";
+import { CodeStudioCompiledSource } from "./CodeStudioCompiledSource";
 import { buildPlaygroundExport } from "./playgroundExport";
+import { createCodeStudioArtifact } from "./codeStudioArtifact";
 import { importPlayground } from "./playgroundImport";
 import { CodeStudioDiffReview } from "./CodeStudioDiffReview";
 import { CODE_STUDIO_AGENT_MANIFEST, AGENT_PERMISSIONS, CodeStudioAgent, type AgentReply } from "../../runtime/codeStudioAgent";
@@ -121,6 +124,20 @@ function downloadArchive(name: string, files: SandboxProject["files"], folderPat
 export function CodeStudioWorkspace() {
   const [projects, setProjects] = useState<SandboxProject[]>(() => [makeProject("My Sandbox", "counter")]);
   const [projectsLoaded, setProjectsLoaded] = useState(false);
+  const [deletedProjects, setDeletedProjects] = useState<SandboxProject[]>([]);
+  const [trashLoaded, setTrashLoaded] = useState(false);
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem("lycium.code-studio.trash.v1") ?? "[]");
+      if (Array.isArray(saved)) setDeletedProjects(saved.filter(p => p && typeof p.id === "string" && Array.isArray(p.files)));
+    } catch { /* Ignore invalid local trash. */ }
+    setTrashLoaded(true);
+  }, []);
+  useEffect(() => {
+    if (!trashLoaded) return;
+    try { localStorage.setItem("lycium.code-studio.trash.v1", JSON.stringify(deletedProjects)); }
+    catch { setSaveState("error"); }
+  }, [deletedProjects, trashLoaded]);
   const [saveState, setSaveState] = useState<"saving" | "saved" | "error">("saved");
   const [activeProjectId, setActiveProjectId] = useState<string>(() => projects[0].id);
   const [activeFileId, setActiveFileId] = useState("html");
@@ -145,6 +162,7 @@ export function CodeStudioWorkspace() {
   const [searchCaseSensitive, setSearchCaseSensitive] = useState(false);
   const [searchRegex, setSearchRegex] = useState(false);
   const [searchSelection, setSearchSelection] = useState<{ from: number; to: number; id: number }>();
+  const [showCompiledSource, setShowCompiledSource] = useState(false);
   const [showProjectMenu, setShowProjectMenu] = useState(false);
   const [embedView, setEmbedView] = useState<"split" | "editor" | "results">("split");
   const [embedReadOnly, setEmbedReadOnly] = useState(true);
@@ -157,24 +175,30 @@ export function CodeStudioWorkspace() {
   const [autoSave, setAutoSave] = useState(true);
   const [formatOnSave, setFormatOnSave] = useState(false);
   const [debounceMs, setDebounceMs] = useState(400);
+  const [wordWrap, setWordWrap] = useState(true);
+  const [fontSize, setFontSize] = useState(13);
+  const [indentSize, setIndentSize] = useState(2);
+  const [editorTheme, setEditorTheme] = useState<"dark" | "light">("dark");
   const lastPreviewProject = useRef<SandboxProject | null>(null);
   useEffect(() => {
     try {
       const prefs = JSON.parse(localStorage.getItem("lycium.code-studio.playground.preferences.v1") ?? "{}");
-      if (prefs.mode === "ide") setPlaygroundMode(false);
+      const requestedMode = new URLSearchParams(window.location.search).get("workspace");
+      if (requestedMode === "ide" || (requestedMode !== "playground" && prefs.mode === "ide")) setPlaygroundMode(false);
       if (typeof prefs.autoSave === "boolean") setAutoSave(prefs.autoSave);
       if (typeof prefs.formatOnSave === "boolean") setFormatOnSave(prefs.formatOnSave);
       if (typeof prefs.debounceMs === "number") setDebounceMs(Math.max(100, Math.min(5000, prefs.debounceMs)));
+      if (typeof prefs.wordWrap === "boolean") setWordWrap(prefs.wordWrap);
+      if ([12, 13, 14, 16].includes(prefs.fontSize)) setFontSize(prefs.fontSize);
+      if ([2, 4, 8].includes(prefs.indentSize)) setIndentSize(prefs.indentSize);
+      if (prefs.editorTheme === "light" || prefs.editorTheme === "dark") setEditorTheme(prefs.editorTheme);
     } catch { /* use defaults */ }
     setModeLoaded(true);
   }, []);
   useEffect(() => {
-    if (modeLoaded) localStorage.setItem("lycium.code-studio.playground.preferences.v1", JSON.stringify({ mode: playgroundMode ? "playground" : "ide", autoSave, debounceMs, formatOnSave }));
-  }, [modeLoaded, playgroundMode, autoSave, debounceMs, formatOnSave]);
+    if (modeLoaded) localStorage.setItem("lycium.code-studio.playground.preferences.v1", JSON.stringify({ mode: playgroundMode ? "playground" : "ide", autoSave, debounceMs, formatOnSave, wordWrap, fontSize, indentSize, editorTheme }));
+  }, [modeLoaded, playgroundMode, autoSave, debounceMs, formatOnSave, wordWrap, fontSize, indentSize, editorTheme]);
   const [clearOnRun, setClearOnRun] = useState(true);
-  const [wordWrap, setWordWrap] = useState(true);
-  const [fontSize, setFontSize] = useState(13);
-  const [editorTheme, setEditorTheme] = useState<"dark" | "light">("dark");
   const [formatRequest, setFormatRequest] = useState(0);
   const [formatRequestFileId, setFormatRequestFileId] = useState<string | null>(null);
   const [formatStatus, setFormatStatus] = useState("");
@@ -184,6 +208,7 @@ export function CodeStudioWorkspace() {
   const [previewError, setPreviewError] = useState("");
   const [buildOutput, setBuildOutput] = useState<BuildOutputEntry[]>([]);
   const [buildState, setBuildState] = useState<"building" | "complete" | "failed" | "idle">("idle");
+  const [resourceStates, setResourceStates] = useState<Record<string,string>>({});
   const [networkEntries, setNetworkEntries] = useState<{ method: string; url: string; status?: number; durationMs: number; contentType?: string; error?: string; time: string }[]>([]);
   const [inspectionMode, setInspectionMode] = useState(false);
   const [inspectionResult, setInspectionResult] = useState<Record<string, unknown> | null>(null);
@@ -480,6 +505,8 @@ export function CodeStudioWorkspace() {
       if (e.source !== iframeRef.current?.contentWindow) return;
       if (e.data && e.data.source === "lycium-playground" && e.data.token === sessionToken && e.data.type === "navigation") {
         setPreviewPath(e.data.path || "/");
+      } else if (e.data?.source === "lycium-playground" && e.data.token === sessionToken && e.data.type === "resource-status") {
+        if (typeof e.data.id === "string" && ["loaded","failed"].includes(e.data.state)) setResourceStates(old => ({ ...old, [e.data.id]: e.data.state }));
       } else if (e.data?.source === "lycium-playground" && e.data.token === sessionToken && e.data.type === "network") {
         setNetworkEntries((previous) => [...previous.slice(-99), { method: String(e.data.method ?? "GET"), url: String(e.data.url ?? ""), status: Number(e.data.status) || undefined, durationMs: Number(e.data.durationMs) || 0, contentType: e.data.contentType ? String(e.data.contentType) : undefined, error: e.data.error ? String(e.data.error) : undefined, time: new Date().toLocaleTimeString([], { hour12: false }) }]);
       } else if (e.data?.source === "lycium-playground" && e.data.token === sessionToken && e.data.type === "inspection") {
@@ -495,7 +522,7 @@ export function CodeStudioWorkspace() {
           ? mapCompiledSourceLocation(previewSourceMapRef.current, Number(e.data.line), Number(e.data.column) || 1)
           : null;
         const fileName = mapped?.fileName ?? generatedFileName;
-        const entry: ConsoleEntry = { level: e.data.level === "error" || e.data.level === "warn" ? e.data.level : "log", text: String(e.data.text ?? "").slice(0, 16000), line: mapped?.line ?? e.data.line, fileName, time };
+        const entry: ConsoleEntry = { level: e.data.level === "error" || e.data.level === "warn" || e.data.level === "info" ? e.data.level : "log", text: String(e.data.text ?? "").slice(0, 16000), line: mapped?.line ?? e.data.line, fileName, time };
         if (entry.level === "error") setPreviewError(entry.text);
         executionHistory.current.append(entry);
         refreshExecutions();
@@ -530,9 +557,9 @@ export function CodeStudioWorkspace() {
       const formatted = await Promise.all(activeProject.files.map(async file => {
         if (file.content.startsWith("data:")) return file;
         let name = file.name;
-        if (file.lang === "html" && config.html === "markdown") name = "index.md";
-        if (file.lang === "css" && config.css !== "css") name = `styles.${config.css}`;
-        if (file.name === "script.js" && config.javascript !== "javascript") name = `script.${({ typescript: "ts", jsx: "jsx", tsx: "tsx" })[config.javascript]}`;
+        if (file.lang === "html" && config.html !== "html") name = config.html === "markdown" ? "index.md" : "index.pug";
+        if (file.lang === "css" && config.css !== "css") name = `styles.${config.css === "stylus" ? "styl" : config.css}`;
+        if (file.name === "script.js" && config.javascript !== "javascript" && config.javascript !== "coffee") name = `script.${({ typescript: "ts", jsx: "jsx", tsx: "tsx" })[config.javascript]}`;
         try { return { ...file, content: (await formatCode(file.content, name, 0)).formatted }; }
         catch { return file; }
       }));
@@ -585,7 +612,7 @@ export function CodeStudioWorkspace() {
     const t = setTimeout(() => {
       const previous = lastPreviewProject.current;
       const config = playgroundConfig(activeProject);
-      const cssOnly = previous && previous.id === activeProject.id && !previewStopped && config.css === "css"
+      const cssOnly = !config.cssProcessing?.prefixes && !config.cssProcessing?.nesting && (!config.cssProcessing?.reset || config.cssProcessing.reset === "none") && previous && previous.id === activeProject.id && !previewStopped && config.css === "css"
         && !activeProject.files.some(file => file.content.startsWith("data:") || (file.lang === "js" && /\bimport\b/.test(file.content)))
         && JSON.stringify({ ...previous, files: previous.files.map(f => f.lang === "css" ? { ...f, content: "" } : f) })
           === JSON.stringify({ ...activeProject, files: activeProject.files.map(f => f.lang === "css" ? { ...f, content: "" } : f) })
@@ -627,6 +654,7 @@ export function CodeStudioWorkspace() {
         setSrcDoc(generated.srcDoc);
         setBlobUrls(generated.blobUrls);
         setNetworkEntries([]);
+        setResourceStates({});
         setInspectionResult(null);
         executionHistory.current.transition(id, "ready");
         refreshExecutions();
@@ -1073,7 +1101,7 @@ export function CodeStudioWorkspace() {
 
   const importArchive = async (archive: File | undefined) => {
     if (!archive) return;
-    const entries = unzipSync(new Uint8Array(await archive.arrayBuffer()));
+    const entries = await readCodeArchive(archive);
     const imported: SandboxProject["files"] = [];
     const importedFolders = new Set<string>();
     for (const [entryName, bytes] of Object.entries(entries)) {
@@ -1241,14 +1269,15 @@ export function CodeStudioWorkspace() {
     syntaxName={(() => {
       if (!playgroundMode) return undefined;
       const config = playgroundConfig(activeProject);
-      if (file.id === files.find(f => f.lang === "html")?.id && config.html === "markdown") return "index.md";
-      if (file.id === files.find(f => f.lang === "css")?.id && config.css !== "css") return `styles.${config.css}`;
-      if (file.name === "script.js" && config.javascript !== "javascript") return `script.${({ typescript: "ts", jsx: "jsx", tsx: "tsx" })[config.javascript]}`;
+      if (file.id === files.find(f => f.lang === "html")?.id && config.html !== "html") return config.html === "markdown" ? "index.md" : "index.pug";
+      if (file.id === files.find(f => f.lang === "css")?.id && config.css !== "css") return `styles.${config.css === "stylus" ? "styl" : config.css}`;
+      if (file.name === "script.js" && config.javascript !== "javascript" && config.javascript !== "coffee") return `script.${({ typescript: "ts", jsx: "jsx", tsx: "tsx" })[config.javascript]}`;
       return undefined;
     })()}
     value={file.content}
     fontSize={fontSize}
     wordWrap={wordWrap}
+    indentSize={indentSize}
     editorTheme={editorTheme}
     selection={isActive && searchSelection && file.id === activeFileId ? searchSelection : undefined}
     formatRequest={isActive && file.id === formatRequestFileId ? formatRequest : 0}
@@ -1327,7 +1356,7 @@ export function CodeStudioWorkspace() {
       </section>}
       <input ref={fileUploadRef} hidden type="file" multiple onChange={(event) => { void uploadFiles(event.currentTarget.files); event.currentTarget.value = ""; }} />
       <input ref={(node) => { folderUploadRef.current = node; node?.setAttribute("webkitdirectory", ""); }} hidden type="file" multiple onChange={(event) => { void uploadFiles(event.currentTarget.files); event.currentTarget.value = ""; }} />
-      <input ref={archiveUploadRef} hidden type="file" accept=".zip,application/zip" onChange={(event) => { void importArchive(event.currentTarget.files?.[0]).catch(() => window.alert("The ZIP archive could not be imported.")); event.currentTarget.value = ""; }} />
+      <input ref={archiveUploadRef} hidden type="file" accept=".zip,application/zip" onChange={(event) => { void importArchive(event.currentTarget.files?.[0]).catch((error: unknown) => window.alert(error instanceof Error ? error.message : "The ZIP archive could not be imported.")); event.currentTarget.value = ""; }} />
       {creatingFolder && <input className="cp-explorer-create-input" type="text" autoFocus placeholder="src" value={newFolderName} onChange={(event) => setNewFolderName(event.target.value)} onBlur={commitNewFolder} onKeyDown={(event) => { if (event.key === "Enter") commitNewFolder(); if (event.key === "Escape") { setCreatingFolder(false); setNewFolderName(""); } }} />}
       {creatingFile && <input className="cp-explorer-create-input" type="text" autoFocus placeholder="src/utils.js" value={newFileName} onChange={(event) => setNewFileName(event.target.value)} onBlur={commitNewFile} onKeyDown={(event) => { if (event.key === "Enter") commitNewFile(); if (event.key === "Escape") { setCreatingFile(false); setNewFileName(""); } }} />}
       <div className="cp-explorer-tree" role="tree" aria-label="Project files" onKeyDown={(event) => {
@@ -1437,6 +1466,7 @@ export function CodeStudioWorkspace() {
       <label><input type="checkbox" checked={autoRun} onChange={(event) => setAutoRun(event.target.checked)} /> Auto-run preview after edits</label><label><input type="checkbox" checked={wordWrap} onChange={(event) => setWordWrap(event.target.checked)} /> Word wrap</label>
       <label>Editor theme <select value={editorTheme} onChange={(event) => setEditorTheme(event.target.value as "dark" | "light")}><option value="dark">Dark</option><option value="light">Light</option></select></label>
       <label>Font size <select value={fontSize} onChange={(event) => setFontSize(Number(event.target.value))}>{[12, 13, 14, 16].map((size) => <option key={size} value={size}>{size}px</option>)}</select></label>
+      <label>Indentation <select value={indentSize} onChange={event => setIndentSize(Number(event.target.value))}>{[2, 4, 8].map(size => <option key={size} value={size}>{size} spaces</option>)}</select></label>
       <label>Preview viewport <select value={viewport} onChange={(event) => setViewport(event.target.value as typeof viewport)}><option value="100%">Responsive</option><option value="768px">Tablet · 768px</option><option value="375px">Mobile · 375px</option></select></label>
       <label><input type="checkbox" checked={Boolean(activeProject.tailwind)} onChange={(event) => updateProject((project) => ({ ...project, tailwind: event.target.checked }))} /> Tailwind CDN in preview</label>
       <label>Entry file <select value={activeProject.entryFile ?? activeProject.files.find((file) => file.lang === "js")?.name ?? ""} onChange={(event) => updateProject((project) => ({ ...project, entryFile: event.target.value || undefined }))} disabled={!activeProject.files.some((file) => file.lang === "js")}>{activeProject.files.filter((file) => file.lang === "js" && !file.content.startsWith("data:")).map((file) => <option key={file.id} value={file.name}>{file.name}</option>)}</select></label>
@@ -1450,6 +1480,8 @@ export function CodeStudioWorkspace() {
     </section>;
     return <section className="cp-empty-panel cp-dock-panel" aria-label="Workspace panel"><span>Panel is unavailable.</span><button type="button" onClick={onClose}>Close</button></section>;
   };
+
+  if (!projectsLoaded) return <div role="status" className="cp-loading">Loading local projects…</div>;
 
   return (
     <div className="cp-ide">
@@ -1576,7 +1608,10 @@ export function CodeStudioWorkspace() {
               <label>View <select value={embedView} onChange={e => setEmbedView(e.target.value as typeof embedView)}><option value="split">Editor and results</option><option value="editor">Editor only</option><option value="results">Results only</option></select></label>
               <label><input type="checkbox" checked={embedReadOnly} onChange={e => setEmbedReadOnly(e.target.checked)} /> Read-only</label>
               <button type="button" className="cp-btn" onClick={() => {
-                const encoded = btoa(encodeURIComponent(JSON.stringify({ version: 1, project: activeProject })));
+                const artifact = createCodeStudioArtifact(activeProject);
+                artifact.mode = embedView === "editor" ? "editable" : embedView;
+                artifact.permissions.edit = !embedReadOnly;
+                const encoded = btoa(encodeURIComponent(JSON.stringify(artifact)));
                 if (encoded.length > 16000) { setLectureDemoStatus("Project is too large for an embed link. Export a build instead."); return; }
                 const url = new URL(browserPathForRoute("/embed/code-studio"), window.location.origin);
                 url.searchParams.set("view", embedView); url.searchParams.set("readonly", embedReadOnly ? "1" : "0"); url.hash = `code=${encoded}`;
@@ -1584,6 +1619,7 @@ export function CodeStudioWorkspace() {
                 void navigator.clipboard.writeText(snippet).then(() => setLectureDemoStatus("Embed code copied. It includes your project source.")).catch(() => setLectureDemoStatus("Could not copy embed code."));
               }}>Copy embed code</button>
             </details>
+            <button type="button" className="cp-btn" onClick={() => { setShowCompiledSource(true); setShowProjectMenu(false); }}>Inspect compiled source</button>
             <button type="button" className="cp-btn" onClick={saveAsTemplate}>Save as template</button>
             <button type="button" className="cp-btn" onClick={() => { const name = window.prompt("Project name:", activeProject.name); if (name?.trim()) updateProject(p => ({ ...p, name: name.trim() })); }}>Rename</button>
             <button type="button" className="cp-btn" onClick={() => {
@@ -1604,8 +1640,18 @@ export function CodeStudioWorkspace() {
             <button type="button" onClick={() => downloadArchive(activeProject.name, files, activeProject.folders ?? [])} className="cp-btn" disabled={!files.length}>Download Project ZIP</button>
             <button type="button" onClick={() => setShowHistory((visible) => !visible)} className="cp-btn"><History size={13} />Versions ({snapshots.length})</button>
             <button type="button" onClick={() => { void saveSnapshot().catch(() => setSaveState("error")); }} className="cp-btn">Save Snapshot</button>
-            {projects.length > 1 && <button type="button" onClick={() => { if (!window.confirm(`Delete "${activeProject.name}"?`)) return; const deletedProjectId = activeProject.id; const next = projects.filter((p) => p.id !== deletedProjectId); setProjects(next); setActiveProjectId(next[0].id); setActiveFileId(next[0].files[0]?.id ?? ""); setRunProject(next[0]); setShowProjectMenu(false); void deleteProjectSnapshots(deletedProjectId).catch(() => setSaveState("error")); }} className="cp-btn">Delete</button>}
+            {projects.length > 1 && <button type="button" onClick={() => { if (!window.confirm(`Delete "${activeProject.name}"? You can restore it from trash.`)) return; const deletedProjectId = activeProject.id; setDeletedProjects(old => [structuredClone(activeProject), ...old].slice(0, 10)); const next = projects.filter((p) => p.id !== deletedProjectId); setProjects(next); setActiveProjectId(next[0].id); setActiveFileId(next[0].files[0]?.id ?? ""); setRunProject(next[0]); setShowProjectMenu(false); }} className="cp-btn">Delete</button>}
           </div>
+          {deletedProjects.length > 0 && <section aria-label="Deleted projects" className="cp-snapshot-list">
+            <strong>Deleted projects</strong>
+            {deletedProjects.map(p => <div key={p.id}><span>{p.name}</span><button type="button" onClick={() => {
+              if (projects.some(existing => existing.id === p.id)) { setSaveState("error"); return; }
+              setProjects(old => [...old, structuredClone(p)]); setActiveProjectId(p.id);
+              setActiveFileId(p.files[0]?.id ?? ""); setRunProject(p);
+              setPreviewStopped(false); setRunKey(key => key + 1);
+              setDeletedProjects(old => old.filter(item => item.id !== p.id)); setShowProjectMenu(false);
+            }}>Restore project</button></div>)}
+          </section>}
           <button type="button" onClick={() => setShowProjectMenu(false)} className="cp-btn">Close</button>
           {showHistory && <div className="cp-snapshot-list" aria-label="Project versions">
             {snapshots.length ? snapshots.map((snapshot) => <div key={snapshot.id}>
@@ -1640,9 +1686,10 @@ export function CodeStudioWorkspace() {
           openFile(location.fileId); setSearchSelection({ from: location.start, to: location.start + location.length, id: Date.now() }); setLanguageLocations([]);
         }}>{location.name ?? location.fileName} · {location.line}:{location.column}</button>)}
       </section>}
+      {showCompiledSource && <CodeStudioCompiledSource project={activeProject} onClose={() => setShowCompiledSource(false)} />}
       {lectureDemoStatus && <div className="cp-status-toast" role="status"><span>{lectureDemoStatus}</span><button type="button" onClick={() => setLectureDemoStatus("")} aria-label="Dismiss status">×</button></div>}
 
-      {playgroundMode ? <CodeStudioPlayground project={activeProject} update={updateProject} renderEditor={renderEditor}
+      {playgroundMode ? <CodeStudioPlayground resourceStates={resourceStates} project={activeProject} update={updateProject} renderEditor={renderEditor}
         error={previewError} onDismissError={() => setPreviewError("")}
         preview={renderWorkbenchPanel({ type: "preview", instanceId: "playground-preview", visible: true, onClose: () => undefined })}
         consolePanel={renderWorkbenchPanel({ type: "debug-console", instanceId: "playground-console", visible: true, onClose: () => undefined })}

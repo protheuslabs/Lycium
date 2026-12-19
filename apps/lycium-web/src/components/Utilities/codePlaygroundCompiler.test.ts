@@ -23,6 +23,10 @@ const project: SandboxProject = {
 };
 
 describe("Code Studio browser project bundler", () => {
+  it("reports undeclared browser dependencies before preview execution", async () => {
+    const missing = { ...project, files: [{ id: "main", name: "main.js", lang: "js" as const, content: "import value from 'missing-package'; console.log(value);" }] };
+    await expect(compileSandboxProject(missing)).rejects.toThrow(/Undeclared browser dependency 'missing-package'/);
+  });
   it("bundles nested TSX imports, JSON, CSS, and static assets while keeping browser packages external", async () => {
     const compiled = await compileSandboxProject(project);
     const entry = compiled.files.find((file) => file.id === "entry");
