@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { compileSandboxProject, mapCompiledSourceLocation } from "./codePlaygroundCompiler";
 import { buildSandboxedSrcDoc, type SandboxProject } from "./codePlaygroundHelpers";
+import * as esbuild from "esbuild-wasm";
 
 vi.mock("esbuild-wasm", async () => {
   const esbuild = await import("esbuild");
@@ -23,6 +24,25 @@ const project: SandboxProject = {
 };
 
 describe("Code Studio browser project bundler", () => {
+  it("reuses an unchanged module graph without losing unrelated edits", async () => {
+    const build = vi.spyOn(esbuild, "build");
+    const fixture: SandboxProject = { id: "graph-cache", name: "Graph", packages: [], files: [
+      { id: "main", name: "main.ts", lang: "js", content: 'import { n } from "./value"; console.log(n);' },
+      { id: "value", name: "value.ts", lang: "js", content: "export const n = 1;" },
+      { id: "notes", name: "notes.md", lang: "js", content: "old" },
+    ] };
+    try {
+      await compileSandboxProject(fixture);
+      const calls = build.mock.calls.length;
+      const notes = { ...fixture, files: fixture.files.map(file => file.id === "notes" ? { ...file, content: "new" } : file) };
+      const reused = await compileSandboxProject(notes);
+      expect(build.mock.calls.length).toBe(calls);
+      expect(reused.files.find(file => file.id === "notes")?.content).toBe("new");
+      const changed = { ...notes, files: notes.files.map(file => file.id === "value" ? { ...file, content: "export const n = 2;" } : file) };
+      expect((await compileSandboxProject(changed)).files.find(file => file.id === "main")?.content).toContain("n = 2");
+      expect(build.mock.calls.length).toBeGreaterThan(calls);
+    } finally { build.mockRestore(); }
+  });
   it("bundles imported binary assets without decoding their bytes as source", async () => {
     const fixture: SandboxProject = { id: "binary-import", name: "Assets", packages: [], files: [
       { id: "main", name: "src/main.ts", lang: "js", content: 'import model from "../assets/model.glb"; import data from "../assets/custom.xyz"; console.log(model, data);' },

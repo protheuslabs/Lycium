@@ -62,9 +62,38 @@ function packagesFromProject(project: SandboxProject) {
  * this is browser CDN resolution, not npm installation or Node process execution.
  */
 const buildCache = new Map<string, Promise<StudioCompiledProject>>();
+type GraphCacheEntry = { shape: string; inputs: Map<string, string>; compiled: StudioCompiledProject; entryId: string };
+const graphCache = new Map<string, GraphCacheEntry>();
+
+// Only plain module graphs have complete input tracking. Framework preprocessors
+// can read additional files outside esbuild's metafile.
+function graphShape(project: SandboxProject, entry?: string) {
+  return JSON.stringify([entry, { ...project, files: project.files.map(({ id, name, lang }) => ({ id, name, lang })) }]);
+}
+
+function graphInputs(project: SandboxProject, compiled: StudioCompiledProject): Map<string, string> | null {
+  if (!compiled.buildGraph || project.files.some(file => /\.(?:vue|svelte|scss|sass)$/i.test(file.name))) return null;
+  const paths = new Set(compiled.buildGraph.inputs.map(input => input.path.replace(/^lycium-project:/, "").replace(/^\//, "")));
+  // Configuration, HTML entry selection and CSS are also consumed outside the graph.
+  return new Map(project.files.filter(file => paths.has(cleanPath(file.name)) || /(?:\.html?|\.css|(?:^|\/)(?:tsconfig|jsconfig|package)\.json)$/i.test(file.name)).map(file => [file.name, file.content]));
+}
+
+function refreshGraphResult(project: SandboxProject, cached: GraphCacheEntry): StudioCompiledProject {
+  const result = structuredClone(cached.compiled);
+  // Keep non-compiled files current even when the compiled bundle is reused.
+  const original = new Map(project.files.map(file => [file.id, file]));
+  result.files = result.files.map(file => file.id === cached.entryId || file.id === "compiled-css" || file.lang === "css" ? file : structuredClone(original.get(file.id) ?? file));
+  return { ...structuredClone(project), ...result, files: result.files };
+}
 
 /** Reuse identical browser builds only. Failed builds are never cached. */
 export function compileSandboxProject(project: SandboxProject, explicitEntry?: string): Promise<StudioCompiledProject> {
+  const graphKey = JSON.stringify([project.id, explicitEntry]);
+  const shape = graphShape(project, explicitEntry);
+  const graph = graphCache.get(graphKey);
+  if (graph?.shape === shape && [...graph.inputs].every(([name, content]) => project.files.find(file => file.name === name)?.content === content)) {
+    return Promise.resolve(refreshGraphResult(project, graph));
+  }
   // Include all compiler inputs, including binary content and resolved versions.
   const key = JSON.stringify([project, explicitEntry]);
   const cached = buildCache.get(key);
@@ -74,6 +103,13 @@ export function compileSandboxProject(project: SandboxProject, explicitEntry?: s
     return cached.then(result => structuredClone(result));
   }
   const pending = compileProjectUncached(structuredClone(project), explicitEntry);
+  void pending.then(compiled => {
+    const inputs = graphInputs(project, compiled);
+    const entryId = project.files.find(file => file.name === compiled.entryFile)?.id;
+    if (!inputs || !entryId || !inputs.has(project.files.find(file => file.id === entryId)!.name)) return;
+    graphCache.set(graphKey, { shape, inputs, compiled: structuredClone(compiled), entryId });
+    while (graphCache.size > 2) graphCache.delete(graphCache.keys().next().value!);
+  }).catch(() => undefined);
   buildCache.set(key, pending);
   while (buildCache.size > 2) buildCache.delete(buildCache.keys().next().value!);
   void pending.catch(() => { if (buildCache.get(key) === pending) buildCache.delete(key); });

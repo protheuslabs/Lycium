@@ -1,5 +1,9 @@
 # Code Studio 2.0 development record
 
+## Incremental module graph checkpoint
+
+Plain JS/TS builds reuse the compiled bundle when only non-graph files change. The cache checks project structure, configuration, HTML, CSS and every recorded graph input; it returns current unrelated files. Framework and Sass projects still use full rebuilds because their compilers can read additional inputs. This is not hot module replacement. The focused compiler tests, static export, and desktop/mobile React and binary preview tests passed locally.
+
 ## Latest local checkpoint
 
 The static production export passed at `542a744c`. Against that export, 79 Playwright cases passed and one was skipped across Chromium desktop and emulated mobile. TypeScript and the focused archive-import tests passed. Archive imports preserve nested paths and binary content, reject traversal, and support explicit conflict choices. Workspace asset previews load on demand. Python agent execution uses the existing permission-gated Pyodide kernel, not a Node process.
