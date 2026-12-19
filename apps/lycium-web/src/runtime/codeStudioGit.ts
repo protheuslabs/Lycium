@@ -1,0 +1,61 @@
+import type { SandboxProject } from "../components/Utilities/codePlaygroundHelpers";
+import { projectPath } from "./codeStudioFilesystem";
+
+/** Local Git repository per project. Explicit snapshots never overwrite the editor implicitly. */
+export async function openStudioGit(project: SandboxProject) {
+  const [{ default: git }, { default: LightningFS }] = await Promise.all([
+    import("isomorphic-git"), import("@isomorphic-git/lightning-fs"),
+  ]);
+  const fs = new LightningFS("lycium-git-" + project.id);
+  const p = fs.promises;
+  const dir = "/project";
+  const exists = async (path: string) => { try { await p.stat(path); return true; } catch { return false; } };
+  const mkdir = async (path: string) => {
+    let current = "";
+    for (const part of path.split("/").filter(Boolean)) {
+      current += "/" + part;
+      if (!(await exists(current))) await p.mkdir(current);
+    }
+  };
+  await mkdir(dir);
+  const initialized = await exists(dir + "/.git");
+  const safePath = (name: string) => {
+    const path = projectPath(name).slice(1);
+    if (!path || path.split("/").some(part => part.toLowerCase() === ".git")) throw new Error("Reserved Git path.");
+    return path;
+  };
+  const sync = async (currentProject: SandboxProject) => {
+    if (!initialized && !(await exists(dir + "/.git"))) await git.init({ fs, dir, defaultBranch: "main" });
+    const names = new Set(currentProject.files.map(file => safePath(file.name)));
+    for (const file of currentProject.files) {
+      const path = safePath(file.name);
+      await mkdir(dir + "/" + path.split("/").slice(0, -1).join("/"));
+      const content = file.content.startsWith("data:") ? Uint8Array.from(atob(file.content.split(",")[1] ?? ""), c => c.charCodeAt(0)) : file.content;
+      await p.writeFile(dir + "/" + path, content);
+    }
+    const matrix = await git.statusMatrix({ fs, dir });
+    for (const [path, , work] of matrix) {
+      if (work !== 0 && !names.has(path)) await p.unlink(dir + "/" + path);
+    }
+  };
+  return {
+    sync,
+    status: () => git.statusMatrix({ fs, dir }),
+    stage: async (paths: string[]) => {
+      for (const name of paths) {
+        const filepath = safePath(name);
+        if (await exists(dir + "/" + filepath)) await git.add({ fs, dir, filepath });
+        else await git.remove({ fs, dir, filepath });
+      }
+    },
+    unstage: async (paths: string[]) => { for (const name of paths) await git.resetIndex({ fs, dir, filepath: safePath(name) }); },
+    commit: (message: string, author: { name: string; email: string }) => {
+      if (!message.trim() || !author.name.trim() || !author.email.includes("@")) throw new Error("Commit message and author identity are required.");
+      return git.commit({ fs, dir, message, author });
+    },
+    log: () => git.log({ fs, dir }),
+    branch: (ref: string) => git.branch({ fs, dir, ref }),
+    checkout: (ref: string) => git.checkout({ fs, dir, ref }),
+    branches: () => git.listBranches({ fs, dir }),
+  };
+}

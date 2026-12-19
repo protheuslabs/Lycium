@@ -34,7 +34,7 @@ Reference: [CodePen 2.0 launch](https://blog.codepen.io/2026/07/23/two-point-oh/
 | Accessibility | Partial | Keyboard and labeled controls; comprehensive audit outstanding |
 | Hosted deployment and collaboration | Excluded | Requires separate hosting, identity and collaboration decisions |
 | Node processes and npm install | Missing | Browser bundling is not Node execution |
-| Git | Missing | Snapshots are not Git commits |
+| Git | Partial | Local isomorphic-git and LightningFS repository panel supports explicit working-tree sync, staging, unstaging, commits, history and branch creation. No remote operations or editor checkout; browser verification pending. |
 
 ## Workspace checkpoint
 
@@ -51,5 +51,7 @@ The agent build operation requires execute and network permission and returns a 
 The lazy Vue SFC adapter uses @vue/compiler-sfc 3.5.22 (MIT) for script, template and scoped CSS. External SFC blocks, CSS modules and style preprocessors are rejected. Svelte 5.39.6 (MIT) compiles client components with injected CSS. Both have reactive counter templates and compiler unit tests; browser execution remains unverified. Runtime packages are separately declared browser dependencies. Binary assets imported by the compiler are decoded from project data URLs.
 
 The isolated test harness supports multiple test files, nested suites, async tests, per-file setup/teardown and durations. It is a small compatible API, not Vitest or Jest; external test dependencies are not installed.
+
+Local Git uses isomorphic-git 1.34.2 (MIT) and LightningFS 4.6.2 (MIT), loaded on demand. Its IndexedDB repository is separate from project snapshots and is not included in source exports. No credentials or remote write operations are supported. Branch checkout requires a safe editor reconciliation workflow before exposing it.
 
 Next: verify the hosted release, then improve filesystem transactions and assets, deterministic dependency metadata, framework compilation and package-aware types. Evaluate isomorphic-git for local Git and WebContainers licensing, isolation headers and hosting before any Node runtime integration. No paid services or hosting changes are assumed.

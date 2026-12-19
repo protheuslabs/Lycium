@@ -9,6 +9,7 @@ import { loadProjectSnapshots, loadSandboxProjects, saveProjectSnapshot, saveSan
 import "./codePlayground.css";
 import { CodeStudioEditor } from "./CodeStudioEditor";
 import { CodeStudioPlayground } from "./CodeStudioPlayground";
+import { CodeStudioGitPanel } from "./CodeStudioGitPanel";
 import { playgroundConfig, preparePlaygroundProject } from "./playgroundPipeline";
 import { CodeStudioCompiledSource } from "./CodeStudioCompiledSource";
 import { buildPlaygroundExport } from "./playgroundExport";
@@ -1468,6 +1469,7 @@ export function CodeStudioWorkspace() {
     </section>;
 
     if (type === "tests") return <CodeStudioTestsPanel key={activeProject.id} project={activeProject} />;
+    if (type === "git") return <CodeStudioGitPanel key={activeProject.id} project={activeProject} />;
     if (type === "python") return <CodeStudioPythonPanel key={activeProject.id} project={activeProject} onChange={next => updateProject(() => next)} />;
     if (type === "dependencies") return <section className="cp-dependencies cp-dock-panel" aria-label="Dependencies"><header><strong>Preview dependencies</strong><span>{activeProject.packages.length}</span></header>
       <details><summary>Resolution report</summary>
@@ -1753,6 +1755,7 @@ export function CodeStudioWorkspace() {
           { type: "search", label: "Search", icon: <Search size={15} /> },
           { type: "dependencies", label: "Packages", icon: <FolderDown size={15} /> },
           { type: "history", label: "History", icon: <History size={15} /> },
+          { type: "git", label: "Git", icon: <FileCode2 size={15} /> },
           { type: "tests", label: "Tests", icon: <Bug size={15} /> },
           { type: "python", label: "Python", icon: <Command size={15} /> },
           { type: "terminal", label: "Terminal", icon: <Square size={15} /> },
