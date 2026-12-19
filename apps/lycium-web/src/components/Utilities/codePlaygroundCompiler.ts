@@ -88,7 +88,12 @@ function refreshGraphResult(project: SandboxProject, cached: GraphCacheEntry): S
 }
 
 /** Reuse identical browser builds only. Failed builds are never cached. */
-export function compileSandboxProject(project: SandboxProject, explicitEntry?: string): Promise<StudioCompiledProject> {
+export function compileSandboxProject(project: SandboxProject, explicitEntry?: string, signal?: AbortSignal): Promise<StudioCompiledProject> {
+  if (signal) {
+    signal.throwIfAborted();
+    // A cancellable build owns its context; it must not cancel another caller's cached build.
+    return compileProjectUncached(structuredClone(project), explicitEntry, signal);
+  }
   const graphKey = JSON.stringify([project.id, explicitEntry]);
   const shape = graphShape(project, explicitEntry);
   const graph = graphCache.get(graphKey);
@@ -117,7 +122,8 @@ export function compileSandboxProject(project: SandboxProject, explicitEntry?: s
   return pending.then(result => structuredClone(result));
 }
 
-async function compileProjectUncached(project: SandboxProject, explicitEntry?: string): Promise<StudioCompiledProject> {
+async function compileProjectUncached(project: SandboxProject, explicitEntry?: string, signal?: AbortSignal): Promise<StudioCompiledProject> {
+  signal?.throwIfAborted();
   const sourceFiles = project.files.filter((file) => {
     const extension = file.name.split(".").at(-1)?.toLowerCase() ?? "";
     return Boolean(assetLoader[extension] || file.content.startsWith("data:") || extension === "csv" || (!file.content.startsWith("data:") && (loaders[extension] || ["vue", "svelte", "scss", "sass"].includes(extension))));
@@ -189,11 +195,12 @@ async function compileProjectUncached(project: SandboxProject, explicitEntry?: s
     return [name, `${name}/*`];
   });
   const esbuild = await loadEsbuild();
+  signal?.throwIfAborted();
   const importedCss = new Set<string>();
   const consumedBlocks = new Set<string>();
   const componentStyles = new Map<string, string>();
   const vueStyleModules = new Map<string, string>();
-  const result = await esbuild.build({
+  const options: import("esbuild-wasm").BuildOptions = {
     absWorkingDir: "/project",
     entryPoints: [`/${cleanPath(entry.name)}`],
     bundle: true,
@@ -297,9 +304,23 @@ async function compileProjectUncached(project: SandboxProject, explicitEntry?: s
         });
       },
     }],
-  });
-  const js = result.outputFiles.find((file) => file.path.endsWith(".js"));
-  const css = result.outputFiles.find((file) => file.path.endsWith(".css"));
+  };
+  let result: import("esbuild-wasm").BuildResult;
+  if (signal) {
+    const context = await esbuild.context(options);
+    const abort = () => { void context.cancel().catch(() => undefined); };
+    signal.addEventListener("abort", abort, { once: true });
+    try {
+      signal.throwIfAborted();
+      result = await context.rebuild();
+      signal.throwIfAborted();
+    } finally {
+      signal.removeEventListener("abort", abort);
+      await context.dispose();
+    }
+  } else result = await esbuild.build(options);
+  const js = result.outputFiles?.find((file) => file.path.endsWith(".js"));
+  const css = result.outputFiles?.find((file) => file.path.endsWith(".css"));
   if (!js) throw new Error("The browser compiler did not produce a JavaScript entry bundle.");
   const sourceMapBase64 = js.text.match(/\/\/# sourceMappingURL=data:application\/json(?:;charset=utf-8)?;base64,([A-Za-z0-9+/=]+)/)?.[1];
   const jsFile = { ...entry, content: js.text };

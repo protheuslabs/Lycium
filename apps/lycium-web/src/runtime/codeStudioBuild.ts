@@ -13,7 +13,7 @@ export async function buildStudioProject(project: SandboxProject, entry?: string
   const dependencies = inspectStudioDependencies(project);
   const common = { buildId, inputRevision, dependencies, runtime: "browser" as const };
   try {
-    const compiled = await waitForStudioTask(compileSandboxProject(project, entry), signal);
+    const compiled = await waitForStudioTask(compileSandboxProject(project, entry, signal), signal);
     signal?.throwIfAborted();
     return { ...common, status: "complete" as const, durationMs: Math.round(performance.now() - started),
       diagnostics: [] as string[], generatedFiles: compiled.files.map(({ name, content }) => ({ name, content })),

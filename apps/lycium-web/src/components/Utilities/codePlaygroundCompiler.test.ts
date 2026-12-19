@@ -9,6 +9,17 @@ vi.mock("esbuild-wasm", async () => {
   return { ...esbuild, initialize: async () => undefined };
 });
 
+it("rejects cancelled builds without affecting an independent build", async () => {
+  const project: SandboxProject = { id: "cancel", name: "Cancel", packages: [], files: [
+    { id: "entry", name: "main.js", lang: "js", content: "console.log('ready')" },
+  ] };
+  const cancelled = new AbortController(); cancelled.abort();
+  expect(() => compileSandboxProject(project, "main.js", cancelled.signal)).toThrow();
+  const active = new AbortController();
+  const compiled = await compileSandboxProject(project, "main.js", active.signal);
+  expect(compiled.files.find(file => file.name === "main.js")?.content).toContain("ready");
+});
+
 const project: SandboxProject = {
   id: "multi-file",
   name: "Multi-file fixture",
