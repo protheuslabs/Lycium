@@ -91,4 +91,10 @@
 .cs-embed-actions{display:flex;flex-wrap:wrap;gap:5px;padding:6px;background:#252830}
 .cs-embed-actions button{background:#30343e;color:#e2e8f0;border:1px solid #ffffff26;border-radius:4px;padding:4px 8px;cursor:pointer}
 .cs-embed-console{max-height:100px;overflow:auto;margin:0;padding:8px;white-space:pre-wrap;font:12px/1.4 monospace}
+.cs-static-source{overflow:auto;margin:0;padding:14px;font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre}
+.cs-static-source .tok-keyword,.cs-static-source .tok-tagName{color:#c792ea}
+.cs-static-source .tok-string,.cs-static-source .tok-attributeValue{color:#c3e88d}
+.cs-static-source .tok-number,.cs-static-source .tok-bool{color:#f78c6c}
+.cs-static-source .tok-propertyName,.cs-static-source .tok-attributeName{color:#82aaff}
+.cs-static-source .tok-comment{color:#9aa5b1;font-style:italic}
 .cs-resource-state{font-size:10px;min-width:65px;color:#aab8c9}

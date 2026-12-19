@@ -38,6 +38,7 @@
     "@duckdb/duckdb-wasm": "1.33.1-dev57.0",
     "@electric-sql/pglite": "0.6.3",
     "@emmetio/expand-abbreviation": "0.7.3",
+    "@lezer/highlight": "1.2.5",
     "@lycium/contracts": "workspace:*",
     "@lycium/data-access": "workspace:*",
     "@tesseract.js-data/eng": "1.0.0",

@@ -107,6 +107,9 @@ importers:
       '@emmetio/expand-abbreviation':
         specifier: 0.7.3
         version: 0.7.3
+      '@lezer/highlight':
+        specifier: 1.2.5
+        version: 1.2.5
       '@lycium/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts

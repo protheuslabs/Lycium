@@ -11,6 +11,7 @@ import "./codePlayground.css";
 import "./codeStudioPlayground.css";
 
 const PythonEmbed = lazy(() => import("./CodeStudioPythonEmbed").then(module => ({ default: module.CodeStudioPythonEmbed })));
+const StaticSource = lazy(() => import("./CodeStudioStaticSource").then(module => ({ default: module.CodeStudioStaticSource })));
 
 /** Public examples use only the explicitly supplied URL fragment. No local projects are read. */
 export function CodeStudioEmbed() {
@@ -53,6 +54,7 @@ export function CodeStudioEmbed() {
         setArtifact(artifact);
         const imported = learnerProject(artifact);
         setPresentation(artifact.mode);
+        setTab(artifact.project.files[0].lang);
         setView(artifact.mode === "results" ? "results" : artifact.mode === "static" ? "editor" : "split");
         setStaticSource(artifact.mode === "static");
         setReadOnly(artifact.mode === "static" || !artifact.permissions.edit);
@@ -68,6 +70,7 @@ export function CodeStudioEmbed() {
       if (data.version !== 1 || !p || !Array.isArray(p.files) || !p.files.length || !Array.isArray(p.packages)
         || !p.files.every(f => typeof f.name === "string" && typeof f.content === "string" && ["html", "css", "js"].includes(f.lang))) throw new Error("Invalid shared example.");
       const imported = { ...p, id: crypto.randomUUID(), files: p.files.map(f => ({ ...f, id: crypto.randomUUID() })) };
+      setTab(imported.files[0].lang);
       setProject(imported); setInitial(structuredClone(imported)); setRunProject(imported);
     } catch (e) { setError(e instanceof Error ? e.message : "Invalid shared example."); }
   }, []);
@@ -122,7 +125,7 @@ export function CodeStudioEmbed() {
     </div>}
     {view !== "results" && project && <section className="cs-embed-editor">
       <nav aria-label="Example files">{project.files.filter(f => !f.content.startsWith("data:")).map(f => <button key={f.id} type="button" aria-pressed={file?.id === f.id} onClick={() => { setSelectedFileId(f.id); setTab(f.lang); }}>{f.name}</button>)}</nav>
-      {file && staticSource ? <pre><code>{file.content}</code></pre> : file ? <CodeStudioEditor key={file.id} fileId={`embed:${project.id}:${file.id}`} name={file.name} value={file.content} readOnly={readOnly}
+      {file && staticSource ? <Suspense fallback={<pre>{file.content}</pre>}><StaticSource name={file.name} source={file.content} /></Suspense> : file ? <CodeStudioEditor key={file.id} fileId={`embed:${project.id}:${file.id}`} name={file.name} value={file.content} readOnly={readOnly}
         fontSize={13} wordWrap editorTheme="dark" formatRequest={0}
         onChange={content => { if (!readOnly) setProject(p => p && ({ ...p, files: p.files.map(f => f.id === file.id ? { ...f, content } : f) })); }}
         onCursor={() => undefined} onRun={() => undefined} onFormatRequest={() => undefined} onFormatStatus={() => undefined}

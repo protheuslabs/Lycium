@@ -200,6 +200,19 @@ test("Editable instructional artifacts run isolated edits and reset", async ({ p
   await expect(page.locator('iframe[title="Example result"]')).toHaveCount(0);
 });
 
+test("Static code blocks highlight source without mounting an editor or runtime", async ({ page }) => {
+  test.setTimeout(120_000);
+  const artifact = { version: 2, artifactId: "static", language: "javascript", runtime: "browser", mode: "static",
+    execution: { autoRun: false }, permissions: { edit: false, run: false, handoff: false },
+    project: { id: "static", name: "Static", packages: [], files: [{ id: "js", name: "script.js", lang: "js", content: "const answer = 42;" }] } };
+  const encoded = Buffer.from(encodeURIComponent(JSON.stringify(artifact))).toString("base64");
+  await page.goto(`/Lycium/embed/code-studio#code=${encoded}`);
+  await expect(page.locator(".cs-static-source .tok-keyword")).toHaveText("const");
+  await expect(page.locator(".cs-static-source")).toContainText("const answer = 42;");
+  await expect(page.locator(".cm-editor, iframe")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Run", exact: true })).toHaveCount(0);
+});
+
 test("Python code blocks load the isolated kernel only on run", async ({ page }) => {
   test.setTimeout(180_000);
   const artifact = {
