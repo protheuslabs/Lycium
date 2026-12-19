@@ -3,10 +3,12 @@ import { studioBuildConfig, studioAliasPaths } from "./codeStudioBuildConfig";
 
 export type TypeScriptProjectFile = { id: string; name: string; content: string };
 export type TypeScriptDiagnostic = { fileId: string; fileName: string; line: number; column: number; code: number; message: string };
-export type StudioLanguageQuery = "completion" | "hover" | "references" | "rename" | "symbols" | "signature" | "fixes" | "organizeImports";
+export type StudioLanguageQuery = "completion" | "completionDetails" | "hover" | "references" | "rename" | "symbols" | "signature" | "fixes" | "organizeImports";
 export type StudioCodeFix = { description: string; changes: { fileName: string; start: number; length: number; text: string }[] };
 export type StudioLanguageResult = {
   completions?: string[];
+  completionItems?: { name: string; kind: string; source?: string; insertText?: string }[];
+  completionDetails?: { detail: string; documentation: string; changes: { fileName: string; start: number; length: number; text: string }[] };
   hover?: string;
   signature?: string;
   fixes?: StudioCodeFix[];
@@ -170,8 +172,35 @@ export function createCodeStudioTypeScriptService(ts: typeof TypeScript, standar
     return { fileId: targetFile.id, fileName: targetFile.name, line: location.line + 1, column: location.character + 1 };
   }
 
-  function intelligence(kind: StudioLanguageQuery, fileName: string, offset: number): StudioLanguageResult {
+  function intelligence(kind: StudioLanguageQuery, fileName: string, offset: number, completionIndex = 0): StudioLanguageResult {
     const path = projectPath(fileName);
+    const completionEntries = () => {
+      const entries = (service.getCompletionsAtPosition(path, offset, { includeCompletionsForModuleExports: true, includeCompletionsWithInsertText: true })?.entries ?? [])
+        .map(item => ({ name: item.name, kind: item.kind, source: item.source, insertText: item.insertText, data: item.data, importPath: undefined as string | undefined }));
+      const prefix = sourceFiles.get(fileName)?.content.slice(0, offset).match(/[\w$]+$/)?.[0] ?? "";
+      if (prefix.length < 2) return entries.slice(0, 200);
+      const matching = entries.filter(entry => entry.name.toLowerCase().startsWith(prefix.toLowerCase()));
+      entries.splice(0, entries.length, ...matching);
+      for (const [name, file] of sourceFiles) {
+        if (name === fileName || !/\.[cm]?[jt]sx?$/.test(name)) continue;
+        const tree = ts.createSourceFile(name, file.content, ts.ScriptTarget.Latest, true);
+        for (const statement of tree.statements) {
+          if (!ts.canHaveModifiers(statement) || !ts.getModifiers(statement)?.some(m => m.kind === ts.SyntaxKind.ExportKeyword)
+            || ts.getModifiers(statement)?.some(m => m.kind === ts.SyntaxKind.DefaultKeyword)) continue;
+          const names = ts.isVariableStatement(statement) ? statement.declarationList.declarations.map(d => d.name)
+            : "name" in statement ? [(statement as TypeScript.NamedDeclaration).name] : [];
+          for (const node of names) {
+            if (!node || !ts.isIdentifier(node) || !node.text.toLowerCase().startsWith(prefix.toLowerCase()) || entries.some(e => e.name === node.text && e.source)) continue;
+            const from = fileName.split("/").slice(0, -1), to = name.replace(/\.[cm]?[jt]sx?$/, "").split("/");
+            while (from.length && from[0] === to[0]) { from.shift(); to.shift(); }
+            const relative = [...from.map(() => ".."), ...to].join("/");
+            const importPath = relative.startsWith(".") ? relative : "./" + relative;
+            entries.unshift({ name: node.text, kind: ts.ScriptElementKind.functionElement, source: importPath, insertText: undefined, data: undefined, importPath });
+          }
+        }
+      }
+      return entries.slice(0, 200);
+    };
     const location = (filePath: string, start: number, length: number, extra: { prefix?: string; suffix?: string; name?: string } = {}) => {
       const name = scriptNames.get(filePath);
       const file = name && sourceFiles.get(name);
@@ -196,7 +225,23 @@ export function createCodeStudioTypeScriptService(ts: typeof TypeScript, standar
           fileName: scriptNames.get(normalize(change.fileName))!, start: edit.span.start, length: edit.span.length, text: edit.newText,
         }))) })) };
     }
-    if (kind === "completion") return { completions: (service.getCompletionsAtPosition(path, offset, {})?.entries ?? []).slice(0, 200).map(item => item.name) };
+    if (kind === "completionDetails") {
+      const entry = completionEntries()[completionIndex];
+      if (!entry) return {};
+      if (entry.importPath) return { completionDetails: { detail: entry.name, documentation: "Import from " + entry.importPath,
+        changes: [{ fileName, start: 0, length: 0, text: `import { ${entry.name} } from "${entry.importPath}";\n` }] } };
+      const details = service.getCompletionEntryDetails(path, offset, entry.name, {}, entry.source, {}, entry.data);
+      if (!details) return {};
+      return { completionDetails: { detail: ts.displayPartsToString(details.displayParts), documentation: ts.displayPartsToString(details.documentation),
+        changes: (details.codeActions ?? []).flatMap(action => action.changes.flatMap(change => {
+          const name = scriptNames.get(normalize(change.fileName));
+          return name === fileName ? change.textChanges.map(edit => ({ fileName: name, start: edit.span.start, length: edit.span.length, text: edit.newText })) : [];
+        })) } };
+    }
+    if (kind === "completion") {
+      const entries = completionEntries();
+      return { completions: entries.map(item => item.name), completionItems: entries.map(item => ({ name: item.name, kind: item.kind, source: item.source, insertText: item.insertText })) };
+    }
     if (kind === "signature") {
       const help = service.getSignatureHelpItems(path, offset, {});
       const item = help?.items[help.selectedItemIndex];

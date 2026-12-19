@@ -10,6 +10,16 @@ const libraries = Object.fromEntries(readdirSync(libraryDirectory)
   .map((name) => [name, readFileSync(join(libraryDirectory, name), "utf8")]));
 
 describe("Code Studio TypeScript language service", () => {
+  it("provides import edits for exported-symbol completions", () => {
+    const service = createCodeStudioTypeScriptService(ts, libraries);
+    const app = { id: "app", name: "app.ts", content: "const result = scal" };
+    service.update([app, { id: "lib", name: "math.ts", content: "export function scale(n: number) { return n * 2; }" }]);
+    const items = service.intelligence("completion", app.name, app.content.length).completionItems ?? [];
+    const index = items.findIndex(item => item.name === "scale" && item.source);
+    expect(index, JSON.stringify(items.filter(item => item.name.includes("scal")))).toBeGreaterThanOrEqual(0);
+    const details = service.intelligence("completionDetails", app.name, app.content.length, index).completionDetails;
+    expect(details?.changes.some(change => change.text.includes("./math"))).toBe(true);
+  });
   it("resolves package export subpaths from declaration snapshots", () => {
     const service = createCodeStudioTypeScriptService(ts, libraries);
     const app = { id: "app", name: "app.ts", content: 'import { scale } from "math-kit/vector"; scale("bad");' };

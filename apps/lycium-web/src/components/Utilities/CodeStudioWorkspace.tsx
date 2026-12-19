@@ -1037,8 +1037,8 @@ export function CodeStudioWorkspace() {
     openFile(file.id);
     setSearchSelection({ from, to: from + (lines[diagnostic.line - 1]?.length ?? 0), id: Date.now() });
   };
-  const queryLanguage = (fileName: string, position: number, kind: StudioLanguageQuery) =>
-    queryCodeStudioLanguage(studioLanguageFiles(activeProject), fileName, position, kind, browserPathForRoute("/code-studio/typescript-libs.json"));
+  const queryLanguage = (fileName: string, position: number, kind: StudioLanguageQuery, completionIndex?: number) =>
+    queryCodeStudioLanguage(studioLanguageFiles(activeProject), fileName, position, kind, browserPathForRoute("/code-studio/typescript-libs.json"), completionIndex);
   const languageAction = async (fileName: string, position: number, kind: "references" | "rename" | "symbols") => {
     try {
       const result = await queryLanguage(fileName, position, kind);
@@ -1360,7 +1360,7 @@ export function CodeStudioWorkspace() {
     onDiagnostics={isActive ? (items) => setSyntaxDiagnostics(items.map((item) => ({ ...item, fileId: file.id, fileName: file.name }))) : () => undefined}
     onOpenFile={(path) => { const target = files.find((candidate) => candidate.name === path); if (!target) return false; openFile(target.id); return true; }}
     onOpenSymbol={(position) => openTypeScriptSymbol(file.name, position)}
-    onLanguageQuery={(kind, position) => queryLanguage(file.name, position, kind)}
+    onLanguageQuery={(kind, position, index) => queryLanguage(file.name, position, kind, index)}
     onLanguageAction={(kind, position) => {
       if (kind !== "fixes" && kind !== "organizeImports") { void languageAction(file.name, position, kind); return; }
       void queryLanguage(file.name, position, kind).then(result => {

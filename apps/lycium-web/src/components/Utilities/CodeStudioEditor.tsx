@@ -37,7 +37,7 @@ type Props = {
   onDiagnostics: (items: { line: number; message: string }[]) => void;
   onOpenFile: (name: string) => boolean;
   onOpenSymbol: (position: number) => void;
-  onLanguageQuery: (kind: StudioLanguageQuery, position: number) => Promise<StudioLanguageResult>;
+  onLanguageQuery: (kind: StudioLanguageQuery, position: number, completionIndex?: number) => Promise<StudioLanguageResult>;
   onLanguageAction: (kind: "references" | "rename" | "symbols" | "fixes" | "organizeImports", position: number) => void;
 };
 
@@ -103,7 +103,24 @@ export function CodeStudioEditor({ fileId, name, syntaxName, readOnly = false, v
           if (!word || (!context.explicit && word.from === word.to)) return null;
           try {
             const result = await callbacks.current.onLanguageQuery("completion", context.pos);
-            return { from: word.from, options: (result.completions ?? []).map(label => ({ label })) };
+            return { from: word.from, options: result.completionItems?.map((item, index) => ({
+              label: item.name, type: item.kind, detail: item.source,
+              info: async () => {
+                const details = (await callbacks.current.onLanguageQuery("completionDetails", context.pos, index)).completionDetails;
+                if (!details) return null;
+                const dom = document.createElement("div"); dom.textContent = [details.detail, details.documentation].filter(Boolean).join("\n"); return dom;
+              },
+              apply: (view: EditorView, _completion: unknown, from: number, to: number) => {
+                const state = view.state;
+                void callbacks.current.onLanguageQuery("completionDetails", context.pos, index).then(details => {
+                  if (view.state !== state) return;
+                  const edits = (details.completionDetails?.changes ?? []).map(edit => ({ from: edit.start, to: edit.start + edit.length, insert: edit.text }));
+                  const insertion = { from, to, insert: item.insertText ?? item.name };
+                  if (edits.some(edit => edit.from < to && edit.to > from || edit.from === from)) return;
+                  view.dispatch({ changes: [...edits, insertion].sort((a, b) => a.from - b.from), userEvent: "input.complete" });
+                }).catch(() => undefined);
+              },
+            })) ?? (result.completions ?? []).map(label => ({ label })) };
           } catch { return null; }
         }] }) : autocompletion(),
         ...(/\.[cm]?[jt]sx?$/.test(editorName) ? [hoverTooltip(async (_view, position) => {
