@@ -122,6 +122,10 @@ test("Compiled source is inspectable without changing the editor", async ({ page
   await page.getByRole("button", { name: "Inspect compiled source" }).click();
   const panel = page.getByRole("region", { name: "Compiled source" });
   await expect(panel.getByRole("textbox", { name: "Compiled output", exact: true })).toBeVisible({ timeout: 60_000 });
+  await panel.getByRole("button", { name: "Authored", exact: true }).click();
+  await panel.getByLabel("Source file").selectOption({ label: "styles.css" });
+  await expect(panel.getByRole("textbox", { name: "Compiled output" })).toHaveValue(/body|\.card/);
+  await panel.getByRole("button", { name: "Compiled", exact: true }).click();
   await panel.getByRole("button", { name: "JS", exact: true }).click();
   await expect(panel.getByRole("textbox", { name: "Compiled output", exact: true })).toHaveAttribute("readonly", "");
   await panel.getByRole("button", { name: "Browser document" }).click();
