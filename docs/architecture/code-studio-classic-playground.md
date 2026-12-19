@@ -70,3 +70,7 @@ CodePen's [Classic editor](https://blog.codepen.io/documentation/pen-editor/) is
 Release gate: run focused pipeline tests, the compiled inspection browser test, existing Playground/IDE/Python regressions and a production build. Production latency and memory measurements, comprehensive CDN behavior tests, and full CodePen parity are not yet established. Prioritize those before CodePen 2.0 or StackBlitz work.
 
 Additional Chromium acceptance checks passed for jQuery toggling, Bootstrap button styling, Chart.js canvas output, React/TypeScript state updates, Three.js WebGL initialization, and failed resource removal. These are development-server checks, not production deployment evidence. The archive import and artifact contract have focused unit coverage. Full release checks and production measurements remain outstanding.
+
+## Production-build measurement
+
+The opt-in `code-studio-performance.spec.ts` measures local production-build readiness with Playwright. On one local run, Chromium 1280x720 measured 602 ms to editor and 1,418 ms to preview, with 39.6 MB reported JS heap; emulated mobile 412x839 measured 598 ms, 1,430 ms and 37.3 MB. These include navigation and automation overhead and are not deployed production or physical-device measurements. The desktop/mobile development acceptance suite passed 33 of 34 on its first run; the mobile editor selector was corrected and that case passed on rerun.
