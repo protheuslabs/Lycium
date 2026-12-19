@@ -79,6 +79,7 @@ export async function compileSandboxProject(project: SandboxProject): Promise<Sa
     ?? entries[0];
   const filesByPath = new Map(sourceFiles.map((file) => [cleanPath(file.name), file]));
   const availablePackages = packagesFromProject(project);
+  const declaredPackages = new Set(availablePackages.map(packageName));
   const external = availablePackages.flatMap((pkg) => {
     const name = packageName(pkg);
     return [name, `${name}/*`];
@@ -105,7 +106,10 @@ export async function compileSandboxProject(project: SandboxProject): Promise<Sa
       setup(build) {
         build.onResolve({ filter: /.*/ }, (args) => {
           if (args.kind === "entry-point") return { path: cleanPath(args.path), namespace: "lycium-project" };
-          if (!args.path.startsWith(".") && !args.path.startsWith("/")) return { path: args.path, external: true };
+          if (!args.path.startsWith(".") && !args.path.startsWith("/")) {
+            if (/^https:\/\//i.test(args.path) || declaredPackages.has(packageName(args.path))) return { path: args.path, external: true };
+            return { errors: [{ text: `Undeclared browser dependency '${args.path}' imported by '${args.importer || entry.name}'. Add it to package.json or the project packages list.` }] };
+          }
           const base = args.path.startsWith("/")
             ? cleanPath(args.path)
             : cleanPath(`${args.importer ? args.importer.split("/").slice(0, -1).join("/") : ""}/${args.path}`);
