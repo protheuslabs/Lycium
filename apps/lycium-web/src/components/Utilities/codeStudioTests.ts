@@ -3,7 +3,7 @@ import { compileSandboxProject, mapCompiledSourceLocation } from "./codePlaygrou
 import { projectPath } from "../../runtime/codeStudioFilesystem";
 import { studioTestWorkerDocument } from "../../runtime/codeStudioTestWorker";
 
-export interface StudioTestResult { name: string; passed: boolean; durationMs?: number; error?: string; location?: { fileName: string; line: number; column: number } }
+export interface StudioTestResult { id?: string; name: string; passed: boolean; durationMs?: number; error?: string; location?: { fileName: string; line: number; column: number } }
 export const STUDIO_TEST_TIMEOUT_MS = 30_000;
 
 /** Browser-only test harness. A worker inside the opaque iframe makes runaway tests terminable. */
@@ -19,7 +19,7 @@ const before = [], after = [];
 globalThis.describe = (name, run) => { suite.push(name); try { run(); } finally { suite.pop(); } };
 globalThis.beforeEach = run => before.push({ file, suite: [...suite], run });
 globalThis.afterEach = run => after.push({ file, suite: [...suite], run });
-globalThis.test = (name, run) => { if (typeof name !== "string" || typeof run !== "function") throw Error("Invalid test"); cases.push({name: [${paths.length > 1 ? "file" : '""'}, ...suite, name].filter(Boolean).join(" › "), suite: [...suite], file, run}); };
+globalThis.test = (name, run) => { if (typeof name !== "string" || typeof run !== "function") throw Error("Invalid test"); cases.push({id: JSON.stringify([file, cases.length]), name: [${paths.length > 1 ? "file" : '""'}, ...suite, name].filter(Boolean).join(" › "), suite: [...suite], file, run}); };
 const assert = (condition, message = "Assertion failed") => { if (!condition) throw Error(message); };
 assert.equal = (actual, expected) => { if (!Object.is(actual, expected)) throw Error("Expected " + String(expected) + ", received " + String(actual)); };
 globalThis.assert = assert;
@@ -28,14 +28,14 @@ try {
   ${paths.map(path => `file = ${JSON.stringify(path)}; await import(${JSON.stringify("/" + path)});`).join("\n")}
   const results = [];
   for (const item of cases.slice(0, 1000)) {
-    if (${JSON.stringify(nameFilter)} && item.name !== ${JSON.stringify(nameFilter)}) continue;
+    if (${JSON.stringify(nameFilter)} && item.id !== ${JSON.stringify(nameFilter)}) continue;
     const started = performance.now();
     const applies = hook => hook.file === item.file && hook.suite.every((part, i) => item.suite[i] === part);
     let failure;
     try { for (const hook of before.filter(applies)) await hook.run(); await item.run(); }
     catch (error) { failure = error; }
     finally { for (const hook of after.filter(applies).reverse()) { try { await hook.run(); } catch (error) { failure ||= error; } } }
-    results.push({ name: item.name.slice(0, 200), passed: !failure, durationMs: Math.round(performance.now() - started), ...(failure ? { error: String(failure?.stack || failure).slice(0, 8000) } : {}) });
+    results.push({ id: item.id, name: item.name.slice(0, 200), passed: !failure, durationMs: Math.round(performance.now() - started), ...(failure ? { error: String(failure?.stack || failure).slice(0, 8000) } : {}) });
   }
   send(results);
 } catch (error) { send([{ name: "Module loading", passed: false, error: String(error?.stack || error).slice(0, 8000) }]); }

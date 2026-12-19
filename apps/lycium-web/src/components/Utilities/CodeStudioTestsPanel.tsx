@@ -32,7 +32,7 @@ export function CodeStudioTestsPanel({ project, onLocation }: { project: Sandbox
     {error && <p role="alert">{error}</p>}
     {results && <><p role="status">{results.filter(item => item.passed).length} passed · {results.filter(item => !item.passed).length} failed</p>
       {results.map((item, index) => <div key={index}>{item.passed ? "PASS" : "FAIL"} · {item.name} · {item.durationMs ?? 0}ms
-        <button type="button" disabled={busy} onClick={() => { void run(item.name); }}>Rerun test</button>
+        <button type="button" disabled={busy || !item.id} onClick={() => { void run(item.id); }}>Rerun test</button>
         {item.location && <button type="button" onClick={() => item.location && onLocation(item.location)}>{item.location.fileName}:{item.location.line}:{item.location.column}</button>}
         {item.error && <pre>{item.error}</pre>}</div>)}</>}
   </section>;
