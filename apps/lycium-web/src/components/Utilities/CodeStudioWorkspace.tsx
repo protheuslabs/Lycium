@@ -132,6 +132,11 @@ export function CodeStudioWorkspace() {
   }, []);
   const [readOnlySharePreview, setReadOnlySharePreview] = useState<{ srcDoc: string; blobUrls: string[]; name: string } | null>(null);
   const [undoProject, setUndoProject] = useState<SandboxProject | null>(null);
+  const pendingUndoCapture = useRef(false);
+  const rememberFileOperation = (project: SandboxProject) => {
+    pendingUndoCapture.current = true;
+    setUndoProject(structuredClone(project));
+  };
   const [tabConflict, setTabConflict] = useState<{ current: SandboxProject; incoming: SandboxProject | null } | null>(null);
   const [quickOpen, setQuickOpen] = useState(false);
   const [quickOpenQuery, setQuickOpenQuery] = useState("");
@@ -341,6 +346,7 @@ export function CodeStudioWorkspace() {
       return project;
     };
     const updateProjectFromAgent = (project: SandboxProject) => {
+      setUndoProject(null);
       const next = projectsRef.current.map(item => item.id === project.id ? project : item);
       projectsRef.current = next;
       setProjects(next);
@@ -653,6 +659,9 @@ export function CodeStudioWorkspace() {
   }, [activeProject.files, activeProject.browserTypeFiles]);
 
   const updateProject = (updater: (p: SandboxProject) => SandboxProject) => {
+    // The saved whole-project undo is valid only until the next edit.
+    if (pendingUndoCapture.current) pendingUndoCapture.current = false;
+    else setUndoProject(null);
     setProjects((prev) => prev.map((p) => {
       if (p.id !== activeProject.id) return p;
       const next = updater(p);
@@ -975,7 +984,7 @@ export function CodeStudioWorkspace() {
     const target = files.find((f) => f.id === id);
     if (target && !window.confirm(`Delete "${target.name}"?`)) return;
     const next = files.filter((f) => f.id !== id);
-    setUndoProject(structuredClone(activeProject));
+    rememberFileOperation(activeProject);
     updateProject((proj) => removeProjectPath(proj, target!.name));
     if (activeFileId === id) setActiveFileId(next[0].id);
   };
@@ -985,7 +994,7 @@ export function CodeStudioWorkspace() {
     const removedFiles = files.filter((file) => file.name.startsWith(`${folder}/`));
     const remaining = files.filter((file) => !file.name.startsWith(`${folder}/`));
     const nextFiles = remaining.length ? remaining : [{ id: crypto.randomUUID(), name: "index.html", lang: "html" as const, content: "" }];
-    setUndoProject(structuredClone(activeProject));
+    rememberFileOperation(activeProject);
     updateProject((project) => remaining.length ? removeProjectPath(project, folder, true) : ({
       ...project, files: nextFiles, folders: [], entryFile: undefined, previewDocument: undefined,
     }));
@@ -1008,7 +1017,7 @@ export function CodeStudioWorkspace() {
     try {
       const next = transferProjectPath(activeProject, source, destination, mode);
       if (next === activeProject) return;
-      setUndoProject(structuredClone(activeProject));
+      rememberFileOperation(activeProject);
       updateProject(() => next);
     } catch (error) {
       window.alert(error instanceof Error ? error.message : "Could not move project path.");
@@ -1022,7 +1031,7 @@ export function CodeStudioWorkspace() {
     if (destination === null || (operation === "delete" && !window.confirm("Delete the selected paths and their contents?"))) return;
     try {
       const next = editProjectSelection(activeProject, selectedPaths, operation, destination);
-      setUndoProject(structuredClone(activeProject));
+      rememberFileOperation(activeProject);
       updateProject(() => next);
       if (!next.files.some(file => file.id === activeFileId)) setActiveFileId(next.files[0].id);
       setSelectedPaths([]); setSelectionMode(false);
@@ -1033,7 +1042,7 @@ export function CodeStudioWorkspace() {
     if (!paths.length) return;
     try {
       const next = editProjectSelection(activeProject, paths, "move", "/" + folder);
-      setUndoProject(structuredClone(activeProject));
+      rememberFileOperation(activeProject);
       updateProject(() => next);
       setSelectedPaths([]);
     } catch (error) { window.alert(error instanceof Error ? error.message : "Move failed."); }
@@ -1193,7 +1202,7 @@ export function CodeStudioWorkspace() {
     const choice = conflicts ? window.prompt(conflicts + " path(s) already exist. Type replace, skip, or keep-both.", defaultChoice)?.trim().toLowerCase() : defaultChoice;
     if (choice !== "replace" && choice !== "skip" && choice !== "keep-both") return;
     const merged = mergeStudioImports(activeProject, incoming, folders, choice);
-    setUndoProject(structuredClone(activeProject));
+    rememberFileOperation(activeProject);
     updateProject(project => mergeStudioImports(project, incoming, folders, choice).project);
     if (merged.firstId) setActiveFileId(merged.firstId);
   };
@@ -1239,7 +1248,7 @@ export function CodeStudioWorkspace() {
     let name = `${directory}${stem} copy${extension}`;
     while (files.some((candidate) => candidate.name === name)) name = `${directory}${stem} copy ${suffix++}${extension}`;
     const copy = { ...file, id: crypto.randomUUID(), name };
-    setUndoProject(structuredClone(activeProject));
+    rememberFileOperation(activeProject);
     updateProject((project) => ({ ...project, files: [...project.files, copy] }));
     openFile(copy.id);
   };
