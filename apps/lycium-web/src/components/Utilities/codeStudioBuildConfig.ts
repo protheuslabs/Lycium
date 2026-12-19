@@ -5,18 +5,60 @@ function parseConfigJson(text: string): unknown {
   return JSON.parse(tokens.replace(/"(?:\\.|[^"\\])*"|,(?=\s*[}\]])/g, token => token === "," ? "" : token));
 }
 
+function configPath(from: string, path: string): string {
+  if (path.startsWith("/") || /[\\\\\0]/.test(path)) throw new Error("tsconfig path must stay inside the project.");
+  const parts = from.split("/").filter(Boolean);
+  for (const part of path.split("/")) {
+    if (!part || part === ".") continue;
+    if (part === "..") {
+      if (!parts.length) throw new Error("tsconfig path must stay inside the project.");
+      parts.pop();
+    } else parts.push(part);
+  }
+  return parts.join("/");
+}
+
+/** Resolve only project-local JSON configurations, retaining option origins. */
+function readStudioConfig(
+  files: { name: string; content: string }[], name: string, seen = new Set<string>()
+): Record<string, unknown> {
+  if (seen.has(name) || seen.size >= 16) throw new Error("Circular or excessive tsconfig inheritance.");
+  const file = files.find(item => item.name === name);
+  if (!file) throw new Error("Missing local tsconfig: " + name);
+  seen.add(name);
+  let config: { compilerOptions?: Record<string, unknown>; extends?: unknown };
+  try { config = parseConfigJson(file.content) as typeof config; }
+  catch { throw new Error("tsconfig.json must contain valid JSON or JSON with comments."); }
+  if (!config || typeof config !== "object" || Array.isArray(config)) throw new Error("tsconfig must be an object.");
+  const options = config.compilerOptions ?? {};
+  if (typeof options !== "object" || Array.isArray(options)) throw new Error("tsconfig compilerOptions must be an object.");
+  const directory = name.split("/").slice(0, -1).join("/");
+  let inherited: Record<string, unknown> = {};
+  if (config.extends !== undefined) {
+    const parents = Array.isArray(config.extends) ? config.extends : [config.extends];
+    if (!parents.length) throw new Error("Invalid tsconfig extends.");
+    for (const parent of parents) {
+      if (typeof parent !== "string" || !parent.startsWith(".")) throw new Error("Only project-local tsconfig extends is supported.");
+      const path = configPath(directory, parent);
+      const resolved = files.some(item => item.name === path) ? path : path + ".json";
+      inherited = { ...inherited, ...readStudioConfig(files, resolved, new Set(seen)) };
+    }
+  }
+  const local = { ...options };
+  if (typeof local.baseUrl === "string") local.baseUrl = configPath(directory, local.baseUrl) || ".";
+  // Paths without a baseUrl are relative to the config declaring them.
+  if (local.paths !== undefined && local.baseUrl === undefined && inherited.baseUrl === undefined && directory) {
+    local.baseUrl = directory;
+  }
+  return { ...inherited, ...local };
+}
+
 /** Supported browser-build options only; never execute project configuration. */
 export function studioBuildConfig(project: { files: Pick<SandboxProject["files"][number], "name" | "content">[] }) {
   const file = project.files.find(item => item.name === "tsconfig.json");
   const defaults: Record<string, unknown> = { jsx: "react-jsx", target: "ES2022", useDefineForClassFields: true };
   if (!file) return { compilerOptions: defaults, aliases: [] as [string, string[]][], baseUrl: "", hasBaseUrl: false };
-  let config: { compilerOptions?: Record<string, unknown>; extends?: unknown };
-  try { config = parseConfigJson(file.content) as typeof config; }
-  catch { throw new Error("tsconfig.json must contain valid JSON or JSON with comments."); }
-  if (!config || typeof config !== "object" || Array.isArray(config)) throw new Error("tsconfig must be an object.");
-  if (config.extends !== undefined) throw new Error("tsconfig extends is not supported in browser builds.");
-  const options = config.compilerOptions ?? {};
-  if (typeof options !== "object" || Array.isArray(options)) throw new Error("tsconfig compilerOptions must be an object.");
+  const options = readStudioConfig(project.files, "tsconfig.json");
   if (options.paths !== undefined && (!options.paths || typeof options.paths !== "object" || Array.isArray(options.paths))) {
     throw new Error("tsconfig paths must be an object of path arrays.");
   }
@@ -40,8 +82,10 @@ export function studioAliasPaths(specifier: string, config: ReturnType<typeof st
     if (suffix === undefined ? specifier !== prefix : !specifier.startsWith(prefix!) || !specifier.endsWith(suffix) || specifier.length < prefix!.length + suffix.length) continue;
     const match = suffix === undefined ? "" : specifier.slice(prefix!.length, suffix ? -suffix.length : undefined);
     for (const target of targets) {
-      const path = [config.baseUrl, target.replace("*", match)].filter(Boolean).join("/").replace(/^\.\//, "");
-      if (!path.startsWith("/") && !path.split("/").includes("..")) paths.push(path);
+      try {
+        const path = configPath(config.baseUrl, target.replace("*", match));
+        if (path) paths.push(path);
+      } catch { /* Ignore mappings that escape the project. */ }
     }
   }
   if (!specifier.startsWith("/") && !specifier.split("/").includes("..")) {
