@@ -2,11 +2,13 @@ import type * as TypeScript from "typescript";
 
 export type TypeScriptProjectFile = { id: string; name: string; content: string };
 export type TypeScriptDiagnostic = { fileId: string; fileName: string; line: number; column: number; code: number; message: string };
-export type StudioLanguageQuery = "completion" | "hover" | "references" | "rename" | "symbols" | "signature";
+export type StudioLanguageQuery = "completion" | "hover" | "references" | "rename" | "symbols" | "signature" | "fixes";
+export type StudioCodeFix = { description: string; changes: { fileName: string; start: number; length: number; text: string }[] };
 export type StudioLanguageResult = {
   completions?: string[];
   hover?: string;
   signature?: string;
+  fixes?: StudioCodeFix[];
   locations?: (TypeScriptDefinition & { start: number; length: number; prefix?: string; suffix?: string; name?: string })[];
 };
 export type TypeScriptDefinition = { fileId: string; fileName: string; line: number; column: number };
@@ -157,6 +159,15 @@ export function createCodeStudioTypeScriptService(ts: typeof TypeScript, standar
       const point = source.getLineAndCharacterOfPosition(start);
       return { fileId: file.id, fileName: file.name, line: point.line + 1, column: point.character + 1, start, length, ...extra };
     };
+    if (kind === "fixes") {
+      const diagnostics = [...service.getSyntacticDiagnostics(path), ...service.getSemanticDiagnostics(path)]
+        .filter(item => item.start !== undefined && item.length !== undefined && item.start <= offset && offset <= item.start + item.length);
+      return { fixes: diagnostics.flatMap(item => service.getCodeFixesAtPosition(path, item.start!, item.start! + item.length!, [item.code], {}, {}))
+        .filter(fix => fix.changes.every(change => scriptNames.has(normalize(change.fileName))))
+        .slice(0, 12).map(fix => ({ description: fix.description, changes: fix.changes.flatMap(change => change.textChanges.map(edit => ({
+          fileName: scriptNames.get(normalize(change.fileName))!, start: edit.span.start, length: edit.span.length, text: edit.newText,
+        }))) })) };
+    }
     if (kind === "completion") return { completions: (service.getCompletionsAtPosition(path, offset, {})?.entries ?? []).slice(0, 200).map(item => item.name) };
     if (kind === "signature") {
       const help = service.getSignatureHelpItems(path, offset, {});

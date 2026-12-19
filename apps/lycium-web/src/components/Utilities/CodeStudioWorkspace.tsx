@@ -1333,7 +1333,27 @@ export function CodeStudioWorkspace() {
     onOpenFile={(path) => { const target = files.find((candidate) => candidate.name === path); if (!target) return false; openFile(target.id); return true; }}
     onOpenSymbol={(position) => openTypeScriptSymbol(file.name, position)}
     onLanguageQuery={(kind, position) => queryLanguage(file.name, position, kind)}
-    onLanguageAction={(kind, position) => { void languageAction(file.name, position, kind); }}
+    onLanguageAction={(kind, position) => {
+      if (kind !== "fixes") { void languageAction(file.name, position, kind); return; }
+      void queryLanguage(file.name, position, "fixes").then(result => {
+        const fixes = result.fixes ?? [];
+        if (!fixes.length) { setFormatStatus("No TypeScript fixes at the cursor."); return; }
+        const choice = window.prompt("Choose a TypeScript fix:\n" + fixes.map((fix, i) => `${i + 1}. ${fix.description}`).join("\n"), "1");
+        if (!choice || !/^\d+$/.test(choice)) return;
+        const fix = fixes[Number(choice) - 1];
+        if (!fix || !window.confirm("Apply: " + fix.description + "?")) return;
+        updateProject(project => {
+          if (fix.changes.some(change => project.files.find(item => item.name === change.fileName)?.content !== activeProject.files.find(item => item.name === change.fileName)?.content)) return project;
+          return { ...project, files: project.files.map(item => {
+          const edits = fix.changes.filter(change => change.fileName === item.name).sort((a, b) => b.start - a.start);
+          let content = item.content;
+          for (const edit of edits) content = content.slice(0, edit.start) + edit.text + content.slice(edit.start + edit.length);
+          return edits.length ? { ...item, content } : item;
+          }) };
+        });
+        setFormatStatus("Applied TypeScript fix.");
+      }).catch((error: unknown) => setFormatStatus(error instanceof Error ? error.message : "TypeScript fix failed."));
+    }}
   />;
 
   const openWorkbenchPanel = (type: string) => {

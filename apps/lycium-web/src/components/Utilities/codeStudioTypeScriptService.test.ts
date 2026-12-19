@@ -10,6 +10,15 @@ const libraries = Object.fromEntries(readdirSync(libraryDirectory)
   .map((name) => [name, readFileSync(join(libraryDirectory, name), "utf8")]));
 
 describe("Code Studio TypeScript language service", () => {
+  it("offers a project import fix for an unresolved exported symbol", () => {
+    const service = createCodeStudioTypeScriptService(ts, libraries);
+    const app = { id: "app", name: "app.ts", content: "const result = scale(2);" };
+    service.update([app, { id: "lib", name: "math.ts", content: "export function scale(n: number) { return n * 2; }" }]);
+    const fixes = service.intelligence("fixes", app.name, app.content.indexOf("scale")).fixes ?? [];
+    expect(fixes).toEqual(expect.arrayContaining([expect.objectContaining({
+      changes: expect.arrayContaining([expect.objectContaining({ fileName: "app.ts", text: expect.stringContaining("./math") })]),
+    })]));
+  });
   it("updates same-length edits and resolves package declarations and signatures", () => {
     const service = createCodeStudioTypeScriptService(ts, libraries);
     const app = { id: "app", name: "app.ts", content: "import { scale } from 'math-kit';\nscale('bad');" };
