@@ -2,6 +2,31 @@ import { expect, test } from "@playwright/test";
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import { grantCodeStudioPermissions } from "./code-studio-permissions";
 
+test("falsy thrown values and failed suite setup never pass tests", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "Advanced", exact: true }).click();
+  await page.getByRole("button", { name: "Templates", exact: true }).click();
+  await page.getByRole("button", { name: /Interactive Counter/ }).click();
+  await grantCodeStudioPermissions(page, ["write", "execute"]);
+  const result = await page.evaluate(async () => {
+    const api = window.lyciumCodeStudio!;
+    await api.invoke("write", { path: "falsy.test.js", content: `
+      test("throws zero", () => { throw 0; });
+      describe("broken setup", () => {
+        beforeAll(() => { throw null; });
+        test("first", () => {});
+        test("second", () => {});
+      });
+      describe("broken cleanup", () => {
+        afterEach(() => { throw false; });
+        test("cleanup", () => {});
+      });` });
+    return api.invoke("testReport", { path: "falsy.test.js" });
+  });
+  expect(result).toMatchObject({ ok: true, value: { passed: 0, failed: 4 } });
+});
+
 test("empty test files report failure rather than a passing empty run", async ({ page }) => {
   await page.goto("/Lycium/utilities/code-playground");
   await page.getByRole("button", { name: "Advanced", exact: true }).click();

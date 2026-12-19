@@ -66,16 +66,23 @@ try {
     if (${JSON.stringify(nameFilter)} && item.id !== ${JSON.stringify(nameFilter)}) continue;
     const started = performance.now();
     const applies = hook => hook.file === item.file && hook.suite.every((part, i) => item.suite[i] === part);
-    let failure;
+    let failure, failed = false;
+    const fail = error => { if (!failed) { failed = true; failure = error; } };
     try {
       for (const hook of beforeAll.filter(applies)) {
-        if (!startedSuites.has(hook)) { startedSuites.set(hook, true); await hook.run(); }
+        if (!startedSuites.has(hook)) {
+          const state = { failed: false, error: undefined };
+          startedSuites.set(hook, state);
+          try { await hook.run(); } catch (error) { state.failed = true; state.error = error; }
+        }
+        const state = startedSuites.get(hook);
+        if (state.failed) { fail(state.error); break; }
       }
-      for (const hook of before.filter(applies)) await hook.run(); await item.run();
+      if (!failed) { for (const hook of before.filter(applies)) await hook.run(); await item.run(); }
     }
-    catch (error) { failure = error; }
-    finally { for (const hook of after.filter(applies).reverse()) { try { await hook.run(); } catch (error) { failure ||= error; } } }
-    results.push({ id: item.id, name: item.name.slice(0, 200), passed: !failure, durationMs: Math.round(performance.now() - started), ...(failure ? { error: String(failure?.stack || failure).slice(0, 8000) } : {}) });
+    catch (error) { fail(error); }
+    finally { for (const hook of after.filter(applies).reverse()) { try { await hook.run(); } catch (error) { fail(error); } } }
+    results.push({ id: item.id, name: item.name.slice(0, 200), passed: !failed, durationMs: Math.round(performance.now() - started), ...(failed ? { error: String(failure?.stack ?? failure).slice(0, 8000) } : {}) });
   }
   for (const hook of [...afterAll].reverse()) {
     if (!cases.some(item => (!${JSON.stringify(nameFilter)} || item.id === ${JSON.stringify(nameFilter)}) && hook.file === item.file && hook.suite.every((part, i) => item.suite[i] === part))) continue;
