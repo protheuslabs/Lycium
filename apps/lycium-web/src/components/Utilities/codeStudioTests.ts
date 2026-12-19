@@ -228,6 +228,29 @@ try {
 
 export type StudioTestProgress = { completed: number; total: number; latest: string };
 export async function runStudioTests(project: SandboxProject, entry: string, signal?: AbortSignal, nameFilter = "", onProgress?: (progress: StudioTestProgress) => void): Promise<StudioTestResult[]> {
+  // Each file gets a fresh sandbox and module registry. A timeout or compile
+  // failure in one file must not prevent the remaining files from running.
+  if (entry === "*" && !nameFilter) {
+    const files = discoverStudioTests(project);
+    if (!files.length) throw new Error("No test files found.");
+    const results: StudioTestResult[] = [];
+    for (const file of files) {
+      signal?.throwIfAborted();
+      const completed = results.length;
+      try {
+        const items = await runStudioTests(project, file.path, signal, "", progress => {
+          onProgress?.({ ...progress, completed: completed + progress.completed,
+            total: completed + progress.total, latest: file.path + " · " + progress.latest });
+        });
+        results.push(...items.map(item => ({ ...item, name: file.path + " › " + item.name })));
+      } catch (error) {
+        if (signal?.aborted) throw error;
+        results.push({ name: file.path + " › File execution", passed: false,
+          error: error instanceof Error ? error.message : "Test file failed." });
+      }
+    }
+    return results;
+  }
   const token = crypto.randomUUID();
   signal?.throwIfAborted();
   const doc = await waitForStudioTask(buildStudioTestFrame(project, entry, token, nameFilter), signal);

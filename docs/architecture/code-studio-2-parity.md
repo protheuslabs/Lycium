@@ -1,5 +1,13 @@
 # Code Studio 2.0 development record
 
+## File-isolated test runs
+
+All-files JavaScript/TypeScript test runs now use a fresh disposable worker per
+file. Module globals and loading failures are isolated; a failed file does not
+prevent subsequent files from running. Cancellation still stops the whole run.
+The browser regression covers independent globals and recovery from a module
+loading failure. This remains a selected Vitest-compatible API, not Vitest.
+
 The advanced project search panel also supports replacing matches in a selected file, with confirmation and a recovery snapshot. Scoped replacement passed unit and desktop/mobile browser tests.
 
 ## Cancellation during compilation
