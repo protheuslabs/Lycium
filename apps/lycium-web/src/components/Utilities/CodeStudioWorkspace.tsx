@@ -1,6 +1,7 @@
 "use client";
 
 import { studioPreviewCss } from "./codeStudioPreviewAssets";
+import { prepareStudioLanguageReview } from "./codeStudioLanguageEdits";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { AlignLeft, Bug, Command, Copy, Download, ExternalLink, FileCode2, Folder, FolderDown, History, Maximize2, Minimize2, Monitor, MoreHorizontal, MoreVertical, Network, PanelLeft, Pencil, Play, Plus, RefreshCw, ScanSearch, Search, Settings, Share2, Smartphone, Square, Tablet, Trash2, Upload } from "lucide-react";
@@ -1318,20 +1319,15 @@ export function CodeStudioWorkspace() {
         const fixes = result.fixes ?? [];
         if (kind === "organizeImports" && !fixes[0]?.changes.length) { setFormatStatus("Imports are already organized."); return; }
         if (!fixes.length) { setFormatStatus("No TypeScript fixes at the cursor."); return; }
-        const choice = kind === "organizeImports" ? "1" : window.prompt("Choose a TypeScript fix:\n" + fixes.map((fix, i) => `${i + 1}. ${fix.description}`).join("\n"), "1");
+        const choice = kind === "organizeImports" || fixes.length === 1 ? "1" : window.prompt("Choose a TypeScript fix:\n" + fixes.map((fix, i) => `${i + 1}. ${fix.description}`).join("\n"), "1");
         if (!choice || !/^\d+$/.test(choice)) return;
         const fix = fixes[Number(choice) - 1];
-        if (!fix || (kind !== "organizeImports" && !window.confirm("Apply: " + fix.description + "?"))) return;
-        updateProject(project => {
-          if (fix.changes.some(change => project.files.find(item => item.name === change.fileName)?.content !== activeProject.files.find(item => item.name === change.fileName)?.content)) return project;
-          return { ...project, files: project.files.map(item => {
-          const edits = fix.changes.filter(change => change.fileName === item.name).sort((a, b) => b.start - a.start);
-          let content = item.content;
-          for (const edit of edits) content = content.slice(0, edit.start) + edit.text + content.slice(edit.start + edit.length);
-          return edits.length ? { ...item, content } : item;
-          }) };
-        });
-        setFormatStatus(kind === "organizeImports" ? "Organized imports." : "Applied TypeScript fix.");
+        if (!fix) return;
+        const changes = prepareStudioLanguageReview(activeProject, fix);
+        if (!changes.length) { setFormatStatus("No changes to review."); return; }
+        setReviewIndex(0); setPendingReview({ projectId: activeProject.id, changes });
+        window.dispatchEvent(new CustomEvent("lycium-workbench-open-panel", { detail: "diff-review" }));
+        setFormatStatus("TypeScript changes ready for review.");
       }).catch((error: unknown) => setFormatStatus(error instanceof Error ? error.message : "TypeScript fix failed."));
     }}
   />;
