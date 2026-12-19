@@ -11,20 +11,38 @@ export function CodeStudioTestsPanel({ project, onLocation }: { project: Sandbox
   const [report, setReport] = useState<ReturnType<typeof createStudioTestReport> | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [watch, setWatch] = useState(false);
   const controller = useRef<AbortController | null>(null);
+  const projectRef = useRef(project);
+  projectRef.current = project;
+  const runSequence = useRef(0);
   useEffect(() => () => controller.current?.abort(), []);
   const run = async (nameFilter = "") => {
+    controller.current?.abort();
     const current = new AbortController();
     controller.current = current;
+    const sequence = ++runSequence.current;
     setBusy(true); setError(""); setResults(null); setReport(null);
     const startedAt = Date.now();
     try {
-      const results = await runStudioTests(project, entry || "*", current.signal, nameFilter);
+      const results = await runStudioTests(projectRef.current, entry || "*", current.signal, nameFilter);
+      if (sequence !== runSequence.current || current.signal.aborted) return;
       setResults(results); setReport(createStudioTestReport(project.id, results, startedAt, Date.now()));
     }
-    catch (cause) { setError(cause instanceof Error ? cause.message : "Test run failed."); }
-    finally { setBusy(false); controller.current = null; }
+    catch (cause) { if (sequence === runSequence.current && !current.signal.aborted) setError(cause instanceof Error ? cause.message : "Test run failed."); }
+    finally { if (sequence === runSequence.current) { setBusy(false); controller.current = null; } }
   };
+  useEffect(() => {
+    if (!watch || !entries.length) return;
+    // Cancel stale work immediately; debounce compilation until edits settle.
+    controller.current?.abort();
+    ++runSequence.current;
+    setBusy(false);
+    const timer = window.setTimeout(() => { void run(); }, 500);
+    return () => window.clearTimeout(timer);
+    // Project identity changes only when the authoritative project changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [watch, project.files, project.browserPackageLock, entry]);
   return <section className="cp-dock-panel cp-history-panel" aria-label="Project tests">
     <header><strong>Project tests</strong></header>
     <p>Local JS and TS tests support <code>describe</code>, <code>test</code>, <code>beforeEach</code>, <code>afterEach</code> and <code>assert.equal</code>. Network access is disabled.</p>
@@ -33,7 +51,8 @@ export function CodeStudioTestsPanel({ project, onLocation }: { project: Sandbox
       {entries.map(file => <option key={file.id} value={file.name}>{file.name}</option>)}
     </select></label>
     <button type="button" className="cp-btn" disabled={busy || !entries.length} onClick={() => { void run(); }}>Run tests</button>
-    <button type="button" className="cp-btn" disabled={!busy} onClick={() => controller.current?.abort()}>Cancel tests</button>
+    <label><input type="checkbox" checked={watch} disabled={!entries.length} onChange={event => setWatch(event.target.checked)} />Watch project changes</label>
+    <button type="button" className="cp-btn" disabled={!busy && !watch} onClick={() => { setWatch(false); controller.current?.abort(); }}>Cancel tests</button>
     {error && <p role="alert">{error}</p>}
     {results && <><p role="status">{results.filter(item => item.passed).length} passed · {results.filter(item => !item.passed).length} failed</p>
       {report && <button type="button" className="cp-btn" onClick={() => {
