@@ -1,6 +1,7 @@
 import type { SandboxProject } from "../components/Utilities/codePlaygroundHelpers";
 import { inspectStudioDependencies } from "./codeStudioDependencies";
 import { createProjectDirectory, projectPath, removeProjectPath, transferProjectPath, writeProjectText } from "./codeStudioFilesystem";
+import { StudioOperations } from "./codeStudioOperations";
 
 export const AGENT_PERMISSIONS = ["read", "write", "delete", "execute", "network", "dependencies", "export"] as const;
 export type AgentPermission = typeof AGENT_PERMISSIONS[number];
@@ -16,6 +17,8 @@ export const AGENT_OPERATIONS = {
   gitStatus: { permissions: ["read"], input: "{}", output: "local Git status and branch" },
   gitStage: { permissions: ["write"], input: "{ paths: string[] }", output: "staged paths" },
   gitCommit: { permissions: ["write"], input: "{ message: string, name: string, email: string }", output: "commit object id" },
+  operations: { permissions: ["read"], input: "{}", output: "operation receipts" },
+  cancelOperation: { permissions: ["execute"], input: "{ id: string }", output: "cancellation receipt" },
   build: { permissions: ["execute", "network"], input: "{}", output: "structured browser build result" },
   buildEntries: { permissions: ["execute", "network"], input: "{ entries: string[] }", output: "per-entry build results" },
   write: { permissions: ["write"], input: "{ path: string, content: string }", output: "updated path" },
@@ -34,6 +37,7 @@ export const AGENT_OPERATIONS = {
 } as const satisfies Record<string, { permissions: readonly AgentPermission[]; input: string; output: string }>;
 const stringField = { type: "string", maxLength: 4096 } as const;
 const inputFields: Record<keyof typeof AGENT_OPERATIONS, Record<string, { type: string; maxLength?: number }>> = {
+  operations: {}, cancelOperation: { id: stringField },
   gitStatus: {}, gitStage: { paths: { type: "array" } }, gitCommit: { message: stringField, name: stringField, email: stringField },
   workspace: {}, read: { path: stringField }, search: { query: stringField }, dependencies: {}, configureDependencies: { packages: { type: "array" } }, resolveDependencies: {}, changes: {}, build: {}, buildEntries: { entries: { type: "array" } }, diagnostics: {},
   write: { path: stringField, content: { type: "string", maxLength: 2097152 } },
@@ -41,6 +45,7 @@ const inputFields: Record<keyof typeof AGENT_OPERATIONS, Record<string, { type: 
   run: {}, test: { path: stringField, id: stringField }, testReport: { path: stringField }, stop: {}, executions: {}, snapshot: {}, snapshots: {}, restore: { id: stringField },
 };
 const outputTypes: Record<keyof typeof AGENT_OPERATIONS, object> = {
+  operations: { type: "array" }, cancelOperation: { type: "object", required: ["cancelled"] },
   gitStatus: { type: "object", required: ["branch", "rows"] }, gitStage: { type: "object", required: ["paths"] }, gitCommit: { type: "object", required: ["oid"] },
   workspace: { type: "object", required: ["id", "name", "files", "folders"] },
   read: { type: "object", required: ["path", "content"] },
@@ -77,7 +82,7 @@ export interface AgentEnvironment {
   update(project: SandboxProject): void;
   run(): void;
   stop(): void;
-  test?(path: string, id?: string): Promise<unknown>;
+  test?(path: string, id?: string, signal?: AbortSignal): Promise<unknown>;
   diagnostics?(): Promise<unknown>;
   executions(): unknown;
   snapshot(): Promise<unknown>;
@@ -88,6 +93,7 @@ export interface AgentEnvironment {
 
 /** Session-scoped grants are set by the workbench UI and never exposed on the agent API. */
 export class CodeStudioAgent {
+  private operations = new StudioOperations();
   private grants = new Set<AgentPermission>();
   private projectId = "";
   private activity: AgentActivity[] = [];
@@ -135,6 +141,8 @@ export class CodeStudioAgent {
       };
       let value: unknown;
       switch (op) {
+        case "operations": value = this.operations.list(project.id); break;
+        case "cancelOperation": { const id = string("id"); this.operations.cancel(project.id, id); value = { cancelled: id }; break; }
         case "gitStatus": case "gitStage": case "gitCommit": {
           if (!environment.git) throw new Error("Local Git is unavailable.");
           if (op === "gitStage" && (!Array.isArray(args.paths) || !args.paths.length || args.paths.length > 100 || args.paths.some(path => typeof path !== "string" || !path.length || path.length > 4096))) throw new Error("Invalid Git paths.");
@@ -205,7 +213,16 @@ export class CodeStudioAgent {
           environment.update(removeProjectPath(project, path, args.recursive === true)); value = { path }; break;
         }
         case "run": environment.run(); value = { started: true }; break;
-        case "test": { if (!environment.test) throw new Error("Test execution unavailable."); value = await environment.test(string("path"), args.id === undefined ? undefined : string("id")); break; }
+        case "test": {
+          if (!environment.test) throw new Error("Test execution unavailable.");
+          const operation = this.operations.start(project.id, op);
+          try {
+            value = await environment.test(string("path"), args.id === undefined ? undefined : string("id"), operation.signal);
+            if (operation.signal.aborted) throw new Error("Operation cancelled.");
+            this.operations.finish(operation.id, "complete");
+          } catch (error) { this.operations.finish(operation.id, "failed"); throw error; }
+          break;
+        }
         case "testReport": {
           if (!environment.test) throw new Error("Test execution unavailable.");
           const started = Date.now();

@@ -10,6 +10,20 @@ function setup() {
 }
 describe("Code Studio agent permissions", () => {
   afterEach(() => vi.unstubAllGlobals());
+  it("exposes and cancels a running test without cancelling another project", async () => {
+    const { agent, environment } = setup();
+    environment.test = async (_path, _id, signal) => new Promise((_resolve, reject) => {
+      signal?.addEventListener("abort", () => reject(new Error("Tests cancelled.")), { once: true });
+    });
+    for (const permission of ["execute", "read"] as const) agent.setPermission("p", permission, true);
+    const running = agent.invoke("test", { path: "index.html" }, environment);
+    const list = await agent.invoke("operations", {}, environment);
+    if (!list.ok || !Array.isArray(list.value)) throw new Error("Missing operations");
+    const id = list.value[0].id as string;
+    expect(await agent.invoke("cancelOperation", { id }, environment)).toMatchObject({ ok: true });
+    expect(await running).toMatchObject({ ok: false });
+    expect(await agent.invoke("operations", {}, environment)).toMatchObject({ ok: true, value: [{ id, state: "cancelled" }] });
+  });
   it("requires separate read and write grants for local Git operations", async () => {
     const { agent, environment } = setup();
     const git = vi.fn(async () => ({ oid: "abc" }));
