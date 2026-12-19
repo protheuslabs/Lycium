@@ -3,7 +3,8 @@ import { expect, test } from "@playwright/test";
 test("preview exposes browser performance events", async ({ page }) => {
   await page.goto("/Lycium/utilities/code-playground");
   await page.getByRole("button", { name: "Advanced", exact: true }).click();
-  await page.getByRole("button", { name: "Network", exact: true }).click();
+  await page.getByRole("button", { name: "Add panel", exact: true }).click();
+  await page.getByRole("dialog", { name: "Add a workspace panel" }).getByRole("button", { name: /Network Inspector/ }).click();
   const events = page.getByText(/Runtime performance events/);
   await expect(events).toBeVisible();
   await events.click();

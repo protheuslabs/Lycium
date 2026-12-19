@@ -7,7 +7,7 @@ test("Code Studio watches project edits and reruns tests", async ({ page }) => {
   await grantCodeStudioPermissions(page, ["write"]);
   await page.evaluate(() => window.lyciumCodeStudio!.invoke("write", { path: "watch.test.js", content: "test('example', () => assert.equal(1, 2));" }));
   await page.getByRole("button", { name: "Add panel", exact: true }).click();
-  await page.getByRole("button", { name: /Project Tests Run local/ }).click();
+  await page.getByRole("dialog", { name: "Add a workspace panel" }).getByRole("button", { name: /Project Tests/ }).click();
   await page.getByLabel("Watch project changes").check();
   await expect(page.getByText("0 passed · 1 failed")).toBeVisible({ timeout: 30_000 });
   await page.evaluate(() => window.lyciumCodeStudio!.invoke("write", { path: "watch.test.js", content: "test('example', () => assert.equal(1, 1));" }));
