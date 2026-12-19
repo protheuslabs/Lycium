@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { SandboxProject } from "../components/Utilities/codePlaygroundHelpers";
-import { createProjectDirectory, projectPath, removeProjectPath, transferProjectPath, writeProjectText } from "./codeStudioFilesystem";
+import { createProjectDirectory, editProjectSelection, projectPath, removeProjectPath, transferProjectPath, writeProjectText } from "./codeStudioFilesystem";
 
 const project: SandboxProject = {
   id: "p", name: "Test", packages: [], entryFile: "src/main.ts", folders: ["src", "src/empty", "assets"],
@@ -10,6 +10,15 @@ const project: SandboxProject = {
   ],
 };
 describe("project filesystem", () => {
+  it("applies selections atomically and ignores children of selected folders", () => {
+    const copied = editProjectSelection(project, ["src", "src/main.ts"], "copy", "assets");
+    expect(copied.files.some(file => file.name === "assets/src/main.ts")).toBe(true);
+    expect(copied.folders).toContain("assets/src/empty");
+    const removed = editProjectSelection(project, ["src", "src/main.ts"], "delete");
+    expect(removed.files).toHaveLength(1);
+    expect(() => editProjectSelection(project, ["src", "assets"], "move", "assets")).toThrow();
+    expect(project.files).toHaveLength(2);
+  });
   it("normalizes paths and rejects traversal and ambiguous separators", () => {
     expect(projectPath("../main.ts", "/src")).toBe("/main.ts");
     expect(() => projectPath("../../secret", "/src")).toThrow();

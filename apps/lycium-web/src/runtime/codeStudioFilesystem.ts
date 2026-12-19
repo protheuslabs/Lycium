@@ -101,3 +101,18 @@ export function removeProjectPath(project: SandboxProject, path: string, recursi
   return { ...project, files, folders: [...directories].filter(dir => dir !== "/" && !selected(dir)).map(dir => dir.slice(1)).sort(),
     entryFile: entry && selected(entry) ? (files.find(file => file.lang === "js" && !file.content.startsWith("data:")) ?? files.find(file => !file.content.startsWith("data:")))?.name : project.entryFile };
 }
+
+/** Apply a selection atomically: callers retain the original project on any conflict. */
+export function editProjectSelection(project: SandboxProject, paths: string[], operation: "copy" | "move" | "delete", targetDirectory = "/"): SandboxProject {
+  const unique = [...new Set(paths.map(path => projectPath(path)))];
+  if (unique.includes("/")) throw new Error("Cannot edit the project root.");
+  const roots = unique.filter(path => !unique.some(parent => parent !== path && path.startsWith(parent + "/")));
+  const target = projectPath(targetDirectory);
+  let next = project;
+  for (const path of roots) {
+    next = operation === "delete"
+      ? removeProjectPath(next, path, true)
+      : transferProjectPath(next, path, (target === "/" ? "" : target) + "/" + path.split("/").at(-1), operation);
+  }
+  return next;
+}

@@ -40,4 +40,6 @@ Reference: [CodePen 2.0 launch](https://blog.codepen.io/2026/07/23/two-point-oh/
 
 Simple defaults for new users; Advanced opens the existing workbench on the same project. Legacy playground/IDE preferences remain compatible. Simple warns when multiple files of one language cannot be edited there; it does not delete them. The advanced workbench loads on demand.
 
+Advanced explorer supports selecting multiple paths for copy, move and recursive deletion. The shared filesystem service validates the entire operation before the workspace applies it, preserves selected directory contents and empty folders, and supports undo. Nested selections are reduced to their parent. Unit tests cover conflicts and preservation of the original project.
+
 Next: verify the hosted release, then improve filesystem transactions and assets, deterministic dependency metadata, framework compilation and package-aware types. Evaluate isomorphic-git for local Git and WebContainers licensing, isolation headers and hosting before any Node runtime integration. No paid services or hosting changes are assumed.
