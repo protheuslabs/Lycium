@@ -2,6 +2,26 @@ import { expect, test } from "@playwright/test";
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import { grantCodeStudioPermissions } from "./code-studio-permissions";
 
+test("project replacement confirms and retains a recovery snapshot", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "Advanced", exact: true }).click();
+  await page.getByRole("button", { name: "Templates", exact: true }).click();
+  await page.getByRole("button", { name: /Interactive Counter/ }).click();
+  await grantCodeStudioPermissions(page, ["read", "write"]);
+  await page.evaluate(() => window.lyciumCodeStudio!.invoke("write", { path: "search.js", content: "const a = 'needle';" }));
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+  const panel = page.getByRole("region", { name: "Project Search" });
+  await panel.getByLabel("Search all project files").fill("needle");
+  await panel.getByLabel("Replace with").fill("$&");
+  page.once("dialog", dialog => dialog.accept());
+  await panel.getByRole("button", { name: "Replace all" }).click();
+  await expect.poll(() => page.evaluate(() => window.lyciumCodeStudio!.invoke("read", { path: "search.js" })))
+    .toMatchObject({ ok: true, value: expect.objectContaining({ content: "const a = '$&';" }) });
+  const snapshots = await page.evaluate(() => window.lyciumCodeStudio!.invoke("snapshots", {}));
+  expect(snapshots).toMatchObject({ ok: true, value: expect.arrayContaining([expect.objectContaining({ id: expect.any(String) })]) });
+});
+
 test("imported CSS updates preserve live preview state", async ({ page }) => {
   test.setTimeout(120_000);
   await page.goto("/Lycium/utilities/code-playground");

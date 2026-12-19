@@ -1,5 +1,9 @@
 # Code Studio 2.0 development record
 
+## Project search and replacement
+
+Project search and replacement share literal and regex matching rules, skip binary assets, and bound displayed results. Replace-all requires confirmation and saves a recovery snapshot before editing. Literal replacement preserves dollar signs. Focused tests and desktop/mobile browser replacement checks passed locally.
+
 ## Local Git conflict resolution
 
 The Git panel can preview conflicting text versions, accept edited or side-selected resolutions, and create a real two-parent merge commit. Preview does not modify the working tree. Resolution checks branch IDs and clean status again. Binary, ambiguous-path and delete conflicts remain unsupported and abort. A nested-file conflict was resolved in desktop and mobile browser tests; TypeScript passed.

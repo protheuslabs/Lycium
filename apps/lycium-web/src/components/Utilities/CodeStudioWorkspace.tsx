@@ -21,6 +21,7 @@ import { CODE_STUDIO_AGENT_MANIFEST, AGENT_PERMISSIONS, CodeStudioAgent, type Ag
 import { CodeStudioExecutionHistory, type CodeStudioExecution } from "../../runtime/codeStudioExecutions";
 import { startExplorerDrag, readExplorerDrop } from "./codeStudioExplorerDrag";
 import { transferProjectPath, projectPath, createProjectDirectory, writeProjectText, editProjectSelection } from "../../runtime/codeStudioFilesystem";
+import { searchStudioProject, replaceStudioMatches } from "../../runtime/codeStudioProjectSearch";
 import { CODE_STUDIO_CAPABILITIES, MAX_PREVIEW_SESSION_MS, MAX_PREVIEW_SOURCE_BYTES } from "./codeStudioCapabilities";
 import { analyzeProjectImports, type ProjectLanguageDiagnostic } from "./codeStudioLanguageIntelligence";
 import { analyzeCodeStudioProject, findCodeStudioDefinition, queryCodeStudioLanguage } from "./codeStudioTypecheckClient";
@@ -984,18 +985,8 @@ export function CodeStudioWorkspace() {
       ...[...before.keys()].filter((name) => !now.has(name)).map((name) => ({ name, kind: "Removed" })),
     ];
   })() : [];
-  const searchResults = searchQuery.trim() ? files.filter((file) => !file.content.startsWith("data:")).flatMap((file) => {
-    const escapedQuery = searchRegex ? searchQuery.trim() : searchQuery.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    let matcher: RegExp;
-    try { matcher = new RegExp(escapedQuery, searchCaseSensitive ? "g" : "gi"); } catch { return []; }
-    let offset = 0;
-    return file.content.split("\n").flatMap((line, index) => {
-      const lineOffset = offset;
-      offset += line.length + 1;
-      matcher.lastIndex = 0;
-      return Array.from(line.matchAll(matcher), (match) => ({ file, line: index + 1, snippet: line.trim() || "(blank line)", from: lineOffset + (match.index ?? 0), to: lineOffset + (match.index ?? 0) + match[0].length }));
-    });
-  }) : [];
+  const searchOptions = { query: searchQuery, caseSensitive: searchCaseSensitive, regex: searchRegex };
+  const searchResults = searchStudioProject(activeProject, searchOptions);
 
   const openSearchResult = (result: (typeof searchResults)[number]) => {
     openFile(result.file.id);
@@ -1056,10 +1047,10 @@ export function CodeStudioWorkspace() {
 
   const replaceAllSearchResults = () => {
     if (!searchQuery.trim() || !searchResults.length) return;
-    const pattern = searchRegex ? searchQuery.trim() : searchQuery.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    let matcher: RegExp;
-    try { matcher = new RegExp(pattern, searchCaseSensitive ? "g" : "gi"); } catch { return; }
-    updateProject((project) => ({ ...project, files: project.files.map((file) => file.content.startsWith("data:") ? file : { ...file, content: file.content.replace(matcher, replaceQuery) }) }));
+    if (!window.confirm("Replace all matching text across this project?")) return;
+    void saveProjectSnapshot(activeProject).then(() => {
+      updateProject(project => replaceStudioMatches(project, searchOptions, replaceQuery));
+    }).catch(() => setSaveState("error"));
   };
 
   const organizeActiveImports = () => {
