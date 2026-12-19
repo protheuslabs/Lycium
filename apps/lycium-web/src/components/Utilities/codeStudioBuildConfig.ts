@@ -1,0 +1,32 @@
+import type { SandboxProject } from "./codePlaygroundHelpers";
+
+/** Supported browser-build options only; never execute project configuration. */
+export function studioBuildConfig(project: SandboxProject) {
+  const file = project.files.find(item => item.name === "tsconfig.json");
+  const defaults = { jsx: "react-jsx", target: "ES2022", useDefineForClassFields: true };
+  if (!file) return { compilerOptions: defaults, aliases: [] as [string, string[]][], baseUrl: "" };
+  let config: { compilerOptions?: Record<string, unknown>; extends?: unknown };
+  try { config = JSON.parse(file.content); } catch { throw new Error("tsconfig.json must contain valid JSON."); }
+  if (!config || typeof config !== "object" || config.extends) throw new Error("tsconfig extends is not supported in browser builds.");
+  const options = config.compilerOptions ?? {};
+  const allowed = ["jsx", "jsxFactory", "jsxFragmentFactory", "jsxImportSource", "useDefineForClassFields", "experimentalDecorators", "verbatimModuleSyntax", "target"];
+  const compilerOptions = { ...defaults, ...Object.fromEntries(allowed.filter(key => options[key] !== undefined).map(key => [key, options[key]])) };
+  const baseUrl = typeof options.baseUrl === "string" ? options.baseUrl.replace(/^\.\//, "").replace(/\/$/, "") : "";
+  const aliases = options.paths && typeof options.paths === "object" ? Object.entries(options.paths).flatMap(([key, value]): [string, string[]][] =>
+    Array.isArray(value) && value.every(item => typeof item === "string") && (key.match(/\*/g)?.length ?? 0) <= 1 ? [[key, value]] : []) : [];
+  return { compilerOptions, aliases, baseUrl };
+}
+
+export function studioAliasPaths(specifier: string, config: ReturnType<typeof studioBuildConfig>) {
+  const paths: string[] = [];
+  for (const [pattern, targets] of config.aliases) {
+    const [prefix, suffix] = pattern.split("*");
+    if (suffix === undefined ? specifier !== prefix : !specifier.startsWith(prefix!) || !specifier.endsWith(suffix) || specifier.length < prefix!.length + suffix.length) continue;
+    const match = suffix === undefined ? "" : specifier.slice(prefix!.length, suffix ? -suffix.length : undefined);
+    for (const target of targets) {
+      const path = [config.baseUrl, target.replace("*", match)].filter(Boolean).join("/").replace(/^\.\//, "");
+      if (!path.startsWith("/") && !path.split("/").includes("..")) paths.push(path);
+    }
+  }
+  return paths;
+}

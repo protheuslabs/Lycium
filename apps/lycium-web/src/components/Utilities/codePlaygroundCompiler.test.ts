@@ -23,6 +23,15 @@ const project: SandboxProject = {
 };
 
 describe("Code Studio browser project bundler", () => {
+  it("resolves project tsconfig aliases", async () => {
+    const fixture: SandboxProject = { id: "alias", name: "Alias", packages: [], files: [
+      { id: "main", name: "main.ts", lang: "js", content: 'import { value } from "@/value"; console.log(value);' },
+      { id: "value", name: "src/value.ts", lang: "js", content: 'export const value = "resolved alias";' },
+      { id: "config", name: "tsconfig.json", lang: "js", content: JSON.stringify({ compilerOptions: { baseUrl: ".", paths: { "@/*": ["src/*"] } } }) },
+    ] };
+    const result = await compileSandboxProject(fixture);
+    expect(result.files.find(file => file.id === "main")?.content).toContain("resolved alias");
+  });
   it("imports quoted CSV rows as objects and rejects malformed records", async () => {
     const fixture: SandboxProject = { id: "csv", name: "CSV", packages: [], files: [
       { id: "main", name: "main.js", lang: "js", content: 'import rows from "./data.csv"; console.log(rows);' },

@@ -1,6 +1,7 @@
 import type { SandboxProject } from "./codePlaygroundHelpers";
 import { SourceMapConsumer, type RawSourceMap } from "source-map-js";
 import { parseCsv } from "./csvJsonModel";
+import { studioBuildConfig, studioAliasPaths } from "./codeStudioBuildConfig";
 
 type EsbuildBrowser = typeof import("esbuild-wasm");
 let esbuildPromise: Promise<EsbuildBrowser> | undefined;
@@ -114,6 +115,7 @@ async function compileProjectUncached(project: SandboxProject, explicitEntry?: s
     return [name, `${name}/*`];
   });
   const esbuild = await loadEsbuild();
+  const config = studioBuildConfig(project);
   const importedCss = new Set<string>();
   const componentStyles = new Map<string, string>();
   const result = await esbuild.build({
@@ -130,13 +132,17 @@ async function compileProjectUncached(project: SandboxProject, explicitEntry?: s
     external,
     loader: { ".png": "dataurl", ".jpg": "dataurl", ".jpeg": "dataurl", ".gif": "dataurl", ".webp": "dataurl", ".avif": "dataurl", ".svg": "dataurl", ".woff": "dataurl", ".woff2": "dataurl", ".txt": "text" },
     jsx: "automatic",
-    tsconfigRaw: { compilerOptions: { jsx: "react-jsx", target: "ES2022", useDefineForClassFields: true } },
+    tsconfigRaw: JSON.stringify({ compilerOptions: config.compilerOptions }),
     plugins: [{
       name: "lycium-project-filesystem",
       setup(build) {
         build.onResolve({ filter: /.*/ }, (args) => {
           if (args.kind === "entry-point") return { path: cleanPath(args.path), namespace: "lycium-project" };
           if (!args.path.startsWith(".") && !args.path.startsWith("/")) {
+            for (const alias of studioAliasPaths(args.path, config)) {
+              const found = [alias, ...[...Object.keys(loaders), "vue", "svelte"].map(ext => alias + "." + ext), alias + "/index.ts", alias + "/index.js"].find(path => filesByPath.has(path));
+              if (found) return { path: found, namespace: "lycium-project" };
+            }
             if (/^https:\/\//i.test(args.path) || declaredPackages.has(packageName(args.path))) return { path: args.path, external: true };
             return { errors: [{ text: `Undeclared browser dependency '${args.path}' imported by '${args.importer || entry.name}'. Add it to package.json or the project packages list.` }] };
           }
