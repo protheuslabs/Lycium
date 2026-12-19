@@ -26,3 +26,36 @@ export function lockedBrowserSpecifier(name: string, requested: string, lock: Sa
   const entry = lock?.[name];
   return entry && entry.requested === requested ? name + "@" + entry.version : name + (requested === "latest" ? "" : "@" + requested);
 }
+
+/** Fetch declaration snapshots only; never execute package code or install scripts. */
+export async function fetchBrowserTypeFiles(lock: NonNullable<SandboxProject["browserPackageLock"]>, signal?: AbortSignal) {
+  const files: Record<string, string> = {};
+  let total = 0;
+  let count = 0;
+  for (const [name, entry] of Object.entries(lock)) {
+    if (!/^(?:@[a-z0-9._-]+\/)?[a-z0-9._-]+$/i.test(name) || !valid(entry.version)) throw new Error("Invalid locked package.");
+    const base = "https://unpkg.com/" + name + "@" + entry.version;
+    const response = await fetch(base + "/?meta", { signal, redirect: "error" });
+    if (!response.ok) throw new Error("Declaration inventory unavailable for " + name);
+    const inventory = await response.json() as { files?: { path: string; size: number }[] };
+    const selected = (inventory.files ?? []).filter(file => /(?:\.d\.[cm]?ts|\/package\.json)$/.test(file.path) && !file.path.includes("..") && !file.path.includes("\\"));
+    if (selected.length + count > 100 || selected.reduce((sum, file) => sum + file.size, 0) + total > 2_000_000) throw new Error("Declaration snapshot exceeds the 100-file / 2 MB limit.");
+    for (const file of selected) {
+      if (!/^\/[a-zA-Z0-9_@./-]+$/.test(file.path)) continue;
+      const result = await fetch(base + file.path, { signal, redirect: "error" });
+      if (!result.ok) throw new Error("Declaration download failed for " + name);
+      const content = await result.text();
+      total += new TextEncoder().encode(content).length;
+      if (total > 2_000_000) throw new Error("Declaration snapshot exceeds the 2 MB limit.");
+      files["node_modules/" + name + file.path] = content;
+      count++;
+    }
+  }
+  return files;
+}
+
+export function studioLanguageFiles(project: SandboxProject) {
+  return [...project.files, ...Object.entries(project.browserTypeFiles ?? {}).map(([name, content]) => ({
+    id: "declaration:" + name, name, content, lang: "js" as const,
+  }))];
+}

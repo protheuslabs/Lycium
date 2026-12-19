@@ -10,6 +10,17 @@ const libraries = Object.fromEntries(readdirSync(libraryDirectory)
   .map((name) => [name, readFileSync(join(libraryDirectory, name), "utf8")]));
 
 describe("Code Studio TypeScript language service", () => {
+  it("updates same-length edits and resolves package declarations and signatures", () => {
+    const service = createCodeStudioTypeScriptService(ts, libraries);
+    const app = { id: "app", name: "app.ts", content: "import { scale } from 'math-kit';\nscale('bad');" };
+    const manifest = { id: "manifest", name: "node_modules/math-kit/package.json", content: '{"types":"index.d.ts"}' };
+    const declaration = { id: "types", name: "node_modules/math-kit/index.d.ts", content: "export declare function scale(value: number): number;" };
+    service.update([app, manifest, declaration]);
+    expect(service.diagnostics()).toEqual(expect.arrayContaining([expect.objectContaining({ fileId: "app", code: 2345 })]));
+    expect(service.intelligence("signature", app.name, app.content.indexOf("'bad'") + 1).signature).toContain("value: number");
+    service.update([app, manifest, { ...declaration, content: declaration.content.replace("number", "string") }]);
+    expect(service.diagnostics().filter(item => item.fileId === "app")).toEqual([]);
+  });
   it("checks types across project files and resolves imported symbol definitions", () => {
     const service = createCodeStudioTypeScriptService(ts, libraries);
     const user = { id: "user", name: "src/user.ts", content: "export type User = { name: string };\nexport const getUser = (): User => ({ name: 'Ada' });" };

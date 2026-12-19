@@ -2,10 +2,11 @@ import type * as TypeScript from "typescript";
 
 export type TypeScriptProjectFile = { id: string; name: string; content: string };
 export type TypeScriptDiagnostic = { fileId: string; fileName: string; line: number; column: number; code: number; message: string };
-export type StudioLanguageQuery = "completion" | "hover" | "references" | "rename" | "symbols";
+export type StudioLanguageQuery = "completion" | "hover" | "references" | "rename" | "symbols" | "signature";
 export type StudioLanguageResult = {
   completions?: string[];
   hover?: string;
+  signature?: string;
   locations?: (TypeScriptDefinition & { start: number; length: number; prefix?: string; suffix?: string; name?: string })[];
 };
 export type TypeScriptDefinition = { fileId: string; fileName: string; line: number; column: number };
@@ -25,6 +26,7 @@ export function createCodeStudioTypeScriptService(ts: typeof TypeScript, standar
   const scriptNames = new Map<string, string>();
   let externalDeclarations = `declare module "*";\ndeclare namespace JSX { interface IntrinsicElements { [name: string]: any } }\ndeclare module "react/jsx-runtime" { export const jsx: any; export const jsxs: any; export const Fragment: any; }\ndeclare module "react" { export type ReactNode = any; export type CSSProperties = Record<string, unknown>; export function useState<T>(initial: T | (() => T)): [T, (next: T | ((current: T) => T)) => void]; export function useEffect(effect: () => void | (() => void), deps?: unknown[]): void; export function useMemo<T>(factory: () => T, deps: unknown[]): T; export function useCallback<T extends (...args: any[]) => any>(callback: T, deps: unknown[]): T; export function useRef<T>(initial: T): { current: T }; export function createElement(...args: any[]): any; const React: any; export default React; }\n`;
   const virtualFiles = new Map<string, string>();
+  const versions = new Map<string, number>();
   const projectPath = (fileName: string) => normalize(`/project/${fileName}`);
   const libPath = (fileName: string) => normalize(`/typescript/lib/${fileName}`);
   const toLibName = (fileName: string) => fileName.split("/").at(-1) ?? fileName;
@@ -45,8 +47,8 @@ export function createCodeStudioTypeScriptService(ts: typeof TypeScript, standar
       resolveJsonModule: true,
       types: [],
     }),
-    getScriptFileNames: () => [...scriptNames.keys(), "/project/__code_studio_external_modules.d.ts"],
-    getScriptVersion: (fileName) => String(sourceFiles.get(scriptNames.get(fileName) ?? "")?.content.length ?? virtualFiles.get(fileName)?.length ?? 0),
+    getScriptFileNames: () => [...scriptNames.keys(), ...[...virtualFiles.keys()].filter(path => path.endsWith(".d.ts"))],
+    getScriptVersion: (fileName) => String(versions.get(normalize(fileName)) ?? 0),
     getScriptSnapshot: (fileName) => {
       const path = normalize(fileName);
       const projectFileName = scriptNames.get(path);
@@ -68,11 +70,22 @@ export function createCodeStudioTypeScriptService(ts: typeof TypeScript, standar
       return scriptNames.has(path) || virtualFiles.has(path) || (path.startsWith("/typescript/lib/") && standardLibraries[toLibName(path)] !== undefined);
     },
     resolveModuleNames: (moduleNames, containingFile) => moduleNames.map((moduleName) => {
-      if (!moduleName.startsWith(".")) return undefined;
+      if (!moduleName.startsWith(".")) {
+        const root = normalize("/project/node_modules/" + moduleName);
+        const manifest = virtualFiles.get(root + "/package.json");
+        let declaration: string | undefined;
+        try {
+          const parsed = manifest && JSON.parse(manifest) as { types?: string; typings?: string };
+          declaration = parsed ? parsed.types ?? parsed.typings : undefined;
+        } catch { /* Try index declarations. */ }
+        const candidates = [declaration && normalize(root + "/" + declaration), root + ".d.ts", root + "/index.d.ts"].filter((path): path is string => Boolean(path));
+        const found = candidates.find(path => virtualFiles.has(path));
+        return found ? { resolvedFileName: found, extension: ts.Extension.Dts, isExternalLibraryImport: true } : undefined;
+      }
       const parent = normalize(containingFile).split("/").slice(0, -1).join("/");
       const base = normalize(`${parent}/${moduleName}`);
-      const candidates = [base, ...[".tsx", ".ts", ".jsx", ".js", ".json", ".mts", ".mjs"].map((extension) => `${base}${extension}`), ...["index.tsx", "index.ts", "index.jsx", "index.js"].map((leaf) => `${base}/${leaf}`)];
-      const found = candidates.find((candidate) => scriptNames.has(candidate));
+      const candidates = [base, ...[".d.ts", ".d.mts", ".d.cts", ".tsx", ".ts", ".jsx", ".js", ".json", ".mts", ".mjs"].map((extension) => `${base}${extension}`), ...["index.d.ts", "index.tsx", "index.ts", "index.jsx", "index.js"].map((leaf) => `${base}/${leaf}`)];
+      const found = candidates.find((candidate) => scriptNames.has(candidate) || virtualFiles.has(candidate));
       return found ? { resolvedFileName: found, extension: extensionFor(ts, found), isExternalLibraryImport: false } : undefined;
     }),
   };
@@ -83,15 +96,30 @@ export function createCodeStudioTypeScriptService(ts: typeof TypeScript, standar
   const service = ts.createLanguageService(languageServiceHost, ts.createDocumentRegistry());
 
   function update(files: TypeScriptProjectFile[]) {
+    const previous = new Map([...sourceFiles.values()].map(file => [projectPath(file.name), file.content]));
+    const previousVirtual = new Map(virtualFiles);
     sourceFiles.clear();
     scriptNames.clear();
+    virtualFiles.clear();
     for (const file of files.filter((item) => /\.[cm]?[jt]sx?$/.test(item.name) && !item.content.startsWith("data:"))) {
       const path = projectPath(file.name);
       sourceFiles.set(file.name, file);
       scriptNames.set(path, file.name);
     }
+    for (const file of files.filter(item => item.name.startsWith("node_modules/") && /(?:\.d\.[cm]?ts|\/package\.json)$/.test(item.name))) {
+      const path = projectPath(file.name);
+      scriptNames.delete(path); sourceFiles.delete(file.name);
+      virtualFiles.set(path, file.content);
+    }
     externalDeclarations = `declare module "*";\ndeclare namespace JSX { interface IntrinsicElements { [name: string]: any } }\ndeclare module "react/jsx-runtime" { export const jsx: any; export const jsxs: any; export const Fragment: any; }\ndeclare module "react" { export type ReactNode = any; export type CSSProperties = Record<string, unknown>; export function useState<T>(initial: T | (() => T)): [T, (next: T | ((current: T) => T)) => void]; export function useEffect(effect: () => void | (() => void), deps?: unknown[]): void; export function useMemo<T>(factory: () => T, deps: unknown[]): T; export function useCallback<T extends (...args: any[]) => any>(callback: T, deps: unknown[]): T; export function useRef<T>(initial: T): { current: T }; export function createElement(...args: any[]): any; const React: any; export default React; }\n`;
     virtualFiles.set("/project/__code_studio_external_modules.d.ts", externalDeclarations);
+    const current = new Map([...virtualFiles, ...[...sourceFiles.values()].map(file => [projectPath(file.name), file.content] as const)]);
+    for (const [path, content] of current) {
+      if ((previous.get(path) ?? previousVirtual.get(path)) !== content) versions.set(path, (versions.get(path) ?? 0) + 1);
+    }
+    for (const path of [...previous.keys(), ...previousVirtual.keys()]) {
+      if (!current.has(path)) versions.set(path, (versions.get(path) ?? 0) + 1);
+    }
   }
 
   function diagnostics(): TypeScriptDiagnostic[] {
@@ -130,6 +158,14 @@ export function createCodeStudioTypeScriptService(ts: typeof TypeScript, standar
       return { fileId: file.id, fileName: file.name, line: point.line + 1, column: point.character + 1, start, length, ...extra };
     };
     if (kind === "completion") return { completions: (service.getCompletionsAtPosition(path, offset, {})?.entries ?? []).slice(0, 200).map(item => item.name) };
+    if (kind === "signature") {
+      const help = service.getSignatureHelpItems(path, offset, {});
+      const item = help?.items[help.selectedItemIndex];
+      if (!item) return {};
+      const display = ts.displayPartsToString;
+      const parameters = item.parameters.map(parameter => display(parameter.displayParts));
+      return { signature: display(item.prefixDisplayParts) + parameters.join(display(item.separatorDisplayParts)) + display(item.suffixDisplayParts) };
+    }
     if (kind === "hover") {
       const info = service.getQuickInfoAtPosition(path, offset);
       return { hover: info ? ts.displayPartsToString(info.displayParts) : undefined };

@@ -22,6 +22,7 @@ import { transferProjectPath, projectPath, createProjectDirectory, writeProjectT
 import { CODE_STUDIO_CAPABILITIES, MAX_PREVIEW_SESSION_MS, MAX_PREVIEW_SOURCE_BYTES } from "./codeStudioCapabilities";
 import { analyzeProjectImports, type ProjectLanguageDiagnostic } from "./codeStudioLanguageIntelligence";
 import { analyzeCodeStudioProject, findCodeStudioDefinition, queryCodeStudioLanguage } from "./codeStudioTypecheckClient";
+import { studioLanguageFiles } from "../../runtime/codeStudioBrowserPackages";
 import type { TypeScriptDiagnostic, StudioLanguageQuery, StudioLanguageResult } from "./codeStudioTypeScriptService";
 import { browserPathForRoute } from "../../utils/courseRouting";
 import { publishArtifact } from "../../runtime/artifactHandoff";
@@ -604,12 +605,12 @@ export function CodeStudioWorkspace() {
     if (!hasCode) { setTypeDiagnostics([]); setLanguageServiceError(""); return; }
     let cancelled = false;
     const timeout = window.setTimeout(() => {
-      void analyzeCodeStudioProject(projectFiles, browserPathForRoute("/code-studio/typescript-libs.json"))
+      void analyzeCodeStudioProject(studioLanguageFiles(activeProject), browserPathForRoute("/code-studio/typescript-libs.json"))
         .then((diagnostics) => { if (!cancelled) { setTypeDiagnostics(diagnostics); setLanguageServiceError(""); } })
         .catch((error: unknown) => { if (!cancelled) setLanguageServiceError(error instanceof Error ? error.message : "Type checking could not start."); });
     }, 500);
     return () => { cancelled = true; window.clearTimeout(timeout); };
-  }, [activeProject.files]);
+  }, [activeProject.files, activeProject.browserTypeFiles]);
 
   const updateProject = (updater: (p: SandboxProject) => SandboxProject) => {
     setProjects((prev) => prev.map((p) => (p.id === activeProject.id ? updater(p) : p)));
@@ -1008,7 +1009,7 @@ export function CodeStudioWorkspace() {
     setSearchSelection({ from, to: from + (lines[diagnostic.line - 1]?.length ?? 0), id: Date.now() });
   };
   const queryLanguage = (fileName: string, position: number, kind: StudioLanguageQuery) =>
-    queryCodeStudioLanguage(activeProject.files, fileName, position, kind, browserPathForRoute("/code-studio/typescript-libs.json"));
+    queryCodeStudioLanguage(studioLanguageFiles(activeProject), fileName, position, kind, browserPathForRoute("/code-studio/typescript-libs.json"));
   const languageAction = async (fileName: string, position: number, kind: "references" | "rename" | "symbols") => {
     try {
       const result = await queryLanguage(fileName, position, kind);
@@ -1030,7 +1031,7 @@ export function CodeStudioWorkspace() {
   };
 
   const openTypeScriptSymbol = (fileName: string, offset: number) => {
-    void findCodeStudioDefinition(activeProject.files, fileName, offset, browserPathForRoute("/code-studio/typescript-libs.json"))
+    void findCodeStudioDefinition(studioLanguageFiles(activeProject), fileName, offset, browserPathForRoute("/code-studio/typescript-libs.json"))
       .then((definition) => {
         if (!definition) return;
         const target = activeProject.files.find((file) => file.id === definition.fileId);
@@ -1487,11 +1488,22 @@ export function CodeStudioWorkspace() {
         setResolvingPackages(true); setPackageResolution("");
         void import("../../runtime/codeStudioBrowserPackages").then(({ resolveBrowserPackages }) => resolveBrowserPackages(project))
           .then(browserPackageLock => {
-            setProjects(current => current.map(item => item.id === project.id && item === project ? { ...item, browserPackageLock } : item));
+            setProjects(current => current.map(item => item.id === project.id && JSON.stringify(item.packages) === JSON.stringify(project.packages) ? { ...item, browserPackageLock, browserTypeFiles: undefined } : item));
             setPackageResolution("Direct browser versions resolved. Save the project to retain the lock.");
           }).catch((error: unknown) => setPackageResolution(error instanceof Error ? error.message : "Resolution failed."))
           .finally(() => setResolvingPackages(false));
       }}>{resolvingPackages ? "Resolving…" : "Resolve and lock browser versions"}</button>
+      <button type="button" disabled={resolvingPackages || !Object.keys(activeProject.browserPackageLock ?? {}).length} onClick={() => {
+        const project = activeProject;
+        setResolvingPackages(true); setPackageResolution("");
+        void import("../../runtime/codeStudioBrowserPackages").then(({ fetchBrowserTypeFiles }) =>
+          fetchBrowserTypeFiles(project.browserPackageLock ?? {}, AbortSignal.timeout(30000)))
+          .then(browserTypeFiles => {
+            setProjects(current => current.map(item => item.id === project.id && item.browserPackageLock === project.browserPackageLock ? { ...item, browserTypeFiles } : item));
+            setPackageResolution("Read-only declaration snapshots downloaded.");
+          }).catch((error: unknown) => setPackageResolution(error instanceof Error ? error.message : "Declaration download failed."))
+          .finally(() => setResolvingPackages(false));
+      }}>Download package types</button>
       {packageResolution && <p role="status">{packageResolution}</p>}
       <p>These packages are resolved by the preview import map. Package installation and arbitrary npm scripts are not available in this browser runtime.</p>
       {activeProject.packages.map((pkg) => <div key={pkg}><code>{pkg}</code><button type="button" onClick={() => updateProject((project) => ({ ...project, packages: project.packages.filter((entry) => entry !== pkg) }))} aria-label={`Remove ${pkg}`}>Remove</button></div>)}

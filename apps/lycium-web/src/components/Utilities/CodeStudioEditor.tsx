@@ -109,8 +109,10 @@ export function CodeStudioEditor({ fileId, name, syntaxName, readOnly = false, v
         ...(/\.[cm]?[jt]sx?$/.test(editorName) ? [hoverTooltip(async (_view, position) => {
           try {
             const info = await callbacks.current.onLanguageQuery("hover", position);
-            if (!info.hover) return null;
-            return { pos: position, create: () => { const dom = document.createElement("div"); dom.textContent = info.hover ?? ""; return { dom }; } };
+            const signature = await callbacks.current.onLanguageQuery("signature", position);
+            const text = [info.hover, signature.signature].filter(Boolean).join("\n");
+            if (!text) return null;
+            return { pos: position, create: () => { const dom = document.createElement("div"); dom.style.whiteSpace = "pre-wrap"; dom.textContent = text; return { dom }; } };
           } catch { return null; }
         })] : []),
         syntaxHighlighting(defaultHighlightStyle, { fallback: true }), language,
