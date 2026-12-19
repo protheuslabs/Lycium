@@ -48,8 +48,8 @@ export function CodeStudioDemoSlide({ artifactId, title, stageCount, stageIndex,
           id: artifactId,
           name: demo.projectName,
           entryFile: demo.entryFile,
-          packages: [],
-          files: activeStage.files.map((file, index) => ({ id: `${step}-${index}`, name: file.name, lang: inferLang(file.name), content: file.content })),
+          packages: activeStage.packages ?? [],
+          files: [...activeStage.files, ...(activeStage.assets ?? [])].map((file, index) => ({ id: `${step}-${index}`, name: file.name, lang: inferLang(file.name), content: file.content })),
         };
         const sourceBytes = project.files.reduce((total, file) => total + new Blob([file.content]).size, 0);
         if (sourceBytes > MAX_PREVIEW_SOURCE_BYTES) throw new Error("This demonstration exceeds the 2 MiB preview source limit.");

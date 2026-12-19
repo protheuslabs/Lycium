@@ -1,19 +1,27 @@
 export type CodeStudioDemoFile = { name: string; lang: string; content: string };
-export type CodeStudioDemoStage = { id: string; title: string; files: CodeStudioDemoFile[] };
+export type CodeStudioDemoStage = { id: string; title: string; files: CodeStudioDemoFile[]; assets?: CodeStudioDemoFile[]; packages?: string[] };
 export type CodeStudioLectureDemo = { version: 1; projectName: string; entryFile?: string; stages: CodeStudioDemoStage[] };
 
-export function buildCodeStudioLectureDemo(project: { name: string; entryFile?: string; files: { name: string; lang: string; content: string }[] }, snapshots: { id: string; createdAt: number; project: { name: string; files: { name: string; lang: string; content: string }[] } }[]): CodeStudioLectureDemo {
+type DemoProject = { name: string; entryFile?: string; packages?: string[]; files: CodeStudioDemoFile[] };
+function demoInputs(project: DemoProject) {
+  return {
+    files: project.files.filter(file => !file.content.startsWith("data:")).map(({ name, lang, content }) => ({ name, lang, content })),
+    assets: project.files.filter(file => /^data:(?:image\/(?:png|jpeg|gif|webp|avif|svg\+xml)|font\/(?:woff2?|ttf)|application\/(?:font-woff|octet-stream));base64,[a-z0-9+/=]+$/i.test(file.content)).map(({ name, lang, content }) => ({ name, lang, content })),
+    packages: project.packages ?? [],
+  };
+}
+export function buildCodeStudioLectureDemo(project: DemoProject, snapshots: { id: string; createdAt: number; project: DemoProject }[]): CodeStudioLectureDemo {
   const history = [...snapshots].sort((left, right) => left.createdAt - right.createdAt).slice(-11);
   const stages = history.map((snapshot, index) => ({
     id: snapshot.id,
     title: `Step ${index + 1}`,
-    files: snapshot.project.files.filter((file) => !file.content.startsWith("data:")).map(({ name, lang, content }) => ({ name, lang, content })),
+    ...demoInputs(snapshot.project),
   })).filter((stage) => stage.files.length);
   const latestProject = history.at(-1)?.project;
-  if (!latestProject || JSON.stringify(latestProject.files) !== JSON.stringify(project.files)) stages.push({
+  if (!latestProject || JSON.stringify(demoInputs(latestProject)) !== JSON.stringify(demoInputs(project))) stages.push({
     id: "current-draft",
     title: `Step ${stages.length + 1} · Current draft`,
-    files: project.files.filter((file) => !file.content.startsWith("data:")).map(({ name, lang, content }) => ({ name, lang, content })),
+    ...demoInputs(project),
   });
   const bounded = stages.slice(-12);
   const candidate: CodeStudioLectureDemo = { version: 1, projectName: project.name, ...(project.entryFile ? { entryFile: project.entryFile } : {}), stages: bounded };
@@ -36,7 +44,15 @@ export function parseCodeStudioLectureDemo(value: unknown): CodeStudioLectureDem
       return { name: file.name, lang: file.lang, content: file.content };
     });
     if (!files.length) throw new Error(`Code Studio demo step ${index + 1} has no source files.`);
-    return { id: stage.id, title: stage.title, files };
+    const assets = (stage.assets ?? []).map(asset => {
+      if (!asset || typeof asset.name !== "string" || asset.name.startsWith("/") || asset.name.split(/[\\/]/).includes("..") || asset.name.length > 240 || seen.has(asset.name) || typeof asset.content !== "string" || !/^data:(?:image\/(?:png|jpeg|gif|webp|avif|svg\+xml)|font\/(?:woff2?|ttf)|application\/(?:font-woff|octet-stream));base64,[a-z0-9+/=]+$/i.test(asset.content)) throw new Error("Invalid demonstration asset.");
+      seen.add(asset.name);
+      totalBytes += new TextEncoder().encode(asset.content).byteLength;
+      return { name: asset.name, lang: typeof asset.lang === "string" ? asset.lang : "js", content: asset.content };
+    });
+    const packages = stage.packages ?? [];
+    if (!Array.isArray(packages) || packages.length > 50 || packages.some(pkg => typeof pkg !== "string" || !/^(?:@[a-z0-9._-]+\/)?[a-z0-9._-]+(?:@[a-z0-9.^~*+_-]+)?$/i.test(pkg))) throw new Error("Invalid demonstration dependencies.");
+    return { id: stage.id, title: stage.title, files, ...(assets.length ? { assets } : {}), ...(packages.length ? { packages } : {}) };
   });
   if (totalBytes > 2 * 1024 * 1024) throw new Error("Code Studio demonstration source exceeds 2 MiB.");
   if (demo.entryFile !== undefined && (typeof demo.entryFile !== "string" || demo.entryFile.startsWith("/") || demo.entryFile.split(/[\\/]/).includes(".."))) throw new Error("Code Studio demo entry file is invalid.");

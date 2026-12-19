@@ -2,6 +2,15 @@ import { describe, expect, it } from "vitest";
 import { buildCodeStudioLectureDemo, parseCodeStudioLectureDemo } from "./codeStudioLectureDemo";
 
 describe("Code Studio lecture demos", () => {
+  it("preserves approved binary assets and dependencies in each lecture stage", () => {
+    const project = { name: "Image demo", packages: ["react@19.1.0"], files: [
+      { name: "index.html", lang: "html", content: "<img src='photo.png'>" },
+      { name: "photo.png", lang: "js", content: "data:image/png;base64,YWJj" },
+    ] };
+    const demo = buildCodeStudioLectureDemo(project, []);
+    expect(demo.stages[0]).toMatchObject({ packages: ["react@19.1.0"], assets: [project.files[1]] });
+    expect(() => parseCodeStudioLectureDemo({ ...demo, stages: [{ ...demo.stages[0], assets: [{ name: "../x.png", content: "data:image/png;base64,YWJj" }] }] })).toThrow(/asset/);
+  });
   it("creates a chronologically ordered demo from project snapshots and the current draft", () => {
     const project = { name: "Counter", entryFile: "App.tsx", files: [{ name: "App.tsx", lang: "js", content: "const count = 2" }] };
     const snapshots = [
