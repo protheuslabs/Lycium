@@ -83,6 +83,22 @@ globalThis.expect = actual => {
       toBeTruthy: () => check(Boolean(actual), "to be truthy"),
       toBeFalsy: () => check(!actual, "to be falsy"),
       toBeNull: () => check(actual === null, "to be null"),
+      toBeDefined: () => check(actual !== undefined, "to be defined"),
+      toBeUndefined: () => check(actual === undefined, "to be undefined"),
+      toBeNaN: () => check(Number.isNaN(actual), "to be NaN"),
+      toBeLessThan: expected => check(typeof actual === "number" && actual < expected, "to be less than " + show(expected)),
+      toBeGreaterThanOrEqual: expected => check(typeof actual === "number" && actual >= expected, "to be greater than or equal to " + show(expected)),
+      toBeLessThanOrEqual: expected => check(typeof actual === "number" && actual <= expected, "to be less than or equal to " + show(expected)),
+      toBeCloseTo: (expected, digits = 2) => {
+        if (!Number.isInteger(digits) || digits < 0 || digits > 15) throw Error("Invalid precision.");
+        check(typeof actual === "number" && typeof expected === "number" && (Object.is(actual, expected) || Math.abs(actual - expected) < 0.5 * 10 ** -digits), "to be close to " + show(expected));
+      },
+      toHaveLength: expected => check(actual != null && actual.length === expected, "to have length " + show(expected)),
+      toContainEqual: expected => check(Array.isArray(actual) && actual.some(item => equivalent(item, expected)), "to contain an equal item " + show(expected)),
+      toMatch: expected => {
+        const pattern = expected instanceof RegExp ? new RegExp(expected.source, expected.flags) : null;
+        check(typeof actual === "string" && (pattern ? pattern.test(actual) : actual.includes(String(expected))), "to match " + String(expected));
+      },
       toContain: expected => check(typeof actual === "string" ? actual.includes(String(expected)) : Array.isArray(actual) && actual.some(item => Object.is(item, expected)), "to contain " + show(expected)),
       toBeGreaterThan: expected => check(typeof actual === "number" && actual > expected, "to be greater than " + show(expected)),
       toThrow: expected => {
