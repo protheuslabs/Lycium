@@ -41,7 +41,7 @@ test("expect matchers run inside isolated project tests", async ({ page }) => {
 test("browser test runner honors focused and skipped suites", async ({ page }) => {
   await page.goto("/Lycium/utilities/code-playground");
   await page.getByRole("button", { name: "Advanced", exact: true }).click();
-  await grantCodeStudioPermissions(page, ["write"]);
+  await grantCodeStudioPermissions(page, ["write", "execute"]);
   await page.evaluate(() => window.lyciumCodeStudio!.invoke("write", {
     path: "focus.test.js",
     content: "import { describe, it, afterAll } from 'vitest'; describe.skip('ignored', () => { afterAll(() => { throw Error('skipped teardown ran'); }); it('never', () => { throw Error('ran'); }); }); it('unfocused', () => { throw Error('ran'); }); it.only.each([1, 2])('focused %i', n => expect(n).toBeGreaterThan(0));"
@@ -50,6 +50,8 @@ test("browser test runner honors focused and skipped suites", async ({ page }) =
   await page.getByRole("dialog", { name: "Add a workspace panel" }).getByRole("button", { name: /Project Tests/ }).click();
   await page.getByRole("button", { name: "Run tests" }).click();
   await expect(page.getByText("2 passed · 0 failed · 2 skipped")).toBeVisible({ timeout: 30000 });
+  const report = await page.evaluate(() => window.lyciumCodeStudio!.invoke("testReport", { path: "focus.test.js" }));
+  expect(report).toMatchObject({ ok: true, value: { passed: 2, failed: 0, skipped: 2 } });
 });
 
 test("browser test runner awaits promise matchers", async ({ page }) => {

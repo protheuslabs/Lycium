@@ -82,7 +82,7 @@ const outputTypes: Record<keyof typeof AGENT_OPERATIONS, object> = {
   delete: { type: "object", required: ["path"] }, run: { type: "object", required: ["started"] },
   discoverTests: { type: "array", items: { type: "object", required: ["path", "fileId"] } },
   test: { type: "array", items: { type: "object", required: ["name", "passed"] } },
-  testReport: { type: "object", required: ["schemaVersion", "projectId", "startedAt", "finishedAt", "passed", "failed", "results"] },
+  testReport: { type: "object", required: ["schemaVersion", "projectId", "startedAt", "finishedAt", "passed", "failed", "skipped", "results"] },
   debugInspect: { type: "object", required: ["state"] },
   pythonRun: { type: "object", required: ["stdout", "stderr", "error", "artifacts"] },
   pythonTest: { type: "object", required: ["stdout", "stderr", "error", "artifacts"] },
