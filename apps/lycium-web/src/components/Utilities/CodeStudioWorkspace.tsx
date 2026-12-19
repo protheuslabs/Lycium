@@ -1646,6 +1646,7 @@ export function CodeStudioWorkspace() {
               if (projects.some(existing => existing.id === p.id)) { setSaveState("error"); return; }
               setProjects(old => [...old, structuredClone(p)]); setActiveProjectId(p.id);
               setActiveFileId(p.files[0]?.id ?? ""); setRunProject(p);
+              setPreviewStopped(false); setRunKey(key => key + 1);
               setDeletedProjects(old => old.filter(item => item.id !== p.id)); setShowProjectMenu(false);
             }}>Restore project</button></div>)}
           </section>}

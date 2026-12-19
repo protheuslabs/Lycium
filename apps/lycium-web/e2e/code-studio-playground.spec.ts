@@ -106,6 +106,8 @@ test("Project duplication is independent and deleted copies can be restored afte
   await expect(page.getByRole("region", { name: "Playground" })).toBeVisible();
   await page.getByRole("button", { name: "Project Options" }).click();
   await page.getByRole("button", { name: "Restore project" }).click();
+  await expect(projectPicker).toHaveValue(copyId);
+  await expect(await cssEditor(page)).toContainText("rgb(12, 34, 56)");
   await expect(page.frameLocator('iframe[title="Code Studio Preview"]').locator("body")).toHaveCSS("color", "rgb(12, 34, 56)", { timeout: 60_000 });
 });
 
