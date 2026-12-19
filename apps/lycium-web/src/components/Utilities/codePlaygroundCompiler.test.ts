@@ -134,6 +134,18 @@ describe("Code Studio browser project bundler", () => {
     preview.blobUrls.forEach(URL.revokeObjectURL);
   });
 
+  it("bundles Vue CSS modules with matching scoped class exports", async () => {
+    const compiled = await compileSandboxProject({ ...project, packages: ["vue@3.5.22"], entryFile: "src/main.js", files: [
+      { id: "main", name: "src/main.js", lang: "js", content: 'import Card from "./Card.vue"; console.log(Card);' },
+      { id: "card", name: "src/Card.vue", lang: "js", content: '<template><p :class="$style.title">Card</p></template><style module>.title { color: red }</style>' },
+    ] });
+    const js = compiled.files.find(file => file.id === "main")?.content ?? "";
+    const css = compiled.files.find(file => file.lang === "css")?.content ?? "";
+    expect(js).toContain("__cssModules");
+    expect(js).toContain("title:");
+    expect(css).toContain("color: red");
+  });
+
   it("bundles Vue components with project-local template and style blocks", async () => {
     const compiled = await compileSandboxProject({ ...project, packages: ["vue@3.5.22"], entryFile: "src/main.js", files: [
       { id: "main", name: "src/main.js", lang: "js", content: 'import Card from "./Card.vue"; console.log(Card);' },

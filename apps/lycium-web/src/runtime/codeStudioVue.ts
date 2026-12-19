@@ -5,8 +5,8 @@ export async function compileVueComponent(source: string, filename: string, reso
   const parsed = parse(source, { filename });
   if (parsed.errors.length) throw new Error(parsed.errors.map(String).join("\n"));
   const { descriptor } = parsed;
-  if (descriptor.script?.src && !/^\.\.?\//.test(descriptor.script.src) || descriptor.styles.some(style => style.module || style.lang && style.lang !== "css")) {
-    throw new Error("Remote scripts, CSS modules and style preprocessors are not supported: " + filename);
+  if (descriptor.script?.src && !/^\.\.?\//.test(descriptor.script.src) || descriptor.styles.some(style => style.lang && style.lang !== "css")) {
+    throw new Error("Remote scripts and style preprocessors are not supported: " + filename);
   }
   const blockContent = (block: { src?: string; content: string }) => {
     if (!block.src) return block.content;
@@ -22,11 +22,21 @@ export async function compileVueComponent(source: string, filename: string, reso
     if (template.errors.length) throw new Error(template.errors.map(String).join("\n"));
     code += "\n" + template.code.replace("export function render", "function render") + "\n__component.render = render;";
   }
-  const styles = descriptor.styles.map(style => {
+  const modules: { specifier: string; name: string; css: string }[] = [];
+  const styles = descriptor.styles.map((style, index) => {
     const result = compileStyle({ source: blockContent(style), filename, id, scoped: style.scoped });
     if (result.errors.length) throw new Error(result.errors.map(String).join("\n"));
+    if (style.module) {
+      const specifier = "lycium-vue-style:" + encodeURIComponent(filename) + ":" + index;
+      modules.push({ specifier, name: typeof style.module === "string" ? style.module : "$style", css: result.code });
+      return "";
+    }
     return result.code;
   }).join("\n");
+  modules.forEach((module, index) => {
+    code = "import __style" + index + " from " + JSON.stringify(module.specifier) + ";\n" + code;
+    code += "\n(__component.__cssModules ||= {})[" + JSON.stringify(module.name) + "] = __style" + index + ";";
+  });
   if (descriptor.styles.some(style => style.scoped)) code += "\n__component.__scopeId = " + JSON.stringify(id) + ";";
-  return { code: code + "\nexport default __component;", styles, loader: script?.lang === "ts" || script?.lang === "tsx" ? "ts" as const : "js" as const };
+  return { code: code + "\nexport default __component;", styles, modules, loader: script?.lang === "ts" || script?.lang === "tsx" ? "ts" as const : "js" as const };
 }

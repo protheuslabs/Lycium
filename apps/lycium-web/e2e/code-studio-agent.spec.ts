@@ -7,7 +7,7 @@ test("agent corrects a data-driven project, verifies output and snapshots it", a
   await page.getByRole("button", { name: "Advanced", exact: true }).click();
   await page.getByRole("button", { name: "Templates", exact: true }).click();
   await page.getByRole("button", { name: /Interactive Counter/ }).click();
-  await grantCodeStudioPermissions(page, ["read", "write", "execute", "network"]);
+  await grantCodeStudioPermissions(page, ["read", "write", "execute", "network", "dependencies"]);
   const initial = await page.evaluate(async () => {
     const api = window.lyciumCodeStudio!;
     const workspace = await api.invoke("workspace", {});
@@ -70,6 +70,15 @@ test("agent corrects a data-driven project, verifies output and snapshots it", a
   expect(modules).toMatchObject({ ok: true });
   const card = page.frameLocator(".cp-iframe").getByText("Scoped card");
   await expect(card).toHaveCSS("color", "rgb(12, 34, 56)", { timeout: 60_000 });
+  const vue = await page.evaluate(async () => {
+    const api = window.lyciumCodeStudio!;
+    await api.invoke("configureDependencies", { packages: ["vue@3.5.22"] });
+    await api.invoke("write", { path: "src/Card.vue", content: '<template><p :class="$style.title">Vue module card</p></template><style module>.title { color: rgb(23, 45, 67); }</style>' });
+    await api.invoke("write", { path: "script.js", content: 'import { createApp } from "vue"; import Card from "./src/Card.vue"; createApp(Card).mount("#result");' });
+    return api.invoke("run", {});
+  });
+  expect(vue).toMatchObject({ ok: true });
+  await expect(page.frameLocator(".cp-iframe").getByText("Vue module card")).toHaveCSS("color", "rgb(23, 45, 67)", { timeout: 60_000 });
 });
 
 test("a runaway test can be cancelled without blocking the workspace", async ({ page }) => {

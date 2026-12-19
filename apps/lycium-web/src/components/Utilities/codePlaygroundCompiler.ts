@@ -119,6 +119,7 @@ async function compileProjectUncached(project: SandboxProject, explicitEntry?: s
   const importedCss = new Set<string>();
   const consumedBlocks = new Set<string>();
   const componentStyles = new Map<string, string>();
+  const vueStyleModules = new Map<string, string>();
   const result = await esbuild.build({
     absWorkingDir: "/project",
     entryPoints: [`/${cleanPath(entry.name)}`],
@@ -138,6 +139,7 @@ async function compileProjectUncached(project: SandboxProject, explicitEntry?: s
       name: "lycium-project-filesystem",
       setup(build) {
         build.onResolve({ filter: /.*/ }, (args) => {
+          if (args.path.startsWith("lycium-vue-style:")) return { path: args.path, namespace: "lycium-vue-style" };
           if (args.kind === "entry-point") return { path: cleanPath(args.path), namespace: "lycium-project" };
           if (!args.path.startsWith(".") && !args.path.startsWith("/")) {
             for (const alias of studioAliasPaths(args.path, config)) {
@@ -153,6 +155,10 @@ async function compileProjectUncached(project: SandboxProject, explicitEntry?: s
           const candidates = [base, ...[...Object.keys(loaders), "vue", "svelte"].map((extension) => `${base}.${extension}`), ...Object.keys(assetLoader).map((extension) => `${base}.${extension}`), ...["index.tsx", "index.ts", "index.jsx", "index.js", "index.mjs", "index.mts", "index.cts", "index.css", "index.json"].map((name) => `${base}/${name}`)];
           const found = candidates.find((candidate) => filesByPath.has(candidate));
           return found ? { path: found, namespace: "lycium-project" } : { errors: [{ text: `Cannot resolve '${args.path}' imported by '${args.importer || entry.name}'. Check the path and file extension.` }] };
+        });
+        build.onLoad({ filter: /.*/, namespace: "lycium-vue-style" }, args => {
+          const css = vueStyleModules.get(args.path);
+          return css === undefined ? { errors: [{ text: "Unknown Vue style module." }] } : { contents: css, loader: "local-css" };
         });
         build.onLoad({ filter: /.*/, namespace: "lycium-project" }, async (args) => {
           const file = filesByPath.get(cleanPath(args.path));
@@ -170,6 +176,7 @@ async function compileProjectUncached(project: SandboxProject, explicitEntry?: s
                 return block?.content;
               });
               componentStyles.set(file.name, result.styles);
+              result.modules.forEach(module => vueStyleModules.set(module.specifier, module.css));
               return { contents: result.code, loader: result.loader };
             } catch (error) { return { errors: [{ text: error instanceof Error ? error.message : String(error) }] }; }
           }
