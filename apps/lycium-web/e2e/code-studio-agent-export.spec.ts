@@ -2,6 +2,22 @@ import { expect, test } from "@playwright/test";
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import { grantCodeStudioPermissions } from "./code-studio-permissions";
 
+test("binary imports resolve to usable data URLs in the compiled preview", async ({ page }) => {
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "Advanced", exact: true }).click();
+  await grantCodeStudioPermissions(page, ["read", "write"]);
+  await page.locator('input[type="file"][multiple]:not([webkitdirectory])').setInputFiles({ name: "model.glb", mimeType: "application/octet-stream", buffer: Buffer.from([0, 255, 128, 1]) });
+  await expect.poll(() => page.evaluate(() => window.lyciumCodeStudio!.invoke("read", { path: "model.glb" }))).toMatchObject({ ok: true });
+  await page.evaluate(() => window.lyciumCodeStudio!.proposeChanges([
+    { path: "index.html", content: '<div id="result"></div><script type="module" src="./main.ts"></script>' },
+    { path: "main.ts", content: 'import model from "./model.glb"; fetch(model).then(r => r.arrayBuffer()).then(b => { document.getElementById("result")!.textContent = Array.from(new Uint8Array(b)).join(","); });' },
+  ]));
+  const review = page.locator(".cp-change-review-panel");
+  for (let i = 0; i < 2; i++) await review.getByRole("button", { name: "Accept file" }).first().click();
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await expect(page.frameLocator(".cp-iframe").locator("#result")).toHaveText("0,255,128,1", { timeout: 60_000 });
+});
+
 test("nested ZIP imports preserve source and assets in the workspace", async ({ page }) => {
   await page.goto("/Lycium/utilities/code-playground");
   await page.getByRole("button", { name: "Advanced", exact: true }).click();
