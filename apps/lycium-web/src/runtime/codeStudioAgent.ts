@@ -51,7 +51,7 @@ export const CODE_STUDIO_AGENT_MANIFEST = Object.fromEntries(
   (Object.keys(AGENT_OPERATIONS) as (keyof typeof AGENT_OPERATIONS)[]).map(op => [op, {
     ...AGENT_OPERATIONS[op],
     inputSchema: { type: "object", properties: inputFields[op], additionalProperties: false,
-      required: Object.keys(inputFields[op]).filter(key => key !== "recursive") },
+      required: Object.keys(inputFields[op]).filter(key => key !== "recursive" && !(op === "test" && key === "id")) },
     outputSchema: outputTypes[op],
   }]),
 ) as unknown as Record<keyof typeof AGENT_OPERATIONS, { permissions: readonly AgentPermission[]; input: string; output: string; inputSchema: object; outputSchema: object }>;
@@ -108,7 +108,7 @@ export class CodeStudioAgent {
       const fields = inputFields[op];
       if (Object.keys(args).some(key => !Object.hasOwn(fields, key))) throw new Error("Unexpected input field.");
       for (const [key, field] of Object.entries(fields)) {
-        if (key === "recursive" && args[key] === undefined) continue;
+        if ((key === "recursive" || (op === "test" && key === "id")) && args[key] === undefined) continue;
         if (field.type === "array") {
           if (!Array.isArray(args[key])) throw new Error("Invalid " + key + ".");
           continue;
