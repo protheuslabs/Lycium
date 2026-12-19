@@ -1,5 +1,6 @@
 import type { SandboxProject } from "./codePlaygroundHelpers";
 import { SourceMapConsumer, type RawSourceMap } from "source-map-js";
+import { parseCsv } from "./csvJsonModel";
 
 type EsbuildBrowser = typeof import("esbuild-wasm");
 let esbuildPromise: Promise<EsbuildBrowser> | undefined;
@@ -16,7 +17,7 @@ async function loadEsbuild() {
 const loaders: Record<string, string> = {
   js: "js", mjs: "js", cjs: "js", jsx: "jsx",
   ts: "ts", mts: "ts", cts: "ts", tsx: "tsx",
-  json: "json", css: "css", txt: "text",
+  json: "json", csv: "json", css: "css", txt: "text",
 };
 const assetLoader: Record<string, string> = {
   svg: "dataurl", png: "dataurl", jpg: "dataurl", jpeg: "dataurl", gif: "dataurl", webp: "dataurl", avif: "dataurl", woff: "dataurl", woff2: "dataurl", ttf: "dataurl", ico: "dataurl", mp3: "dataurl", wav: "dataurl", mp4: "dataurl", webm: "dataurl",
@@ -90,7 +91,7 @@ export function compileSandboxProject(project: SandboxProject, explicitEntry?: s
 async function compileProjectUncached(project: SandboxProject, explicitEntry?: string): Promise<SandboxProject> {
   const sourceFiles = project.files.filter((file) => {
     const extension = file.name.split(".").at(-1)?.toLowerCase() ?? "";
-    return Boolean(assetLoader[extension] || (!file.content.startsWith("data:") && (loaders[extension] || extension === "vue" || extension === "svelte")));
+    return Boolean(assetLoader[extension] || extension === "csv" || (!file.content.startsWith("data:") && (loaders[extension] || extension === "vue" || extension === "svelte")));
   });
   const entries = sourceFiles.filter((file) => jsLike.test(file.name));
   if (explicitEntry && !entries.some(file => cleanPath(file.name) === cleanPath(explicitEntry))) throw new Error("Unknown JavaScript or TypeScript entry: " + explicitEntry);
@@ -164,6 +165,14 @@ async function compileProjectUncached(project: SandboxProject, explicitEntry?: s
             } catch (error) { return { errors: [{ text: error instanceof Error ? error.message : String(error) }] }; }
           }
           if (extension === "css") importedCss.add(cleanPath(file.name));
+          if (extension === "csv") {
+            try {
+              const text = file.content.startsWith("data:") ? new TextDecoder().decode(Uint8Array.from(atob(file.content.split(",")[1] ?? ""), char => char.charCodeAt(0))) : file.content;
+              const [headers = [], ...rows] = parseCsv(text);
+              if (new Set(headers).size !== headers.length || rows.some(row => row.length !== headers.length)) throw new Error("CSV rows must match unique column headers.");
+              return { contents: JSON.stringify(rows.map(row => Object.fromEntries(headers.map((header, index) => [header, row[index]])))), loader: "json" };
+            } catch (error) { return { errors: [{ text: "Invalid CSV in " + file.name + ": " + String(error) }] }; }
+          }
           let contents: string | Uint8Array = file.content;
           if (file.content.startsWith("data:")) {
             const match = file.content.match(/^data:[^,]*;base64,([A-Za-z0-9+/=]*)$/);

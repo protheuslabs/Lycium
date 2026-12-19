@@ -23,6 +23,16 @@ const project: SandboxProject = {
 };
 
 describe("Code Studio browser project bundler", () => {
+  it("imports quoted CSV rows as objects and rejects malformed records", async () => {
+    const fixture: SandboxProject = { id: "csv", name: "CSV", packages: [], files: [
+      { id: "main", name: "main.js", lang: "js", content: 'import rows from "./data.csv"; console.log(rows);' },
+      { id: "data", name: "data.csv", lang: "js", content: 'name,amount\n"Ada, Jr",12' },
+    ] };
+    const result = await compileSandboxProject(fixture);
+    expect(result.files.find(file => file.id === "main")?.content).toContain("Ada, Jr");
+    const invalid = { ...fixture, files: fixture.files.map(file => file.id === "data" ? { ...file, content: "a,b\n1,2,3" } : file) };
+    await expect(compileSandboxProject(invalid)).rejects.toThrow(/Invalid CSV/);
+  });
   it("builds explicit entries independently of the HTML entry", async () => {
     const fixture: SandboxProject = { id: "entries", name: "Entries", packages: [], files: [
       { id: "html", name: "index.html", lang: "html", content: '<script type="module" src="./one.js"></script>' },
