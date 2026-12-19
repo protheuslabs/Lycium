@@ -175,3 +175,14 @@ test("Chart.js template draws a chart in the isolated preview", async ({ page })
     return context.getImageData(0, 0, element.width, element.height).data.some((value, index) => index % 4 === 3 && value > 0);
   }), { timeout: 60_000 }).toBe(true);
 });
+
+test("Bootstrap template applies the external button styling", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "Templates", exact: true }).click();
+  await page.getByRole("button", { name: /Bootstrap layout/ }).click();
+  const button = page.frameLocator('iframe[title="Code Studio Preview"]').getByRole("button", { name: "Continue" });
+  await expect(button).toHaveCSS("background-color", "rgb(13, 110, 253)", { timeout: 60_000 });
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await expect(page.locator(".cs-resource-state").first()).toHaveText("loaded");
+});
