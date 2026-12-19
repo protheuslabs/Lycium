@@ -159,7 +159,14 @@ async function compileProjectUncached(project: SandboxProject, explicitEntry?: s
           const extension = file.name.split(".").at(-1)?.toLowerCase() ?? "";
           if (extension === "vue") {
             try {
-              const result = await (await import("../../runtime/codeStudioVue")).compileVueComponent(file.content, file.name);
+              const result = await (await import("../../runtime/codeStudioVue")).compileVueComponent(file.content, file.name, (src) => {
+                if (!src.startsWith("./") && !src.startsWith("../")) return undefined;
+                const url = new URL(src, "https://project.invalid/" + cleanPath(file.name));
+                const path = decodeURIComponent(url.pathname.slice(1));
+                const block = project.files.find(item => cleanPath(item.name) === path && !item.content.startsWith("data:"));
+                if (block && /\.css$/i.test(path)) importedCss.add(path);
+                return block?.content;
+              });
               componentStyles.set(file.name, result.styles);
               return { contents: result.code, loader: result.loader };
             } catch (error) { return { errors: [{ text: error instanceof Error ? error.message : String(error) }] }; }

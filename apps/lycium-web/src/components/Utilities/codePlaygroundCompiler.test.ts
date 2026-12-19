@@ -134,6 +134,19 @@ describe("Code Studio browser project bundler", () => {
     preview.blobUrls.forEach(URL.revokeObjectURL);
   });
 
+  it("bundles Vue components with project-local template and style blocks", async () => {
+    const compiled = await compileSandboxProject({ ...project, packages: ["vue@3.5.22"], entryFile: "src/main.js", files: [
+      { id: "main", name: "src/main.js", lang: "js", content: 'import Card from "./Card.vue"; console.log(Card);' },
+      { id: "component", name: "src/Card.vue", lang: "js", content: '<template src="./card.html"></template><style scoped src="./card.css"></style>' },
+      { id: "template", name: "src/card.html", lang: "html", content: '<p>External card</p>' },
+      { id: "style", name: "src/card.css", lang: "css", content: 'p { color: rebeccapurple }' },
+    ] });
+    expect(compiled.files.find(file => file.id === "main")?.content).toContain("External card");
+    const css = compiled.files.find(file => file.lang === "css")?.content ?? "";
+    expect(css).toContain("[data-v-");
+    expect(css).toContain("rebeccapurple");
+  });
+
   it("scopes nested CSS modules and emits matching class names", async () => {
     const compiled = await compileSandboxProject({ ...project, packages: [], entryFile: "src/main.ts", files: [
       { id: "main", name: "src/main.ts", lang: "js", content: 'import styles from "./components/Card.module.css"; console.log(styles.title);' },
