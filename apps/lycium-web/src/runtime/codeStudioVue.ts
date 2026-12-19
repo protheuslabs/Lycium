@@ -5,8 +5,8 @@ export async function compileVueComponent(source: string, filename: string, reso
   const parsed = parse(source, { filename });
   if (parsed.errors.length) throw new Error(parsed.errors.map(String).join("\n"));
   const { descriptor } = parsed;
-  if (descriptor.script?.src && !/^\.\.?\//.test(descriptor.script.src) || descriptor.styles.some(style => style.lang && style.lang !== "css")) {
-    throw new Error("Remote scripts and style preprocessors are not supported: " + filename);
+  if (descriptor.script?.src && !/^\.\.?\//.test(descriptor.script.src) || descriptor.styles.some(style => style.lang && !["css", "scss", "sass"].includes(style.lang))) {
+    throw new Error("Remote scripts and unsupported style preprocessors are not supported: " + filename);
   }
   const blockContent = (block: { src?: string; content: string }) => {
     if (!block.src) return block.content;
@@ -23,8 +23,14 @@ export async function compileVueComponent(source: string, filename: string, reso
     code += "\n" + template.code.replace("export function render", "function render") + "\n__component.render = render;";
   }
   const modules: { specifier: string; name: string; css: string }[] = [];
-  const styles = descriptor.styles.map((style, index) => {
-    const result = compileStyle({ source: blockContent(style), filename, id, scoped: style.scoped });
+  const styles = (await Promise.all(descriptor.styles.map(async (style, index) => {
+    let source = blockContent(style);
+    if (style.lang === "scss" || style.lang === "sass") {
+      if (/@(?:import|use|forward)\s+["'](?!sass:)/i.test(source)) throw new Error("External Sass imports are unavailable in browser builds: " + filename);
+      const sass = await import("sass");
+      source = sass.compileString(source, { syntax: style.lang === "sass" ? "indented" : "scss" }).css;
+    }
+    const result = compileStyle({ source, filename, id, scoped: style.scoped });
     if (result.errors.length) throw new Error(result.errors.map(String).join("\n"));
     if (style.module) {
       const specifier = "lycium-vue-style:" + encodeURIComponent(filename) + ":" + index;
@@ -32,7 +38,7 @@ export async function compileVueComponent(source: string, filename: string, reso
       return "";
     }
     return result.code;
-  }).join("\n");
+  }))).join("\n");
   modules.forEach((module, index) => {
     code = "import __style" + index + " from " + JSON.stringify(module.specifier) + ";\n" + code;
     code += "\n(__component.__cssModules ||= {})[" + JSON.stringify(module.name) + "] = __style" + index + ";";

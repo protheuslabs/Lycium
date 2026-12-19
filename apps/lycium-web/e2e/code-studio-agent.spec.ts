@@ -73,7 +73,7 @@ test("agent corrects a data-driven project, verifies output and snapshots it", a
   const vue = await page.evaluate(async () => {
     const api = window.lyciumCodeStudio!;
     await api.invoke("configureDependencies", { packages: ["vue@3.5.22"] });
-    await api.invoke("write", { path: "src/Card.vue", content: '<template><p :class="$style.title">Vue module card</p></template><style module>.title { color: rgb(23, 45, 67); }</style>' });
+    await api.invoke("write", { path: "src/Card.vue", content: '<template><p :class="$style.title">Vue module card</p></template><style module lang="scss">$ink: rgb(23, 45, 67); .title { color: $ink; }</style>' });
     await api.invoke("write", { path: "script.js", content: 'import { createApp } from "vue"; import Card from "./src/Card.vue"; createApp(Card).mount("#result");' });
     return api.invoke("run", {});
   });

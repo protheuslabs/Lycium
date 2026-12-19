@@ -58,7 +58,7 @@ Reference: [CodePen 2.0 launch](https://blog.codepen.io/2026/07/23/two-point-oh/
 | Dependencies | Partial | Declared CDN modules, not npm installation |
 | Package resolution | Partial | Explicit versions; no transitive lockfile |
 | HTML/CSS/JS | Verified locally | Classic static-export browser suite and compiler tests |
-| Frameworks | Partial | React, Vue, Svelte and Preact counter interactions passed local browser tests. Imported CSS modules, Vue style modules and project-local blocks, and standalone imported Sass compile locally. Remote scripts, SFC style preprocessors and external Sass imports remain unsupported. |
+| Frameworks | Partial | React, Vue, Svelte and Preact counter interactions passed local browser tests. Imported CSS modules, Vue style modules, local blocks and inline Sass/SCSS, and standalone imported Sass compile locally. Remote scripts and external Sass imports remain unsupported. |
 | Editor intelligence | Partial | CodeMirror and TypeScript project service; package types limited |
 | Configuration | Partial | Shared project configuration; no general build config execution |
 | Preview | Verified locally | Isolated iframe, CSS-only updates and full rebuilds, not HMR |
