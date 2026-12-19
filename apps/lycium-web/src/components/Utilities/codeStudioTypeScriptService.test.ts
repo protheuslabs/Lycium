@@ -10,6 +10,14 @@ const libraries = Object.fromEntries(readdirSync(libraryDirectory)
   .map((name) => [name, readFileSync(join(libraryDirectory, name), "utf8")]));
 
 describe("Code Studio TypeScript language service", () => {
+  it("surfaces invalid project configuration and clears the error after repair", () => {
+    const service = createCodeStudioTypeScriptService(ts, libraries);
+    const config = { id: "config", name: "tsconfig.json", content: '{"extends":"external"}' };
+    service.update([config]);
+    expect(service.diagnostics()).toEqual(expect.arrayContaining([expect.objectContaining({ fileId: "config", code: 90001, message: expect.stringContaining("extends") })]));
+    service.update([{ ...config, content: '{}' }]);
+    expect(service.diagnostics()).toEqual([]);
+  });
   it("provides import edits for exported-symbol completions", () => {
     const service = createCodeStudioTypeScriptService(ts, libraries);
     const app = { id: "app", name: "app.ts", content: "const result = scal" };

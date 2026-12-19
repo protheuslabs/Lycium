@@ -33,6 +33,8 @@ export function createCodeStudioTypeScriptService(ts: typeof TypeScript, standar
   const virtualFiles = new Map<string, string>();
   const versions = new Map<string, number>();
   let buildConfig = studioBuildConfig({ files: [] });
+  let configError: string | undefined;
+  let configFile: TypeScriptProjectFile | undefined;
   const projectPath = (fileName: string) => normalize(`/project/${fileName}`);
   const libPath = (fileName: string) => normalize(`/typescript/lib/${fileName}`);
   const toLibName = (fileName: string) => fileName.split("/").at(-1) ?? fileName;
@@ -117,9 +119,13 @@ export function createCodeStudioTypeScriptService(ts: typeof TypeScript, standar
   const service = ts.createLanguageService(languageServiceHost, ts.createDocumentRegistry());
 
   function update(files: TypeScriptProjectFile[]) {
+    configFile = files.find(file => file.name === "tsconfig.json");
     const previousConfig = JSON.stringify(buildConfig);
-    try { buildConfig = studioBuildConfig({ files }); }
-    catch { buildConfig = studioBuildConfig({ files: [] }); }
+    try { buildConfig = studioBuildConfig({ files }); configError = undefined; }
+    catch (error) {
+      buildConfig = studioBuildConfig({ files: [] });
+      configError = error instanceof Error ? error.message : "Invalid tsconfig.json.";
+    }
     const previous = new Map([...sourceFiles.values()].map(file => [projectPath(file.name), file.content]));
     const previousVirtual = new Map(virtualFiles);
     sourceFiles.clear();
@@ -149,6 +155,8 @@ export function createCodeStudioTypeScriptService(ts: typeof TypeScript, standar
 
   function diagnostics(): TypeScriptDiagnostic[] {
     const result: TypeScriptDiagnostic[] = [];
+    const config = configFile;
+    if (configError && config) result.push({ fileId: config.id, fileName: config.name, line: 1, column: 1, code: 90001, message: configError });
     for (const file of sourceFiles.values()) {
       const path = projectPath(file.name);
       for (const diagnostic of [...service.getSyntacticDiagnostics(path), ...service.getSemanticDiagnostics(path)]) {

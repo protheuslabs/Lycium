@@ -36,7 +36,11 @@ export class StudioOperations {
     const record = this.records.find(item => item.id === id && item.projectId === projectId);
     const controller = this.controllers.get(id);
     if (!record || record.state !== "running" || !controller) throw new Error("Active operation not found.");
-    controller.abort(); this.finish(id, "cancelled");
+    // Keep the slot occupied until the task actually settles. Some compilers
+    // cannot be interrupted and must still count against the concurrency cap.
+    controller.abort();
+    record.state = "cancelled";
+    record.endedAt = Date.now();
   }
   list(projectId: string) { return structuredClone(this.records.filter(item => item.projectId === projectId)); }
 }
