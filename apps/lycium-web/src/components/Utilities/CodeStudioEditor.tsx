@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useRef } from "react";
-import { autocompletion, completionKeymap } from "@codemirror/autocomplete";
+import { autocompletion, closeBrackets, closeBracketsKeymap, completionKeymap } from "@codemirror/autocomplete";
 import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
 import { css } from "@codemirror/lang-css";
-import { html } from "@codemirror/lang-html";
+import { html, autoCloseTags } from "@codemirror/lang-html";
 import { javascript } from "@codemirror/lang-javascript";
 import { markdown } from "@codemirror/lang-markdown";
 import { bracketMatching, defaultHighlightStyle, foldGutter, foldKeymap, indentUnit, syntaxHighlighting, syntaxTree } from "@codemirror/language";
@@ -84,7 +84,8 @@ export function CodeStudioEditor({ fileId, name, syntaxName, readOnly = false, v
       doc: value,
       extensions: [
         EditorState.readOnly.of(readOnly), EditorView.editable.of(!readOnly),
-        lineNumbers(), highlightActiveLineGutter(), highlightActiveLine(), foldGutter(), drawSelection(), bracketMatching(), history(),
+        lineNumbers(), highlightActiveLineGutter(), highlightActiveLine(), foldGutter(), drawSelection(), bracketMatching(), closeBrackets(), history(),
+        ...(/\.html?$/.test(editorName.toLowerCase()) ? [autoCloseTags] : []),
         lintGutter(), linter((view) => {
           const diagnostics: { from: number; to: number; severity: "error"; message: string }[] = [];
           syntaxTree(view.state).iterate({ enter: (node) => {
@@ -146,7 +147,7 @@ export function CodeStudioEditor({ fileId, name, syntaxName, readOnly = false, v
             view.dispatch({ changes: { from, to: cursor, insert: expanded }, selection: { anchor: from + expanded.length } });
             return true;
           } catch { return (indentWithTab.run?.(view) ?? false); }
-        } }, indentWithTab, ...defaultKeymap, ...historyKeymap, ...searchKeymap, ...completionKeymap, ...foldKeymap]),
+        } }, ...closeBracketsKeymap, indentWithTab, ...defaultKeymap, ...historyKeymap, ...searchKeymap, ...completionKeymap, ...foldKeymap]),
         EditorView.updateListener.of((update) => {
           editorStates.set(cacheKey, update.state);
           if (update.docChanged) callbacks.current.onChange(update.state.doc.toString());
