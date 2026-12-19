@@ -202,6 +202,12 @@ async function compileProjectUncached(project: SandboxProject, explicitEntry?: s
   const componentStyles = new Map<string, string>();
   const vueStyleModules = new Map<string, string>();
   const assetQueries = new Map<string, { file: SandboxProject["files"][number]; mode: "url" | "raw" }>();
+  const cssAssetUrl = (file: SandboxProject["files"][number]) => {
+    if (file.content.startsWith("data:")) return file.content;
+    const extension = file.name.split(".").at(-1)?.toLowerCase();
+    if (extension === "svg") return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(file.content);
+    return undefined;
+  };
   const options: import("esbuild-wasm").BuildOptions = {
     absWorkingDir: "/project",
     entryPoints: [`/${cleanPath(entry.name)}`],
@@ -231,9 +237,20 @@ async function compileProjectUncached(project: SandboxProject, explicitEntry?: s
           const query = args.path.match(/^(.+)\?(url|raw)$/);
           const specifier = query ? query[1]! : args.path;
           if (!args.path.startsWith(".") && !args.path.startsWith("/")) {
-            for (const alias of studioAliasPaths(args.path, config)) {
-              const found = [alias, ...[...Object.keys(loaders), "vue", "svelte", "scss", "sass"].map(ext => alias + "." + ext), alias + "/index.ts", alias + "/index.js"].find(path => filesByPath.has(path));
-              if (found) return { path: found, namespace: "lycium-project" };
+            for (const alias of studioAliasPaths(specifier, config)) {
+              const found = [alias, ...[...Object.keys(loaders), ...Object.keys(assetLoader), "vue", "svelte", "scss", "sass"].map(ext => alias + "." + ext), alias + "/index.ts", alias + "/index.js"].find(path => filesByPath.has(path));
+              if (found) {
+                if (args.kind === "url-token") {
+                  const url = cssAssetUrl(filesByPath.get(found)!);
+                  if (url) return { path: url, external: true };
+                }
+                if (query) {
+                  const key = found + "?" + query[2];
+                  assetQueries.set(key, { file: filesByPath.get(found)!, mode: query[2] as "url" | "raw" });
+                  return { path: key, namespace: "lycium-asset-query" };
+                }
+                return { path: found, namespace: "lycium-project" };
+              }
             }
             if (/^https:\/\//i.test(args.path) || declaredPackages.has(packageName(args.path))) return { path: studioCdnUrl(args.path, project) ?? args.path, external: true };
             return { errors: [{ text: `Undeclared browser dependency '${args.path}' imported by '${args.importer || entry.name}'. Add it to package.json or the project packages list.` }] };
@@ -243,6 +260,10 @@ async function compileProjectUncached(project: SandboxProject, explicitEntry?: s
             : cleanPath(`${args.importer ? args.importer.split("/").slice(0, -1).join("/") : ""}/${specifier}`);
           const candidates = [base, ...[...Object.keys(loaders), "vue", "svelte", "scss", "sass"].map((extension) => `${base}.${extension}`), ...Object.keys(assetLoader).map((extension) => `${base}.${extension}`), ...["index.tsx", "index.ts", "index.jsx", "index.js", "index.mjs", "index.mts", "index.cts", "index.css", "index.json"].map((name) => `${base}/${name}`)];
           const found = candidates.find((candidate) => filesByPath.has(candidate));
+          if (found && args.kind === "url-token") {
+            const url = cssAssetUrl(filesByPath.get(found)!);
+            if (url) return { path: url, external: true };
+          }
           if (found && query) {
             const key = found + "?" + query[2];
             assetQueries.set(key, { file: filesByPath.get(found)!, mode: query[2] as "url" | "raw" });
