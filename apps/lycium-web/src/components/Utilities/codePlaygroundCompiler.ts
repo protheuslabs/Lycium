@@ -68,7 +68,26 @@ function packagesFromProject(project: SandboxProject) {
  * Third-party packages remain external and are resolved by the existing esm.sh import map;
  * this is browser CDN resolution, not npm installation or Node process execution.
  */
-export async function compileSandboxProject(project: SandboxProject): Promise<SandboxProject> {
+const buildCache = new Map<string, Promise<SandboxProject>>();
+
+/** Reuse identical browser builds only. Failed builds are never cached. */
+export function compileSandboxProject(project: SandboxProject): Promise<SandboxProject> {
+  // Include all compiler inputs, including binary content and resolved versions.
+  const key = JSON.stringify(project);
+  const cached = buildCache.get(key);
+  if (cached) {
+    buildCache.delete(key);
+    buildCache.set(key, cached);
+    return cached.then(result => structuredClone(result));
+  }
+  const pending = compileProjectUncached(structuredClone(project));
+  buildCache.set(key, pending);
+  while (buildCache.size > 2) buildCache.delete(buildCache.keys().next().value!);
+  void pending.catch(() => { if (buildCache.get(key) === pending) buildCache.delete(key); });
+  return pending.then(result => structuredClone(result));
+}
+
+async function compileProjectUncached(project: SandboxProject): Promise<SandboxProject> {
   const sourceFiles = project.files.filter((file) => {
     const extension = file.name.split(".").at(-1)?.toLowerCase() ?? "";
     return Boolean(assetLoader[extension] || (!file.content.startsWith("data:") && (loaders[extension] || extension === "vue" || extension === "svelte")));
