@@ -44,7 +44,7 @@ test("browser test runner honors focused and skipped suites", async ({ page }) =
   await grantCodeStudioPermissions(page, ["write"]);
   await page.evaluate(() => window.lyciumCodeStudio!.invoke("write", {
     path: "focus.test.js",
-    content: "import { describe, it } from 'vitest'; describe.skip('ignored', () => it('never', () => { throw Error('ran'); })); it('unfocused', () => { throw Error('ran'); }); it.only.each([1, 2])('focused %i', n => expect(n).toBeGreaterThan(0));"
+    content: "import { describe, it, afterAll } from 'vitest'; describe.skip('ignored', () => { afterAll(() => { throw Error('skipped teardown ran'); }); it('never', () => { throw Error('ran'); }); }); it('unfocused', () => { throw Error('ran'); }); it.only.each([1, 2])('focused %i', n => expect(n).toBeGreaterThan(0));"
   }));
   await page.getByRole("button", { name: "Add panel", exact: true }).click();
   await page.getByRole("dialog", { name: "Add a workspace panel" }).getByRole("button", { name: /Project Tests/ }).click();

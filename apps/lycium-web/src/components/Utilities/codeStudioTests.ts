@@ -184,7 +184,9 @@ try {
     progress();
   }
   for (const hook of [...afterAll].reverse()) {
-    if (!cases.some(item => (!${JSON.stringify(nameFilter)} || item.id === ${JSON.stringify(nameFilter)}) && hook.file === item.file && hook.suite.every((part, i) => item.suite[i] === part))) continue;
+    if (!startedSuites.size || ![...startedSuites.keys()].some(started => started.file === hook.file && hook.suite.every((part, i) => started.suite[i] === part))) {
+      if (!cases.some(item => item.mode !== "skip" && (!focused || item.mode === "only") && (!${JSON.stringify(nameFilter)} || item.id === ${JSON.stringify(nameFilter)}) && hook.file === item.file && hook.suite.every((part, i) => item.suite[i] === part))) continue;
+    }
     try { await hook.run(); } catch (error) { results.push({ name: "Suite teardown", passed: false, error: String(error?.stack || error).slice(0, 8000) }); }
   }
   send(results);
