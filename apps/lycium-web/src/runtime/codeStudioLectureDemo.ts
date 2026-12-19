@@ -3,6 +3,12 @@ type DemoPackageLock = Record<string, { requested: string; version: string; lice
 export type CodeStudioDemoStage = { id: string; title: string; files: CodeStudioDemoFile[]; assets?: CodeStudioDemoFile[]; packages?: string[]; packageLock?: DemoPackageLock };
 export type CodeStudioLectureDemo = { version: 1; projectName: string; entryFile?: string; stages: CodeStudioDemoStage[] };
 
+/** Restrict authored playback to bundled assets and the existing browser module CDN. */
+export function restrictLecturePreview(srcDoc: string): string {
+  const policy = "default-src 'none'; script-src 'unsafe-inline' blob: data: https://esm.sh; style-src 'unsafe-inline' https://esm.sh; img-src data: blob: https://esm.sh; font-src data: https://esm.sh; media-src data: blob:; connect-src 'none'; worker-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'";
+  return srcDoc.replace(/<head\b[^>]*>/i, head => `${head}<meta http-equiv="Content-Security-Policy" content="${policy}">`);
+}
+
 type DemoProject = { name: string; entryFile?: string; packages?: string[]; browserPackageLock?: DemoPackageLock; files: CodeStudioDemoFile[] };
 
 /** Compare authored snapshots without running learner code. */

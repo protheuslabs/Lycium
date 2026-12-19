@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, Code2 } from "lucide-react";
 import { getArtifact } from "../../runtime/artifactHandoff";
-import { compareDemoStageFiles, parseCodeStudioLectureDemo, type CodeStudioLectureDemo } from "../../runtime/codeStudioLectureDemo";
+import { compareDemoStageFiles, parseCodeStudioLectureDemo, restrictLecturePreview, type CodeStudioLectureDemo } from "../../runtime/codeStudioLectureDemo";
 import { MAX_PREVIEW_RUNTIME_MS, MAX_PREVIEW_SOURCE_BYTES } from "../Utilities/codeStudioCapabilities";
 import { buildSandboxedSrcDoc, inferLang, type SandboxProject } from "../Utilities/codePlaygroundHelpers";
 
@@ -61,13 +61,13 @@ export function CodeStudioDemoSlide({ artifactId, title, stageCount, stageIndex,
         const generated = buildSandboxedSrcDoc(compiled, crypto.randomUUID());
         createdBlobUrls = generated.blobUrls;
         if (cancelled) { generated.blobUrls.forEach((url) => URL.revokeObjectURL(url)); return; }
-        setPreview(generated.srcDoc);
+        setPreview(passivePresentation ? restrictLecturePreview(generated.srcDoc) : generated.srcDoc);
       } catch (reason) {
         if (!cancelled) setError(reason instanceof Error ? reason.message : "Could not build the demonstration preview.");
       }
     })();
     return () => { cancelled = true; createdBlobUrls.forEach((url) => URL.revokeObjectURL(url)); };
-  }, [activeStage, artifactId, demo, step]);
+  }, [activeStage, artifactId, demo, step, passivePresentation]);
 
   useEffect(() => {
     if (!canExecute || !preview || previewExpired) return;

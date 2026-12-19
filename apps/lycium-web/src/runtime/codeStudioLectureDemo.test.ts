@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { buildCodeStudioLectureDemo, compareDemoStageFiles, parseCodeStudioLectureDemo } from "./codeStudioLectureDemo";
+import { buildCodeStudioLectureDemo, compareDemoStageFiles, parseCodeStudioLectureDemo, restrictLecturePreview } from "./codeStudioLectureDemo";
+
+it("places the network policy before authored scripts in lecture previews", () => {
+  const html = restrictLecturePreview("<!doctype html><html><head><script>run()</script></head><body></body></html>");
+  expect(html.indexOf("Content-Security-Policy")).toBeLessThan(html.indexOf("<script>"));
+  expect(html).toContain("connect-src 'none'");
+  expect(html).toContain("worker-src 'none'");
+  expect(html).not.toContain("unsafe-eval");
+});
 
 it("compares added, removed and modified source files between lecture steps", () => {
   const file = (name: string, content: string) => ({ name, content, lang: "js" });
