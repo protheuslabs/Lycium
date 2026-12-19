@@ -48,16 +48,18 @@ function repairLocalReferences(project: SandboxProject, files: SandboxProject["f
     const oldName = originalById.get(file.id);
     if (!oldName || file.content.startsWith("data:")) return file;
     // Match module specifiers and stylesheet imports, not arbitrary quoted strings.
-    const pattern = /(\b(?:from\s*|import\s*\(?\s*|require\s*\(\s*)|@import\s*(?:url\(\s*)?|\b(?:src|href)\s*=\s*|\burl\(\s*)(["'])(\.?\.?\/[^"'\n]+)\2/g;
+    const pattern = /(\b(?:from\s*|import\s*\(?\s*|require\s*\(\s*|new\s+URL\s*\(\s*)|@import\s*(?:url\(\s*)?|\b(?:src|href)\s*=\s*|\burl\(\s*)(["'])(\.?\.?\/[^"'\n]+)\2/g;
     const content = file.content.replace(pattern, (full, prefix: string, quote: string, specifier: string) => {
       let resolved: string | undefined;
-      try { resolved = resolveReference(oldName, specifier, paths); } catch { return full; }
+      const clean = specifier.split(/[?#]/)[0]!;
+      const suffix = specifier.slice(clean.length);
+      try { resolved = resolveReference(oldName, clean, paths); } catch { return full; }
       if (!resolved) return full;
       const target = rewrite(resolved);
       if (oldName === file.name && target === resolved) return full;
       let next = relativeReference(file.name, target);
-      if (!/\.[^/]+$/.test(specifier)) next = next.replace(/\.[^/.]+$/, "");
-      return prefix + quote + next + quote;
+      if (!/\.[^/]+$/.test(clean)) next = next.replace(/\.[^/.]+$/, "");
+      return prefix + quote + next + suffix + quote;
     });
     return content === file.content ? file : { ...file, content };
   });

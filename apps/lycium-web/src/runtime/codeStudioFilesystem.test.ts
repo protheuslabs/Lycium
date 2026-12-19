@@ -21,6 +21,17 @@ const project: SandboxProject = {
   ],
 };
 describe("project filesystem", () => {
+  it("repairs module-relative asset URLs and preserves query and fragment suffixes", () => {
+    const source: SandboxProject = { ...project, files: [
+      { id: "main", name: "src/main.ts", lang: "js", content: 'const image = new URL("../assets/image.png?v=2#icon", import.meta.url);' },
+      project.files[1]!,
+      { id: "css", name: "src/style.css", lang: "css", content: 'body { background: url("../assets/image.png?v=3#preview") }' },
+    ] };
+    const moved = transferProjectPath(source, "assets/image.png", "src/image.png", "move");
+    expect(moved.files[0]!.content).toContain('new URL("./image.png?v=2#icon", import.meta.url)');
+    expect(moved.files[2]!.content).toContain('url("./image.png?v=3#preview")');
+    expect(source.files[0]!.content).toContain("../assets/image.png");
+  });
   it("preserves selected preview identity through moves and clears deleted previews", () => {
     const source: SandboxProject = { ...project, previewDocument: "src/about.html", files: [
       ...project.files, { id: "page", name: "src/about.html", lang: "html", content: "<h1>About</h1>" },
