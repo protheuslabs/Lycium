@@ -87,9 +87,9 @@ export async function preparePlaygroundProject(project: SandboxProject): Promise
       const result = sass.compileString(file.content, { syntax: config.css === "sass" ? "indented" : "scss" });
       return { ...file, name: file.name.replace(/\.[^.]+$/, ".css"), content: result.css };
     }
-    if (file.lang === "js" && config.javascript === "coffee" && file.name === "script.js") {
+    if (file.lang === "js" && config.javascript === "coffee" && (file.name === "script.js" || /\.coffee$/i.test(file.name))) {
       const coffee = await import("coffeescript");
-      return { ...file, content: coffee.compile(file.content, { bare: true }) };
+      return { ...file, name: file.name.replace(/\.coffee$/i, ".js"), content: coffee.compile(file.content, { bare: true }) };
     }
     if (file.lang === "js" && config.javascript !== "javascript" && config.javascript !== "coffee" && file.name === "script.js") {
       return { ...file, name: `script.${{ typescript: "ts", jsx: "jsx", tsx: "tsx" }[config.javascript]}` };

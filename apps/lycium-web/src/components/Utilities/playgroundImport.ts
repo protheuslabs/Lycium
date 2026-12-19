@@ -5,7 +5,7 @@ import { DEFAULT_PLAYGROUND_CONFIG, safeResourceUrl, type PlaygroundConfig } fro
 const MAX_IMPORT_BYTES = 10 * 1024 * 1024;
 
 function language(name: string): "html" | "css" | "js" {
-  if (/\.html?$/i.test(name)) return "html";
+  if (/\.(html?|md|markdown)$/i.test(name)) return "html";
   if (/\.(css|scss|sass|less)$/i.test(name)) return "css";
   return "js";
 }
@@ -32,19 +32,27 @@ export async function importPlayground(file: File): Promise<SandboxProject> {
     }
     const names = Object.keys(archive);
     const hasSrc = names.some(n => /^src\/.*\.html?$/i.test(n));
+    const importedPaths = new Set<string>();
     for (const [raw, bytes] of Object.entries(archive)) {
       if (raw.endsWith("/") || raw.startsWith("/") || raw.split(/[\\/]/).some(part => part === "..")) continue;
       const path = raw.replace(/\\/g, "/");
       if (hasSrc && !path.startsWith("src/")) continue;
       const clean = hasSrc ? path.slice(4) : path;
-      if (!/\.(html?|css|scss|sass|less|[cm]?js|tsx?|jsx|json|md|svg|txt)$/i.test(clean)) continue;
+      if (!/\.(html?|css|scss|sass|less|[cm]?js|tsx?|jsx|coffee|json|md|markdown|svg|txt)$/i.test(clean)) continue;
+      const normalized = clean.toLowerCase();
+      if (importedPaths.has(normalized)) throw new Error(`Conflicting archive path: ${clean}`);
+      importedPaths.add(normalized);
       files.push({ id: crypto.randomUUID(), name: clean, lang: language(clean), content: strFromU8(bytes) });
     }
     const cssFile = files.find(f => f.lang === "css");
     const cssExt = cssFile?.name.split(".").at(-1)?.toLowerCase();
     if (cssExt === "scss" || cssExt === "sass" || cssExt === "less") config.css = cssExt;
+    const htmlFile = files.find(f => f.lang === "html");
+    if (htmlFile && /\.(md|markdown)$/i.test(htmlFile.name)) config.html = "markdown";
     const jsFile = files.find(f => /\.(tsx?|jsx)$/i.test(f.name));
     if (jsFile) entryFile = jsFile.name;
+    const coffeeFile = files.find(f => /\.coffee$/i.test(f.name));
+    if (coffeeFile) config.javascript = "coffee";
     const manifest = files.find(f => f.name === "package.json");
     if (manifest) {
       const json = JSON.parse(manifest.content) as { dependencies?: Record<string, string> };
