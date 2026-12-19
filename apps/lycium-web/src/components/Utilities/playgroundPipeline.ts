@@ -38,6 +38,21 @@ export function safeResourceUrl(value: string): string | null {
   } catch { return null; }
 }
 
+/** Report only versions explicitly pinned in common CDN URL formats. */
+export function resourceVersion(url: string): string | null {
+  try {
+    const parsed = new URL(url);
+    if (parsed.hostname === "cdn.jsdelivr.net") {
+      const match = parsed.pathname.match(/^\/npm\/(?:@[^/]+\/)?[^/@]+@(\d[^/]*)(?:\/|$)/);
+      return match?.[1] ?? null;
+    }
+    if (parsed.hostname === "unpkg.com" || parsed.hostname === "esm.sh") {
+      return parsed.pathname.match(/^\/(?:@[^/]+\/)?[^/@]+@(\d[^/]*)(?:\/|$)/)?.[1] ?? null;
+    }
+  } catch { /* not a versioned URL */ }
+  return null;
+}
+
 export function escapeAttribute(value: string): string {
   return value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }

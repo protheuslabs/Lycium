@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { ChevronDown, Maximize2, Minimize2, RotateCcw, Settings, X } from "lucide-react";
 import type { SandboxProject } from "./codePlaygroundHelpers";
-import { PLAYGROUND_LIBRARIES, playgroundConfig, safeResourceUrl, type PlaygroundConfig, type PlaygroundResource } from "./playgroundPipeline";
+import { PLAYGROUND_LIBRARIES, playgroundConfig, resourceVersion, safeResourceUrl, type PlaygroundConfig, type PlaygroundResource } from "./playgroundPipeline";
 import "./codeStudioPlayground.css";
 
 type Layout = "top" | "left" | "right" | "preview" | "editors";
@@ -103,7 +103,8 @@ export function CodeStudioPlayground({ project, update, renderEditor, preview, c
       <h3>External resources</h3>
       <p>Scripts run only in the sandbox. External resources require network access.</p>
       {resources.map((resource, index) => <div className="cs-resource-row" key={resource.id}>
-        <span className="cs-resource-state">{resource.enabled ? resourceStates[resource.id] ?? "Not observed" : "Disabled"}</span>
+        <span className="cs-resource-state" role="status">{resource.enabled ? resourceStates[resource.id] ?? "Awaiting load result" : "Disabled"}</span>
+        <small>{resourceVersion(resource.url) ? `Version ${resourceVersion(resource.url)}` : "Unpinned version"}</small>
         <input aria-label="Enable resource" type="checkbox" checked={resource.enabled} onChange={e => changeResources(resources.map(r => r.id === resource.id ? { ...r, enabled: e.target.checked } : r))} />
         <select aria-label="Resource type" value={resource.kind} onChange={e => changeResources(resources.map(r => r.id === resource.id ? { ...r, kind: e.target.value as PlaygroundResource["kind"] } : r))}>{["css", "script", "module", "asset"].map(v => <option key={v}>{v}</option>)}</select>
         <input aria-label="Resource URL" value={resource.url} onChange={e => changeResources(resources.map(r => r.id === resource.id ? { ...r, url: e.target.value } : r))} onBlur={() => { if (!safeResourceUrl(resource.url)) setResourceError("Resource URLs must use HTTPS without credentials."); }} />

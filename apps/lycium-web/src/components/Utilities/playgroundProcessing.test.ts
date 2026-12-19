@@ -1,9 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { makeProject } from "./codePlaygroundHelpers";
-import { DEFAULT_PLAYGROUND_CONFIG, preparePlaygroundProject, resourceTags } from "./playgroundPipeline";
+import { DEFAULT_PLAYGROUND_CONFIG, preparePlaygroundProject, resourceTags, resourceVersion } from "./playgroundPipeline";
 import { processPlaygroundCss } from "./playgroundCssProcessing";
 
 describe("Playground processing", () => {
+  it("identifies pinned CDN versions without guessing unversioned URLs", () => {
+    expect(resourceVersion("https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.js")).toBe("4.4.9");
+    expect(resourceVersion("https://unpkg.com/@scope/pkg@2.1.0/index.js")).toBe("2.1.0");
+    expect(resourceVersion("https://example.com/script.js")).toBeNull();
+  });
   it("reports CSS processing errors with the source filename", async () => {
     await expect(processPlaygroundCss("a { color red; }", { reset: "none", order: "reset-first", prefixes: true }, "styles.css"))
       .rejects.toThrow("styles.css");
