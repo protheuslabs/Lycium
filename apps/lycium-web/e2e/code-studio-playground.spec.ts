@@ -91,7 +91,10 @@ test("Project duplication is independent and deleted copies can be restored afte
   const copyId = await projectPicker.inputValue();
   expect(copyId).not.toBe(originalId);
   const css = await cssEditor(page);
-  await css.fill("body { color: rgb(12, 34, 56); }");
+  await css.click();
+  await css.press("ControlOrMeta+a");
+  await page.keyboard.insertText("body { color: rgb(12, 34, 56); }");
+  await expect(css).toContainText("rgb(12, 34, 56)");
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await expect(page.getByText(/Local project · Saved/)).toBeVisible();
   await projectPicker.selectOption(originalId);
@@ -106,6 +109,8 @@ test("Project duplication is independent and deleted copies can be restored afte
   await expect(page.getByRole("region", { name: "Playground" })).toBeVisible();
   await page.getByRole("button", { name: "Project Options" }).click();
   await page.getByRole("button", { name: "Restore project" }).click();
+  await expect(projectPicker).toHaveValue(copyId);
+  await expect(await cssEditor(page)).toContainText("rgb(12, 34, 56)");
   await expect(page.frameLocator('iframe[title="Code Studio Preview"]').locator("body")).toHaveCSS("color", "rgb(12, 34, 56)", { timeout: 60_000 });
 });
 
@@ -128,17 +133,24 @@ test("Stylus compiles variables and nesting, rejects file imports and recovers",
 test("Pug renders expressions and reports unsupported includes", async ({ page }) => {
   test.setTimeout(120_000);
   await page.goto("/Lycium/utilities/code-playground");
+  await expect(page.frameLocator('iframe[title="Code Studio Preview"]').getByRole("heading", { name: "Counter" })).toBeVisible({ timeout: 60_000 });
   await page.getByRole("button", { name: "Settings", exact: true }).click();
   await page.getByLabel("HTML preprocessor").selectOption("pug");
   const tabs = page.getByRole("group", { name: "Editor tabs" });
   if (await tabs.isVisible()) await tabs.getByRole("button", { name: "HTML" }).click();
   const editor = page.locator(".cs-playground-editor").filter({ has: page.getByRole("button", { name: "HTML", exact: true }) }).locator(".cm-content");
-  const source = await editor.count() ? editor : page.locator('.cs-playground-editor[data-mobile-active="true"] .cm-content');
-  await source.fill("- const total = 6 * 7\nh1.answer= total");
+  const source = await tabs.isVisible() ? page.locator('.cs-playground-editor[data-mobile-active="true"] .cm-content') : editor;
+  const replaceSource = async (value: string) => {
+    await source.click();
+    await source.press("ControlOrMeta+a");
+    await page.keyboard.insertText(value);
+    await expect(source).toContainText(value.split("\n").at(-1)!);
+  };
+  await replaceSource("- const total = 6 * 7\nh1.answer= total");
   await expect(page.frameLocator('iframe[title="Code Studio Preview"]').getByRole("heading", { name: "42" })).toBeVisible({ timeout: 60_000 });
-  await source.fill("include missing.pug");
+  await replaceSource("include missing.pug");
   await expect(page.getByText(/Pug includes and inheritance require a filesystem/).first()).toBeVisible({ timeout: 60_000 });
-  await source.fill("h1 Recovered");
+  await replaceSource("h1 Recovered");
   await expect(page.frameLocator('iframe[title="Code Studio Preview"]').getByRole("heading", { name: "Recovered" })).toBeVisible({ timeout: 60_000 });
 });
 
