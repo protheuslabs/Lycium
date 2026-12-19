@@ -1,7 +1,7 @@
 import type { SandboxProject } from "./codePlaygroundHelpers";
 
 /** Supported browser-build options only; never execute project configuration. */
-export function studioBuildConfig(project: SandboxProject) {
+export function studioBuildConfig(project: { files: Pick<SandboxProject["files"][number], "name" | "content">[] }) {
   const file = project.files.find(item => item.name === "tsconfig.json");
   const defaults = { jsx: "react-jsx", target: "ES2022", useDefineForClassFields: true };
   if (!file) return { compilerOptions: defaults, aliases: [] as [string, string[]][], baseUrl: "" };

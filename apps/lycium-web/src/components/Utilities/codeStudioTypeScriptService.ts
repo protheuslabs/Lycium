@@ -1,4 +1,5 @@
 import type * as TypeScript from "typescript";
+import { studioBuildConfig, studioAliasPaths } from "./codeStudioBuildConfig";
 
 export type TypeScriptProjectFile = { id: string; name: string; content: string };
 export type TypeScriptDiagnostic = { fileId: string; fileName: string; line: number; column: number; code: number; message: string };
@@ -29,6 +30,7 @@ export function createCodeStudioTypeScriptService(ts: typeof TypeScript, standar
   let externalDeclarations = `declare module "*";\ndeclare namespace JSX { interface IntrinsicElements { [name: string]: any } }\ndeclare module "react/jsx-runtime" { export const jsx: any; export const jsxs: any; export const Fragment: any; }\ndeclare module "react" { export type ReactNode = any; export type CSSProperties = Record<string, unknown>; export function useState<T>(initial: T | (() => T)): [T, (next: T | ((current: T) => T)) => void]; export function useEffect(effect: () => void | (() => void), deps?: unknown[]): void; export function useMemo<T>(factory: () => T, deps: unknown[]): T; export function useCallback<T extends (...args: any[]) => any>(callback: T, deps: unknown[]): T; export function useRef<T>(initial: T): { current: T }; export function createElement(...args: any[]): any; const React: any; export default React; }\n`;
   const virtualFiles = new Map<string, string>();
   const versions = new Map<string, number>();
+  let buildConfig = studioBuildConfig({ files: [] });
   const projectPath = (fileName: string) => normalize(`/project/${fileName}`);
   const libPath = (fileName: string) => normalize(`/typescript/lib/${fileName}`);
   const toLibName = (fileName: string) => fileName.split("/").at(-1) ?? fileName;
@@ -73,6 +75,11 @@ export function createCodeStudioTypeScriptService(ts: typeof TypeScript, standar
     },
     resolveModuleNames: (moduleNames, containingFile) => moduleNames.map((moduleName) => {
       if (!moduleName.startsWith(".")) {
+        for (const alias of studioAliasPaths(moduleName, buildConfig)) {
+          const base = projectPath(alias);
+          const found = [base, ...[".ts", ".tsx", ".js", ".jsx", ".d.ts", ".json"].map(ext => base + ext), base + "/index.ts", base + "/index.tsx", base + "/index.js"].find(path => scriptNames.has(path));
+          if (found) return { resolvedFileName: found, extension: extensionFor(ts, found), isExternalLibraryImport: false };
+        }
         const root = normalize("/project/node_modules/" + moduleName);
         const manifest = virtualFiles.get(root + "/package.json");
         let declaration: string | undefined;
@@ -98,6 +105,8 @@ export function createCodeStudioTypeScriptService(ts: typeof TypeScript, standar
   const service = ts.createLanguageService(languageServiceHost, ts.createDocumentRegistry());
 
   function update(files: TypeScriptProjectFile[]) {
+    try { buildConfig = studioBuildConfig({ files }); }
+    catch { buildConfig = studioBuildConfig({ files: [] }); }
     const previous = new Map([...sourceFiles.values()].map(file => [projectPath(file.name), file.content]));
     const previousVirtual = new Map(virtualFiles);
     sourceFiles.clear();

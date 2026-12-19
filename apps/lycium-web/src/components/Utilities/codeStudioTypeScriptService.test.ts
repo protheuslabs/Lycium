@@ -10,6 +10,13 @@ const libraries = Object.fromEntries(readdirSync(libraryDirectory)
   .map((name) => [name, readFileSync(join(libraryDirectory, name), "utf8")]));
 
 describe("Code Studio TypeScript language service", () => {
+  it("navigates tsconfig path aliases", () => {
+    const service = createCodeStudioTypeScriptService(ts, libraries);
+    const app = { id: "app", name: "app.ts", content: 'import { value } from "@/value"; value.toFixed();' };
+    service.update([app, { id: "value", name: "src/value.ts", content: "export const value = 42;" },
+      { id: "config", name: "tsconfig.json", content: '{"compilerOptions":{"paths":{"@/*":["src/*"]}}}' }]);
+    expect(service.definition(app.name, app.content.lastIndexOf("value"))).toMatchObject({ fileId: "value" });
+  });
   it("offers a project import fix for an unresolved exported symbol", () => {
     const service = createCodeStudioTypeScriptService(ts, libraries);
     const app = { id: "app", name: "app.ts", content: "const result = scale(2);" };
