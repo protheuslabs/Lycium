@@ -131,8 +131,8 @@ async function compileProjectUncached(project: SandboxProject, explicitEntry?: s
     .find((path) => path && !/^(?:[a-z]+:|\/\/)/i.test(path));
   const declaredHtmlEntry = htmlEntry ? cleanPath(htmlEntry.replace(/^\.\//, "").replace(/^\//, "")) : "";
   const entry = entries.find(file => explicitEntry && cleanPath(file.name) === cleanPath(explicitEntry))
-    ?? entries.find((file) => cleanPath(file.name) === declaredHtmlEntry)
     ?? entries.find((file) => cleanPath(file.name) === cleanPath(project.entryFile ?? ""))
+    ?? entries.find((file) => cleanPath(file.name) === declaredHtmlEntry)
     ?? entries.find((file) => ["index.tsx", "index.ts", "index.jsx", "index.js"].includes(cleanPath(file.name)))
     ?? entries[0];
   const filesByPath = new Map(sourceFiles.map((file) => [cleanPath(file.name), file]));

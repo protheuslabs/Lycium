@@ -234,6 +234,24 @@ test("opt-in module updates preserve preview state", async ({ page }) => {
   await expect(preview.getByRole("button", { name: "1" })).toHaveAttribute("data-updated", "yes", { timeout: 60_000 });
 });
 
+test("multiple entry builds can preview an alternate entry without changing the project", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "Advanced", exact: true }).click();
+  await grantCodeStudioPermissions(page, ["read", "write"]);
+  const original = await page.evaluate(async () => {
+    const api = window.lyciumCodeStudio!;
+    await api.invoke("write", { path: "alternate.js", content: 'document.body.innerHTML = "Alternate entry running";' });
+    return api.getProject()?.entryFile ?? null;
+  });
+  await page.getByText("Multiple entry builds", { exact: true }).click({ timeout: 15_000 });
+  await page.getByLabel("alternate.js", { exact: true }).check();
+  await page.getByRole("button", { name: "Build selected entries" }).click();
+  await page.getByRole("button", { name: "Preview alternate.js" }).click({ timeout: 60_000 });
+  await expect(page.frameLocator('iframe[title="Code Studio Preview"]').getByText("Alternate entry running")).toBeVisible();
+  expect(await page.evaluate(() => window.lyciumCodeStudio!.getProject()?.entryFile ?? null)).toBe(original);
+});
+
 test("agent exports an authorized portable source archive", async ({ page }) => {
   await page.goto("/Lycium/utilities/code-playground");
   await page.getByRole("button", { name: "Advanced", exact: true }).click();

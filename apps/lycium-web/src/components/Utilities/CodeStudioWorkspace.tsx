@@ -1418,7 +1418,7 @@ export function CodeStudioWorkspace() {
 
     if (type === "debug-console") return <CodeStudioDebugConsole entries={logs} clearOnRun={clearOnRun} onClearOnRunChange={setClearOnRun} onClear={() => setLogs([])} onOpenLocation={openConsoleLocation} onCommand={submitDebugCommand} />;
 
-    if (type === "build-output") return <><CodeStudioBuildOutput entries={buildOutput} buildState={buildState} onClear={() => setBuildOutput([])} onOpenLocation={(entry) => openConsoleLocation({ ...entry, level: "error" })} />
+    if (type === "build-output") return <section className="cp-build-workspace" aria-label="Build workspace"><CodeStudioBuildOutput entries={buildOutput} buildState={buildState} onClear={() => setBuildOutput([])} onOpenLocation={(entry) => openConsoleLocation({ ...entry, level: "error" })} />
       <details className="cp-history-panel"><summary>Inspect build dependency graph</summary>
         <button type="button" onClick={() => {
           setInspectedBuildGraph(null);
@@ -1446,14 +1446,19 @@ export function CodeStudioWorkspace() {
             .then(setEntryBuildResults).catch((error: unknown) => setEntryBuildResults([{ entry: "Build", status: "failed", durationMs: 0, diagnostics: [String(error)] }]))
             .finally(() => setBuildingEntries(false));
         }}>Build selected entries</button>
-        {entryBuildResults.map(result => <p key={result.entry}>{result.entry} · {result.status} · {result.durationMs} ms {result.diagnostics.join("; ")}</p>)}
+        {entryBuildResults.map(result => <p key={result.entry}>{result.entry} · {result.status} · {result.durationMs} ms {result.diagnostics.join("; ")}
+          {result.status === "complete" && <button type="button" onClick={() => {
+            setRunProject({ ...activeProject, entryFile: result.entry });
+            setPreviewStopped(false); setRunKey(key => key + 1);
+          }}>Preview {result.entry}</button>}
+        </p>)}
       </details>
       <details className="cp-history-panel"><summary>Execution history ({executions.length})</summary>
         {executions.map(record => <details key={record.id}><summary>{new Date(record.startedAt).toLocaleTimeString()} · {record.entryPoint} · {record.state}</summary>
           <p>{record.id} · {record.reason ?? record.environment}</p>{record.error && <p>{record.error}</p>}
           {record.output.map((entry, index) => <pre key={index}>{entry.level}: {entry.text}</pre>)}
         </details>)}
-      </details></>;
+      </details></section>;
 
     if (type === "problems") return <CodeStudioProblemsPanel problems={problems} serviceError={languageServiceError} />;
 

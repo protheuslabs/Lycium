@@ -548,6 +548,8 @@
 .cp-search-panel > header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 11px; }
 .cp-search-panel > input,.cp-search-panel input[type="search"],.cp-search-panel input[type="text"] { min-width: 0; padding: 6px 7px; border: 1px solid #383d47; border-radius: 4px; background: #101216; color: #e4e7ed; font: inherit; font-size: 11px; }
 .cp-dependencies,.cp-history-panel,.cp-settings-panel,.cp-change-review-panel { gap: 8px; padding: 8px; font-size: 11px; }
+.cp-build-workspace { display: flex; flex-direction: column; width: 100%; height: 100%; min-height: 0; overflow: auto; }
+.cp-build-workspace > .cp-build-output,.cp-build-workspace > .cp-history-panel { flex: 0 0 auto; height: auto; overflow: visible; }
 .cp-dependencies > p,.cp-history-panel > p,.cp-settings-panel > small,.cp-inspection-result > p { color: #9299a5; font-size: 10px; line-height: 1.45; }
 .cp-dependencies > div,.cp-history-panel > article { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 6px; border: 1px solid #2e323a; border-radius: 4px; }
 .cp-settings-panel > label { display: flex; min-height: 28px; align-items: center; gap: 7px; color: #c0c5ce; }
