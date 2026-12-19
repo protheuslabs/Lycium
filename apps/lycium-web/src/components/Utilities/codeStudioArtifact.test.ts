@@ -23,4 +23,12 @@ describe("instructional code artifacts", () => {
     expect(codeStudioArtifactSchema.safeParse({ ...artifact, runtime: "node" }).success).toBe(false);
     expect(codeStudioArtifactSchema.safeParse({ ...artifact, project: { ...artifact.project, files: [] } }).success).toBe(false);
   });
+  it("requires an explicit Pyodide runtime and a single Python file", () => {
+    const artifact = createCodeStudioArtifact(makeProject("Lesson", "counter"));
+    const python = { ...artifact, language: "python", runtime: "pyodide", project: { ...artifact.project,
+      files: [{ id: "py", name: "main.py", lang: "js", content: "print(42)" }] } };
+    expect(codeStudioArtifactSchema.safeParse(python).success).toBe(true);
+    expect(codeStudioArtifactSchema.safeParse({ ...python, runtime: "browser" }).success).toBe(false);
+    expect(codeStudioArtifactSchema.safeParse({ ...python, project: artifact.project }).success).toBe(false);
+  });
 });

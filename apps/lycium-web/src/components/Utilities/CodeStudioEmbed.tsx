@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { CodeStudioEditor } from "./CodeStudioEditor";
 import { buildSandboxedSrcDoc, type SandboxProject } from "./codePlaygroundHelpers";
 import { compileSandboxProject } from "./codePlaygroundCompiler";
@@ -9,6 +9,8 @@ import { preparePlaygroundProject } from "./playgroundPipeline";
 import { checkCodeStudioOutput, codeStudioArtifactSchema, learnerProject, type CodeStudioArtifact } from "./codeStudioArtifact";
 import "./codePlayground.css";
 import "./codeStudioPlayground.css";
+
+const PythonEmbed = lazy(() => import("./CodeStudioPythonEmbed").then(module => ({ default: module.CodeStudioPythonEmbed })));
 
 /** Public examples use only the explicitly supplied URL fragment. No local projects are read. */
 export function CodeStudioEmbed() {
@@ -26,6 +28,7 @@ export function CodeStudioEmbed() {
   const [presentation, setPresentation] = useState<"static" | "editable" | "console" | "split" | "results" | "sandbox" | "playground" | null>(null);
   const [artifact, setArtifact] = useState<CodeStudioArtifact | null>(null);
   const [checks, setChecks] = useState<ReturnType<typeof checkCodeStudioOutput> | null>(null);
+  const [pythonRun, setPythonRun] = useState(0);
   const [tab, setTab] = useState<"html" | "css" | "js">("html");
   const [srcDoc, setSrcDoc] = useState("");
   const [error, setError] = useState("");
@@ -56,6 +59,7 @@ export function CodeStudioEmbed() {
         const runnable = artifact.mode !== "static" && artifact.permissions.run;
         setAllowRun(runnable); setAllowHandoff(artifact.permissions.handoff);
         setManual(!artifact.execution.autoRun || !runnable); setRunning(artifact.execution.autoRun && runnable);
+        if (artifact.execution.autoRun && runnable && artifact.runtime === "pyodide") setPythonRun(1);
         setProject(imported); setInitial(structuredClone(imported)); setRunProject(imported);
         return;
       }
@@ -68,7 +72,7 @@ export function CodeStudioEmbed() {
     } catch (e) { setError(e instanceof Error ? e.message : "Invalid shared example."); }
   }, []);
   useEffect(() => {
-    if (!runProject || !running) return;
+    if (!runProject || !running || artifact?.runtime === "pyodide") return;
     let cancelled = false;
     const timer = window.setTimeout(() => {
       void preparePlaygroundProject(runProject).then(compileSandboxProject).then(compiled => {
@@ -78,7 +82,7 @@ export function CodeStudioEmbed() {
       }).catch(e => { if (!cancelled) setError(e instanceof Error ? e.message : "Build failed."); });
     }, 300);
     return () => { cancelled = true; window.clearTimeout(timer); };
-  }, [runProject, running]);
+  }, [runProject, running, artifact]);
   useEffect(() => { if (!manual) setRunProject(project); }, [project, manual]);
   useEffect(() => {
     const receive = (event: MessageEvent) => {
@@ -107,10 +111,10 @@ export function CodeStudioEmbed() {
   };
   return <main className="cs-embed" aria-label="Code Studio example">
     {project && <div className="cs-embed-actions" aria-label="Example controls">
-      {allowRun && <button type="button" onClick={() => { setLogs([]); setChecks(null); setError(""); setRunProject(structuredClone(project)); setRunning(true); }}>Run</button>}
+      {allowRun && <button type="button" onClick={() => { setLogs([]); setChecks(null); setError(""); setRunProject(structuredClone(project)); setPythonRun(n => n + 1); setRunning(true); }}>Run</button>}
       <button type="button" onClick={() => { setRunning(false); setSrcDoc(""); }}>Stop</button>
       {!readOnly && <button type="button" onClick={() => { if (initial) { setProject(structuredClone(initial)); setRunProject(null); setRunning(false); setSrcDoc(""); setLogs([]); setChecks(null); } }}>Reset</button>}
-      {allowRun && artifact && (artifact.expectedOutput || artifact.tests?.length) ? <button type="button" disabled={!running || !srcDoc} onClick={() => setChecks(checkCodeStudioOutput(artifact, logs))}>Check output</button> : null}
+      {allowRun && artifact && (artifact.expectedOutput || artifact.tests?.length) ? <button type="button" disabled={!running || (artifact.runtime !== "pyodide" && !srcDoc)} onClick={() => setChecks(checkCodeStudioOutput(artifact, logs))}>Check output</button> : null}
       <button type="button" onClick={() => { if (file) void navigator.clipboard.writeText(file.content).catch(() => setError("Clipboard unavailable.")); }}>Copy source</button>
       <button type="button" disabled={!file} onClick={downloadSource}>Download source</button>
       <button type="button" onClick={() => { void navigator.clipboard.writeText(logs.join("\n")).catch(() => setError("Clipboard unavailable.")); }}>Copy output</button>
@@ -127,6 +131,11 @@ export function CodeStudioEmbed() {
     </section>}
     {error && <div role="alert" className="cs-playground-error">{error}</div>}
     {view !== "editor" && running && srcDoc && <iframe ref={frame} title="Example result" sandbox="allow-scripts" srcDoc={srcDoc} style={presentation === "console" ? { display: "none" } : undefined} />}
+    {running && artifact?.runtime === "pyodide" && runProject && <Suspense fallback={<p role="status">Loading Python runner</p>}>
+      <PythonEmbed source={runProject.files[0].content} runId={pythonRun || 1} onOutput={(text, failed) => {
+        setLogs(old => [...old.slice(-99), text.slice(0, 4000)]); if (failed) setError(text.slice(0, 1000));
+      }} />
+    </Suspense>}
     {logs.length > 0 && <pre className="cs-embed-console" aria-label="Console output">{logs.join("\n")}</pre>}
     {checks && <ul role="status" aria-label="Output checks" className="cs-embed-console">{checks.map((check, index) => <li key={index}>{check.passed ? "Passed" : "Not matched"}: {check.description}</li>)}</ul>}
   </main>;

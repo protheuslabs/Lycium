@@ -138,6 +138,26 @@ test("Editable instructional artifacts run isolated edits and reset", async ({ p
   await expect(page.locator('iframe[title="Example result"]')).toHaveCount(0);
 });
 
+test("Python code blocks load the isolated kernel only on run", async ({ page }) => {
+  test.setTimeout(180_000);
+  const artifact = {
+    version: 2, artifactId: "python-lesson", language: "python", runtime: "pyodide", mode: "console",
+    execution: { autoRun: false }, permissions: { edit: false, run: true, handoff: false }, expectedOutput: "42",
+    project: { id: "python", name: "Python", packages: [], files: [
+      { id: "py", name: "main.py", lang: "js", content: "print(6 * 7)" },
+    ] },
+  };
+  const encoded = Buffer.from(encodeURIComponent(JSON.stringify(artifact))).toString("base64");
+  await page.goto(`/Lycium/embed/code-studio#code=${encoded}`);
+  await expect(page.locator('iframe[title="Isolated notebook code execution"]')).toHaveCount(0);
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await expect(page.getByLabel("Console output")).toContainText("42", { timeout: 140_000 });
+  await page.getByRole("button", { name: "Check output" }).click();
+  await expect(page.getByLabel("Output checks")).toContainText("Passed");
+  await page.getByRole("button", { name: "Stop", exact: true }).click();
+  await expect(page.locator('iframe[title="Isolated notebook code execution"]')).toHaveCount(0);
+});
+
 test("Compiled source is inspectable without changing the editor", async ({ page }) => {
   test.setTimeout(90_000);
   await page.goto("/Lycium/utilities/code-playground");

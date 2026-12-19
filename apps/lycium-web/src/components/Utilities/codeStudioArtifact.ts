@@ -5,8 +5,8 @@ import type { SandboxProject } from "./codePlaygroundHelpers";
 export const codeStudioArtifactSchema = z.object({
   version: z.literal(2),
   artifactId: z.string().min(1).max(200),
-  language: z.enum(["javascript", "typescript", "html", "css", "multifile"]),
-  runtime: z.literal("browser"),
+  language: z.enum(["javascript", "typescript", "html", "css", "python", "multifile"]),
+  runtime: z.enum(["browser", "pyodide"]),
   mode: z.enum(["static", "editable", "console", "split", "results", "sandbox", "playground"]),
   execution: z.object({ autoRun: z.boolean().default(false) }),
   permissions: z.object({ edit: z.boolean(), run: z.boolean(), handoff: z.boolean() }),
@@ -17,6 +17,10 @@ export const codeStudioArtifactSchema = z.object({
   }).passthrough(),
   expectedOutput: z.string().optional(),
   tests: z.array(z.object({ description: z.string(), expectedText: z.string() })).optional(),
+}).refine(artifact => artifact.language === "python" ? artifact.runtime === "pyodide" : artifact.runtime === "browser", {
+  message: "Python requires Pyodide; other languages require the browser runtime.",
+}).refine(artifact => artifact.language !== "python" || artifact.project.files.length === 1 && artifact.project.files[0].name.endsWith(".py"), {
+  message: "Python code blocks require one .py source file.",
 });
 
 export type CodeStudioArtifact = z.infer<typeof codeStudioArtifactSchema>;
