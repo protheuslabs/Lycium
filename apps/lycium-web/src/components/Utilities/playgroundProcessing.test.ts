@@ -4,6 +4,12 @@ import { DEFAULT_PLAYGROUND_CONFIG, preparePlaygroundProject, resourceTags } fro
 import { processPlaygroundCss } from "./playgroundCssProcessing";
 
 describe("Playground processing", () => {
+  it("shares initialization across concurrent prefix requests", async () => {
+    const results = await Promise.all(["a", "b", "c"].map(selector =>
+      processPlaygroundCss(`${selector}{user-select:none}`, { reset: "none", order: "reset-first", prefixes: true }, "styles.css")
+    ));
+    expect(results.every(css => css.includes("-webkit-user-select"))).toBe(true);
+  });
   it("prefixes CSS and orders resets without changing authored source", async () => {
     const css = await processPlaygroundCss("a{user-select:none}", { reset: "reset", order: "reset-first", prefixes: true }, "styles.css");
     expect(css).toContain("-webkit-user-select");

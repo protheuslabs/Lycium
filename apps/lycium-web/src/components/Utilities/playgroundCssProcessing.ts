@@ -8,16 +8,22 @@ export type CssProcessing = {
 export const DEFAULT_CSS_PROCESSING: CssProcessing = { reset: "none", prefixes: false, order: "reset-first" };
 const RESET = "*,*::before,*::after{box-sizing:border-box}html,body{margin:0}button,input,textarea,select{font:inherit}";
 
+let lightningReady: Promise<typeof import("lightningcss-wasm")> | undefined;
+function loadLightning() {
+  lightningReady ??= import("lightningcss-wasm").then(async lightning => {
+    if (typeof window !== "undefined") await lightning.default(browserPathForRoute("/code-studio/lightningcss.wasm"));
+    return lightning;
+  }).catch(error => { lightningReady = undefined; throw error; });
+  return lightningReady;
+}
+
 export async function processPlaygroundCss(source: string, options: CssProcessing, filename: string) {
   let reset = "";
   if (options.reset === "reset") reset = RESET;
   if (options.reset === "normalize") reset = (await import("./normalizeCssSource")).normalizeCssSource;
   const css = (options.order === "reset-last" ? [source, reset] : [reset, source]).filter(Boolean).join("\n");
   if (!options.prefixes) return css;
-  const lightning = await import("lightningcss-wasm");
-  if (typeof window !== "undefined") {
-    await lightning.default(browserPathForRoute("/code-studio/lightningcss.wasm"));
-  }
+  const lightning = await loadLightning();
   const result = lightning.transform({
     filename, code: new TextEncoder().encode(css),
     targets: { chrome: 109 << 16, firefox: 115 << 16, safari: (16 << 16) | (4 << 8) },
