@@ -2,28 +2,38 @@ import type { SandboxProject } from "./codePlaygroundHelpers";
 import { compileSandboxProject } from "./codePlaygroundCompiler";
 import { projectPath } from "../../runtime/codeStudioFilesystem";
 
-export interface StudioTestResult { name: string; passed: boolean; error?: string }
+export interface StudioTestResult { name: string; passed: boolean; durationMs?: number; error?: string }
 export const STUDIO_TEST_TIMEOUT_MS = 30_000;
 
 /** Browser-only test harness for local modules. Runs exclusively inside an opaque-origin iframe. */
 export async function buildStudioTestFrame(project: SandboxProject, entry: string, token: string): Promise<string> {
-  const path = projectPath(entry).slice(1);
-  if (!/\.[cm]?[jt]sx?$/.test(path) || !project.files.some(file => file.name === path && !file.content.startsWith("data:"))) throw new Error("Select a JavaScript or TypeScript test file.");
+  const paths = entry === "*" ? project.files.filter(file => /(?:\.test|\.spec)\.[cm]?[jt]sx?$/.test(file.name)).map(file => file.name).sort() : [projectPath(entry).slice(1)];
+  if (!paths.length || paths.some(path => !/\.[cm]?[jt]sx?$/.test(path) || !project.files.some(file => file.name === path && !file.content.startsWith("data:")))) throw new Error("Select a JavaScript or TypeScript test file.");
   const harness = "__lycium_test_entry__.js";
   if (project.files.some(file => file.name === harness)) throw new Error("Reserved test entry name already exists.");
   const content = `
 const cases = [];
-globalThis.test = (name, run) => { if (typeof name !== "string" || typeof run !== "function") throw Error("Invalid test"); cases.push({name, run}); };
+let suite = [], file = "";
+const before = [], after = [];
+globalThis.describe = (name, run) => { suite.push(name); try { run(); } finally { suite.pop(); } };
+globalThis.beforeEach = run => before.push({ file, suite: [...suite], run });
+globalThis.afterEach = run => after.push({ file, suite: [...suite], run });
+globalThis.test = (name, run) => { if (typeof name !== "string" || typeof run !== "function") throw Error("Invalid test"); cases.push({name: [file, ...suite, name].filter(Boolean).join(" › "), suite: [...suite], file, run}); };
 const assert = (condition, message = "Assertion failed") => { if (!condition) throw Error(message); };
 assert.equal = (actual, expected) => { if (!Object.is(actual, expected)) throw Error("Expected " + String(expected) + ", received " + String(actual)); };
 globalThis.assert = assert;
 const send = results => parent.postMessage({ type: "lycium-studio-test", token: ${JSON.stringify(token)}, results }, "*");
 try {
-  await import(${JSON.stringify("/" + path)});
+  ${paths.map(path => `file = ${JSON.stringify(path)}; await import(${JSON.stringify("/" + path)});`).join("\n")}
   const results = [];
   for (const item of cases.slice(0, 1000)) {
-    try { await item.run(); results.push({ name: item.name.slice(0, 200), passed: true }); }
-    catch (error) { results.push({ name: item.name.slice(0, 200), passed: false, error: String(error?.stack || error).slice(0, 8000) }); }
+    const started = performance.now();
+    const applies = hook => hook.file === item.file && hook.suite.every((part, i) => item.suite[i] === part);
+    let failure;
+    try { for (const hook of before.filter(applies)) await hook.run(); await item.run(); }
+    catch (error) { failure = error; }
+    finally { for (const hook of after.filter(applies).reverse()) { try { await hook.run(); } catch (error) { failure ||= error; } } }
+    results.push({ name: item.name.slice(0, 200), passed: !failure, durationMs: Math.round(performance.now() - started), ...(failure ? { error: String(failure?.stack || failure).slice(0, 8000) } : {}) });
   }
   send(results);
 } catch (error) { send([{ name: "Module loading", passed: false, error: String(error?.stack || error).slice(0, 8000) }]); }

@@ -71,7 +71,7 @@ function packagesFromProject(project: SandboxProject) {
 export async function compileSandboxProject(project: SandboxProject): Promise<SandboxProject> {
   const sourceFiles = project.files.filter((file) => {
     const extension = file.name.split(".").at(-1)?.toLowerCase() ?? "";
-    return Boolean(assetLoader[extension] || (!file.content.startsWith("data:") && (loaders[extension] || extension === "vue")));
+    return Boolean(assetLoader[extension] || (!file.content.startsWith("data:") && (loaders[extension] || extension === "vue" || extension === "svelte")));
   });
   const entries = sourceFiles.filter((file) => jsLike.test(file.name));
   if (!entries.length) return project;
@@ -121,7 +121,7 @@ export async function compileSandboxProject(project: SandboxProject): Promise<Sa
           const base = args.path.startsWith("/")
             ? cleanPath(args.path)
             : cleanPath(`${args.importer ? args.importer.split("/").slice(0, -1).join("/") : ""}/${args.path}`);
-          const candidates = [base, ...[...Object.keys(loaders), "vue"].map((extension) => `${base}.${extension}`), ...Object.keys(assetLoader).map((extension) => `${base}.${extension}`), ...["index.tsx", "index.ts", "index.jsx", "index.js", "index.mjs", "index.mts", "index.cts", "index.css", "index.json"].map((name) => `${base}/${name}`)];
+          const candidates = [base, ...[...Object.keys(loaders), "vue", "svelte"].map((extension) => `${base}.${extension}`), ...Object.keys(assetLoader).map((extension) => `${base}.${extension}`), ...["index.tsx", "index.ts", "index.jsx", "index.js", "index.mjs", "index.mts", "index.cts", "index.css", "index.json"].map((name) => `${base}/${name}`)];
           const found = candidates.find((candidate) => filesByPath.has(candidate));
           return found ? { path: found, namespace: "lycium-project" } : { errors: [{ text: `Cannot resolve '${args.path}' imported by '${args.importer || entry.name}'. Check the path and file extension.` }] };
         });
@@ -134,6 +134,12 @@ export async function compileSandboxProject(project: SandboxProject): Promise<Sa
               const result = await (await import("../../runtime/codeStudioVue")).compileVueComponent(file.content, file.name);
               componentStyles.set(file.name, result.styles);
               return { contents: result.code, loader: result.loader };
+            } catch (error) { return { errors: [{ text: error instanceof Error ? error.message : String(error) }] }; }
+          }
+          if (extension === "svelte") {
+            try {
+              const result = await (await import("../../runtime/codeStudioSvelte")).compileSvelteComponent(file.content, file.name);
+              return { contents: result.code, loader: "js" };
             } catch (error) { return { errors: [{ text: error instanceof Error ? error.message : String(error) }] }; }
           }
           if (extension === "css") importedCss.add(cleanPath(file.name));

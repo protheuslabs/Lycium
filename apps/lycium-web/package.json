@@ -87,6 +87,7 @@
     "semver": "7.7.4",
     "source-map-js": "1.2.1",
     "stylus-lang-bundle": "0.64.0",
+    "svelte": "5.39.6",
     "tesseract.js": "6.0.1",
     "three": "0.187.0",
     "ts-fsrs": "6.0.1",

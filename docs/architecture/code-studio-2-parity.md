@@ -48,6 +48,8 @@ Advanced dependency resolution can explicitly query the npm registry and persist
 
 The agent build operation requires execute and network permission and returns a build ID, SHA-256 input revision, duration, diagnostics, generated files, dependency report and source map when available. It uses the existing browser compiler. Builds are not Node processes.
 
-The lazy Vue SFC adapter uses @vue/compiler-sfc 3.5.22 (MIT) for script, template and scoped CSS. External SFC blocks, CSS modules and style preprocessors are rejected. Binary assets imported by the compiler are decoded from project data URLs. Vue runtime is a separately declared browser dependency.
+The lazy Vue SFC adapter uses @vue/compiler-sfc 3.5.22 (MIT) for script, template and scoped CSS. External SFC blocks, CSS modules and style preprocessors are rejected. Svelte 5.39.6 (MIT) compiles client components with injected CSS. Both have reactive counter templates and compiler unit tests; browser execution remains unverified. Runtime packages are separately declared browser dependencies. Binary assets imported by the compiler are decoded from project data URLs.
+
+The isolated test harness supports multiple test files, nested suites, async tests, per-file setup/teardown and durations. It is a small compatible API, not Vitest or Jest; external test dependencies are not installed.
 
 Next: verify the hosted release, then improve filesystem transactions and assets, deterministic dependency metadata, framework compilation and package-aware types. Evaluate isomorphic-git for local Git and WebContainers licensing, isolation headers and hosting before any Node runtime integration. No paid services or hosting changes are assumed.

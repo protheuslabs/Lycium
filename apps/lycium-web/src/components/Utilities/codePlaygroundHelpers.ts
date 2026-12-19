@@ -124,6 +124,17 @@ export const PRESETS: Record<string, { label: string; description?: string; html
     css: `body { font-family: system-ui, sans-serif; padding: 24px; background: #101010; color: #f5f5f5; }\n.grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }\n.tile { background: #181818; border: 1px solid #303030; border-radius: 8px; padding: 28px; text-align: center; font-weight: 700; }`,
     js: `console.log("Grid rendered");`,
   },
+  svelteCounter: {
+    label: "Svelte component counter",
+    description: "Svelte components with reactive state and event handling",
+    html: '<div id="app"></div>', css: "", js: "",
+    packages: ["svelte@5.39.6"], entryFile: "src/main.js",
+    files: [
+      { id: "html", name: "index.html", lang: "html", content: '<div id="app"></div>' },
+      { id: "main", name: "src/main.js", lang: "js", content: 'import { mount } from "svelte";\nimport Counter from "./Counter.svelte";\nmount(Counter, { target: document.getElementById("app") });' },
+      { id: "counter", name: "src/Counter.svelte", lang: "js", content: '<script>\nlet count = $state(0);\n</script>\n<button onclick={() => count++}>Count: {count}</button>\n<style>button { padding: 12px; font: 18px system-ui; }</style>' },
+    ],
+  },
   vueCounter: {
     label: "Vue component counter",
     description: "Vue single-file components with reactive state and scoped styles",
@@ -230,7 +241,7 @@ export function buildSandboxedSrcDoc(project: SandboxProject, sessionToken: stri
     const packageName = pkg.startsWith("@") ? pkg.replace(/^(@[^/]+\/[^@]+)@.*$/, "$1") : pkg.split("@")[0];
     const packageUrl = `https://esm.sh/${pkg}`;
     imports[packageName] = packageUrl;
-    imports[`${packageName}/`] = `https://esm.sh/${packageName}/`;
+    imports[`${packageName}/`] = `https://esm.sh/${pkg}/`;
   }
   const entryFile = jsFiles.find((file) => file.name === project.entryFile) ?? jsFiles[0];
   const sourceLabel = entryFile?.name ? `lycium-sandbox/${encodeURIComponent(entryFile.name)}` : "";
