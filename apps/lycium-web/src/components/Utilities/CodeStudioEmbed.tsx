@@ -86,7 +86,9 @@ export function CodeStudioEmbed() {
     window.addEventListener("message", receive);
     return () => window.removeEventListener("message", receive);
   }, []);
-  const file = project?.files.find(f => f.lang === tab && !f.content.startsWith("data:"));
+  const [selectedFileId, setSelectedFileId] = useState<string | null>(null);
+  const file = project?.files.find(f => f.id === selectedFileId && !f.content.startsWith("data:"))
+    ?? project?.files.find(f => f.lang === tab && !f.content.startsWith("data:"));
   const downloadSource = () => {
     if (!file) return;
     const url = URL.createObjectURL(new Blob([file.content], { type: "text/plain;charset=utf-8" }));
@@ -111,7 +113,7 @@ export function CodeStudioEmbed() {
       {allowHandoff && <button type="button" onClick={handoff}>Open in Code Studio</button>}
     </div>}
     {view !== "results" && project && <section className="cs-embed-editor">
-      <nav aria-label="Example files">{(["html", "css", "js"] as const).map(lang => <button key={lang} type="button" aria-pressed={lang === tab} onClick={() => setTab(lang)}>{lang === "js" ? "JavaScript" : lang.toUpperCase()}</button>)}</nav>
+      <nav aria-label="Example files">{project.files.filter(f => !f.content.startsWith("data:")).map(f => <button key={f.id} type="button" aria-pressed={file?.id === f.id} onClick={() => { setSelectedFileId(f.id); setTab(f.lang); }}>{f.name}</button>)}</nav>
       {file && staticSource ? <pre><code>{file.content}</code></pre> : file ? <CodeStudioEditor key={file.id} fileId={`embed:${project.id}:${file.id}`} name={file.name} value={file.content} readOnly={readOnly}
         fontSize={13} wordWrap editorTheme="dark" formatRequest={0}
         onChange={content => { if (!readOnly) setProject(p => p && ({ ...p, files: p.files.map(f => f.id === file.id ? { ...f, content } : f) })); }}
