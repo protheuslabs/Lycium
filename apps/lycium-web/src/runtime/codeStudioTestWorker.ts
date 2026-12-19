@@ -6,7 +6,10 @@ export function studioTestWorkerDocument(bundle: string, token: string) {
   const data = btoa(binary);
   const bootstrap = `try {
     const worker = new Worker("data:text/javascript;base64,${data}", {type: "module"});
-    worker.onmessage = event => { parent.postMessage(event.data, "*"); worker.terminate(); };
+    worker.onmessage = event => {
+      parent.postMessage(event.data, "*");
+      if (event.data && event.data.type === "lycium-studio-test" && event.data.token === ${JSON.stringify(token)}) worker.terminate();
+    };
     worker.onerror = event => { parent.postMessage({type: "lycium-studio-test", token: ${JSON.stringify(token)}, results: [{name: "Worker execution", passed: false, error: event.message || "Test worker failed."}]}, "*"); worker.terminate(); };
   } catch (error) {
     parent.postMessage({type: "lycium-studio-test", token: ${JSON.stringify(token)}, results: [{name: "Worker initialization", passed: false, error: String(error)}]}, "*");

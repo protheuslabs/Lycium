@@ -2,6 +2,22 @@ import { expect, test } from "@playwright/test";
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import { grantCodeStudioPermissions } from "./code-studio-permissions";
 
+test("test panel shows progress before a suite finishes", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "Advanced", exact: true }).click();
+  await page.getByRole("button", { name: "Templates", exact: true }).click();
+  await page.getByRole("button", { name: /Interactive Counter/ }).click();
+  await grantCodeStudioPermissions(page, ["write"]);
+  await page.evaluate(() => window.lyciumCodeStudio!.invoke("write", { path: "progress.test.js", content: 'test("first", () => {}); test("slow", async () => { await new Promise(r => setTimeout(r, 3000)); });' }));
+  await page.getByRole("button", { name: "Tests", exact: true }).click();
+  const panel = page.getByRole("region", { name: "Project tests" });
+  await panel.getByLabel("Test file").selectOption("progress.test.js");
+  await panel.getByRole("button", { name: "Run tests" }).click();
+  await expect(panel.getByRole("status")).toContainText("Running 1 of 2", { timeout: 60_000 });
+  await expect(panel.getByRole("status")).toContainText("2 passed", { timeout: 15_000 });
+});
+
 test("editor call tips highlight the active argument", async ({ page }) => {
   test.setTimeout(120_000);
   await page.goto("/Lycium/utilities/code-playground");

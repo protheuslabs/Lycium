@@ -61,6 +61,8 @@ try {
   if (${JSON.stringify(nameFilter)} && !cases.some(item => item.id === ${JSON.stringify(nameFilter)})) throw Error("Selected test no longer exists. Run the suite again.");
   if (!cases.length) throw Error("No tests were registered by the selected files.");
   const results = [];
+  const progress = () => self.postMessage({ type: "lycium-studio-test-progress", token: ${JSON.stringify(token)}, completed: results.length, total: cases.filter(item => !${JSON.stringify(nameFilter)} || item.id === ${JSON.stringify(nameFilter)}).length, latest: results.at(-1)?.name ?? "" });
+  progress();
   const startedSuites = new Map();
   for (const item of cases.slice(0, 1000)) {
     if (${JSON.stringify(nameFilter)} && item.id !== ${JSON.stringify(nameFilter)}) continue;
@@ -83,6 +85,7 @@ try {
     catch (error) { fail(error); }
     finally { for (const hook of after.filter(applies).reverse()) { try { await hook.run(); } catch (error) { fail(error); } } }
     results.push({ id: item.id, name: item.name.slice(0, 200), passed: !failed, durationMs: Math.round(performance.now() - started), ...(failed ? { error: String(failure?.stack ?? failure).slice(0, 8000) } : {}) });
+    progress();
   }
   for (const hook of [...afterAll].reverse()) {
     if (!cases.some(item => (!${JSON.stringify(nameFilter)} || item.id === ${JSON.stringify(nameFilter)}) && hook.file === item.file && hook.suite.every((part, i) => item.suite[i] === part))) continue;
@@ -99,7 +102,8 @@ try {
   return { document: studioTestWorkerDocument(bundle, token), sourceMapBase64: compiled.sourceMapBase64 };
 }
 
-export async function runStudioTests(project: SandboxProject, entry: string, signal?: AbortSignal, nameFilter = ""): Promise<StudioTestResult[]> {
+export type StudioTestProgress = { completed: number; total: number; latest: string };
+export async function runStudioTests(project: SandboxProject, entry: string, signal?: AbortSignal, nameFilter = "", onProgress?: (progress: StudioTestProgress) => void): Promise<StudioTestResult[]> {
   const token = crypto.randomUUID();
   const doc = await buildStudioTestFrame(project, entry, token, nameFilter);
   if (signal?.aborted) throw new Error("Tests cancelled.");
@@ -116,6 +120,11 @@ export async function runStudioTests(project: SandboxProject, entry: string, sig
     };
     const abort = () => { cleanup(); reject(new Error("Tests cancelled.")); };
     const listener = (event: MessageEvent) => {
+      if (event.source === frame.contentWindow && event.origin === "null" && event.data?.type === "lycium-studio-test-progress" && event.data.token === token) {
+        const { completed, total, latest } = event.data;
+        if (Number.isInteger(completed) && Number.isInteger(total) && completed >= 0 && completed <= total && total <= 1000 && typeof latest === "string") onProgress?.({ completed, total, latest: latest.slice(0, 200) });
+        return;
+      }
       if (event.source !== frame.contentWindow || event.origin !== "null" || event.data?.type !== "lycium-studio-test" || event.data.token !== token) return;
       if (!Array.isArray(event.data.results) || event.data.results.length > 1000) return;
       const results = event.data.results.filter((item: StudioTestResult) => item && typeof item.name === "string" && typeof item.passed === "boolean" && (item.error === undefined || typeof item.error === "string"));

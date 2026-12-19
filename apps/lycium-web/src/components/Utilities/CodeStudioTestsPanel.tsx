@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { SandboxProject } from "./codePlaygroundHelpers";
-import { createStudioTestReport, runStudioTests, type StudioTestResult } from "./codeStudioTests";
+import { createStudioTestReport, runStudioTests, type StudioTestProgress, type StudioTestResult } from "./codeStudioTests";
 import { discoverStudioTests } from "../../runtime/codeStudioTestDiscovery";
 
 export function CodeStudioTestsPanel({ project, onLocation }: { project: SandboxProject; onLocation: (location: { fileName: string; line: number; column: number }) => void }) {
@@ -12,6 +12,7 @@ export function CodeStudioTestsPanel({ project, onLocation }: { project: Sandbox
   const [report, setReport] = useState<ReturnType<typeof createStudioTestReport> | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState<StudioTestProgress | null>(null);
   const [watch, setWatch] = useState(false);
   const controller = useRef<AbortController | null>(null);
   const projectRef = useRef(project);
@@ -23,10 +24,12 @@ export function CodeStudioTestsPanel({ project, onLocation }: { project: Sandbox
     const current = new AbortController();
     controller.current = current;
     const sequence = ++runSequence.current;
-    setBusy(true); setError(""); setResults(null); setReport(null);
+    setBusy(true); setError(""); setResults(null); setReport(null); setProgress(null);
     const startedAt = Date.now();
     try {
-      const results = await runStudioTests(projectRef.current, entry || "*", current.signal, nameFilter);
+      const results = await runStudioTests(projectRef.current, entry || "*", current.signal, nameFilter, update => {
+        if (sequence === runSequence.current && !current.signal.aborted) setProgress(update);
+      });
       if (sequence !== runSequence.current || current.signal.aborted) return;
       setResults(results); setReport(createStudioTestReport(project.id, results, startedAt, Date.now()));
     }
@@ -54,6 +57,7 @@ export function CodeStudioTestsPanel({ project, onLocation }: { project: Sandbox
     <button type="button" className="cp-btn" disabled={busy || !entries.length} onClick={() => { void run(); }}>Run tests</button>
     <label><input type="checkbox" checked={watch} disabled={!entries.length} onChange={event => setWatch(event.target.checked)} />Watch project changes</label>
     <button type="button" className="cp-btn" disabled={!busy && !watch} onClick={() => { setWatch(false); controller.current?.abort(); }}>Cancel tests</button>
+    {busy && <p role="status">{progress ? `Running ${progress.completed} of ${progress.total}${progress.latest ? ` · ${progress.latest}` : ""}` : "Preparing tests…"}</p>}
     {error && <p role="alert">{error}</p>}
     {results && <><p role="status">{results.filter(item => item.passed).length} passed · {results.filter(item => !item.passed).length} failed</p>
       {report && <button type="button" className="cp-btn" onClick={() => {

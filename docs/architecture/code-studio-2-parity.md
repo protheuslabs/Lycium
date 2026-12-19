@@ -1,5 +1,9 @@
 # Code Studio 2.0 development record
 
+## Live test progress
+
+The isolated test worker reports bounded per-test progress to the project test panel before the suite finishes. Final reports, cancellation and worker teardown remain separate. Desktop/mobile browser tests and TypeScript passed locally.
+
 ## Inline signature help
 
 The CodeMirror editor displays TypeScript signature help at the cursor while editing a call, emphasizing the active parameter. Requests are debounced and stale responses discarded. The language service test and desktop/mobile browser tests passed using the regenerated worker. Hover help remains available separately.
