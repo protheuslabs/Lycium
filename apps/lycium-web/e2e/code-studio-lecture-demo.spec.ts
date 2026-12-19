@@ -55,6 +55,7 @@ test("publish Code Studio changes into a live Slideshow demonstration", async ({
   const demo = page.getByRole("region", { name: `Code Studio demonstration: ${createdDemo.title}` });
   await expect(demo).toBeVisible();
   await expect(demo.locator(".code-demo-source pre")).not.toContainText("Second demo state");
+  await demo.getByRole("button", { name: "Run demo preview" }).click();
   await expect(demo.locator(".code-demo-preview iframe").contentFrame().getByRole("heading", { name: "Counter" })).toBeVisible();
   await page.getByText("Code demo", { exact: true }).click();
   await page.locator(".slideshow-slide").click({ position: { x: 20, y: 20 } });
@@ -77,5 +78,8 @@ test("publish Code Studio changes into a live Slideshow demonstration", async ({
   await playback.getByRole("button", { name: "Next sentence" }).click();
   await expect(playback.locator(".code-demo-source pre")).toContainText("Second demo state");
   await expect(playback.locator(".code-demo-preview iframe")).toHaveAttribute("sandbox", "allow-scripts");
+  await expect(playback.frameLocator(".code-demo-preview iframe").getByRole("heading", { name: "Second demo state" })).toBeVisible();
+  await playback.getByRole("button", { name: "Previous sentence" }).click();
+  await expect(playback.frameLocator(".code-demo-preview iframe").getByRole("heading", { name: "Counter" })).toBeVisible();
   await playback.locator(".slideshow-present-close").click({ force: true });
 });

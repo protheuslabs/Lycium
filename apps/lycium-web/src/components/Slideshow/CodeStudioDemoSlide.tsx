@@ -17,9 +17,11 @@ export function CodeStudioDemoSlide({ artifactId, title, stageCount, stageIndex,
   const [showChanges, setShowChanges] = useState(false);
   const [preview, setPreview] = useState("");
   const [previewExpired, setPreviewExpired] = useState(false);
+  const [authorPreview, setAuthorPreview] = useState(false);
+  const [previewRevision, setPreviewRevision] = useState(0);
   // Authored stages execute in an opaque-origin sandbox in playback as well.
   // The parent owns playback and prevents learner input reaching the frame.
-  const canExecute = allowPreviewExecution || passivePresentation;
+  const canExecute = allowPreviewExecution || passivePresentation || authorPreview;
   const canControlSteps = !passivePresentation && allowInteraction;
 
   useEffect(() => {
@@ -39,6 +41,7 @@ export function CodeStudioDemoSlide({ artifactId, title, stageCount, stageIndex,
   const changes = useMemo(() => step > 0 && demo && activeStage ? compareDemoStageFiles(demo.stages[step - 1]?.files ?? [], activeStage.files) : [], [demo, activeStage, step]);
 
   useEffect(() => {
+    if (!canExecute) { setPreview(""); setPreviewExpired(false); return; }
     if (!demo || !activeStage) return;
     let cancelled = false;
     let createdBlobUrls: string[] = [];
@@ -67,7 +70,7 @@ export function CodeStudioDemoSlide({ artifactId, title, stageCount, stageIndex,
       }
     })();
     return () => { cancelled = true; createdBlobUrls.forEach((url) => URL.revokeObjectURL(url)); };
-  }, [activeStage, artifactId, demo, step, passivePresentation]);
+  }, [activeStage, artifactId, demo, step, passivePresentation, canExecute, previewRevision]);
 
   useEffect(() => {
     if (!canExecute || !preview || previewExpired) return;
@@ -81,14 +84,14 @@ export function CodeStudioDemoSlide({ artifactId, title, stageCount, stageIndex,
   return <section className={`code-demo-slide ${passivePresentation ? "is-passive" : ""}`} aria-label={`Code Studio demonstration: ${title}`}>
     <header className="code-demo-header">
       <div><Code2 size={16}/><strong>{title}</strong><span>{activeStage.title}</span></div>
-      {canControlSteps && <nav aria-label="Code demo steps">
+      {canControlSteps && <nav aria-label="Code demo steps" onPointerDown={event => event.stopPropagation()}>
         <button type="button" aria-label="Previous code step" disabled={step <= 0} onClick={() => setStep((value) => Math.max(0, value - 1))}><ChevronLeft size={16}/></button>
         <span>{step + 1} / {demo.stages.length}</span>
         <button type="button" aria-label="Next code step" disabled={step >= demo.stages.length - 1} onClick={() => setStep((value) => Math.min(demo.stages.length - 1, value + 1))}><ChevronRight size={16}/></button>
       </nav>}
     </header>
     <div className="code-demo-content">
-      <div className="code-demo-source">
+      <div className="code-demo-source" onPointerDown={event => { if ((event.target as Element).closest("button, select, details")) event.stopPropagation(); }}>
         {canControlSteps && <select aria-label="Demo source file" value={sourceFile.name} onChange={(event) => setSelectedFile(event.target.value)}>{activeStage.files.map((file) => <option key={file.name} value={file.name}>{file.name}</option>)}</select>}
         <div className="code-demo-source-title">{sourceFile.name}</div>
         {step > 0 && <button type="button" aria-expanded={showChanges} onClick={() => setShowChanges(value => !value)}>Changes from previous step ({changes.length})</button>}
@@ -99,9 +102,10 @@ export function CodeStudioDemoSlide({ artifactId, title, stageCount, stageIndex,
         </details>) : <p>No source changes.</p>}</div>}
         <pre><code>{stageSource}</code></pre>
       </div>
-      <div className="code-demo-preview">
+      <div className="code-demo-preview" onPointerDown={event => event.stopPropagation()}>
+        {!canExecute && <button type="button" onClick={() => setAuthorPreview(true)}>Run demo preview</button>}
         <iframe title={`Preview of ${title}, ${activeStage.title}`} sandbox={canExecute ? "allow-scripts" : ""} srcDoc={preview || "about:blank"} tabIndex={passivePresentation ? -1 : undefined} style={passivePresentation ? { pointerEvents: "none" } : undefined} />
-        {previewExpired && <div role="status">Preview stopped after two minutes. Advance or revisit a step to run it again.</div>}
+        {previewExpired && <div role="status">Preview stopped after two minutes. {!passivePresentation && <button type="button" onClick={() => setPreviewRevision(value => value + 1)}>Restart preview</button>}</div>}
       </div>
     </div>
   </section>;
