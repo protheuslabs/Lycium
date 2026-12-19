@@ -6,6 +6,8 @@ import { studioCdnUrl } from "../../runtime/codeStudioCdnUrl";
 import { inspectStudioDependencies } from "../../runtime/codeStudioDependencies";
 
 type EsbuildBrowser = typeof import("esbuild-wasm");
+export type StudioBuildGraph = { inputs: { path: string; bytes: number; imports: { path: string; external: boolean; kind: string }[] }[]; outputs: { path: string; bytes: number }[] };
+export type StudioCompiledProject = SandboxProject & { buildGraph?: StudioBuildGraph };
 let esbuildPromise: Promise<EsbuildBrowser> | undefined;
 
 async function loadEsbuild() {
@@ -59,10 +61,10 @@ function packagesFromProject(project: SandboxProject) {
  * Third-party packages remain external and are resolved by the existing esm.sh import map;
  * this is browser CDN resolution, not npm installation or Node process execution.
  */
-const buildCache = new Map<string, Promise<SandboxProject>>();
+const buildCache = new Map<string, Promise<StudioCompiledProject>>();
 
 /** Reuse identical browser builds only. Failed builds are never cached. */
-export function compileSandboxProject(project: SandboxProject, explicitEntry?: string): Promise<SandboxProject> {
+export function compileSandboxProject(project: SandboxProject, explicitEntry?: string): Promise<StudioCompiledProject> {
   // Include all compiler inputs, including binary content and resolved versions.
   const key = JSON.stringify([project, explicitEntry]);
   const cached = buildCache.get(key);
@@ -78,7 +80,7 @@ export function compileSandboxProject(project: SandboxProject, explicitEntry?: s
   return pending.then(result => structuredClone(result));
 }
 
-async function compileProjectUncached(project: SandboxProject, explicitEntry?: string): Promise<SandboxProject> {
+async function compileProjectUncached(project: SandboxProject, explicitEntry?: string): Promise<StudioCompiledProject> {
   const sourceFiles = project.files.filter((file) => {
     const extension = file.name.split(".").at(-1)?.toLowerCase() ?? "";
     return Boolean(assetLoader[extension] || extension === "csv" || (!file.content.startsWith("data:") && (loaders[extension] || ["vue", "svelte", "scss", "sass"].includes(extension))));
@@ -113,6 +115,7 @@ async function compileProjectUncached(project: SandboxProject, explicitEntry?: s
     absWorkingDir: "/project",
     entryPoints: [`/${cleanPath(entry.name)}`],
     bundle: true,
+    metafile: true,
     write: false,
     format: "esm",
     platform: "browser",
@@ -219,7 +222,12 @@ async function compileProjectUncached(project: SandboxProject, explicitEntry?: s
     files.push({ ...cssEntry, content: cssContent });
   }
   files.push({ ...jsFile, lang: "js" });
-  return { ...project, packages: availablePackages, entryFile: entry.name, files, sourceMapBase64 };
+  const buildGraph: StudioBuildGraph = {
+    inputs: Object.entries(result.metafile?.inputs ?? {}).map(([path, input]) => ({ path, bytes: input.bytes,
+      imports: input.imports.map(item => ({ path: item.path, external: Boolean(item.external), kind: item.kind })) })),
+    outputs: Object.entries(result.metafile?.outputs ?? {}).map(([path, output]) => ({ path, bytes: output.bytes })),
+  };
+  return { ...project, packages: availablePackages, entryFile: entry.name, files, sourceMapBase64, buildGraph };
 }
 
 export function mapCompiledSourceLocation(sourceMapBase64: string | undefined, line: number, column = 1) {

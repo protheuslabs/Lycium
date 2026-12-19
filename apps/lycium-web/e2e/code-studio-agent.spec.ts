@@ -65,6 +65,11 @@ test("agent corrects a data-driven project, verifies output and snapshots it", a
   });
   expect(hooks).toMatchObject({ ok: true, value: [{ name: "suite › first", passed: true }, { name: "suite › second", passed: true }] });
   expect((hooks as { value: unknown[] }).value).toHaveLength(2);
+  const build = await page.evaluate(async () => window.lyciumCodeStudio!.invoke("build", {}));
+  expect(build).toMatchObject({ ok: true, value: { status: "complete", dependencyGraph: { inputs: expect.any(Array), outputs: expect.any(Array) } } });
+  const graph = (build as { value: { dependencyGraph: { inputs: { path: string }[]; outputs: { bytes: number }[] } } }).value.dependencyGraph;
+  expect(graph.inputs.some(input => input.path.includes("script.js"))).toBe(true);
+  expect(graph.outputs.some(output => output.bytes > 0)).toBe(true);
   const modules = await page.evaluate(async () => {
     const api = window.lyciumCodeStudio!;
     await api.invoke("mkdir", { path: "src" });

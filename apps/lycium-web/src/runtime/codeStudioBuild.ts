@@ -14,10 +14,10 @@ export async function buildStudioProject(project: SandboxProject, entry?: string
     const compiled = await compileSandboxProject(project, entry);
     return { ...common, status: "complete" as const, durationMs: Math.round(performance.now() - started),
       diagnostics: [] as string[], generatedFiles: compiled.files.map(({ name, content }) => ({ name, content })),
-      sourceMapBase64: compiled.sourceMapBase64 };
+      sourceMapBase64: compiled.sourceMapBase64, dependencyGraph: compiled.buildGraph ?? { inputs: [], outputs: [] } };
   } catch (error) {
     return { ...common, status: "failed" as const, durationMs: Math.round(performance.now() - started),
-      diagnostics: [error instanceof Error ? error.message : String(error)], generatedFiles: [] };
+      diagnostics: [error instanceof Error ? error.message : String(error)], generatedFiles: [], dependencyGraph: { inputs: [], outputs: [] } };
   }
 }
 
