@@ -23,3 +23,19 @@ test("agent exports an authorized portable source archive", async ({ page }) => 
   const entries = unzipSync(Uint8Array.from(atob(archive.data), char => char.charCodeAt(0)));
   expect(strFromU8(entries["nested/example.js"]!)).toBe("export const answer = 42;");
 });
+
+test("agent observes project changes with a scoped revision cursor", async ({ page }) => {
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "Advanced", exact: true }).click();
+  await grantCodeStudioPermissions(page, ["read", "write"]);
+  const result = await page.evaluate(async () => {
+    const api = window.lyciumCodeStudio!;
+    const initial = await api.invoke("watch", { revision: 0 });
+    const write = await api.invoke("write", { path: "watched.js", content: "secret" });
+    const changes = await api.invoke("watch", { revision: 0 });
+    return { initial, write, changes };
+  });
+  expect(result.initial).toMatchObject({ ok: true, value: { revision: 0, reset: false } });
+  expect(result.write.ok).toBe(true);
+  expect(result.changes).toMatchObject({ ok: true, value: { revision: 1, events: [{ changes: [{ path: "watched.js", kind: "added" }] }] } });
+});

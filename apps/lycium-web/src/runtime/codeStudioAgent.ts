@@ -2,6 +2,7 @@ import type { SandboxProject } from "../components/Utilities/codePlaygroundHelpe
 import { inspectStudioDependencies } from "./codeStudioDependencies";
 import { createProjectDirectory, projectPath, removeProjectPath, transferProjectPath, writeProjectText } from "./codeStudioFilesystem";
 import { StudioOperations } from "./codeStudioOperations";
+import { StudioWatch } from "./codeStudioWatch";
 
 export const AGENT_PERMISSIONS = ["read", "write", "delete", "execute", "network", "dependencies", "export"] as const;
 export type AgentPermission = typeof AGENT_PERMISSIONS[number];
@@ -14,6 +15,7 @@ export const AGENT_OPERATIONS = {
   configureDependencies: { permissions: ["dependencies", "write"], input: "{ packages: string[] }", output: "updated packages" },
   resolveDependencies: { permissions: ["dependencies", "write", "network"], input: "{}", output: "resolved direct browser package lock" },
   changes: { permissions: ["read"], input: "{}", output: "changes relative to a supplied workspace baseline" },
+  watch: { permissions: ["read"], input: "{ revision: number }", output: "bounded session change journal" },
   gitStatus: { permissions: ["read"], input: "{}", output: "local Git status and branch" },
   gitStage: { permissions: ["write"], input: "{ paths: string[] }", output: "staged paths" },
   gitCommit: { permissions: ["write"], input: "{ message: string, name: string, email: string }", output: "commit object id" },
@@ -39,7 +41,7 @@ export const AGENT_OPERATIONS = {
 } as const satisfies Record<string, { permissions: readonly AgentPermission[]; input: string; output: string }>;
 const stringField = { type: "string", maxLength: 4096 } as const;
 const inputFields: Record<keyof typeof AGENT_OPERATIONS, Record<string, { type: string; maxLength?: number }>> = {
-  operations: {}, cancelOperation: { id: stringField }, exportSource: {}, exportBuild: {},
+  operations: {}, cancelOperation: { id: stringField }, exportSource: {}, exportBuild: {}, watch: { revision: { type: "number" } },
   gitStatus: {}, gitStage: { paths: { type: "array" } }, gitCommit: { message: stringField, name: stringField, email: stringField },
   workspace: {}, read: { path: stringField }, search: { query: stringField }, dependencies: {}, configureDependencies: { packages: { type: "array" } }, resolveDependencies: {}, changes: {}, build: {}, buildEntries: { entries: { type: "array" } }, diagnostics: {},
   write: { path: stringField, content: { type: "string", maxLength: 2097152 } },
@@ -48,6 +50,7 @@ const inputFields: Record<keyof typeof AGENT_OPERATIONS, Record<string, { type: 
 };
 const outputTypes: Record<keyof typeof AGENT_OPERATIONS, object> = {
   operations: { type: "array" }, cancelOperation: { type: "object", required: ["cancelled"] },
+  watch: { type: "object", required: ["revision", "reset", "events"] },
   exportSource: { type: "object", required: ["encoding", "mediaType", "data"] }, exportBuild: { type: "object", required: ["encoding", "mediaType", "data"] },
   gitStatus: { type: "object", required: ["branch", "rows"] }, gitStage: { type: "object", required: ["paths"] }, gitCommit: { type: "object", required: ["oid"] },
   workspace: { type: "object", required: ["id", "name", "files", "folders"] },
@@ -97,9 +100,11 @@ export interface AgentEnvironment {
 /** Session-scoped grants are set by the workbench UI and never exposed on the agent API. */
 export class CodeStudioAgent {
   private operations = new StudioOperations();
+  private watch = new StudioWatch();
   private grants = new Set<AgentPermission>();
   private projectId = "";
   private activity: AgentActivity[] = [];
+  observeProject(project: SandboxProject): void { this.watch.observe(project); }
   setPermission(projectId: string, permission: AgentPermission, enabled: boolean): void {
     if (this.projectId !== projectId) { this.grants.clear(); this.projectId = projectId; }
     if (enabled) this.grants.add(permission); else this.grants.delete(permission);
@@ -125,6 +130,7 @@ export class CodeStudioAgent {
       return { ok: false, error: { code: "PERMISSION_DENIED", message: "Grant the required permissions in Code Studio." } };
     }
     try {
+      this.watch.observe(project);
       if (!input || typeof input !== "object" || Array.isArray(input)) throw new Error("Input must be an object.");
       const args = input as Record<string, unknown>;
       const fields = inputFields[op];
@@ -145,6 +151,7 @@ export class CodeStudioAgent {
       let value: unknown;
       switch (op) {
         case "operations": value = this.operations.list(project.id); break;
+        case "watch": value = this.watch.since(project.id, args.revision as number); break;
         case "exportSource": case "exportBuild": {
           value = await this.operations.run(project.id, op, async signal => {
             const { studioArchive, studioArchiveBase64, studioBuildArchive } = await import("./codeStudioExport");

@@ -583,6 +583,7 @@ export function CodeStudioWorkspace() {
 
   const activeProject = projects.find((p) => p.id === activeProjectId) ?? projects[0];
   const files = activeProject.files;
+  useEffect(() => { agent.current.observeProject(activeProject); }, [activeProject]);
   const saveNow = useCallback(async () => {
     let next = projects;
     if (formatOnSave) {
