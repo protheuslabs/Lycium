@@ -10,6 +10,22 @@ function setup() {
 }
 describe("Code Studio agent permissions", () => {
   afterEach(() => vi.unstubAllGlobals());
+  it("withholds asynchronous results after permission revocation or project switching", async () => {
+    const { agent, environment } = setup();
+    let complete!: (value: unknown) => void;
+    environment.test = () => new Promise(resolve => { complete = resolve; });
+    agent.setPermission("p", "execute", true);
+    const pending = agent.invoke("test", { path: "index.html" }, environment);
+    agent.setPermission("p", "execute", false);
+    complete([{ name: "private", passed: true }]);
+    expect(await pending).toMatchObject({ ok: false, error: { code: "PERMISSION_DENIED" } });
+    agent.setPermission("p", "execute", true);
+    const switched = agent.invoke("test", { path: "index.html" }, environment);
+    const original = environment.project();
+    environment.project = () => ({ ...original, id: "other" });
+    complete([]);
+    expect(await switched).toMatchObject({ ok: false, error: { code: "PERMISSION_DENIED" } });
+  });
   it("requires explicit export permission and returns a portable source archive", async () => {
     const { agent, environment } = setup();
     agent.setPermission("p", "read", true);

@@ -129,6 +129,10 @@ export class CodeStudioAgent {
       this.record(op, "denied");
       return { ok: false, error: { code: "PERMISSION_DENIED", message: "Grant the required permissions in Code Studio." } };
     }
+    const stillAuthorized = () => environment.project().id === project.id && this.authorize(project.id, AGENT_OPERATIONS[op].permissions);
+    const requireCurrentGrant = () => {
+      if (!stillAuthorized()) throw new DOMException("Project access changed during the operation.", "NotAllowedError");
+    };
     try {
       this.watch.observe(project);
       if (!input || typeof input !== "object" || Array.isArray(input)) throw new Error("Input must be an object.");
@@ -200,6 +204,7 @@ export class CodeStudioAgent {
           const { resolveBrowserPackages } = await import("./codeStudioBrowserPackages");
           const browserPackageLock = await resolveBrowserPackages(project, AbortSignal.any([signal, AbortSignal.timeout(30000)]));
           signal.throwIfAborted();
+          requireCurrentGrant();
           const current = environment.project();
           if (JSON.stringify([current.packages, current.files.find(file => file.name === "package.json")?.content]) !== JSON.stringify([project.packages, project.files.find(file => file.name === "package.json")?.content])) throw new Error("Dependency declarations changed during resolution.");
           environment.update({ ...current, browserPackageLock, browserTypeFiles: undefined });
@@ -255,11 +260,12 @@ export class CodeStudioAgent {
         case "snapshots": value = await environment.snapshots(); break;
         case "restore": value = await environment.restore(string("id")); break;
       }
+      requireCurrentGrant();
       this.record(op, "allowed");
       return { ok: true, value };
     } catch (error) {
-      this.record(op, "error");
-      return { ok: false, error: { code: error instanceof DOMException && error.name === "AbortError" ? "OPERATION_CANCELLED" : "INVALID_OPERATION", message: error instanceof Error ? error.message : "Operation failed." } };
+      this.record(op, error instanceof DOMException && error.name === "NotAllowedError" ? "denied" : "error");
+      return { ok: false, error: { code: error instanceof DOMException && error.name === "NotAllowedError" ? "PERMISSION_DENIED" : error instanceof DOMException && error.name === "AbortError" ? "OPERATION_CANCELLED" : "INVALID_OPERATION", message: error instanceof Error ? error.message : "Operation failed." } };
     }
   }
 }
