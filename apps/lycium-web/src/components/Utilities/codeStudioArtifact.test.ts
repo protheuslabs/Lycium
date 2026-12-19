@@ -3,6 +3,11 @@ import { makeProject } from "./codePlaygroundHelpers";
 import { checkCodeStudioOutput, codeStudioArtifactSchema, createCodeStudioArtifact, learnerProject } from "./codeStudioArtifact";
 
 describe("instructional code artifacts", () => {
+  it("validates optional author control preferences independently of permissions", () => {
+    const artifact = createCodeStudioArtifact(makeProject("Lesson", "counter"));
+    expect(codeStudioArtifactSchema.parse({ ...artifact, controls: { copySource: false } }).controls?.copySource).toBe(false);
+    expect(codeStudioArtifactSchema.safeParse({ ...artifact, controls: { run: "yes" } }).success).toBe(false);
+  });
   it("checks observed console output without executing supplied test code", () => {
     const artifact = { ...createCodeStudioArtifact(makeProject("Lesson", "counter")), expectedOutput: "42",
       tests: [{ description: "Greeting", expectedText: "hello" }] };

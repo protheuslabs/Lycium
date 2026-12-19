@@ -10,6 +10,11 @@ export const codeStudioArtifactSchema = z.object({
   mode: z.enum(["static", "editable", "console", "split", "results", "sandbox", "playground"]),
   execution: z.object({ autoRun: z.boolean().default(false) }),
   permissions: z.object({ edit: z.boolean(), run: z.boolean(), handoff: z.boolean() }),
+  controls: z.object({
+    run: z.boolean().default(true), stop: z.boolean().default(true), reset: z.boolean().default(true),
+    copySource: z.boolean().default(true), copyOutput: z.boolean().default(true),
+    downloadSource: z.boolean().default(true), handoff: z.boolean().default(true),
+  }).partial().optional(),
   project: z.object({
     id: z.string(), name: z.string(),
     files: z.array(z.object({ id: z.string(), name: z.string(), lang: z.enum(["html", "css", "js"]), content: z.string() })).min(1).max(100),

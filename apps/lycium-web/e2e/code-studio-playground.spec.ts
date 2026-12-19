@@ -230,6 +230,19 @@ test("Static code blocks highlight source without mounting an editor or runtime"
   await expect(page.getByRole("button", { name: "Run", exact: true })).toHaveCount(0);
 });
 
+test("Instructional authors can hide optional block actions", async ({ page }) => {
+  const artifact = { version: 2, artifactId: "controls", language: "javascript", runtime: "browser", mode: "console",
+    execution: { autoRun: false }, permissions: { edit: true, run: true, handoff: true },
+    controls: { copySource: false, downloadSource: false, handoff: false },
+    project: { id: "controls", name: "Controls", packages: [], files: [{ id: "js", name: "script.js", lang: "js", content: "console.log(42)" }] } };
+  const encoded = Buffer.from(encodeURIComponent(JSON.stringify(artifact))).toString("base64");
+  await page.goto(`/Lycium/embed/code-studio#code=${encoded}`);
+  await expect(page.getByRole("button", { name: "Run", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Copy source|Download source|Open in Code Studio/ })).toHaveCount(0);
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await expect(page.getByLabel("Console output")).toContainText("42", { timeout: 60_000 });
+});
+
 test("Repeated embedded runs release their iframe and reset execution state", async ({ page }) => {
   test.setTimeout(120_000);
   const artifact = { version: 2, artifactId: "lifecycle", language: "javascript", runtime: "browser", mode: "split",

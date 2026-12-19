@@ -108,6 +108,7 @@ export function CodeStudioEmbed() {
   const [selectedFileId, setSelectedFileId] = useState<string | null>(null);
   const file = project?.files.find(f => f.id === selectedFileId && !f.content.startsWith("data:"))
     ?? project?.files.find(f => f.lang === tab && !f.content.startsWith("data:"));
+  const control = (name: "run" | "stop" | "reset" | "copySource" | "copyOutput" | "downloadSource" | "handoff") => artifact?.controls?.[name] !== false;
   const downloadSource = () => {
     if (!file) return;
     const url = URL.createObjectURL(new Blob([file.content], { type: "text/plain;charset=utf-8" }));
@@ -123,14 +124,14 @@ export function CodeStudioEmbed() {
   };
   return <main className="cs-embed" aria-label="Code Studio example">
     {project && <div className="cs-embed-actions" aria-label="Example controls">
-      {allowRun && <button type="button" onClick={() => { setLogs([]); setChecks(null); setError(""); setRunProject(structuredClone(project)); setPythonRun(n => n + 1); setRunId(n => n + 1); setRunning(true); }}>Run</button>}
-      <button type="button" onClick={() => { setRunning(false); setSrcDoc(""); }}>Stop</button>
-      {!readOnly && <button type="button" onClick={() => { if (initial) { setProject(structuredClone(initial)); setRunProject(null); setRunning(false); setSrcDoc(""); setLogs([]); setChecks(null); } }}>Reset</button>}
+      {allowRun && control("run") && <button type="button" onClick={() => { setLogs([]); setChecks(null); setError(""); setRunProject(structuredClone(project)); setPythonRun(n => n + 1); setRunId(n => n + 1); setRunning(true); }}>Run</button>}
+      {allowRun && control("stop") && <button type="button" onClick={() => { setRunning(false); setSrcDoc(""); }}>Stop</button>}
+      {!readOnly && control("reset") && <button type="button" onClick={() => { if (initial) { setProject(structuredClone(initial)); setRunProject(null); setRunning(false); setSrcDoc(""); setLogs([]); setChecks(null); } }}>Reset</button>}
       {allowRun && artifact && (artifact.expectedOutput || artifact.tests?.length) ? <button type="button" disabled={!running || (artifact.runtime !== "pyodide" && !srcDoc)} onClick={() => setChecks(checkCodeStudioOutput(artifact, logs))}>Check output</button> : null}
-      <button type="button" onClick={() => { if (file) void navigator.clipboard.writeText(file.content).catch(() => setError("Clipboard unavailable.")); }}>Copy source</button>
-      <button type="button" disabled={!file} onClick={downloadSource}>Download source</button>
-      <button type="button" onClick={() => { void navigator.clipboard.writeText(logs.join("\n")).catch(() => setError("Clipboard unavailable.")); }}>Copy output</button>
-      {allowHandoff && <button type="button" onClick={handoff}>Open in Code Studio</button>}
+      {control("copySource") && <button type="button" onClick={() => { if (file) void navigator.clipboard.writeText(file.content).catch(() => setError("Clipboard unavailable.")); }}>Copy source</button>}
+      {control("downloadSource") && <button type="button" disabled={!file} onClick={downloadSource}>Download source</button>}
+      {allowRun && control("copyOutput") && <button type="button" onClick={() => { void navigator.clipboard.writeText(logs.join("\n")).catch(() => setError("Clipboard unavailable.")); }}>Copy output</button>}
+      {allowHandoff && control("handoff") && <button type="button" onClick={handoff}>Open in Code Studio</button>}
     </div>}
     {view !== "results" && project && <section className="cs-embed-editor">
       <nav aria-label="Example files">{project.files.filter(f => !f.content.startsWith("data:")).map(f => <button key={f.id} type="button" aria-pressed={file?.id === f.id} onClick={() => { setSelectedFileId(f.id); setTab(f.lang); }}>{f.name}</button>)}</nav>
