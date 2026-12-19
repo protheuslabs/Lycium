@@ -1,5 +1,9 @@
 # Code Studio 2.0 development record
 
+## Local Git merge checkpoint
+
+The local Git panel supports three-way merges with an explicit author and refuses dirty working trees. Conflicts abort rather than silently changing the editor; interactive conflict resolution remains unimplemented. Three Chromium static-export tests passed for archive transfer, fast-forward and divergent merges. Terminal command/path completion retains the original filesystem regression suite.
+
 ## Reference repair and source-map verification
 
 Filesystem moves repair supported literal HTML and CSS asset references as well as module imports. Dynamic references still require review. Preview stack mapping now accepts only the explicitly labeled generated bundle, not arbitrary external frames. The focused compiler and stack tests (26 tests), TypeScript check, static production export and Chromium nested React exception navigation passed locally. Hosted deployment remains unverified.

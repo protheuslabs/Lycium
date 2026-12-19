@@ -133,6 +133,19 @@ export async function openStudioGit(project: SandboxProject) {
       await git.checkout({ fs, dir, ref: ours, force: true });
       return result;
     },
+    mergeBranch: async (theirs: string, author: { name: string; email: string }) => {
+      const ours = await git.currentBranch({ fs, dir, fullname: false });
+      if (!ours || !theirs || ours === theirs) throw new Error("Select a different local branch.");
+      if (!author.name.trim() || !author.email.includes("@")) throw new Error("Merge author identity is required.");
+      const matrix = await git.statusMatrix({ fs, dir });
+      if (matrix.some(([, head, work, stage]) => head !== 1 || work !== 1 || stage !== 1)) {
+        throw new Error("Commit or remove working changes before merging.");
+      }
+      const result = await git.merge({ fs, dir, ours, theirs, abortOnConflict: true, author,
+        message: `Merge ${theirs} into ${ours}` });
+      await git.checkout({ fs, dir, ref: ours, force: true });
+      return result;
+    },
     branches: () => git.listBranches({ fs, dir }),
     currentBranch: () => git.currentBranch({ fs, dir, fullname: false }),
     readWorkingTree: async (base: SandboxProject): Promise<SandboxProject> => {
