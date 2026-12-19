@@ -124,3 +124,51 @@ test("local Git merges divergent branches without losing either change", async (
   await expect(page.getByRole("button", { name: "feature.js", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "main-only.js", exact: true })).toBeVisible();
 });
+
+test("conflicting Git merge preserves the current branch and editor", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "Advanced", exact: true }).click();
+  await grantCodeStudioPermissions(page, ["read", "write"]);
+  await page.getByRole("button", { name: "Git", exact: true }).click();
+  const panel = page.getByRole("region", { name: "Local Git" });
+  await panel.getByRole("button", { name: "Initialize local repository" }).click();
+  const commit = async (message: string) => {
+    await expect(panel.getByRole("checkbox").first()).toBeVisible();
+    for (const checkbox of await panel.getByRole("checkbox").all()) await checkbox.check();
+    await panel.getByRole("button", { name: "Stage selected", exact: true }).click();
+    await panel.getByLabel("Commit message").fill(message);
+    await panel.getByLabel("Author", { exact: true }).fill("Example");
+    await panel.getByLabel("Email").fill("example@example.org");
+    await panel.getByRole("button", { name: "Commit staged files" }).click();
+    await expect(panel.getByRole("status")).toContainText("Committed");
+  };
+  const checkout = async (branch: string) => {
+    await panel.getByLabel("Checkout branch").selectOption(branch);
+    page.once("dialog", dialog => dialog.accept());
+    await panel.getByRole("button", { name: "Checkout branch" }).click();
+    await expect(panel.getByRole("status")).toContainText("Checked out " + branch);
+  };
+  const write = async (content: string) => {
+    expect(await page.evaluate(content => window.lyciumCodeStudio!.invoke("write", { path: "conflict.js", content }), content)).toMatchObject({ ok: true });
+    await panel.getByRole("button", { name: "Refresh working tree" }).click();
+  };
+  await write("export const value = 0;"); await commit("Base");
+  await panel.getByLabel("New branch").fill("feature");
+  await panel.getByRole("button", { name: "Create branch" }).click();
+  await checkout("feature");
+  await write("export const value = 1;"); await commit("Feature");
+  await checkout("main");
+  await write("export const value = 2;"); await commit("Main");
+  await panel.getByLabel("Checkout branch").selectOption("feature");
+  page.once("dialog", dialog => dialog.accept());
+  await panel.getByRole("button", { name: "Merge selected branch" }).click();
+  await expect(panel.getByRole("status")).toBeVisible();
+  await expect(panel.getByRole("status")).not.toContainText("merge completed");
+  expect(await page.evaluate(() => window.lyciumCodeStudio!.invoke("read", { path: "conflict.js" }))).toMatchObject({ ok: true, value: expect.objectContaining({ content: "export const value = 2;" }) });
+  await checkout("feature");
+  await checkout("main");
+  await panel.getByRole("button", { name: "Show history" }).click();
+  await expect(panel.getByRole("status")).toContainText("Main");
+  await expect(panel.getByRole("status")).not.toContainText("Feature");
+});
