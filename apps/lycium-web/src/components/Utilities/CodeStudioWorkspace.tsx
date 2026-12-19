@@ -766,7 +766,7 @@ export function CodeStudioWorkspace() {
     runtimeLimitRef.current = window.setTimeout(() => {
       setPreviewStopped(true, "duration limit");
       setLogs((previous) => [...previous.slice(-49), { level: "warn", text: "Preview stopped after its 30-minute session limit. Run it again to continue.", time: new Date().toLocaleTimeString([], { hour12: false }) }]);
-    }, MAX_PREVIEW_SESSION_MS);
+    }, executionHistory.current.remainingMs(executionId.current));
     return () => { if (runtimeLimitRef.current !== null) window.clearTimeout(runtimeLimitRef.current); };
   }, [runKey, srcDoc, previewStopped]);
 
