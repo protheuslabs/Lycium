@@ -3,6 +3,7 @@ import { compileSandboxProject, mapCompiledSourceLocation } from "./codePlaygrou
 import { projectPath } from "../../runtime/codeStudioFilesystem";
 import { studioTestWorkerDocument } from "../../runtime/codeStudioTestWorker";
 import { discoverStudioTests } from "../../runtime/codeStudioTestDiscovery";
+import { waitForStudioTask } from "../../runtime/codeStudioAbort";
 
 export interface StudioTestResult { id?: string; name: string; passed: boolean; durationMs?: number; error?: string; location?: { fileName: string; line: number; column: number } }
 export function createStudioTestReport(projectId: string, results: StudioTestResult[], startedAt: number, finishedAt: number) {
@@ -105,7 +106,8 @@ try {
 export type StudioTestProgress = { completed: number; total: number; latest: string };
 export async function runStudioTests(project: SandboxProject, entry: string, signal?: AbortSignal, nameFilter = "", onProgress?: (progress: StudioTestProgress) => void): Promise<StudioTestResult[]> {
   const token = crypto.randomUUID();
-  const doc = await buildStudioTestFrame(project, entry, token, nameFilter);
+  signal?.throwIfAborted();
+  const doc = await waitForStudioTask(buildStudioTestFrame(project, entry, token, nameFilter), signal);
   if (signal?.aborted) throw new Error("Tests cancelled.");
   return new Promise((resolve, reject) => {
     const frame = document.createElement("iframe");

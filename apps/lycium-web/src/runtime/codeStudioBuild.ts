@@ -1,6 +1,7 @@
 import type { SandboxProject } from "../components/Utilities/codePlaygroundHelpers";
 import { compileSandboxProject } from "../components/Utilities/codePlaygroundCompiler";
 import { inspectStudioDependencies } from "./codeStudioDependencies";
+import { waitForStudioTask } from "./codeStudioAbort";
 
 export async function buildStudioProject(project: SandboxProject, entry?: string, signal?: AbortSignal) {
   signal?.throwIfAborted();
@@ -12,7 +13,7 @@ export async function buildStudioProject(project: SandboxProject, entry?: string
   const dependencies = inspectStudioDependencies(project);
   const common = { buildId, inputRevision, dependencies, runtime: "browser" as const };
   try {
-    const compiled = await compileSandboxProject(project, entry);
+    const compiled = await waitForStudioTask(compileSandboxProject(project, entry), signal);
     signal?.throwIfAborted();
     return { ...common, status: "complete" as const, durationMs: Math.round(performance.now() - started),
       diagnostics: [] as string[], generatedFiles: compiled.files.map(({ name, content }) => ({ name, content })),

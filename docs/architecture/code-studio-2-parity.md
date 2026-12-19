@@ -1,5 +1,9 @@
 # Code Studio 2.0 development record
 
+## Cancellation during compilation
+
+Build and test callers can stop waiting for shared compilation promptly on cancellation. The underlying esbuild task may continue; this is not hard compiler termination. Shared work remains usable by other callers. Focused cancellation tests and TypeScript passed locally.
+
 ## Live test progress
 
 The isolated test worker reports bounded per-test progress to the project test panel before the suite finishes. Final reports, cancellation and worker teardown remain separate. Desktop/mobile browser tests and TypeScript passed locally.
