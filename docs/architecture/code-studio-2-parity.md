@@ -1,5 +1,9 @@
 # Code Studio 2.0 development record
 
+## Reference repair and source-map verification
+
+Filesystem moves repair supported literal HTML and CSS asset references as well as module imports. Dynamic references still require review. Preview stack mapping now accepts only the explicitly labeled generated bundle, not arbitrary external frames. The focused compiler and stack tests (26 tests), TypeScript check, static production export and Chromium nested React exception navigation passed locally. Hosted deployment remains unverified.
+
 ## Static export verification
 
 At dff36150, the Next.js static export succeeded with the `/Lycium` base path. A local HTTP server served the exported files under that path. Ten Playwright tests passed across Chromium desktop and mobile emulation: agent correction, cancellation, Git archive transfer, Git branch/merge and workspace switching. This verifies the local static output, not a hosted Pages deployment. PR #68's hosted checks remain queued without assigned runners.
