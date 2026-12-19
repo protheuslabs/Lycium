@@ -18,7 +18,8 @@ export async function discoverBrowserPackages(query: string, signal?: AbortSigna
 /** Resolve direct browser dependencies only. No install scripts or transitive lock guarantee. */
 export async function resolveBrowserPackages(project: SandboxProject, signal?: AbortSignal): Promise<NonNullable<SandboxProject["browserPackageLock"]>> {
   const report = inspectStudioDependencies(project);
-  if (report.errors.length) throw new Error(report.errors.join(" "));
+  const declarationErrors = report.errors.filter(error => !error.startsWith("Peer dependency "));
+  if (declarationErrors.length) throw new Error(declarationErrors.join(" "));
   const lock: NonNullable<SandboxProject["browserPackageLock"]> = {};
   for (const item of report.packages) {
     const range = item.requested === "latest" ? "*" : item.requested;
@@ -27,10 +28,12 @@ export async function resolveBrowserPackages(project: SandboxProject, signal?: A
       signal, headers: { Accept: "application/vnd.npm.install-v1+json" },
     });
     if (!response.ok) throw new Error("Registry lookup failed for " + item.name + " (" + response.status + ")");
-    const metadata = await response.json() as { versions?: Record<string, { license?: string }> };
+    const metadata = await response.json() as { versions?: Record<string, { license?: string; dependencies?: Record<string, string>; peerDependencies?: Record<string, string> }> };
     const version = maxSatisfying(Object.keys(metadata.versions ?? {}), range);
     if (!version || !valid(version)) throw new Error("No matching version for " + item.name + "@" + item.requested);
-    lock[item.name] = { requested: item.requested, version, license: metadata.versions?.[version]?.license };
+    const selected = metadata.versions?.[version];
+    lock[item.name] = { requested: item.requested, version, license: selected?.license,
+      dependencies: selected?.dependencies, peerDependencies: selected?.peerDependencies };
   }
   return lock;
 }

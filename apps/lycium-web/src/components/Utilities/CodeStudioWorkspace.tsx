@@ -1514,6 +1514,9 @@ export function CodeStudioWorkspace() {
       <details><summary>Resolution report</summary>
         {inspectStudioDependencies(activeProject).packages.map(item => <p key={item.name}>{item.name} · {item.requested} · {item.resolution} · {item.source}</p>)}
         {inspectStudioDependencies(activeProject).errors.map(error => <p key={error} role="alert">{error}</p>)}
+        {(inspectStudioDependencies(activeProject).transitive ?? []).map(dep => <p key={dep.parent + ":" + dep.kind + ":" + dep.name}>
+          {dep.parent} → {dep.name}@{dep.requested} · {dep.kind} · {dep.status}
+        </p>)}
         <p>CDN declarations are resolved in the browser. No packages are installed.</p>
         {Object.entries(activeProject.browserPackageLock ?? {}).map(([name, entry]) => <p key={name}>{name}@{entry.version} · {entry.license ?? "License not provided"} · direct CDN lock</p>)}
       </details>

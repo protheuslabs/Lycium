@@ -19,7 +19,7 @@ const before = [], after = [];
 globalThis.describe = (name, run) => { suite.push(name); try { run(); } finally { suite.pop(); } };
 globalThis.beforeEach = run => before.push({ file, suite: [...suite], run });
 globalThis.afterEach = run => after.push({ file, suite: [...suite], run });
-globalThis.test = (name, run) => { if (typeof name !== "string" || typeof run !== "function") throw Error("Invalid test"); cases.push({name: [file, ...suite, name].filter(Boolean).join(" › "), suite: [...suite], file, run}); };
+globalThis.test = (name, run) => { if (typeof name !== "string" || typeof run !== "function") throw Error("Invalid test"); cases.push({name: [${paths.length > 1 ? "file" : '""'}, ...suite, name].filter(Boolean).join(" › "), suite: [...suite], file, run}); };
 const assert = (condition, message = "Assertion failed") => { if (!condition) throw Error(message); };
 assert.equal = (actual, expected) => { if (!Object.is(actual, expected)) throw Error("Expected " + String(expected) + ", received " + String(actual)); };
 globalThis.assert = assert;

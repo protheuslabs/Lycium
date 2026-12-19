@@ -1,5 +1,13 @@
 # Code Studio 2.0 development record
 
+## Latest verification
+
+Local Chromium passed the Preact nested-component interaction, agent correction/test workflow and runaway-test cancellation. Vue and Svelte interactions also passed previously. Tests now execute in disposable opaque-origin module workers with network blocked by CSP; these workers do not provide DOM access. Test failures can link to source maps when the stack includes a mapped bundle location.
+
+Dependency discovery queries npm explicitly. Direct locks record declared dependencies and peer requirements; reports flag missing or incompatible peers. This is not a transitive npm lock. Asset reference discovery is limited to literal paths; dynamic references require review before deletion. Git offers line comparison and text-file restoration from HEAD.
+
+Production deployment and hosted CI remain unverified: PR #68 checks were queued at the latest inspection. Local static export previously ran out of disk space. No release gate was bypassed.
+
 ## Latest editor and educational checkpoint
 
 The TypeScript service invalidates changed content even when file lengths match. Explicitly downloading locked package declaration snapshots enables package-aware diagnostics and signature inspection. Snapshots are bounded to 100 files / 2 MB, read-only, and separate from editable source. Package export maps and transitive type acquisition are not fully supported.
