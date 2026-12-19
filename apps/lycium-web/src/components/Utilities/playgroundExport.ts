@@ -17,8 +17,11 @@ export function inlinePortableAssets(source: string, filename: string, files: Sa
   };
   const css = (text: string) => text.replace(/url\(\s*(["']?)([^)"'\s]+)\1\s*\)/gi, (_match, quote: string, ref: string) => `url(${quote}${resolve(ref)}${quote})`);
   if (kind === "css") return css(source);
-  return source.replace(/<[^>]+>/g, tag => tag.replace(/(\s(?:src|href|poster)\s*=\s*)(["'])(.*?)\2/gi,
-    (_match, prefix: string, quote: string, ref: string) => prefix + quote + resolve(ref) + quote))
+  return source.replace(/<[^>]+>/g, tag => tag.replace(/(\ssrcset\s*=\s*)(["'])(.*?)\2/gi,
+    (match, prefix: string, quote: string, candidates: string) => /\bdata:/i.test(candidates) ? match : prefix + quote + candidates.split(",").map(candidate =>
+      candidate.replace(/^(\s*)(\S+)/, (_part, space: string, ref: string) => space + resolve(ref))).join(",") + quote)
+    .replace(/(\s(?:src|href|poster)\s*=\s*)(["'])(.*?)\2/gi,
+      (_match, prefix: string, quote: string, ref: string) => prefix + quote + resolve(ref) + quote))
     .replace(/(<style\b[^>]*>)([\s\S]*?)(<\/style\s*>)/gi, (_match, open: string, body: string, close: string) => open + css(body) + close);
 }
 

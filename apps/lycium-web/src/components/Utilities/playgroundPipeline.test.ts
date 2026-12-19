@@ -4,6 +4,13 @@ import { DEFAULT_PLAYGROUND_CONFIG, preparePlaygroundProject, resourceTags, safe
 import { inlinePortableAssets, portablePlaygroundHtml } from "./playgroundExport";
 
 describe("Playground pipeline", () => {
+  it("embeds responsive image candidates without changing existing data URLs", () => {
+    const files = [{ id: "small", name: "img/small.png", lang: "js" as const, content: "data:image/png;base64,YWJj" },
+      { id: "large", name: "public/large.png", lang: "js" as const, content: "data:image/png;base64,ZGVm" }];
+    const html = inlinePortableAssets('<img srcset="../img/small.png 1x, /large.png 2x"><img srcset="data:image/png;base64,YWJj 1x">', "pages/index.html", files, "html");
+    expect(html).toContain('srcset="data:image/png;base64,YWJj 1x, data:image/png;base64,ZGVm 2x"');
+    expect(html).toContain('<img srcset="data:image/png;base64,YWJj 1x">');
+  });
   it("relativizes root navigation only for known pages", () => {
     const project = makeProject("Test", "counter");
     project.files.push({ id: "about", name: "pages/about.html", lang: "html", content: '<a href="/?q=1#top">Home</a><a href="/pages/about.html">Self</a><a href="//example.org">External</a><a href="/unknown">Unknown</a>' });
