@@ -157,3 +157,18 @@ test("a timed-out suite retains completed results and leaves the workspace usabl
   ] });
   await expect(page.getByRole("button", { name: "Simple", exact: true })).toBeVisible();
 });
+
+test("test dependency errors explain the isolated worker limitation", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "Advanced", exact: true }).click();
+  await grantCodeStudioPermissions(page, ["read", "write", "execute", "dependencies"]);
+  const reply = await page.evaluate(async () => {
+    const api = window.lyciumCodeStudio!;
+    await api.invoke("configureDependencies", { packages: ["example-package@1.0.0"] });
+    await api.invoke("write", { path: "external.test.js", content: 'import { value } from "example-package"; test("value", () => assert.equal(value, 1));' });
+    return api.invoke("test", { path: "external.test.js" });
+  });
+  expect(reply).toMatchObject({ ok: false, error: { message: expect.stringContaining("External browser packages") } });
+  await expect(page.getByRole("button", { name: "Simple", exact: true })).toBeVisible();
+});
