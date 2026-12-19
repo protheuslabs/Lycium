@@ -38,3 +38,7 @@ Further work includes package integrity locking, source-level breakpoint debuggi
 ## Classic Playground
 
 The [Classic Playground](code-studio-classic-playground.md) reuses the Code Studio project, editor, compiler and sandbox. Its local preprocessing, resource configuration and portable exports are application capabilities. Browser-local project storage and CDN package resolution do not provide hosted collaboration or npm processes.
+
+## Instructional work
+
+Editable version 2 artifacts can opt into device-local learner saves. Restoration only changes contents of existing source files; it cannot change permissions or runtime configuration. Reset restores the authored source. A content-derived namespace separates revisions. Browser storage is not a cross-device or authenticated learner record and may be unavailable or evicted.
