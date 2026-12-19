@@ -111,3 +111,35 @@ test("Shared examples render in a read-only or results-only embed without local 
   await expect(page.locator(".cm-content")).toHaveCount(0);
   await expect(page.frameLocator('iframe[title="Example result"]').getByRole("heading", { name: "Embedded example" })).toBeVisible({ timeout: 60_000 });
 });
+
+test("Compiled source is inspectable without changing the editor", async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "Project Options" }).click();
+  await page.getByRole("button", { name: "Inspect compiled source" }).click();
+  const panel = page.getByRole("region", { name: "Compiled source" });
+  await expect(panel.getByRole("textbox", { name: "Compiled output", exact: true })).toBeVisible({ timeout: 60_000 });
+  await panel.getByRole("button", { name: "JS", exact: true }).click();
+  await expect(panel.getByRole("textbox", { name: "Compiled output", exact: true })).toHaveAttribute("readonly", "");
+  await panel.getByRole("button", { name: "Browser document" }).click();
+  await expect(panel.getByRole("textbox", { name: "Compiled output", exact: true })).toHaveValue(/<!doctype html>/i);
+  await panel.getByRole("button", { name: "Close" }).click();
+  await expect(panel).toHaveCount(0);
+});
+
+test("Browser CSS processing and CoffeeScript execute in preview", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await page.getByLabel("CSS reset", { exact: true }).selectOption("normalize");
+  await page.getByLabel("Browser prefixes").check();
+  const css = await cssEditor(page);
+  await css.fill(".card { user-select: none; color: rgb(12, 34, 56); }");
+  await expect(page.frameLocator('iframe[title="Code Studio Preview"]').locator(".card")).toHaveCSS("color", "rgb(12, 34, 56)", { timeout: 60_000 });
+  await page.getByLabel("JavaScript preprocessor").selectOption("coffee");
+  const tabs = page.getByRole("group", { name: "Editor tabs" });
+  if (await tabs.isVisible()) await tabs.getByRole("button", { name: "JavaScript" }).click();
+  const editor = page.locator(".cs-playground-editor").filter({ has: page.getByRole("button", { name: "JavaScript", exact: true }) }).locator(".cm-content");
+  await editor.fill('document.querySelector(".card").textContent = "Coffee works"');
+  await expect(page.frameLocator('iframe[title="Code Studio Preview"]').getByText("Coffee works")).toBeVisible({ timeout: 60_000 });
+});

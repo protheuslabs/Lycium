@@ -34,6 +34,7 @@ const nextConfig = {
     // by a runtime environment check. Webpack still resolves the import in
     // browser workers, so rewrite it to the package's browser-false mapping.
     if (!isServer) {
+      config.resolve.fallback = { ...config.resolve.fallback, fs: false };
       config.plugins.push(new webpack.NormalModuleReplacementPlugin(/^node:module$/, "module"));
     }
     // These packages publish explicit browser entry points alongside Node

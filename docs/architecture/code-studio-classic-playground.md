@@ -53,3 +53,18 @@ Remaining work includes independent browser tests for all external library inter
 ## Workspace size review
 
 CodeStudioWorkspace owns the stateful IDE and Playground interface, including existing dock panels, project actions and preview lifecycle. Its former CodePlaygroundUtility filename obscured its role as a complex Studio interface. The workspace is reviewed under the existing Studio interface limit. The new Playground presentation, preprocessing, import and export are separate modules with independent tests. Further splitting the remaining dock panel orchestration would require moving shared state and callbacks across boundaries without a current independent consumer.
+
+## Final parity checkpoint
+
+| Capability | Status | Evidence / limits |
+| --- | --- | --- |
+| Compiled inspection | Implemented, browser test added | Read-only HTML, CSS, JS and portable document; copy/download. Uses the export pipeline and existing JS source maps. HTML view is transformed body source, not a separate HTML bundle. |
+| CSS processing | Unit verified | Optional normalize.css 8.0.1 (MIT), minimal reset, ordering and Lightning CSS WASM 1.33.0 (MPL-2.0) browser target prefixing. Shared preview/export pipeline; no arbitrary PostCSS plugins. |
+| CoffeeScript | Unit verified | Lazy CoffeeScript 2.7.1 (MIT) compilation for the Playground script. Pug and Stylus remain unsupported pending browser-safe integration. |
+| Resource diagnostics | Partial | Duplicate insertion prevented, URL copying, ordered enable/reorder controls and observed iframe load/error status. Module execution errors may still require the console; load does not prove correct behavior. CDN references are not package installs. |
+| Embedded execution | Partial | Existing sandbox embed supports read-only/editable, split/results views, run/stop/reset, output copying and IDE handoff. No independent universal artifact runtime or Python embed added. |
+| Console and lifecycle | Existing, partial verification | Existing isolated console and project snapshots remain in use; exhaustive runaway-script, archive and external library interaction coverage remains outstanding. |
+
+CodePen's [Classic editor](https://blog.codepen.io/documentation/pen-editor/) is the interaction reference. [Lightning CSS](https://lightningcss.dev/) supplies browser-target prefixing instead of loading Node-oriented PostCSS plugins. [Normalize.css](https://github.com/necolas/normalize.css) is bundled only when selected. Browser execution remains in the opaque-origin iframe. No paid compute or hosted project service is introduced.
+
+Release gate: run focused pipeline tests, the compiled inspection browser test, existing Playground/IDE/Python regressions and a production build. Production latency and memory measurements, comprehensive CDN behavior tests, and full CodePen parity are not yet established. Prioritize those before CodePen 2.0 or StackBlitz work.

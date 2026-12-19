@@ -1,0 +1,26 @@
+import { browserPathForRoute } from "../../utils/courseRouting";
+/** Optional browser CSS processing, shared by preview and portable export. */
+export type CssProcessing = {
+  reset: "none" | "normalize" | "reset";
+  prefixes: boolean;
+  order: "reset-first" | "reset-last";
+};
+export const DEFAULT_CSS_PROCESSING: CssProcessing = { reset: "none", prefixes: false, order: "reset-first" };
+const RESET = "*,*::before,*::after{box-sizing:border-box}html,body{margin:0}button,input,textarea,select{font:inherit}";
+
+export async function processPlaygroundCss(source: string, options: CssProcessing, filename: string) {
+  let reset = "";
+  if (options.reset === "reset") reset = RESET;
+  if (options.reset === "normalize") reset = (await import("./normalizeCssSource")).normalizeCssSource;
+  const css = (options.order === "reset-last" ? [source, reset] : [reset, source]).filter(Boolean).join("\n");
+  if (!options.prefixes) return css;
+  const lightning = await import("lightningcss-wasm");
+  if (typeof window !== "undefined") {
+    await lightning.default(browserPathForRoute("/code-studio/lightningcss.wasm"));
+  }
+  const result = lightning.transform({
+    filename, code: new TextEncoder().encode(css),
+    targets: { chrome: 109 << 16, firefox: 115 << 16, safari: (16 << 16) | (4 << 8) },
+  });
+  return new TextDecoder().decode(result.code);
+}

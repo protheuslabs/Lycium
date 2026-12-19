@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { CodeStudioEditor } from "./CodeStudioEditor";
 import { buildSandboxedSrcDoc, type SandboxProject } from "./codePlaygroundHelpers";
 import { compileSandboxProject } from "./codePlaygroundCompiler";
+import { browserPathForRoute } from "../../utils/courseRouting";
 import { preparePlaygroundProject } from "./playgroundPipeline";
 import "./codePlayground.css";
 import "./codeStudioPlayground.css";
@@ -11,6 +12,11 @@ import "./codeStudioPlayground.css";
 /** Public examples use only the explicitly supplied URL fragment. No local projects are read. */
 export function CodeStudioEmbed() {
   const [project, setProject] = useState<SandboxProject | null>(null);
+  const [initial, setInitial] = useState<SandboxProject | null>(null);
+  const [runProject, setRunProject] = useState<SandboxProject | null>(null);
+  const [manual, setManual] = useState(false);
+  const [running, setRunning] = useState(true);
+  const [logs, setLogs] = useState<string[]>([]);
   const [view, setView] = useState<"split" | "editor" | "results">("split");
   const [readOnly, setReadOnly] = useState(true);
   const [tab, setTab] = useState<"html" | "css" | "js">("html");
@@ -25,6 +31,7 @@ export function CodeStudioEmbed() {
       const requested = params.get("view");
       if (requested === "editor" || requested === "results" || requested === "split") setView(requested);
       setReadOnly(params.get("readonly") !== "0");
+      setManual(params.get("run") === "manual");
       if (!window.location.hash.startsWith("#code=")) throw new Error("No shared example was supplied.");
       const encoded = window.location.hash.slice(6);
       if (encoded.length > 16000) throw new Error("This example exceeds the embed size limit.");
@@ -32,31 +39,48 @@ export function CodeStudioEmbed() {
       const p = data.project;
       if (data.version !== 1 || !p || !Array.isArray(p.files) || !p.files.length || !Array.isArray(p.packages)
         || !p.files.every(f => typeof f.name === "string" && typeof f.content === "string" && ["html", "css", "js"].includes(f.lang))) throw new Error("Invalid shared example.");
-      setProject({ ...p, id: crypto.randomUUID(), files: p.files.map(f => ({ ...f, id: crypto.randomUUID() })) });
+      const imported = { ...p, id: crypto.randomUUID(), files: p.files.map(f => ({ ...f, id: crypto.randomUUID() })) };
+      setProject(imported); setInitial(structuredClone(imported)); setRunProject(imported);
     } catch (e) { setError(e instanceof Error ? e.message : "Invalid shared example."); }
   }, []);
   useEffect(() => {
-    if (!project) return;
+    if (!runProject || !running) return;
     let cancelled = false;
     const timer = window.setTimeout(() => {
-      void preparePlaygroundProject(project).then(compileSandboxProject).then(compiled => {
+      void preparePlaygroundProject(runProject).then(compileSandboxProject).then(compiled => {
         if (cancelled) return;
         const result = buildSandboxedSrcDoc(compiled, token.current);
         setSrcDoc(result.srcDoc); setError("");
       }).catch(e => { if (!cancelled) setError(e instanceof Error ? e.message : "Build failed."); });
     }, 300);
     return () => { cancelled = true; window.clearTimeout(timer); };
-  }, [project]);
+  }, [runProject, running]);
+  useEffect(() => { if (!manual) setRunProject(project); }, [project, manual]);
   useEffect(() => {
     const receive = (event: MessageEvent) => {
       if (event.source !== frame.current?.contentWindow || event.data?.source !== "lycium-playground" || event.data.token !== token.current) return;
+      if (typeof event.data.text === "string") setLogs(old => [...old.slice(-99), String(event.data.text).slice(0, 4000)]);
       if (event.data.level === "error") setError(String(event.data.text ?? "Runtime error").slice(0, 1000));
     };
     window.addEventListener("message", receive);
     return () => window.removeEventListener("message", receive);
   }, []);
   const file = project?.files.find(f => f.lang === tab && !f.content.startsWith("data:"));
+  const handoff = () => {
+    if (!project) return;
+    const encoded = btoa(encodeURIComponent(JSON.stringify({ version: 1, project })));
+    if (encoded.length > 16000) { setError("Example is too large for a handoff link."); return; }
+    window.open(browserPathForRoute("/utilities/code-playground") + "#code=" + encoded, "_blank", "noopener,noreferrer");
+  };
   return <main className="cs-embed" aria-label="Code Studio example">
+    {project && <div className="cs-embed-actions" aria-label="Example controls">
+      <button type="button" onClick={() => { setLogs([]); setError(""); setRunProject(structuredClone(project)); setRunning(true); }}>Run</button>
+      <button type="button" onClick={() => { setRunning(false); setSrcDoc(""); }}>Stop</button>
+      {!readOnly && <button type="button" onClick={() => { if (initial) { setProject(structuredClone(initial)); setRunProject(structuredClone(initial)); setRunning(true); setLogs([]); } }}>Reset</button>}
+      <button type="button" onClick={() => { if (file) void navigator.clipboard.writeText(file.content).catch(() => setError("Clipboard unavailable.")); }}>Copy source</button>
+      <button type="button" onClick={() => { void navigator.clipboard.writeText(logs.join("\n")).catch(() => setError("Clipboard unavailable.")); }}>Copy output</button>
+      <button type="button" onClick={handoff}>Open in Code Studio</button>
+    </div>}
     {view !== "results" && project && <section className="cs-embed-editor">
       <nav aria-label="Example files">{(["html", "css", "js"] as const).map(lang => <button key={lang} type="button" aria-pressed={lang === tab} onClick={() => setTab(lang)}>{lang === "js" ? "JavaScript" : lang.toUpperCase()}</button>)}</nav>
       {file ? <CodeStudioEditor key={file.id} fileId={`embed:${project.id}:${file.id}`} name={file.name} value={file.content} readOnly={readOnly}
@@ -67,6 +91,7 @@ export function CodeStudioEmbed() {
         onLanguageQuery={async () => ({})} onLanguageAction={() => undefined} /> : <p>No source for this tab.</p>}
     </section>}
     {error && <div role="alert" className="cs-playground-error">{error}</div>}
-    {view !== "editor" && srcDoc && <iframe ref={frame} title="Example result" sandbox="allow-scripts" srcDoc={srcDoc} />}
+    {view !== "editor" && running && srcDoc && <iframe ref={frame} title="Example result" sandbox="allow-scripts" srcDoc={srcDoc} />}
+    {logs.length > 0 && <pre className="cs-embed-console" aria-label="Console output">{logs.join("\n")}</pre>}
   </main>;
 }

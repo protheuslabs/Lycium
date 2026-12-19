@@ -81,3 +81,14 @@
 .cs-embed-editor nav button{color:inherit;background:transparent;border:1px solid #ffffff20;border-radius:4px;padding:4px 8px;cursor:pointer}
 .cs-embed-editor nav button[aria-pressed=true]{background:#364454}
 .cs-embed>iframe{border:0;min-height:0;flex:1;background:white;width:100%}
+.cs-compiled-source{padding:12px;background:#20232a;color:#e2e8f0;border-bottom:1px solid #ffffff30;flex:none;max-height:48vh;overflow:auto;font-size:13px}
+.cs-compiled-source header,.cs-compiled-source [role=group]{display:flex;align-items:center;gap:6px}
+.cs-compiled-source header{justify-content:space-between}
+.cs-compiled-source button{color:inherit;background:#30343e;border:1px solid #ffffff26;border-radius:4px;padding:5px 9px;cursor:pointer}
+.cs-compiled-source button[aria-pressed=true]{background:#384e69}
+.cs-compiled-source textarea{display:block;width:100%;height:180px;margin:8px 0;background:#17191e;color:#e2e8f0;border:1px solid #ffffff26;font:13px/1.5 monospace;resize:vertical}
+.cs-compiled-source small,.cs-compiled-source [role=status]{margin-left:8px}
+.cs-embed-actions{display:flex;flex-wrap:wrap;gap:5px;padding:6px;background:#252830}
+.cs-embed-actions button{background:#30343e;color:#e2e8f0;border:1px solid #ffffff26;border-radius:4px;padding:4px 8px;cursor:pointer}
+.cs-embed-console{max-height:100px;overflow:auto;margin:0;padding:8px;white-space:pre-wrap;font:12px/1.4 monospace}
+.cs-resource-state{font-size:10px;min-width:65px;color:#aab8c9}

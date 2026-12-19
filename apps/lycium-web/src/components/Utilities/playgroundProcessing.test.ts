@@ -1,0 +1,26 @@
+import { describe, expect, it } from "vitest";
+import { makeProject } from "./codePlaygroundHelpers";
+import { DEFAULT_PLAYGROUND_CONFIG, preparePlaygroundProject, resourceTags } from "./playgroundPipeline";
+import { processPlaygroundCss } from "./playgroundCssProcessing";
+
+describe("Playground processing", () => {
+  it("prefixes CSS and orders resets without changing authored source", async () => {
+    const css = await processPlaygroundCss("a{user-select:none}", { reset: "reset", order: "reset-first", prefixes: true }, "styles.css");
+    expect(css).toContain("-webkit-user-select");
+    expect(css.indexOf("box-sizing")).toBeLessThan(css.indexOf("user-select"));
+    const normalize = await processPlaygroundCss("/* custom */", { reset: "normalize", order: "reset-last", prefixes: false }, "styles.css");
+    expect(normalize.indexOf("custom")).toBeLessThan(normalize.indexOf("normalize.css"));
+  });
+  it("compiles CoffeeScript only in the preview", async () => {
+    const project = makeProject("Coffee", "blank");
+    project.playground = { ...DEFAULT_PLAYGROUND_CONFIG, javascript: "coffee" };
+    const js = project.files.find(f=>f.lang==="js")!;
+    js.content = "square = (x) -> x * x";
+    const compiled = await preparePlaygroundProject(project);
+    expect(compiled.files.find(f=>f.id===js.id)?.content).toContain("function");
+    expect(js.content).toContain("->");
+  });
+  it("marks ordered resource elements for observed loading", () => {
+    expect(resourceTags([{id:"one",kind:"script",enabled:true,url:"https://example.com/lib.js"}])).toContain('data-lycium-resource="one"');
+  });
+});

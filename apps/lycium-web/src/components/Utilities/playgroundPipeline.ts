@@ -1,3 +1,4 @@
+import { DEFAULT_CSS_PROCESSING, processPlaygroundCss, type CssProcessing } from "./playgroundCssProcessing";
 import type { SandboxProject } from "./codePlaygroundHelpers";
 
 export interface PlaygroundResource {
@@ -10,7 +11,7 @@ export interface PlaygroundResource {
 export interface PlaygroundConfig {
   html: "html" | "markdown";
   css: "css" | "scss" | "sass" | "less";
-  javascript: "javascript" | "typescript" | "jsx" | "tsx";
+  javascript: "javascript" | "typescript" | "jsx" | "tsx" | "coffee";
   title: string;
   language: string;
   htmlClass: string;
@@ -18,6 +19,7 @@ export interface PlaygroundConfig {
   head: string;
   viewport: boolean;
   resources: PlaygroundResource[];
+  cssProcessing?: CssProcessing;
 }
 
 export const DEFAULT_PLAYGROUND_CONFIG: PlaygroundConfig = {
@@ -26,7 +28,7 @@ export const DEFAULT_PLAYGROUND_CONFIG: PlaygroundConfig = {
 };
 
 export function playgroundConfig(project: SandboxProject): PlaygroundConfig {
-  return { ...DEFAULT_PLAYGROUND_CONFIG, ...project.playground, resources: project.playground?.resources ?? [] };
+  return { ...DEFAULT_PLAYGROUND_CONFIG, ...project.playground, cssProcessing: { ...DEFAULT_CSS_PROCESSING, ...project.playground?.cssProcessing }, resources: project.playground?.resources ?? [] };
 }
 
 export function safeResourceUrl(value: string): string | null {
@@ -56,9 +58,9 @@ export function resourceTags(resources: PlaygroundResource[]): string {
     const url = safeResourceUrl(resource.url);
     if (!url) throw new Error("External resources must use an HTTPS URL without credentials.");
     const escaped = escapeAttribute(url);
-    if (resource.kind === "css") return `<link rel="stylesheet" href="${escaped}">`;
-    if (resource.kind === "script") return `<script src="${escaped}"></script>`;
-    if (resource.kind === "module") return `<script type="module" src="${escaped}"></script>`;
+    if (resource.kind === "css") return `<link data-lycium-resource="${escapeAttribute(resource.id)}" rel="stylesheet" href="${escaped}">`;
+    if (resource.kind === "script") return `<script data-lycium-resource="${escapeAttribute(resource.id)}" src="${escaped}"></script>`;
+    if (resource.kind === "module") return `<script data-lycium-resource="${escapeAttribute(resource.id)}" type="module" src="${escaped}"></script>`;
     return `<link rel="prefetch" href="${escaped}">`;
   }).join("\n");
 }
@@ -85,11 +87,25 @@ export async function preparePlaygroundProject(project: SandboxProject): Promise
       const result = sass.compileString(file.content, { syntax: config.css === "sass" ? "indented" : "scss" });
       return { ...file, name: file.name.replace(/\.[^.]+$/, ".css"), content: result.css };
     }
-    if (file.lang === "js" && config.javascript !== "javascript" && file.name === "script.js") {
+    if (file.lang === "js" && config.javascript === "coffee" && file.name === "script.js") {
+      const coffee = await import("coffeescript");
+      return { ...file, content: coffee.compile(file.content, { bare: true }) };
+    }
+    if (file.lang === "js" && config.javascript !== "javascript" && config.javascript !== "coffee" && file.name === "script.js") {
       return { ...file, name: `script.${{ typescript: "ts", jsx: "jsx", tsx: "tsx" }[config.javascript]}` };
     }
     return file;
   }));
   const renamedEntry = project.entryFile === "script.js" ? files.find(f => f.id === project.files.find(o => o.name === "script.js")?.id)?.name : project.entryFile;
+  const processing = config.cssProcessing ?? DEFAULT_CSS_PROCESSING;
+  if (processing.prefixes || processing.reset !== "none") {
+    const cssFiles = files.filter(f => f.lang === "css" && !f.content.startsWith("data:"));
+    const content = await processPlaygroundCss(cssFiles.map(f => f.content).join("\n"), processing, "styles.css");
+    if (cssFiles.length) {
+      const first = cssFiles[0];
+      return { ...project, entryFile: renamedEntry, files: files.filter(f => f.lang !== "css" || f.content.startsWith("data:") || f.id === first.id).map(f => f.id === first.id ? { ...f, content } : f) };
+    }
+    files.push({ id: "processed-css", name: "styles.css", lang: "css", content });
+  }
   return { ...project, files, entryFile: renamedEntry };
 }
