@@ -145,7 +145,16 @@ describe("Code Studio browser project bundler", () => {
     expect(css).toContain("color: red");
     expect(css).not.toContain("$accent");
     expect(fixture.files[1]?.content).toContain("$accent");
-    await expect(compileSandboxProject({ ...fixture, files: fixture.files.map(file => file.id === "style" ? { ...file, content: '@use "./private";' } : file) })).rejects.toThrow(/External Sass/);
+    await expect(compileSandboxProject({ ...fixture, files: fixture.files.map(file => file.id === "style" ? { ...file, content: '@use "https://example.com/private";' } : file) })).rejects.toThrow(/External Sass/);
+  });
+  it("resolves nested Sass partials and forwarded project modules", async () => {
+    const result = await compileSandboxProject({ ...project, packages: [], entryFile: "src/main.js", files: [
+      { id: "main", name: "src/main.js", lang: "js", content: 'import "./theme.scss";' },
+      { id: "theme", name: "src/theme.scss", lang: "css", content: '@use "tokens"; main { color: tokens.$ink; }' },
+      { id: "tokens", name: "src/_tokens.scss", lang: "css", content: '@forward "./colors/ink";' },
+      { id: "ink", name: "src/colors/_ink.scss", lang: "css", content: '$ink: rebeccapurple;' },
+    ] });
+    expect(result.files.find(file => file.lang === "css")?.content).toContain("rebeccapurple");
   });
 
   it("bundles Vue CSS modules with matching scoped class exports", async () => {

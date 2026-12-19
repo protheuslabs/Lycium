@@ -6,7 +6,7 @@ describe("Vue SFC compilation", () => {
     const result = await compileVueComponent('<template><p>Hello</p></template><style scoped lang="scss">$color: red; p { color: $color; span { color: blue } }</style>', "Card.vue");
     expect(result.styles).toContain("color: red");
     expect(result.styles).toContain("[data-v-");
-    await expect(compileVueComponent('<template><p /></template><style lang="scss">@use "./private";</style>', "Card.vue")).rejects.toThrow("External Sass");
+    await expect(compileVueComponent('<template><p /></template><style lang="scss">@use "https://example.com/private";</style>', "Card.vue")).rejects.toThrow("External Sass");
   });
   it("compiles script setup, template and scoped styles", async () => {
     const result = await compileVueComponent('<script setup>import { ref } from "vue"; const count = ref(0)</script><template><button @click="count++">{{ count }}</button></template><style scoped>button { color: red }</style>', "src/Counter.vue");

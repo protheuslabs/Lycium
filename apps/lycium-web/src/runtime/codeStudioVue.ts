@@ -1,5 +1,5 @@
 /** Vue SFC adapter. Compiler loads only for projects importing .vue files. */
-export async function compileVueComponent(source: string, filename: string, resolveBlock?: (path: string) => string | undefined) {
+export async function compileVueComponent(source: string, filename: string, resolveBlock?: (path: string) => string | undefined, files: import("../components/Utilities/codePlaygroundHelpers").SandboxProject["files"] = []) {
   const { parse, compileScript, compileTemplate, compileStyle, rewriteDefault } = await import("@vue/compiler-sfc/dist/compiler-sfc.esm-browser.js") as typeof import("@vue/compiler-sfc");
   const id = "data-v-" + Array.from(new TextEncoder().encode(filename), byte => byte.toString(16).padStart(2, "0")).join("");
   const parsed = parse(source, { filename });
@@ -26,9 +26,8 @@ export async function compileVueComponent(source: string, filename: string, reso
   const styles = (await Promise.all(descriptor.styles.map(async (style, index) => {
     let source = blockContent(style);
     if (style.lang === "scss" || style.lang === "sass") {
-      if (/@(?:import|use|forward)\s+["'](?!sass:)/i.test(source)) throw new Error("External Sass imports are unavailable in browser builds: " + filename);
-      const sass = await import("sass");
-      source = sass.compileString(source, { syntax: style.lang === "sass" ? "indented" : "scss" }).css;
+      const { compileStudioSass } = await import("./codeStudioSass");
+      source = await compileStudioSass(source, filename.replace(/\.vue$/i, "." + style.lang), files);
     }
     const result = compileStyle({ source, filename, id, scoped: style.scoped });
     if (result.errors.length) throw new Error(result.errors.map(String).join("\n"));

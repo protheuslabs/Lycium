@@ -166,11 +166,10 @@ async function compileProjectUncached(project: SandboxProject, explicitEntry?: s
           const extension = file.name.split(".").at(-1)?.toLowerCase() ?? "";
           if (extension === "scss" || extension === "sass") {
             try {
-              if (/@(?:import|use|forward)\s+["'](?!sass:)/i.test(file.content)) throw new Error("External Sass imports are unavailable in browser builds: " + file.name);
-              const sass = await import("sass");
-              const result = sass.compileString(file.content, { syntax: extension === "sass" ? "indented" : "scss" });
+              const { compileStudioSass } = await import("../../runtime/codeStudioSass");
+              const css = await compileStudioSass(file.content, file.name, project.files);
               importedCss.add(cleanPath(file.name));
-              return { contents: result.css, loader: "css" };
+              return { contents: css, loader: "css" };
             } catch (error) { return { errors: [{ text: error instanceof Error ? error.message : String(error) }] }; }
           }
           if (extension === "vue") {
@@ -183,7 +182,7 @@ async function compileProjectUncached(project: SandboxProject, explicitEntry?: s
                 if (block) consumedBlocks.add(path);
                 if (block && /\.css$/i.test(path)) importedCss.add(path);
                 return block?.content;
-              });
+              }, project.files);
               componentStyles.set(file.name, result.styles);
               result.modules.forEach(module => vueStyleModules.set(module.specifier, module.css));
               return { contents: result.code, loader: result.loader };

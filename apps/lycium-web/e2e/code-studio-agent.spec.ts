@@ -81,7 +81,8 @@ test("agent corrects a data-driven project, verifies output and snapshots it", a
   await expect(page.frameLocator(".cp-iframe").getByText("Vue module card")).toHaveCSS("color", "rgb(23, 45, 67)", { timeout: 60_000 });
   const sass = await page.evaluate(async () => {
     const api = window.lyciumCodeStudio!;
-    await api.invoke("write", { path: "src/theme.scss", content: "$accent: rgb(34, 56, 78); #result { color: $accent; }" });
+    await api.invoke("write", { path: "src/_tokens.scss", content: "$accent: rgb(34, 56, 78);" });
+    await api.invoke("write", { path: "src/theme.scss", content: '@use "tokens"; #result { color: tokens.$accent; }' });
     await api.invoke("write", { path: "script.js", content: 'import "./src/theme.scss"; document.querySelector("#result").textContent = "Sass preview";' });
     return api.invoke("run", {});
   });
