@@ -23,6 +23,16 @@ const project: SandboxProject = {
 };
 
 describe("Code Studio browser project bundler", () => {
+  it("bundles imported binary assets without decoding their bytes as source", async () => {
+    const fixture: SandboxProject = { id: "binary-import", name: "Assets", packages: [], files: [
+      { id: "main", name: "src/main.ts", lang: "js", content: 'import model from "../assets/model.glb"; import data from "../assets/custom.xyz"; console.log(model, data);' },
+      { id: "model", name: "assets/model.glb", lang: "js", content: "data:application/octet-stream;base64,AP+AAQ==" },
+      { id: "custom", name: "assets/custom.xyz", lang: "js", content: "data:application/octet-stream;base64,AQID" },
+    ] };
+    const output = (await compileSandboxProject(fixture)).files.find(file => file.id === "main")?.content;
+    expect(output).toContain("AP+AAQ==");
+    expect(output).toContain("data:application/octet-stream,%01%02%03");
+  });
   it("honors an HTML entry over a stale template entry, unless explicitly overridden", async () => {
     const fixture: SandboxProject = { id: "entry", name: "Entry", packages: [], entryFile: "old.ts", files: [
       { id: "html", name: "index.html", lang: "html", content: '<script type="module" src="./src/main.ts"></script>' },

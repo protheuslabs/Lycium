@@ -25,7 +25,7 @@ const loaders: Record<string, string> = {
   json: "json", csv: "json", css: "css", txt: "text",
 };
 const assetLoader: Record<string, string> = {
-  svg: "dataurl", png: "dataurl", jpg: "dataurl", jpeg: "dataurl", gif: "dataurl", webp: "dataurl", avif: "dataurl", woff: "dataurl", woff2: "dataurl", ttf: "dataurl", ico: "dataurl", mp3: "dataurl", wav: "dataurl", mp4: "dataurl", webm: "dataurl",
+  svg: "dataurl", png: "dataurl", jpg: "dataurl", jpeg: "dataurl", gif: "dataurl", webp: "dataurl", avif: "dataurl", woff: "dataurl", woff2: "dataurl", ttf: "dataurl", ico: "dataurl", mp3: "dataurl", wav: "dataurl", mp4: "dataurl", webm: "dataurl", ogg: "dataurl", flac: "dataurl", pdf: "dataurl", otf: "dataurl", glb: "dataurl", wasm: "dataurl", bin: "dataurl",
 };
 const jsLike = /\.[cm]?[jt]sx?$/i;
 
@@ -83,7 +83,7 @@ export function compileSandboxProject(project: SandboxProject, explicitEntry?: s
 async function compileProjectUncached(project: SandboxProject, explicitEntry?: string): Promise<StudioCompiledProject> {
   const sourceFiles = project.files.filter((file) => {
     const extension = file.name.split(".").at(-1)?.toLowerCase() ?? "";
-    return Boolean(assetLoader[extension] || extension === "csv" || (!file.content.startsWith("data:") && (loaders[extension] || ["vue", "svelte", "scss", "sass"].includes(extension))));
+    return Boolean(assetLoader[extension] || file.content.startsWith("data:") || extension === "csv" || (!file.content.startsWith("data:") && (loaders[extension] || ["vue", "svelte", "scss", "sass"].includes(extension))));
   });
   const entries = sourceFiles.filter((file) => jsLike.test(file.name));
   const config = studioBuildConfig(project);
@@ -202,7 +202,7 @@ async function compileProjectUncached(project: SandboxProject, explicitEntry?: s
             try { contents = Uint8Array.from(atob(match[1]), char => char.charCodeAt(0)); }
             catch { return { errors: [{ text: `Invalid binary asset: ${file.name}` }] }; }
           }
-          const loader = /\.module\.css$/i.test(file.name) ? "local-css" : loaders[extension] ?? assetLoader[extension] ?? "file";
+          const loader = file.content.startsWith("data:") && !["csv", "json"].includes(extension) ? "dataurl" : /\.module\.css$/i.test(file.name) ? "local-css" : loaders[extension] ?? assetLoader[extension] ?? "file";
           return { contents, loader: loader as import("esbuild-wasm").Loader, resolveDir: cleanPath(file.name).split("/").slice(0, -1).join("/") };
         });
       },
