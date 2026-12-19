@@ -211,7 +211,8 @@ async function compileProjectUncached(project: SandboxProject, explicitEntry?: s
 export function mapCompiledSourceLocation(sourceMapBase64: string | undefined, line: number, column = 1) {
   if (!sourceMapBase64 || line < 1) return null;
   try {
-    const consumer = new SourceMapConsumer(JSON.parse(atob(sourceMapBase64)) as RawSourceMap);
+    const bytes = Uint8Array.from(atob(sourceMapBase64), char => char.charCodeAt(0));
+    const consumer = new SourceMapConsumer(JSON.parse(new TextDecoder().decode(bytes)) as RawSourceMap);
     const original = consumer.originalPositionFor({ line, column: Math.max(0, column - 1) });
     if (!original.source || original.line === null || original.column === null) return null;
     const fileName = original.source

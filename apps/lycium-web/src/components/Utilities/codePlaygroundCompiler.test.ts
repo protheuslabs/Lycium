@@ -23,6 +23,11 @@ const project: SandboxProject = {
 };
 
 describe("Code Studio browser project bundler", () => {
+  it("decodes UTF-8 source map filenames", () => {
+    const json = JSON.stringify({ version: 3, sources: ["src/café.ts"], names: [], mappings: "AAAA" });
+    const encoded = btoa(Array.from(new TextEncoder().encode(json), byte => String.fromCharCode(byte)).join(""));
+    expect(mapCompiledSourceLocation(encoded, 1)).toEqual({ fileName: "src/café.ts", line: 1, column: 1 });
+  });
   it("rejects array configuration roots", async () => {
     const fixture: SandboxProject = { id: "array-config", name: "Invalid", packages: [], files: [
       { id: "main", name: "main.ts", lang: "js", content: "console.log(1)" },
