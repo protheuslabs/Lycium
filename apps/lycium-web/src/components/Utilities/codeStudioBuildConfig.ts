@@ -1,4 +1,9 @@
 import type { SandboxProject } from "./codePlaygroundHelpers";
+/** Strip JSONC comments and trailing commas without changing quoted strings. */
+function parseConfigJson(text: string): unknown {
+  const tokens = text.replace(/"(?:\\.|[^"\\])*"|\/\*[\s\S]*?\*\/|\/\/[^\r\n]*/g, token => token.startsWith('"') ? token : " ");
+  return JSON.parse(tokens.replace(/"(?:\\.|[^"\\])*"|,(?=\s*[}\]])/g, token => token === "," ? "" : token));
+}
 
 /** Supported browser-build options only; never execute project configuration. */
 export function studioBuildConfig(project: { files: Pick<SandboxProject["files"][number], "name" | "content">[] }) {
@@ -6,7 +11,8 @@ export function studioBuildConfig(project: { files: Pick<SandboxProject["files"]
   const defaults: Record<string, unknown> = { jsx: "react-jsx", target: "ES2022", useDefineForClassFields: true };
   if (!file) return { compilerOptions: defaults, aliases: [] as [string, string[]][], baseUrl: "" };
   let config: { compilerOptions?: Record<string, unknown>; extends?: unknown };
-  try { config = JSON.parse(file.content); } catch { throw new Error("tsconfig.json must contain valid JSON."); }
+  try { config = parseConfigJson(file.content) as typeof config; }
+  catch { throw new Error("tsconfig.json must contain valid JSON or JSON with comments."); }
   if (!config || typeof config !== "object" || config.extends) throw new Error("tsconfig extends is not supported in browser builds.");
   const options = config.compilerOptions ?? {};
   const allowed = ["jsx", "jsxFactory", "jsxFragmentFactory", "jsxImportSource", "useDefineForClassFields", "experimentalDecorators", "verbatimModuleSyntax", "target", "strict", "noImplicitAny", "noUncheckedIndexedAccess"];
