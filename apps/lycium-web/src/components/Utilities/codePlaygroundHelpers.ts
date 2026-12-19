@@ -87,6 +87,12 @@ export const PRESETS: Record<string, { label: string; description?: string; html
     css: 'body{font:18px system-ui;padding:2rem}button{padding:8px 16px}',
     js: '$("#toggle").on("click", () => $("#message").slideToggle());',
   },
+  gsap: {
+    label: "GSAP animation", html: '<button id="animate">Animate</button><div id="box"></div>',
+    css: '#box{width:48px;height:48px;margin:24px;background:#3878d8;border-radius:8px}',
+    js: 'document.querySelector("#animate").onclick = () => gsap.to("#box", { x: 120, duration: 0.5 });',
+    playground: { resources: [{ id: "gsap", kind: "script", enabled: true, url: "https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" }] },
+  },
   three: {
     label: "Three.js scene", html: '<div id="scene"></div>', css: 'body{margin:0}canvas{display:block}',
     js: 'import * as THREE from "three";\nconst scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(60, 1, .1, 100);\nconst renderer=new THREE.WebGLRenderer({antialias:true}); renderer.setSize(300,300); document.querySelector("#scene").append(renderer.domElement);\nconst cube=new THREE.Mesh(new THREE.BoxGeometry(),new THREE.MeshNormalMaterial()); scene.add(cube); camera.position.z=3;\nrenderer.setAnimationLoop(()=>{cube.rotation.y+=.01;cube.rotation.x+=.005;renderer.render(scene,camera)});',

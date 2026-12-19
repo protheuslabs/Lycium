@@ -220,3 +220,13 @@ test("Failed external resources are reported and can be removed", async ({ page 
   await expect(page.locator(".cs-resource-state")).toHaveCount(0);
   await expect(page.frameLocator('iframe[title="Code Studio Preview"]').getByRole("heading", { name: "Counter" })).toBeVisible({ timeout: 60_000 });
 });
+
+test("GSAP template animates the preview element", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "Templates", exact: true }).click();
+  await page.getByRole("button", { name: /GSAP animation/ }).click();
+  const preview = page.frameLocator('iframe[title="Code Studio Preview"]');
+  await preview.getByRole("button", { name: "Animate" }).click();
+  await expect.poll(() => preview.locator("#box").evaluate(el => el.getBoundingClientRect().left), { timeout: 60_000 }).toBeGreaterThan(100);
+});
