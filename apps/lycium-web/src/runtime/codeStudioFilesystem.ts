@@ -89,7 +89,9 @@ export function transferProjectPath(project: SandboxProject, from: string, to: s
     return mode === "copy" ? [path.slice(1), rewrite(path).slice(1)] : [rewrite(path).slice(1)];
   });
   const entry = project.entryFile && projectPath(project.entryFile);
+  const preview = project.previewDocument && projectPath(project.previewDocument);
   return { ...project, files: mode === "move" ? repairLocalReferences(project, nextFiles, path => selected(path) ? rewrite(path) : path) : nextFiles, folders: [...new Set(nextFolders)].sort(),
+    previewDocument: mode === "move" && preview && selected(preview) ? rewrite(preview).slice(1) : project.previewDocument,
     entryFile: mode === "move" && entry && selected(entry) ? rewrite(entry).slice(1) : project.entryFile };
 }
 
@@ -140,7 +142,9 @@ export function removeProjectPath(project: SandboxProject, path: string, recursi
   }
   if (!files.length) throw new Error("A project must keep at least one file.");
   const entry = project.entryFile && projectPath(project.entryFile);
+  const preview = project.previewDocument && projectPath(project.previewDocument);
   return { ...project, files, folders: [...directories].filter(dir => dir !== "/" && !selected(dir)).map(dir => dir.slice(1)).sort(),
+    previewDocument: preview && selected(preview) ? undefined : project.previewDocument,
     entryFile: entry && selected(entry) ? (files.find(file => file.lang === "js" && !file.content.startsWith("data:")) ?? files.find(file => !file.content.startsWith("data:")))?.name : project.entryFile };
 }
 

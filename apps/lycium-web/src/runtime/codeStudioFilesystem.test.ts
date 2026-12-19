@@ -21,6 +21,15 @@ const project: SandboxProject = {
   ],
 };
 describe("project filesystem", () => {
+  it("preserves selected preview identity through moves and clears deleted previews", () => {
+    const source: SandboxProject = { ...project, previewDocument: "src/about.html", files: [
+      ...project.files, { id: "page", name: "src/about.html", lang: "html", content: "<h1>About</h1>" },
+    ] };
+    const moved = transferProjectPath(source, "src", "pages", "move");
+    expect(moved.previewDocument).toBe("pages/about.html");
+    expect(removeProjectPath(moved, "pages/about.html").previewDocument).toBeUndefined();
+    expect(source.previewDocument).toBe("src/about.html");
+  });
   it("updates language and entry metadata on rename without altering the original", () => {
     const renamed = transferProjectPath(project, "src/main.ts", "src/main.css", "move");
     expect(renamed.files.find(file => file.id === "main")).toMatchObject({ name: "src/main.css", lang: "css" });
