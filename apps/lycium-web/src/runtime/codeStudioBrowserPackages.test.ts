@@ -1,10 +1,22 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fetchBrowserTypeFiles, lockedBrowserSpecifier, resolveBrowserPackages } from "./codeStudioBrowserPackages";
+import { clearBrowserPackageCache, fetchBrowserTypeFiles, lockedBrowserSpecifier, resolveBrowserPackages } from "./codeStudioBrowserPackages";
 import type { SandboxProject } from "../components/Utilities/codePlaygroundHelpers";
 
 const project: SandboxProject = { id: "p", name: "Test", packages: ["@scope/pkg@^2.0.0"], files: [] };
 afterEach(() => vi.unstubAllGlobals());
 describe("browser package resolution", () => {
+  it("reuses successful registry metadata and supports explicit cache invalidation", async () => {
+    const fetcher = vi.fn(async () => ({ ok: true, json: async () => ({ versions: { "2.1.0": { license: "MIT" } } }) }));
+    vi.stubGlobal("fetch", fetcher);
+    await resolveBrowserPackages(project);
+    await resolveBrowserPackages(project);
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    clearBrowserPackageCache();
+    await resolveBrowserPackages(project);
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    const controller = new AbortController(); controller.abort();
+    await expect(resolveBrowserPackages(project, controller.signal)).rejects.toThrow();
+  });
   it("downloads DefinitelyTyped declarations when a package has no bundled types", async () => {
     const fetcher = vi.fn(async (url: string) => {
       if (url.includes("registry.npmjs.org")) return { ok: true, json: async () => ({ version: "1.2.3" }) };
@@ -41,6 +53,7 @@ describe("browser package resolution", () => {
     expect(fetcher).toHaveBeenCalledTimes(3);
     registry.root = { versions: { "1.0.0": { dependencies: { child: "^2.0.0", leaf: "^1.0.0" } } } };
     registry.leaf = { versions: { "1.0.0": {}, "3.2.0": {} } };
+    clearBrowserPackageCache();
     await expect(resolveBrowserPackages({ ...project, packages: ["root@1.0.0"] })).rejects.toThrow("Conflicting browser dependency versions");
   });
 });

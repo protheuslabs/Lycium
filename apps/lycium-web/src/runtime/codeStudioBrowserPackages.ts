@@ -2,6 +2,17 @@ import { maxSatisfying, satisfies, valid, validRange } from "semver";
 import type { SandboxProject } from "../components/Utilities/codePlaygroundHelpers";
 import { inspectStudioDependencies } from "./codeStudioDependencies";
 
+type PackageMetadata = { versions?: Record<string, { license?: string; dependencies?: Record<string, string>; peerDependencies?: Record<string, string> }> };
+// Session-only cache, scoped to the fetch implementation. Explicitly bounded;
+// failures and aborted requests are never cached. Locks remain authoritative.
+const metadataCaches = new WeakMap<typeof fetch, Map<string, { value: PackageMetadata; expires: number }>>();
+function metadataCache() {
+  let cache = metadataCaches.get(fetch);
+  if (!cache) { cache = new Map(); metadataCaches.set(fetch, cache); }
+  return cache;
+}
+export function clearBrowserPackageCache() { metadataCaches.delete(fetch); }
+
 export async function discoverBrowserPackages(query: string, signal?: AbortSignal) {
   const term = query.trim().slice(0, 100);
   if (!term) return [];
@@ -21,19 +32,31 @@ export async function resolveBrowserPackages(project: SandboxProject, signal?: A
   const declarationErrors = report.errors.filter(error => !error.startsWith("Peer dependency "));
   if (declarationErrors.length) throw new Error(declarationErrors.join(" "));
   const lock: NonNullable<SandboxProject["browserPackageLock"]> = {};
-  type Metadata = { versions?: Record<string, { license?: string; dependencies?: Record<string, string>; peerDependencies?: Record<string, string> }> };
-  const cache = new Map<string, Metadata>();
+  const cache = new Map<string, PackageMetadata>();
   async function resolve(name: string, requested: string) {
+    signal?.throwIfAborted();
     const range = requested === "latest" ? "*" : requested;
     if (!/^(?:@[a-z0-9._-]+\/)?[a-z0-9._-]+$/i.test(name) || !validRange(range)) throw new Error("Unsupported browser dependency " + name + "@" + requested);
     let metadata = cache.get(name);
     if (!metadata) {
       if (cache.size >= 200) throw new Error("Browser dependency graph exceeds 200 packages.");
-      const response = await fetch("https://registry.npmjs.org/" + encodeURIComponent(name), {
-        signal, redirect: "error", headers: { Accept: "application/vnd.npm.install-v1+json" },
-      });
-      if (!response.ok) throw new Error("Registry lookup failed for " + name + " (" + response.status + ")");
-      metadata = await response.json() as Metadata;
+      const shared = metadataCache();
+      const saved = shared.get(name);
+      if (saved && saved.expires > Date.now()) metadata = saved.value;
+      else {
+        shared.delete(name);
+        const response = await fetch("https://registry.npmjs.org/" + encodeURIComponent(name), {
+          signal, redirect: "error", headers: { Accept: "application/vnd.npm.install-v1+json" },
+        });
+        if (!response.ok) throw new Error("Registry lookup failed for " + name + " (" + response.status + ")");
+        metadata = await response.json() as PackageMetadata;
+        signal?.throwIfAborted();
+        // Large package histories are useful for this run, but not retained.
+        if (Object.keys(metadata.versions ?? {}).length <= 500) {
+          if (shared.size >= 32) shared.delete(shared.keys().next().value!);
+          shared.set(name, { value: metadata, expires: Date.now() + 60_000 });
+        }
+      }
       cache.set(name, metadata);
     }
     const version = maxSatisfying(Object.keys(metadata.versions ?? {}), range);
