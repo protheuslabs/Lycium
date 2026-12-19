@@ -95,6 +95,7 @@ async function compileProjectUncached(project: SandboxProject, explicitEntry?: s
     return Boolean(assetLoader[extension] || extension === "csv" || (!file.content.startsWith("data:") && (loaders[extension] || extension === "vue" || extension === "svelte")));
   });
   const entries = sourceFiles.filter((file) => jsLike.test(file.name));
+  const config = studioBuildConfig(project);
   if (explicitEntry && !entries.some(file => cleanPath(file.name) === cleanPath(explicitEntry))) throw new Error("Unknown JavaScript or TypeScript entry: " + explicitEntry);
   if (!entries.length) return project;
   const htmlEntry = project.files
@@ -115,7 +116,6 @@ async function compileProjectUncached(project: SandboxProject, explicitEntry?: s
     return [name, `${name}/*`];
   });
   const esbuild = await loadEsbuild();
-  const config = studioBuildConfig(project);
   const importedCss = new Set<string>();
   const componentStyles = new Map<string, string>();
   const result = await esbuild.build({

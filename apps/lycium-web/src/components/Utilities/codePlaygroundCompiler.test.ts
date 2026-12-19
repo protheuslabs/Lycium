@@ -23,6 +23,13 @@ const project: SandboxProject = {
 };
 
 describe("Code Studio browser project bundler", () => {
+  it("validates configuration even without a script entry", async () => {
+    const fixture: SandboxProject = { id: "html-config", name: "HTML", packages: [], files: [
+      { id: "html", name: "index.html", lang: "html", content: "<h1>Hello</h1>" },
+      { id: "config", name: "tsconfig.json", lang: "js", content: '{"compilerOptions":{"paths":false}}' },
+    ] };
+    await expect(compileSandboxProject(fixture)).rejects.toThrow(/paths must be an object/);
+  });
   it("rejects invalid TypeScript path mappings", async () => {
     const fixture: SandboxProject = { id: "invalid-config", name: "Invalid", packages: [], files: [
       { id: "main", name: "main.ts", lang: "js", content: "console.log(1)" },
