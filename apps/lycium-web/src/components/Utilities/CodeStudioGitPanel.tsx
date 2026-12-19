@@ -126,6 +126,12 @@ export function CodeStudioGitPanel({ project, getProject, onCheckout, onClone }:
       <button disabled={busy || !checkoutBranch} onClick={() => {
         if (!window.confirm("Save a snapshot and replace editor files with this branch?")) return;
         void action(async () => {
+          await repo.sync(getProject());
+          const status = await repo.status();
+          if (status.some(([, head, work, stage]) => head !== 1 || work !== 1 || stage !== 1)) {
+            setRows(status);
+            throw new Error("Commit or remove working changes before switching branches.");
+          }
           await repo.checkout(checkoutBranch);
           await onCheckout(await repo.readWorkingTree(project));
           setRows(await repo.status()); setSelected([]); setNotice("Checked out " + checkoutBranch);

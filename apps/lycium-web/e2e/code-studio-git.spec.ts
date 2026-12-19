@@ -290,3 +290,30 @@ test("agent merges a local branch with explicit permissions", async ({ page }) =
   expect(await invoke("gitMerge", { ...author, ref: "feature" })).toMatchObject({ ok: true, value: { alreadyMerged: false } });
   expect(await invoke("read", { path: "feature.js" })).toMatchObject({ ok: true, value: { content: "export const feature = 1;" } });
 });
+
+test("checkout preserves uncommitted editor changes", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "Advanced", exact: true }).click();
+  await grantCodeStudioPermissions(page, ["write", "read"]);
+  await page.getByRole("button", { name: "Git", exact: true }).click();
+  const panel = page.getByRole("region", { name: "Local Git" });
+  await panel.getByRole("button", { name: "Initialize local repository" }).click();
+  await expect(panel.getByRole("checkbox").first()).toBeVisible();
+  for (const checkbox of await panel.getByRole("checkbox").all()) await checkbox.check();
+  await panel.getByRole("button", { name: "Stage selected", exact: true }).click();
+  await panel.getByLabel("Commit message").fill("Initial");
+  await panel.getByLabel("Author", { exact: true }).fill("Example");
+  await panel.getByLabel("Email").fill("example@example.org");
+  await panel.getByRole("button", { name: "Commit staged files" }).click();
+  await expect(panel.getByRole("status")).toContainText("Committed");
+  await panel.getByLabel("New branch").fill("feature");
+  await panel.getByRole("button", { name: "Create branch" }).click();
+  await page.evaluate(() => window.lyciumCodeStudio!.invoke("write", { path: "unsaved.js", content: "export const saved = false;" }));
+  await panel.getByLabel("Checkout branch").selectOption("feature");
+  page.once("dialog", dialog => dialog.accept());
+  await panel.getByRole("button", { name: "Checkout branch" }).click();
+  await expect(panel.getByRole("status")).toContainText("Commit or remove working changes");
+  expect(await page.evaluate(() => window.lyciumCodeStudio!.invoke("read", { path: "unsaved.js" })))
+    .toMatchObject({ ok: true, value: { content: "export const saved = false;" } });
+});
