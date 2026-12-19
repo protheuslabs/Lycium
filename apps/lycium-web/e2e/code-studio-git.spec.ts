@@ -223,6 +223,12 @@ test("conflicting Git merge preserves the current branch and editor", async ({ p
   await panel.getByRole("button", { name: "Preview merge conflicts" }).click();
   const resolver = panel.getByRole("region", { name: "Resolve merge conflicts" });
   await expect(resolver).toBeVisible();
+  await resolver.getByText("Incoming changes against ancestor").click();
+  await resolver.getByRole("button", { name: "Edit both versions" }).click();
+  await expect(resolver.getByLabel("Resolved content")).toHaveValue(/<<<<<<< current/);
+  await page.once("dialog", dialog => dialog.accept());
+  await resolver.getByRole("button", { name: "Commit resolved merge" }).click();
+  await expect(panel.getByRole("status")).toContainText("Remove conflict markers");
   await resolver.getByRole("button", { name: "Use incoming" }).click();
   page.once("dialog", dialog => dialog.accept());
   await resolver.getByRole("button", { name: "Commit resolved merge" }).click();

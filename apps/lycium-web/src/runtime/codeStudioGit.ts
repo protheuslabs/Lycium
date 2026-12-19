@@ -255,6 +255,7 @@ export async function openStudioGit(project: SandboxProject) {
       if (matrix.some(([, head, work, stage]) => head !== 1 || work !== 1 || stage !== 1)) throw new Error("Commit or remove working changes before merging.");
       const choices = new Map(resolutions.map(item => [safePath(item.path), item.content]));
       if (!plan.conflicts.length || choices.size !== plan.conflicts.length || plan.conflicts.some(item => !choices.has(item.path))) throw new Error("Resolve every conflict before merging.");
+      if ([...choices.values()].some(content => /^(?:<<<<<<< |=======\s*$|>>>>>>> )/m.test(content))) throw new Error("Remove conflict markers before committing the merge.");
       const resolvePath = await mergePaths(plan.ours, plan.theirs);
       const result = await git.merge({ fs, dir, ours: plan.ours, theirs: plan.theirs, abortOnConflict: true, author,
         message: `Merge ${plan.theirs} into ${plan.ours}`,

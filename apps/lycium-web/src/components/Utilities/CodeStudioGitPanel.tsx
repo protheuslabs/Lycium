@@ -160,8 +160,14 @@ export function CodeStudioGitPanel({ project, getProject, onCheckout, onClone }:
           <details><summary>Common ancestor</summary><pre>{conflict.base}</pre></details>
           <details><summary>Current branch</summary><pre>{conflict.ours}</pre></details>
           <details><summary>Incoming branch</summary><pre>{conflict.theirs}</pre></details>
+          {([["Current changes", conflict.ours], ["Incoming changes", conflict.theirs]] as const).map(([label, content]) =>
+            <details key={label}><summary>{label} against ancestor</summary><pre>{compareStudioText(conflict.base, content).map((line, index) =>
+              <span key={index} style={{ display: "block", color: line.kind === "added" ? "#269b62" : line.kind === "removed" ? "#db5656" : "inherit" }}>
+                {line.kind === "added" ? "+ " : line.kind === "removed" ? "- " : "  "}{line.text}
+              </span>)}</pre></details>)}
           <button onClick={() => setResolutions(old => ({ ...old, [conflict.path]: conflict.ours }))}>Use current</button>
           <button onClick={() => setResolutions(old => ({ ...old, [conflict.path]: conflict.theirs }))}>Use incoming</button>
+          <button onClick={() => setResolutions(old => ({ ...old, [conflict.path]: "<<<<<<< current\n" + conflict.ours + "\n=======\n" + conflict.theirs + "\n>>>>>>> incoming" }))}>Edit both versions</button>
           <label>Resolved content <textarea value={resolutions[conflict.path] ?? ""} onChange={e => setResolutions(old => ({ ...old, [conflict.path]: e.target.value }))} /></label>
         </fieldset>)}
         <button disabled={busy || !name.trim() || !email.includes("@") || mergePlan.conflicts.some(item => !(item.path in resolutions))} onClick={() => void action(async () => {
