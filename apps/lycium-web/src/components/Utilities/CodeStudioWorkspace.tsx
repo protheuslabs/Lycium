@@ -1481,6 +1481,8 @@ export function CodeStudioWorkspace() {
     return <section className="cp-empty-panel cp-dock-panel" aria-label="Workspace panel"><span>Panel is unavailable.</span><button type="button" onClick={onClose}>Close</button></section>;
   };
 
+  if (!projectsLoaded) return <div role="status" className="cp-loading">Loading local projects…</div>;
+
   return (
     <div className="cp-ide">
       {pendingShared && (
