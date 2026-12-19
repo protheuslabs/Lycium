@@ -9,6 +9,20 @@ function setup() {
   return { agent: new CodeStudioAgent(), environment, run, project: () => project };
 }
 describe("Code Studio agent permissions", () => {
+  it("requires dependency and write grants and reports changes against a saved baseline", async () => {
+    const { agent, environment, project } = setup();
+    const baseline = structuredClone(project());
+    environment.baseline = () => baseline;
+    agent.setPermission("p", "write", true);
+    expect(await agent.invoke("configureDependencies", { packages: ["react@19.1.0"] }, environment)).toMatchObject({ ok: false, error: { code: "PERMISSION_DENIED" } });
+    agent.setPermission("p", "dependencies", true);
+    expect(await agent.invoke("configureDependencies", { packages: ["react@19.1.0"] }, environment)).toMatchObject({ ok: true });
+    expect(project().packages).toEqual(["react@19.1.0"]);
+    expect(await agent.invoke("configureDependencies", { packages: ["file:../../secret"] }, environment)).toMatchObject({ ok: false });
+    agent.setPermission("p", "read", true);
+    await agent.invoke("write", { path: "index.html", content: "changed" }, environment);
+    expect(await agent.invoke("changes", {}, environment)).toMatchObject({ ok: true, value: [{ path: "index.html", kind: "modified" }] });
+  });
   it("denies by default and scopes grants to a project", async () => {
     const { agent, environment } = setup();
     expect(await agent.invoke("workspace", {}, environment)).toMatchObject({ ok: false, error: { code: "PERMISSION_DENIED" } });

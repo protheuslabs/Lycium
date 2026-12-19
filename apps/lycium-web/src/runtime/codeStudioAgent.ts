@@ -10,6 +10,8 @@ export const AGENT_OPERATIONS = {
   search: { permissions: ["read"], input: "{ query: string }", output: "matching paths and line numbers" },
   diagnostics: { permissions: ["read"], input: "{}", output: "project diagnostics" },
   dependencies: { permissions: ["read"], input: "{}", output: "declared packages" },
+  configureDependencies: { permissions: ["dependencies", "write"], input: "{ packages: string[] }", output: "updated packages" },
+  changes: { permissions: ["read"], input: "{}", output: "changes relative to a supplied workspace baseline" },
   build: { permissions: ["execute", "network"], input: "{}", output: "structured browser build result" },
   write: { permissions: ["write"], input: "{ path: string, content: string }", output: "updated path" },
   mkdir: { permissions: ["write"], input: "{ path: string }", output: "created path" },
@@ -24,7 +26,7 @@ export const AGENT_OPERATIONS = {
 } as const satisfies Record<string, { permissions: readonly AgentPermission[]; input: string; output: string }>;
 const stringField = { type: "string", maxLength: 4096 } as const;
 const inputFields: Record<keyof typeof AGENT_OPERATIONS, Record<string, { type: string; maxLength?: number }>> = {
-  workspace: {}, read: { path: stringField }, search: { query: stringField }, dependencies: {}, build: {}, diagnostics: {},
+  workspace: {}, read: { path: stringField }, search: { query: stringField }, dependencies: {}, configureDependencies: { packages: { type: "array" } }, changes: {}, build: {}, diagnostics: {},
   write: { path: stringField, content: { type: "string", maxLength: 2097152 } },
   mkdir: { path: stringField }, delete: { path: stringField, recursive: { type: "boolean" } },
   run: {}, test: { path: stringField }, stop: {}, executions: {}, snapshot: {}, snapshots: {}, restore: { id: stringField },
@@ -34,6 +36,7 @@ const outputTypes: Record<keyof typeof AGENT_OPERATIONS, object> = {
   read: { type: "object", required: ["path", "content"] },
   search: { type: "array", items: { type: "object", required: ["path", "line"] } },
   dependencies: { type: "object", required: ["packages", "errors"] }, diagnostics: { type: "array" },
+  configureDependencies: { type: "object", required: ["packages"] }, changes: { type: "array" },
   build: { type: "object", required: ["buildId", "inputRevision", "status", "durationMs", "diagnostics", "generatedFiles"] },
   write: { type: "object", required: ["path"] }, mkdir: { type: "object", required: ["path"] },
   delete: { type: "object", required: ["path"] }, run: { type: "object", required: ["started"] },
@@ -65,6 +68,7 @@ export interface AgentEnvironment {
   snapshot(): Promise<unknown>;
   snapshots(): Promise<unknown>;
   restore(id: string): Promise<unknown>;
+  baseline?(): SandboxProject;
 }
 
 /** Session-scoped grants are set by the workbench UI and never exposed on the agent API. */
@@ -103,6 +107,10 @@ export class CodeStudioAgent {
       if (Object.keys(args).some(key => !Object.hasOwn(fields, key))) throw new Error("Unexpected input field.");
       for (const [key, field] of Object.entries(fields)) {
         if (key === "recursive" && args[key] === undefined) continue;
+        if (field.type === "array") {
+          if (!Array.isArray(args[key])) throw new Error("Invalid " + key + ".");
+          continue;
+        }
         if (typeof args[key] !== field.type || (typeof args[key] === "string" && field.maxLength !== undefined && (args[key] as string).length > field.maxLength)) throw new Error("Invalid " + key + ".");
       }
       const string = (key: string, max = 4096) => {
@@ -126,6 +134,23 @@ export class CodeStudioAgent {
           break;
         }
         case "dependencies": value = inspectStudioDependencies(project); break;
+        case "configureDependencies": {
+          const packages = args.packages;
+          if (!Array.isArray(packages) || packages.length > 50 || packages.some(pkg => typeof pkg !== "string" || !/^(?:@[a-z0-9._-]+\/)?[a-z0-9._-]+(?:@[a-z0-9.^~*+_-]+)?$/i.test(pkg))) throw new Error("Invalid browser package declarations.");
+          const next = { ...project, packages: [...new Set(packages as string[])], browserPackageLock: undefined, browserTypeFiles: undefined };
+          const report = inspectStudioDependencies(next);
+          if (report.errors.length) throw new Error(report.errors.join(" "));
+          environment.update(next); value = { packages: next.packages }; break;
+        }
+        case "changes": {
+          const baseline = environment.baseline?.();
+          if (!baseline || baseline.id !== project.id) throw new Error("Workspace baseline unavailable.");
+          const before = new Map(baseline.files.map(file => [file.name, file.content]));
+          const after = new Map(project.files.map(file => [file.name, file.content]));
+          value = [...new Set([...before.keys(), ...after.keys()])].flatMap(path =>
+            before.get(path) === after.get(path) ? [] : [{ path, kind: !before.has(path) ? "added" : !after.has(path) ? "deleted" : "modified" }]);
+          break;
+        }
         case "build": value = await (await import("./codeStudioBuild")).buildStudioProject(project); break;
         case "diagnostics": { if (!environment.diagnostics) throw new Error("Diagnostics unavailable."); value = await environment.diagnostics(); break; }
         case "write": {

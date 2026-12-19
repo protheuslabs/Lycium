@@ -368,6 +368,11 @@ export function CodeStudioWorkspace() {
         try {
           return await agent.current.invoke(operation, input, {
             project: currentProject, update: updateProjectFromAgent,
+            baseline: () => {
+              const saved = knownProjectsRef.current.get(activeId());
+              if (!saved) throw new Error("Save the project to establish a comparison baseline.");
+              return saved;
+            },
             run: () => { api.runPreview(); },
             diagnostics: () => analyzeCodeStudioProject(currentProject().files, browserPathForRoute("/code-studio/typescript-libs.json")),
             test: async path => {
