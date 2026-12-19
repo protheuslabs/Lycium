@@ -10,6 +10,18 @@ function setup() {
 }
 describe("Code Studio agent permissions", () => {
   afterEach(() => vi.unstubAllGlobals());
+  it("cancels report execution and exposes a distinct cancellation error", async () => {
+    const { agent, environment } = setup();
+    environment.test = async (_path, _id, signal) => new Promise((_resolve, reject) => {
+      signal?.addEventListener("abort", () => reject(new Error("Stopped")), { once: true });
+    });
+    for (const permission of ["execute", "read"] as const) agent.setPermission("p", permission, true);
+    const pending = agent.invoke("testReport", { path: "index.html" }, environment);
+    const list = await agent.invoke("operations", {}, environment);
+    if (!list.ok || !Array.isArray(list.value)) throw new Error("Missing operations");
+    await agent.invoke("cancelOperation", { id: list.value[0].id }, environment);
+    expect(await pending).toMatchObject({ ok: false, error: { code: "OPERATION_CANCELLED" } });
+  });
   it("exposes and cancels a running test without cancelling another project", async () => {
     const { agent, environment } = setup();
     environment.test = async (_path, _id, signal) => new Promise((_resolve, reject) => {

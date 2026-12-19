@@ -2,7 +2,8 @@ import type { SandboxProject } from "../components/Utilities/codePlaygroundHelpe
 import { compileSandboxProject } from "../components/Utilities/codePlaygroundCompiler";
 import { inspectStudioDependencies } from "./codeStudioDependencies";
 
-export async function buildStudioProject(project: SandboxProject, entry?: string) {
+export async function buildStudioProject(project: SandboxProject, entry?: string, signal?: AbortSignal) {
+  signal?.throwIfAborted();
   const started = performance.now();
   const buildId = crypto.randomUUID();
   const bytes = new TextEncoder().encode(JSON.stringify([project, entry]));
@@ -12,19 +13,24 @@ export async function buildStudioProject(project: SandboxProject, entry?: string
   const common = { buildId, inputRevision, dependencies, runtime: "browser" as const };
   try {
     const compiled = await compileSandboxProject(project, entry);
+    signal?.throwIfAborted();
     return { ...common, status: "complete" as const, durationMs: Math.round(performance.now() - started),
       diagnostics: [] as string[], generatedFiles: compiled.files.map(({ name, content }) => ({ name, content })),
       sourceMapBase64: compiled.sourceMapBase64, dependencyGraph: compiled.buildGraph ?? { inputs: [], outputs: [] } };
   } catch (error) {
+    signal?.throwIfAborted();
     return { ...common, status: "failed" as const, durationMs: Math.round(performance.now() - started),
       diagnostics: [error instanceof Error ? error.message : String(error)], generatedFiles: [], dependencyGraph: { inputs: [], outputs: [] } };
   }
 }
 
 /** Build explicit entries independently so one failure does not hide other results. */
-export async function buildStudioEntries(project: SandboxProject, entries: string[]) {
+export async function buildStudioEntries(project: SandboxProject, entries: string[], signal?: AbortSignal) {
   if (!entries.length || entries.length > 12 || new Set(entries).size !== entries.length) throw new Error("Select 1-12 distinct entries.");
   const results = [];
-  for (const entry of entries) results.push({ entry, ...await buildStudioProject(project, entry) });
+  for (const entry of entries) {
+    signal?.throwIfAborted();
+    results.push({ entry, ...await buildStudioProject(project, entry, signal) });
+  }
   return results;
 }

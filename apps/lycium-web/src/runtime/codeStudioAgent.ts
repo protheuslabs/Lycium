@@ -178,12 +178,15 @@ export class CodeStudioAgent {
           environment.update(next); value = { packages: next.packages }; break;
         }
         case "resolveDependencies": {
+          value = await this.operations.run(project.id, op, async signal => {
           const { resolveBrowserPackages } = await import("./codeStudioBrowserPackages");
-          const browserPackageLock = await resolveBrowserPackages(project, AbortSignal.timeout(30000));
+          const browserPackageLock = await resolveBrowserPackages(project, AbortSignal.any([signal, AbortSignal.timeout(30000)]));
+          signal.throwIfAborted();
           const current = environment.project();
           if (JSON.stringify([current.packages, current.files.find(file => file.name === "package.json")?.content]) !== JSON.stringify([project.packages, project.files.find(file => file.name === "package.json")?.content])) throw new Error("Dependency declarations changed during resolution.");
           environment.update({ ...current, browserPackageLock, browserTypeFiles: undefined });
-          value = browserPackageLock; break;
+          return browserPackageLock;
+          }); break;
         }
         case "changes": {
           const baseline = environment.baseline?.();
@@ -194,11 +197,11 @@ export class CodeStudioAgent {
             before.get(path) === after.get(path) ? [] : [{ path, kind: !before.has(path) ? "added" : !after.has(path) ? "deleted" : "modified" }]);
           break;
         }
-        case "build": value = await (await import("./codeStudioBuild")).buildStudioProject(project); break;
+        case "build": value = await this.operations.run(project.id, op, async signal => (await import("./codeStudioBuild")).buildStudioProject(project, undefined, signal)); break;
         case "buildEntries": {
           const entries = args.entries;
           if (!Array.isArray(entries) || entries.some(entry => typeof entry !== "string" || entry.length > 4096)) throw new Error("Invalid entries.");
-          value = await (await import("./codeStudioBuild")).buildStudioEntries(project, entries as string[]); break;
+          value = await this.operations.run(project.id, op, async signal => (await import("./codeStudioBuild")).buildStudioEntries(project, entries as string[], signal)); break;
         }
         case "diagnostics": { if (!environment.diagnostics) throw new Error("Diagnostics unavailable."); value = await environment.diagnostics(); break; }
         case "write": {
@@ -215,21 +218,18 @@ export class CodeStudioAgent {
         case "run": environment.run(); value = { started: true }; break;
         case "test": {
           if (!environment.test) throw new Error("Test execution unavailable.");
-          const operation = this.operations.start(project.id, op);
-          try {
-            value = await environment.test(string("path"), args.id === undefined ? undefined : string("id"), operation.signal);
-            if (operation.signal.aborted) throw new Error("Operation cancelled.");
-            this.operations.finish(operation.id, "complete");
-          } catch (error) { this.operations.finish(operation.id, "failed"); throw error; }
+          value = await this.operations.run(project.id, op, signal => environment.test!(string("path"), args.id === undefined ? undefined : string("id"), signal));
           break;
         }
         case "testReport": {
           if (!environment.test) throw new Error("Test execution unavailable.");
+          value = await this.operations.run(project.id, op, async signal => {
           const started = Date.now();
-          const results = await environment.test(string("path"));
+          const results = await environment.test!(string("path"), undefined, signal);
           if (!Array.isArray(results)) throw new Error("Invalid test results.");
           const { createStudioTestReport } = await import("../components/Utilities/codeStudioTests");
-          value = createStudioTestReport(project.id, results, started, Date.now()); break;
+          return createStudioTestReport(project.id, results, started, Date.now());
+          }); break;
         }
         case "stop": environment.stop(); value = { stopped: true }; break;
         case "executions": value = environment.executions(); break;
@@ -241,7 +241,7 @@ export class CodeStudioAgent {
       return { ok: true, value };
     } catch (error) {
       this.record(op, "error");
-      return { ok: false, error: { code: "INVALID_OPERATION", message: error instanceof Error ? error.message : "Operation failed." } };
+      return { ok: false, error: { code: error instanceof DOMException && error.name === "AbortError" ? "OPERATION_CANCELLED" : "INVALID_OPERATION", message: error instanceof Error ? error.message : "Operation failed." } };
     }
   }
 }
