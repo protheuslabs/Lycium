@@ -14,8 +14,8 @@ export function CodeStudioEmbed() {
   const [project, setProject] = useState<SandboxProject | null>(null);
   const [initial, setInitial] = useState<SandboxProject | null>(null);
   const [runProject, setRunProject] = useState<SandboxProject | null>(null);
-  const [manual, setManual] = useState(false);
-  const [running, setRunning] = useState(true);
+  const [manual, setManual] = useState(true);
+  const [running, setRunning] = useState(false);
   const [logs, setLogs] = useState<string[]>([]);
   const [view, setView] = useState<"split" | "editor" | "results">("split");
   const [readOnly, setReadOnly] = useState(true);
@@ -31,7 +31,9 @@ export function CodeStudioEmbed() {
       const requested = params.get("view");
       if (requested === "editor" || requested === "results" || requested === "split") setView(requested);
       setReadOnly(params.get("readonly") !== "0");
-      setManual(params.get("run") === "manual");
+      const autoRun = params.get("run") === "auto";
+      setManual(!autoRun);
+      setRunning(autoRun);
       if (!window.location.hash.startsWith("#code=")) throw new Error("No shared example was supplied.");
       const encoded = window.location.hash.slice(6);
       if (encoded.length > 16000) throw new Error("This example exceeds the embed size limit.");
@@ -66,6 +68,13 @@ export function CodeStudioEmbed() {
     return () => window.removeEventListener("message", receive);
   }, []);
   const file = project?.files.find(f => f.lang === tab && !f.content.startsWith("data:"));
+  const downloadSource = () => {
+    if (!file) return;
+    const url = URL.createObjectURL(new Blob([file.content], { type: "text/plain;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url; link.download = file.name; link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
   const handoff = () => {
     if (!project) return;
     const encoded = btoa(encodeURIComponent(JSON.stringify({ version: 1, project })));
@@ -78,6 +87,7 @@ export function CodeStudioEmbed() {
       <button type="button" onClick={() => { setRunning(false); setSrcDoc(""); }}>Stop</button>
       {!readOnly && <button type="button" onClick={() => { if (initial) { setProject(structuredClone(initial)); setRunProject(structuredClone(initial)); setRunning(true); setLogs([]); } }}>Reset</button>}
       <button type="button" onClick={() => { if (file) void navigator.clipboard.writeText(file.content).catch(() => setError("Clipboard unavailable.")); }}>Copy source</button>
+      <button type="button" disabled={!file} onClick={downloadSource}>Download source</button>
       <button type="button" onClick={() => { void navigator.clipboard.writeText(logs.join("\n")).catch(() => setError("Clipboard unavailable.")); }}>Copy output</button>
       <button type="button" onClick={handoff}>Open in Code Studio</button>
     </div>}
