@@ -58,6 +58,15 @@ export function CodeStudioGitPanel({ project, onCheckout }: { project: SandboxPr
           setRows(await repo.status()); setSelected([]); setNotice("Checked out " + checkoutBranch);
         });
       }}>Checkout branch</button>
+      <button disabled={busy || !checkoutBranch} onClick={() => void action(async () => {
+        if (!window.confirm("Fast-forward the current branch to the selected branch? Commit editor changes first.")) return;
+        await repo.sync(project);
+        const result = await repo.mergeFastForward(checkoutBranch);
+        const next = await repo.readWorkingTree(project);
+        await onCheckout(next);
+        setRows(await repo.status()); setSelected([]);
+        setNotice(result.alreadyMerged ? "Already up to date." : "Fast-forward merge completed.");
+      })}>Fast-forward selected branch</button>
     </>}
     {notice && <pre role="status">{notice}</pre>}
   </section>;

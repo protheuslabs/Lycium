@@ -56,6 +56,18 @@ export async function openStudioGit(project: SandboxProject) {
     log: () => git.log({ fs, dir }),
     branch: (ref: string) => git.branch({ fs, dir, ref }),
     checkout: (ref: string) => git.checkout({ fs, dir, ref }),
+    mergeFastForward: async (theirs: string) => {
+      const ours = await git.currentBranch({ fs, dir, fullname: false });
+      if (!ours || !theirs || ours === theirs) throw new Error("Select a different local branch.");
+      const matrix = await git.statusMatrix({ fs, dir });
+      if (matrix.some(([, head, work, stage]) => head !== 1 || work !== 1 || stage !== 1)) {
+        throw new Error("Commit or remove working changes before merging.");
+      }
+      const result = await git.merge({ fs, dir, ours, theirs, fastForwardOnly: true, abortOnConflict: true });
+      // Merge advances the ref; refresh the index and worktree from that ref.
+      await git.checkout({ fs, dir, ref: ours, force: true });
+      return result;
+    },
     branches: () => git.listBranches({ fs, dir }),
     currentBranch: () => git.currentBranch({ fs, dir, fullname: false }),
     readWorkingTree: async (base: SandboxProject): Promise<SandboxProject> => {
