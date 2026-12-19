@@ -57,5 +57,26 @@ export async function openStudioGit(project: SandboxProject) {
     branch: (ref: string) => git.branch({ fs, dir, ref }),
     checkout: (ref: string) => git.checkout({ fs, dir, ref }),
     branches: () => git.listBranches({ fs, dir }),
+    currentBranch: () => git.currentBranch({ fs, dir, fullname: false }),
+    readWorkingTree: async (base: SandboxProject): Promise<SandboxProject> => {
+      const paths = await git.listFiles({ fs, dir });
+      const files = await Promise.all(paths.map(async name => {
+        const bytes = await p.readFile(dir + "/" + safePath(name));
+        const old = base.files.find(file => file.name === name);
+        const binary = /\.(?:png|jpe?g|gif|webp|avif|woff2?|ttf|mp[34]|wav|webm|ico|pdf)$/i.test(name);
+        let content: string;
+        if (binary) {
+          const data = typeof bytes === "string" ? new TextEncoder().encode(bytes) : bytes;
+          let encoded = "";
+          for (const byte of data) encoded += String.fromCharCode(byte);
+          content = "data:application/octet-stream;base64," + btoa(encoded);
+        } else content = typeof bytes === "string" ? bytes : new TextDecoder().decode(bytes);
+        const lang = /\.html?$/i.test(name) ? "html" as const : /\.css$/i.test(name) ? "css" as const : "js" as const;
+        return { id: old?.id ?? crypto.randomUUID(), name, lang, content };
+      }));
+      if (!files.length) throw new Error("The branch has no tracked project files.");
+      return { ...base, files, entryFile: files.some(file => file.name === base.entryFile) ? base.entryFile : undefined,
+        folders: [...new Set(files.flatMap(file => file.name.split("/").slice(0, -1).map((_, i, parts) => parts.slice(0, i + 1).join("/"))))] };
+    },
   };
 }

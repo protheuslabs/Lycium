@@ -1469,7 +1469,11 @@ export function CodeStudioWorkspace() {
     </section>;
 
     if (type === "tests") return <CodeStudioTestsPanel key={activeProject.id} project={activeProject} />;
-    if (type === "git") return <CodeStudioGitPanel key={activeProject.id} project={activeProject} />;
+    if (type === "git") return <CodeStudioGitPanel key={activeProject.id} project={activeProject} onCheckout={async next => {
+      await saveProjectSnapshot(activeProject);
+      updateProject(() => next); setActiveFileId(next.files[0].id); setRunProject(next);
+      setPreviewStopped(false); setRunKey(key => key + 1);
+    }} />;
     if (type === "python") return <CodeStudioPythonPanel key={activeProject.id} project={activeProject} onChange={next => updateProject(() => next)} />;
     if (type === "dependencies") return <section className="cp-dependencies cp-dock-panel" aria-label="Dependencies"><header><strong>Preview dependencies</strong><span>{activeProject.packages.length}</span></header>
       <details><summary>Resolution report</summary>

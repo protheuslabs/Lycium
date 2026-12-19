@@ -3,7 +3,7 @@ import { useState } from "react";
 import type { SandboxProject } from "./codePlaygroundHelpers";
 import type { openStudioGit } from "../../runtime/codeStudioGit";
 
-export function CodeStudioGitPanel({ project }: { project: SandboxProject }) {
+export function CodeStudioGitPanel({ project, onCheckout }: { project: SandboxProject; onCheckout: (project: SandboxProject) => Promise<void> }) {
   const [repo, setRepo] = useState<Awaited<ReturnType<typeof openStudioGit>> | null>(null);
   const [rows, setRows] = useState<[string, number, number, number][]>([]);
   const [selected, setSelected] = useState<string[]>([]);
@@ -11,6 +11,8 @@ export function CodeStudioGitPanel({ project }: { project: SandboxProject }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [branch, setBranch] = useState("");
+  const [checkoutBranch, setCheckoutBranch] = useState("");
+  const [branches, setBranches] = useState<string[]>([]);
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
   const action = async (fn: () => Promise<void>) => {
@@ -19,7 +21,7 @@ export function CodeStudioGitPanel({ project }: { project: SandboxProject }) {
     finally { setBusy(false); }
   };
   const refresh = async (current: NonNullable<typeof repo>) => {
-    await current.sync(project); setRows(await current.status()); setSelected([]);
+    await current.sync(project); setRows(await current.status()); setBranches(await current.branches()); setSelected([]);
   };
   return <section className="cp-dock-panel cp-history-panel" aria-label="Local Git">
     <header><strong>Local Git</strong></header>
@@ -43,8 +45,19 @@ export function CodeStudioGitPanel({ project }: { project: SandboxProject }) {
       })}>Show history</button>
       <label>New branch <input value={branch} onChange={e => setBranch(e.target.value)} /></label>
       <button disabled={busy || !branch.trim()} onClick={() => void action(async () => {
-        await repo.branch(branch.trim()); setNotice("Branches: " + (await repo.branches()).join(", ")); setBranch("");
+        await repo.branch(branch.trim()); setBranches(await repo.branches()); setNotice("Branch created."); setBranch("");
       })}>Create branch</button>
+      <label>Checkout branch <select value={checkoutBranch} onChange={e => setCheckoutBranch(e.target.value)}>
+        <option value="">Select branch</option>{branches.map(ref => <option key={ref} value={ref}>{ref}</option>)}
+      </select></label>
+      <button disabled={busy || !checkoutBranch} onClick={() => {
+        if (!window.confirm("Save a snapshot and replace editor files with this branch?")) return;
+        void action(async () => {
+          await repo.checkout(checkoutBranch);
+          await onCheckout(await repo.readWorkingTree(project));
+          setRows(await repo.status()); setSelected([]); setNotice("Checked out " + checkoutBranch);
+        });
+      }}>Checkout branch</button>
     </>}
     {notice && <pre role="status">{notice}</pre>}
   </section>;

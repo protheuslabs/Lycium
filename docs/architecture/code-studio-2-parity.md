@@ -52,6 +52,12 @@ The lazy Vue SFC adapter uses @vue/compiler-sfc 3.5.22 (MIT) for script, templat
 
 The isolated test harness supports multiple test files, nested suites, async tests, per-file setup/teardown and durations. It is a small compatible API, not Vitest or Jest; external test dependencies are not installed.
 
-Local Git uses isomorphic-git 1.34.2 (MIT) and LightningFS 4.6.2 (MIT), loaded on demand. Its IndexedDB repository is separate from project snapshots and is not included in source exports. No credentials or remote write operations are supported. Branch checkout requires a safe editor reconciliation workflow before exposing it.
+Local Git uses isomorphic-git 1.34.2 (MIT) and LightningFS 4.6.2 (MIT), loaded on demand. Its IndexedDB repository is separate from project snapshots and is not included in source exports. No credentials or remote write operations are supported. Branch checkout saves an editor snapshot before replacing the working files.
+
+## Browser Node feasibility
+
+The existing esbuild WASM pipeline compiles browser modules; it does not execute Node, npm scripts, or servers. [WebContainers](https://webcontainers.io/guides/quickstart) provides a genuine process API but requires cross-origin isolation and SharedArrayBuffer. Its [commercial terms](https://webcontainers.io/enterprise) require a commercial license for production for-profit usage. [Browser support](https://webcontainers.io/guides/browser-support) varies by engine. GitHub Pages does not provide configurable COOP/COEP response headers. No paid runtime or hosting is authorized here.
+
+WASI alone does not supply Node's APIs, npm installation, or server networking. A self-hosted alternative must independently demonstrate process termination, filesystem isolation, browser networking, npm compatibility and license provenance before integration. Preserve the current sandbox and do not label static bundling as Node execution. Revisit a separately hosted isolated origin only with explicit authorization.
 
 Next: verify the hosted release, then improve filesystem transactions and assets, deterministic dependency metadata, framework compilation and package-aware types. Evaluate isomorphic-git for local Git and WebContainers licensing, isolation headers and hosting before any Node runtime integration. No paid services or hosting changes are assumed.
