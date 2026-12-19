@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
-for (const framework of ["Vue", "Svelte"]) {
+for (const framework of ["Vue", "Svelte", "Preact"]) {
   test(framework + " component template renders and responds to input", async ({ page }) => {
     test.setTimeout(120_000);
     await page.goto("/Lycium/utilities/code-playground");

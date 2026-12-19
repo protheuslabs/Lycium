@@ -260,6 +260,8 @@ export function CodeStudioWorkspace() {
   const [addingPkg, setAddingPkg] = useState(false);
   const [packageResolution, setPackageResolution] = useState("");
   const [resolvingPackages, setResolvingPackages] = useState(false);
+  const [packageSearch, setPackageSearch] = useState("");
+  const [packageResults, setPackageResults] = useState<Awaited<ReturnType<typeof import("../../runtime/codeStudioBrowserPackages").discoverBrowserPackages>>>([]);
   const [newPkgName, setNewPkgName] = useState("");
   const [dragOverFolder, setDragOverFolder] = useState<string | null>(null);
   const [cursor, setCursor] = useState({ ln: 1, col: 1 });
@@ -1515,6 +1517,19 @@ export function CodeStudioWorkspace() {
         <p>CDN declarations are resolved in the browser. No packages are installed.</p>
         {Object.entries(activeProject.browserPackageLock ?? {}).map(([name, entry]) => <p key={name}>{name}@{entry.version} · {entry.license ?? "License not provided"} · direct CDN lock</p>)}
       </details>
+      <form onSubmit={event => {
+        event.preventDefault(); setResolvingPackages(true); setPackageResolution(""); setPackageResults([]);
+        void import("../../runtime/codeStudioBrowserPackages").then(({ discoverBrowserPackages }) => discoverBrowserPackages(packageSearch, AbortSignal.timeout(15000)))
+          .then(setPackageResults).catch((error: unknown) => setPackageResolution(error instanceof Error ? error.message : "Search failed."))
+          .finally(() => setResolvingPackages(false));
+      }}>
+        <input aria-label="Search npm packages" value={packageSearch} onChange={event => setPackageSearch(event.target.value)} placeholder="Search npm packages" />
+        <button disabled={resolvingPackages || !packageSearch.trim()}>Search</button>
+      </form>
+      {packageResults.map(pkg => <div key={pkg.name}><strong>{pkg.name}@{pkg.version}</strong> · {pkg.license ?? "License not provided"}
+        <small>{pkg.description}</small>
+        <button type="button" onClick={() => updateProject(project => ({ ...project, packages: [...project.packages.filter(p => p !== pkg.name && !p.startsWith(pkg.name + "@")), pkg.name + "@" + pkg.version], browserPackageLock: undefined, browserTypeFiles: undefined }))}>Add version</button>
+      </div>)}
       <button type="button" disabled={resolvingPackages} onClick={() => {
         const project = activeProject;
         setResolvingPackages(true); setPackageResolution("");

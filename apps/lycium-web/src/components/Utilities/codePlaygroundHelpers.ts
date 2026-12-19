@@ -126,6 +126,17 @@ export const PRESETS: Record<string, { label: string; description?: string; html
     css: `body { font-family: system-ui, sans-serif; padding: 24px; background: #101010; color: #f5f5f5; }\n.grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }\n.tile { background: #181818; border: 1px solid #303030; border-radius: 8px; padding: 28px; text-align: center; font-weight: 700; }`,
     js: `console.log("Grid rendered");`,
   },
+  preactCounter: {
+    label: "Preact component counter",
+    description: "Nested components and hooks with a lightweight browser runtime",
+    html: '<div id="app"></div>', css: "", js: "",
+    packages: ["preact@10.27.2"], entryFile: "src/main.js",
+    files: [
+      { id: "html", name: "index.html", lang: "html", content: '<div id="app"></div>' },
+      { id: "main", name: "src/main.js", lang: "js", content: 'import { h, render } from "preact";\nimport Counter from "./Counter.js";\nrender(h(Counter, {}), document.getElementById("app"));' },
+      { id: "counter", name: "src/Counter.js", lang: "js", content: 'import { h } from "preact";\nimport { useState } from "preact/hooks";\nexport default function Counter() {\n  const [count, setCount] = useState(0);\n  return h("button", { onClick: () => setCount(count + 1), style: "padding: 12px; font: 18px system-ui" }, "Count: " + count);\n}' },
+    ],
+  },
   svelteCounter: {
     label: "Svelte component counter",
     description: "Svelte components with reactive state and event handling",

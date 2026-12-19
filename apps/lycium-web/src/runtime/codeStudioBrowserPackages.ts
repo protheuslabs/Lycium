@@ -2,6 +2,19 @@ import { maxSatisfying, valid, validRange } from "semver";
 import type { SandboxProject } from "../components/Utilities/codePlaygroundHelpers";
 import { inspectStudioDependencies } from "./codeStudioDependencies";
 
+export async function discoverBrowserPackages(query: string, signal?: AbortSignal) {
+  const term = query.trim().slice(0, 100);
+  if (!term) return [];
+  const response = await fetch("https://registry.npmjs.org/-/v1/search?size=12&text=" + encodeURIComponent(term), { signal, redirect: "error" });
+  if (!response.ok) throw new Error("Package search failed (" + response.status + ").");
+  const data = await response.json() as { objects?: { package?: { name?: string; version?: string; description?: string; license?: string } }[] };
+  return (data.objects ?? []).flatMap(item => {
+    const pkg = item.package;
+    return pkg?.name && pkg.version && /^(?:@[a-z0-9._-]+\/)?[a-z0-9._-]+$/i.test(pkg.name) && valid(pkg.version)
+      ? [{ name: pkg.name, version: pkg.version, description: pkg.description?.slice(0, 240), license: pkg.license }] : [];
+  });
+}
+
 /** Resolve direct browser dependencies only. No install scripts or transitive lock guarantee. */
 export async function resolveBrowserPackages(project: SandboxProject, signal?: AbortSignal): Promise<NonNullable<SandboxProject["browserPackageLock"]>> {
   const report = inspectStudioDependencies(project);
