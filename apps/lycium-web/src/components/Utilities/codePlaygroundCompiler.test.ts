@@ -368,6 +368,15 @@ describe("Code Studio browser project bundler", () => {
     expect(compiled.packages).not.toContain("react@19.2.0");
   });
 
+  it("bundles inline document modules with relative imports", async () => {
+    const compiled = await compileSandboxProject({ ...project, packages: [], previewDocument: "pages/index.html", files: [
+      { id: "page", name: "pages/index.html", lang: "html", content: '<html><body><script type="module">import { value } from "./value.js"; console.log(value);</script></body></html>' },
+      { id: "value", name: "pages/value.js", lang: "js", content: 'export const value = "inline-module-result";' },
+    ] });
+    expect(compiled.compiledDocumentModules).toBe(true);
+    expect(compiled.files.find(file => file.name === compiled.entryFile)?.content).toContain("inline-module-result");
+  });
+
   it("maps bundled runtime coordinates to their original TSX file and line", async () => {
     const entry = { ...project.files[1], content: 'import { App } from "./components/App"; console.log(App);' };
     const component = { ...project.files[2], content: 'export function App() {\n  throw new Error("source-map-target");\n}' };

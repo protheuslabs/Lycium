@@ -32,6 +32,7 @@ export interface SandboxProject {
   previewDocument?: string;
   /** Present only on an ephemeral compiled preview project. */
   sourceMapBase64?: string;
+  compiledDocumentModules?: boolean;
 }
 
 export const PRESETS: Record<string, { label: string; description?: string; html: string; css: string; js: string; packages?: string[]; files?: IdeFile[]; entryFile?: string; playground?: Partial<PlaygroundConfig> }> = {
@@ -271,8 +272,10 @@ export function buildSandboxedSrcDoc(project: SandboxProject, sessionToken: stri
   // The sandbox supplies its own import map, bridge and compiled entry. Preserve
   // document-specific head content without loading local scripts or CSS twice.
   const authoredHead = htmlPage?.content.match(/<head\b[^>]*>([\s\S]*?)<\/head\s*>/i)?.[1] ?? "";
+  const removeCompiledModules = (html: string) => project.compiledDocumentModules
+    ? html.replace(/<script\b(?=[^>]*\btype\s*=\s*["']module["'])(?![^>]*\bsrc\s*=)[^>]*>[\s\S]*?<\/script\s*>/gi, "") : html;
   const pageTitle = authoredHead.match(/<title\b[^>]*>([\s\S]*?)<\/title\s*>/i)?.[1];
-  const pageHead = htmlPage ? resolveAssets(authoredHead
+  const pageHead = htmlPage ? resolveAssets(removeCompiledModules(authoredHead)
     .replace(/<title\b[^>]*>[\s\S]*?<\/title\s*>/gi, "")
     .replace(/<meta\b[^>]*\b(?:charset|name=["']viewport["'])[^>]*>/gi, "")
     .replace(/<script\b(?=[^>]*\bsrc=["'](?!https?:|\/\/))[^>]*>[\s\S]*?<\/script\s*>/gi, "")
@@ -281,7 +284,7 @@ export function buildSandboxedSrcDoc(project: SandboxProject, sessionToken: stri
   const htmlAll = (htmlPage ? [htmlPage] : []).map((f) => {
     const document = f.content;
     const body = document.match(/<body\b[^>]*>([\s\S]*?)<\/body\s*>/i)?.[1] ?? document.replace(/<!doctype[^>]*>|<\/?(?:html|head|body)\b[^>]*>|<title\b[^>]*>[\s\S]*?<\/title\s*>/gi, "");
-    return resolveAssets(body.replace(/<script\b(?=[^>]*\bsrc\s*=)[^>]*>[\s\S]*?<\/script\s*>/gi, ""), f.name);
+    return resolveAssets(removeCompiledModules(body).replace(/<script\b(?=[^>]*\bsrc\s*=)[^>]*>[\s\S]*?<\/script\s*>/gi, ""), f.name);
   }).join("\n");
   const cssAll = project.files.filter((f) => f.lang === "css" && !f.content.startsWith("data:")).map(f => resolveAssets(f.content, f.name)).join("\n");
   const jsFiles = project.files.filter((f) => f.lang === "js" && /\.[cm]?[jt]sx?$/i.test(f.name) && !f.content.startsWith("data:"));

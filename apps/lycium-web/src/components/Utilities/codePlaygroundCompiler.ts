@@ -125,7 +125,7 @@ async function compileProjectUncached(project: SandboxProject, explicitEntry?: s
   const entries = sourceFiles.filter((file) => jsLike.test(file.name));
   const config = studioBuildConfig(project);
   const previewPage = project.files.find(file => file.name === project.previewDocument && file.lang === "html");
-  if (!explicitEntry && previewPage && !/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/i.test(previewPage.content)) {
+  if (!explicitEntry && previewPage && !/<script\b[^>]*(?:\bsrc=["']([^"']+)["']|\btype\s*=\s*["']module["'])[^>]*>/i.test(previewPage.content)) {
     return { ...project, entryFile: undefined, files: project.files.filter(file => !jsLike.test(file.name)) };
   }
   const jsxMode = config.compilerOptions.jsx;
@@ -134,13 +134,14 @@ async function compileProjectUncached(project: SandboxProject, explicitEntry?: s
   }
   if (explicitEntry && !entries.some(file => cleanPath(file.name) === cleanPath(explicitEntry))) throw new Error("Unknown JavaScript or TypeScript entry: " + explicitEntry);
   const page = previewPage ?? project.files.find(file => file.lang === "html" && file.name === "index.html");
+  const inlineModules = !explicitEntry && page ? [...page.content.matchAll(/<script\b(?=[^>]*\btype\s*=\s*["']module["'])(?![^>]*\bsrc\s*=)[^>]*>([\s\S]*?)<\/script\s*>/gi)] : [];
   const scripts = !explicitEntry && page ? [...page.content.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)]
     .map(match => match[1]!).filter(src => !/^(?:[a-z]+:|\/\/)/i.test(src))
     .map(src => cleanPath(decodeURIComponent(new URL(src, "https://project.invalid/" + cleanPath(page.name)).pathname.slice(1)))) : [];
   for (const script of scripts) {
     if (!entries.some(file => cleanPath(file.name) === script)) throw new Error("HTML script not found or unsupported: " + script);
   }
-  if (!entries.length) return project;
+  if (!entries.length && !inlineModules.length) return project;
   const htmlEntry = project.files
     .filter((file) => /\.html?$/i.test(file.name) && !file.content.startsWith("data:") && (!previewPage || file.name === previewPage.name))
     .flatMap(file => [...file.content.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)]
@@ -154,14 +155,30 @@ async function compileProjectUncached(project: SandboxProject, explicitEntry?: s
     ?? entries[0];
   const filesByPath = new Map(sourceFiles.map((file) => [cleanPath(file.name), file]));
   if (!explicitEntry && page) {
-    if (scripts.length > 1) {
+    if (scripts.length > 1 || inlineModules.length) {
       for (const script of scripts) {
         if (!filesByPath.has(script) || !jsLike.test(script)) throw new Error("HTML script not found or unsupported: " + script);
       }
       const name = "__lycium_document_entry__.js";
       if (filesByPath.has(name)) throw new Error("Reserved document entry already exists.");
+      let index = 0;
+      const imports: string[] = [];
+      const directory = cleanPath(page.name).split("/").slice(0, -1).join("/");
+      let externalIndex = 0;
+      for (const token of page.content.matchAll(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi)) {
+        const opening = token[0].split(">")[0]!;
+        if (/\bsrc\s*=\s*["']/i.test(opening)) {
+          const src = opening.match(/\bsrc\s*=\s*["']([^"']+)["']/i)?.[1];
+          if (src && !/^(?:[a-z]+:|\/\/)/i.test(src)) imports.push(scripts[externalIndex++]!);
+        } else if (/\btype\s*=\s*["']module["']/i.test(opening)) {
+          const path = cleanPath((directory ? directory + "/" : "") + "__lycium_inline_module_" + index + "__.js");
+          if (filesByPath.has(path)) throw new Error("Reserved inline module path already exists.");
+          filesByPath.set(path, { id: path, name: path, lang: "js", content: inlineModules[index++]![1]! });
+          imports.push(path);
+        }
+      }
       entry = { id: "__lycium_document_entry__", name, lang: "js",
-        content: scripts.map(script => "import " + JSON.stringify("/" + script) + ";").join("\n") };
+        content: imports.map(script => "import " + JSON.stringify("/" + script) + ";").join("\n") };
       filesByPath.set(name, entry);
     }
   }
@@ -300,7 +317,7 @@ async function compileProjectUncached(project: SandboxProject, explicitEntry?: s
       imports: input.imports.map(item => ({ path: item.path, external: Boolean(item.external), kind: item.kind })) })),
     outputs: Object.entries(result.metafile?.outputs ?? {}).map(([path, output]) => ({ path, bytes: output.bytes })),
   };
-  return { ...project, ...(explicitEntry ? { previewDocument: undefined } : {}), packages: availablePackages, entryFile: entry.name, files, sourceMapBase64, buildGraph };
+  return { ...project, ...(explicitEntry ? { previewDocument: undefined } : {}), compiledDocumentModules: inlineModules.length > 0, packages: availablePackages, entryFile: entry.name, files, sourceMapBase64, buildGraph };
 }
 
 export function mapCompiledSourceLocation(sourceMapBase64: string | undefined, line: number, column = 1) {
