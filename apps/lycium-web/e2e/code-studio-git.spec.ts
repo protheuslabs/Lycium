@@ -172,3 +172,20 @@ test("conflicting Git merge preserves the current branch and editor", async ({ p
   await expect(panel.getByRole("status")).toContainText("Main");
   await expect(panel.getByRole("status")).not.toContainText("Feature");
 });
+
+test("agent stages and commits through permission-scoped local Git", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "Advanced", exact: true }).click();
+  await grantCodeStudioPermissions(page, ["read", "write"]);
+  await page.getByRole("button", { name: "Git", exact: true }).click();
+  const panel = page.getByRole("region", { name: "Local Git" });
+  await panel.getByRole("button", { name: "Initialize local repository" }).click();
+  await expect(panel.getByRole("checkbox").first()).toBeVisible();
+  const status = await page.evaluate(() => window.lyciumCodeStudio!.invoke("gitStatus", {}));
+  expect(status).toMatchObject({ ok: true, value: { branch: "main", rows: expect.any(Array) } });
+  if (!status.ok || !status.value || !Array.isArray((status.value as { rows: unknown }).rows)) throw new Error("Missing Git status.");
+  const paths = (status.value as { rows: [string, number, number, number][] }).rows.map(row => row[0]);
+  expect(await page.evaluate(paths => window.lyciumCodeStudio!.invoke("gitStage", { paths }), paths)).toMatchObject({ ok: true });
+  expect(await page.evaluate(() => window.lyciumCodeStudio!.invoke("gitCommit", { message: "Agent commit", name: "Example", email: "example@example.org" }))).toMatchObject({ ok: true, value: { oid: expect.any(String) } });
+});

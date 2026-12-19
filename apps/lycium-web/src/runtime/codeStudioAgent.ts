@@ -13,6 +13,9 @@ export const AGENT_OPERATIONS = {
   configureDependencies: { permissions: ["dependencies", "write"], input: "{ packages: string[] }", output: "updated packages" },
   resolveDependencies: { permissions: ["dependencies", "write", "network"], input: "{}", output: "resolved direct browser package lock" },
   changes: { permissions: ["read"], input: "{}", output: "changes relative to a supplied workspace baseline" },
+  gitStatus: { permissions: ["read"], input: "{}", output: "local Git status and branch" },
+  gitStage: { permissions: ["write"], input: "{ paths: string[] }", output: "staged paths" },
+  gitCommit: { permissions: ["write"], input: "{ message: string, name: string, email: string }", output: "commit object id" },
   build: { permissions: ["execute", "network"], input: "{}", output: "structured browser build result" },
   buildEntries: { permissions: ["execute", "network"], input: "{ entries: string[] }", output: "per-entry build results" },
   write: { permissions: ["write"], input: "{ path: string, content: string }", output: "updated path" },
@@ -31,12 +34,14 @@ export const AGENT_OPERATIONS = {
 } as const satisfies Record<string, { permissions: readonly AgentPermission[]; input: string; output: string }>;
 const stringField = { type: "string", maxLength: 4096 } as const;
 const inputFields: Record<keyof typeof AGENT_OPERATIONS, Record<string, { type: string; maxLength?: number }>> = {
+  gitStatus: {}, gitStage: { paths: { type: "array" } }, gitCommit: { message: stringField, name: stringField, email: stringField },
   workspace: {}, read: { path: stringField }, search: { query: stringField }, dependencies: {}, configureDependencies: { packages: { type: "array" } }, resolveDependencies: {}, changes: {}, build: {}, buildEntries: { entries: { type: "array" } }, diagnostics: {},
   write: { path: stringField, content: { type: "string", maxLength: 2097152 } },
   mkdir: { path: stringField }, move: { path: stringField, destination: stringField }, copy: { path: stringField, destination: stringField }, delete: { path: stringField, recursive: { type: "boolean" } },
   run: {}, test: { path: stringField, id: stringField }, testReport: { path: stringField }, stop: {}, executions: {}, snapshot: {}, snapshots: {}, restore: { id: stringField },
 };
 const outputTypes: Record<keyof typeof AGENT_OPERATIONS, object> = {
+  gitStatus: { type: "object", required: ["branch", "rows"] }, gitStage: { type: "object", required: ["paths"] }, gitCommit: { type: "object", required: ["oid"] },
   workspace: { type: "object", required: ["id", "name", "files", "folders"] },
   read: { type: "object", required: ["path", "content"] },
   search: { type: "array", items: { type: "object", required: ["path", "line"] } },
@@ -67,6 +72,7 @@ export type AgentReply = { ok: true; value: unknown } | { ok: false; error: { co
 export interface AgentActivity { time: number; operation: string; outcome: "allowed" | "denied" | "error" }
 
 export interface AgentEnvironment {
+  git?(operation: "gitStatus" | "gitStage" | "gitCommit", args: Record<string, unknown>): Promise<unknown>;
   project(): SandboxProject;
   update(project: SandboxProject): void;
   run(): void;
@@ -129,6 +135,12 @@ export class CodeStudioAgent {
       };
       let value: unknown;
       switch (op) {
+        case "gitStatus": case "gitStage": case "gitCommit": {
+          if (!environment.git) throw new Error("Local Git is unavailable.");
+          if (op === "gitStage" && (!Array.isArray(args.paths) || !args.paths.length || args.paths.length > 100 || args.paths.some(path => typeof path !== "string" || !path.length || path.length > 4096))) throw new Error("Invalid Git paths.");
+          if (op === "gitCommit") { string("message"); string("name"); if (!string("email").includes("@")) throw new Error("Invalid author email."); }
+          value = await environment.git(op, args); break;
+        }
         case "workspace": value = { id: project.id, name: project.name, files: project.files.map(file => file.name), folders: project.folders ?? [], entryFile: project.entryFile }; break;
         case "read": {
           const path = projectPath(string("path")).slice(1);

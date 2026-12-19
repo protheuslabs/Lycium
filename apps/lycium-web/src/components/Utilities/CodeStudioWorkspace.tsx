@@ -379,6 +379,17 @@ export function CodeStudioWorkspace() {
         try {
           return await agent.current.invoke(operation, input, {
             project: currentProject, update: updateProjectFromAgent,
+            git: async (operation, args) => {
+              const project = currentProject();
+              const repo = await (await import("../../runtime/codeStudioGit")).openStudioGit(project);
+              if (activeId() !== project.id) throw new Error("Active project changed.");
+              if (operation === "gitStatus") return { branch: await repo.currentBranch(), rows: await repo.status() };
+              if (operation === "gitStage") {
+                const paths = args.paths as string[];
+                await repo.sync(project); await repo.stage(paths); return { paths };
+              }
+              return { oid: await repo.commit(args.message as string, { name: args.name as string, email: args.email as string }) };
+            },
             baseline: () => {
               const saved = knownProjectsRef.current.get(activeId());
               if (!saved) throw new Error("Save the project to establish a comparison baseline.");

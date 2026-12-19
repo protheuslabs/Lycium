@@ -10,6 +10,18 @@ function setup() {
 }
 describe("Code Studio agent permissions", () => {
   afterEach(() => vi.unstubAllGlobals());
+  it("requires separate read and write grants for local Git operations", async () => {
+    const { agent, environment } = setup();
+    const git = vi.fn(async () => ({ oid: "abc" }));
+    environment.git = git;
+    agent.setPermission("p", "read", true);
+    expect(await agent.invoke("gitStatus", {}, environment)).toMatchObject({ ok: true });
+    expect(await agent.invoke("gitCommit", { message: "m", name: "A", email: "a@b" }, environment)).toMatchObject({ error: { code: "PERMISSION_DENIED" } });
+    agent.setPermission("p", "write", true);
+    expect(await agent.invoke("gitStage", { paths: ["../secret", 3] }, environment)).toMatchObject({ ok: false });
+    expect(await agent.invoke("gitCommit", { message: "m", name: "A", email: "a@b" }, environment)).toMatchObject({ ok: true, value: { oid: "abc" } });
+    expect(git).toHaveBeenCalledTimes(2);
+  });
   it("resolves dependencies only with explicit network and write grants", async () => {
     const { agent, environment, project } = setup();
     vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, json: async () => ({ versions: { "1.2.3": { license: "MIT" } } }) })));
