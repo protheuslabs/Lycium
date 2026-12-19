@@ -23,10 +23,14 @@ export async function buildStudioTestFrame(project: SandboxProject, entry: strin
   if (project.files.some(file => file.name === harness || file.name === "__lycium_vitest_shim__.js")) throw new Error("Reserved test entry name already exists.");
   const content = `
 const cases = [];
-let suite = [], file = "";
+let suite = [], suiteNames = [], suiteId = 0, file = "";
 const before = [], after = [], beforeAll = [], afterAll = [];
 let suiteMode = "run";
-globalThis.describe = (name, run) => { suite.push(name); try { run(); } finally { suite.pop(); } };
+globalThis.describe = (name, run) => {
+  if (typeof name !== "string" || typeof run !== "function") throw Error("Invalid suite");
+  suite.push(++suiteId); suiteNames.push(name);
+  try { run(); } finally { suite.pop(); suiteNames.pop(); }
+};
 for (const mode of ["skip", "only"]) globalThis.describe[mode] = (name, run) => {
   const previous = suiteMode;
   suiteMode = previous === "skip" ? previous : mode;
@@ -36,7 +40,7 @@ globalThis.beforeEach = run => before.push({ file, suite: [...suite], run });
 globalThis.afterEach = run => after.push({ file, suite: [...suite], run });
 globalThis.beforeAll = run => beforeAll.push({ file, suite: [...suite], run });
 globalThis.afterAll = run => afterAll.push({ file, suite: [...suite], run });
-globalThis.test = (name, run, mode = suiteMode) => { if (typeof name !== "string" || typeof run !== "function") throw Error("Invalid test"); cases.push({id: JSON.stringify([file, cases.length]), name: [${paths.length > 1 ? "file" : '""'}, ...suite, name].filter(Boolean).join(" › "), suite: [...suite], file, run, mode: suiteMode === "skip" ? "skip" : mode}); };
+globalThis.test = (name, run, mode = suiteMode) => { if (typeof name !== "string" || typeof run !== "function") throw Error("Invalid test"); cases.push({id: JSON.stringify([file, cases.length]), name: [${paths.length > 1 ? "file" : '""'}, ...suiteNames, name].filter(Boolean).join(" › "), suite: [...suite], file, run, mode: suiteMode === "skip" ? "skip" : mode}); };
 for (const mode of ["skip", "only"]) globalThis.test[mode] = (name, run = () => {}) => globalThis.test(name, run, mode);
 const each = mode => rows => {
   if (!Array.isArray(rows) || rows.length > 1000) throw Error("Parameterized tests require at most 1,000 rows.");
@@ -155,7 +159,10 @@ try {
   const progress = () => self.postMessage({ type: "lycium-studio-test-progress", token: ${JSON.stringify(token)}, completed: results.length, total: cases.filter(item => !${JSON.stringify(nameFilter)} || item.id === ${JSON.stringify(nameFilter)}).length, latest: results.at(-1)?.name ?? "", result: results.at(-1) });
   progress();
   const startedSuites = new Map();
-  for (const item of cases.slice(0, 1000)) {
+  const selected = cases.filter(item => !${JSON.stringify(nameFilter)} || item.id === ${JSON.stringify(nameFilter)});
+  const runnable = selected.filter(item => item.mode !== "skip" && (!focused || item.mode === "only"));
+  const closedHooks = new Set();
+  for (const item of selected) {
     if (${JSON.stringify(nameFilter)} && item.id !== ${JSON.stringify(nameFilter)}) continue;
     if (item.mode === "skip" || focused && item.mode !== "only") {
       results.push({ id: item.id, name: item.name.slice(0, 200), passed: false, skipped: true });
@@ -181,13 +188,15 @@ try {
     catch (error) { fail(error); }
     finally { for (const hook of after.filter(applies).reverse()) { try { await hook.run(); } catch (error) { fail(error); } } }
     results.push({ id: item.id, name: item.name.slice(0, 200), passed: !failed, durationMs: Math.round(performance.now() - started), ...(failed ? { error: String(failure?.stack ?? failure).slice(0, 8000) } : {}) });
-    progress();
-  }
-  for (const hook of [...afterAll].reverse()) {
-    if (!startedSuites.size || ![...startedSuites.keys()].some(started => started.file === hook.file && hook.suite.every((part, i) => started.suite[i] === part))) {
-      if (!cases.some(item => item.mode !== "skip" && (!focused || item.mode === "only") && (!${JSON.stringify(nameFilter)} || item.id === ${JSON.stringify(nameFilter)}) && hook.file === item.file && hook.suite.every((part, i) => item.suite[i] === part))) continue;
+    const next = runnable[runnable.indexOf(item) + 1];
+    const closing = afterAll.filter(hook => !closedHooks.has(hook) && applies(hook) &&
+      (!next || next.file !== hook.file || !hook.suite.every((part, i) => next.suite[i] === part)))
+      .sort((a, b) => b.suite.length - a.suite.length);
+    for (const hook of closing) {
+      closedHooks.add(hook);
+      try { await hook.run(); } catch (error) { results.push({ name: "Suite teardown", passed: false, error: String(error?.stack || error).slice(0, 8000) }); }
     }
-    try { await hook.run(); } catch (error) { results.push({ name: "Suite teardown", passed: false, error: String(error?.stack || error).slice(0, 8000) }); }
+    progress();
   }
   send(results);
 } catch (error) { send([{ name: "Module loading", passed: false, error: String(error?.stack || error).slice(0, 8000) }]); }

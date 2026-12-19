@@ -1,6 +1,28 @@
 import { expect, test } from "@playwright/test";
 import { grantCodeStudioPermissions } from "./code-studio-permissions";
 
+test("same-named sibling suites keep their hooks separate", async ({ page }) => {
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "Advanced", exact: true }).click();
+  await grantCodeStudioPermissions(page, ["write", "execute"]);
+  const report = await page.evaluate(async () => {
+    const api = window.lyciumCodeStudio!;
+    await api.invoke("write", { path: "siblings.test.js", content: `
+      let value = 0;
+      describe("same", () => {
+        beforeEach(() => { value = 1; });
+        describe("nested", () => { test("first", () => assert.equal(value, 1)); });
+      });
+      describe("same", () => {
+        beforeEach(() => { value = 2; });
+        describe("nested", () => { test("second", () => assert.equal(value, 2)); });
+      });
+    ` });
+    return api.invoke("testReport", { path: "siblings.test.js" });
+  });
+  expect(report).toMatchObject({ ok: true, value: { passed: 2, failed: 0 } });
+});
+
 test("project tests import supported Vitest APIs", async ({ page }) => {
   await page.goto("/Lycium/utilities/code-playground");
   await page.getByRole("button", { name: "Advanced", exact: true }).click();
