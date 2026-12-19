@@ -23,6 +23,12 @@ const project: SandboxProject = {
 };
 
 describe("Code Studio browser project bundler", () => {
+  it("emits pinned CDN imports for locked package subpaths", async () => {
+    const result = await compileSandboxProject({ id: "pins", name: "Pins", packages: ["react@19.2.0", "react-dom@19.2.0"],
+      browserPackageLock: { react: { requested: "19.2.0", version: "19.2.0" }, "react-dom": { requested: "19.2.0", version: "19.2.0", peerDependencies: { react: "^19.2.0" } } },
+      files: [{ id: "main", name: "main.js", lang: "js", content: 'import { createRoot } from "react-dom/client"; console.log(createRoot);' }] });
+    expect(result.files.find(file => file.id === "main")?.content).toContain("https://esm.sh/react-dom@19.2.0/client?deps=react%4019.2.0");
+  });
   it("resolves root imports only with an explicit root baseUrl", async () => {
     const fixture: SandboxProject = { id: "root-url", name: "Root", packages: [], files: [
       { id: "main", name: "main.ts", lang: "js", content: 'import { value } from "value"; console.log(value);' },

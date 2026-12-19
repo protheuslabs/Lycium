@@ -1,5 +1,5 @@
 export type CodeStudioDemoFile = { name: string; lang: string; content: string };
-type DemoPackageLock = Record<string, { requested: string; version: string; license?: string }>;
+type DemoPackageLock = Record<string, { requested: string; version: string; license?: string; dependencies?: Record<string, string>; peerDependencies?: Record<string, string> }>;
 export type CodeStudioDemoStage = { id: string; title: string; files: CodeStudioDemoFile[]; assets?: CodeStudioDemoFile[]; packages?: string[]; packageLock?: DemoPackageLock };
 export type CodeStudioLectureDemo = { version: 1; projectName: string; entryFile?: string; stages: CodeStudioDemoStage[] };
 
@@ -10,7 +10,7 @@ function demoInputs(project: DemoProject) {
     assets: project.files.filter(file => /^data:(?:image\/(?:png|jpeg|gif|webp|avif|svg\+xml)|font\/(?:woff2?|ttf)|application\/(?:font-woff|octet-stream));base64,[a-z0-9+/=]+$/i.test(file.content)).map(({ name, lang, content }) => ({ name, lang, content })),
     packages: project.packages ?? [],
     packageLock: Object.fromEntries(Object.entries(project.browserPackageLock ?? {}).map(([name, lock]) => [
-      name, { requested: lock.requested, version: lock.version, ...(lock.license ? { license: lock.license } : {}) },
+      name, { requested: lock.requested, version: lock.version, ...(lock.license ? { license: lock.license } : {}), ...(lock.dependencies ? { dependencies: lock.dependencies } : {}), ...(lock.peerDependencies ? { peerDependencies: lock.peerDependencies } : {}) },
     ])),
   };
 }
@@ -62,6 +62,12 @@ export function parseCodeStudioLectureDemo(value: unknown): CodeStudioLectureDem
       for (const [name, lock] of Object.entries(stage.packageLock)) {
         if (!/^(?:@[a-z0-9._-]+\/)?[a-z0-9._-]+$/i.test(name) || !lock || typeof lock.requested !== "string" || lock.requested.length > 100 || typeof lock.version !== "string" || !/^\d+\.\d+\.\d+(?:-[a-z0-9.-]+)?$/i.test(lock.version) || (lock.license !== undefined && (typeof lock.license !== "string" || lock.license.length > 100))) throw new Error("Invalid demonstration package lock.");
         packageLock[name] = { requested: lock.requested, version: lock.version, ...(lock.license ? { license: lock.license } : {}) };
+        for (const field of ["dependencies", "peerDependencies"] as const) {
+          const value = lock[field];
+          if (value === undefined) continue;
+          if (!value || typeof value !== "object" || Array.isArray(value) || Object.keys(value).length > 200 || Object.entries(value).some(([key, range]) => !/^(?:@[a-z0-9._-]+\/)?[a-z0-9._-]+$/i.test(key) || typeof range !== "string" || range.length > 200)) throw new Error("Invalid demonstration dependency metadata.");
+          packageLock[name][field] = { ...value };
+        }
       }
     }
     return { id: stage.id, title: stage.title, files, ...(assets.length ? { assets } : {}), ...(packages.length ? { packages } : {}), ...(Object.keys(packageLock).length ? { packageLock } : {}) };

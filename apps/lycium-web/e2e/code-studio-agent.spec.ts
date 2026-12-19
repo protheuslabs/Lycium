@@ -88,6 +88,20 @@ test("agent corrects a data-driven project, verifies output and snapshots it", a
   });
   expect(sass).toMatchObject({ ok: true });
   await expect(page.frameLocator(".cp-iframe").getByText("Sass preview")).toHaveCSS("color", "rgb(34, 56, 78)", { timeout: 60_000 });
+  await page.route("https://registry.npmjs.org/react", route => route.fulfill({ headers: { "access-control-allow-origin": "*" }, json: { versions: { "19.2.0": { license: "MIT" } } } }));
+  await page.route("https://registry.npmjs.org/react-dom", route => route.fulfill({ headers: { "access-control-allow-origin": "*" }, json: { versions: { "19.2.0": { license: "MIT", peerDependencies: { react: "^19.2.0" } } } } }));
+  const pinned = await page.evaluate(async () => {
+    const api = window.lyciumCodeStudio!;
+    await api.invoke("configureDependencies", { packages: ["react@19.2.0", "react-dom@19.2.0"] });
+    const lock = await api.invoke("resolveDependencies", {});
+    await api.invoke("write", { path: "script.js", content: 'import React from "react"; import { createRoot } from "react-dom/client"; createRoot(document.querySelector("#result")).render(React.createElement("button", { onClick: e => e.target.textContent = "Pinned clicked" }, "Pinned React"));' });
+    await api.invoke("run", {});
+    return lock;
+  });
+  expect(pinned, JSON.stringify(pinned)).toMatchObject({ ok: true, value: { "react-dom": { version: "19.2.0", peerDependencies: { react: "^19.2.0" } } } });
+  const button = page.frameLocator(".cp-iframe").getByRole("button", { name: "Pinned React" });
+  await button.click({ timeout: 60_000 });
+  await expect(page.frameLocator(".cp-iframe").getByRole("button", { name: "Pinned clicked" })).toBeVisible();
 });
 
 test("a runaway test can be cancelled without blocking the workspace", async ({ page }) => {

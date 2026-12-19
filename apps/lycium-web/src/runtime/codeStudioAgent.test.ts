@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { CodeStudioAgent, type AgentEnvironment } from "./codeStudioAgent";
 import type { SandboxProject } from "../components/Utilities/codePlaygroundHelpers";
 function setup() {
@@ -9,6 +9,19 @@ function setup() {
   return { agent: new CodeStudioAgent(), environment, run, project: () => project };
 }
 describe("Code Studio agent permissions", () => {
+  afterEach(() => vi.unstubAllGlobals());
+  it("resolves dependencies only with explicit network and write grants", async () => {
+    const { agent, environment, project } = setup();
+    vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, json: async () => ({ versions: { "1.2.3": { license: "MIT" } } }) })));
+    agent.setPermission("p", "write", true);
+    agent.setPermission("p", "dependencies", true);
+    await agent.invoke("configureDependencies", { packages: ["example@^1.0.0"] }, environment);
+    expect(await agent.invoke("resolveDependencies", {}, environment)).toMatchObject({ ok: false, error: { code: "PERMISSION_DENIED" } });
+    expect(fetch).not.toHaveBeenCalled();
+    agent.setPermission("p", "network", true);
+    expect(await agent.invoke("resolveDependencies", {}, environment)).toMatchObject({ ok: true, value: { example: { requested: "^1.0.0", version: "1.2.3", license: "MIT" } } });
+    expect(project().browserPackageLock?.example?.version).toBe("1.2.3");
+  });
   it("requires dependency and write grants and reports changes against a saved baseline", async () => {
     const { agent, environment, project } = setup();
     const baseline = structuredClone(project());

@@ -2,6 +2,7 @@ import type { SandboxProject } from "./codePlaygroundHelpers";
 import { SourceMapConsumer, type RawSourceMap } from "source-map-js";
 import { parseCsv } from "./csvJsonModel";
 import { studioBuildConfig, studioAliasPaths } from "./codeStudioBuildConfig";
+import { studioCdnUrl } from "../../runtime/codeStudioCdnUrl";
 
 type EsbuildBrowser = typeof import("esbuild-wasm");
 let esbuildPromise: Promise<EsbuildBrowser> | undefined;
@@ -146,7 +147,7 @@ async function compileProjectUncached(project: SandboxProject, explicitEntry?: s
               const found = [alias, ...[...Object.keys(loaders), "vue", "svelte", "scss", "sass"].map(ext => alias + "." + ext), alias + "/index.ts", alias + "/index.js"].find(path => filesByPath.has(path));
               if (found) return { path: found, namespace: "lycium-project" };
             }
-            if (/^https:\/\//i.test(args.path) || declaredPackages.has(packageName(args.path))) return { path: args.path, external: true };
+            if (/^https:\/\//i.test(args.path) || declaredPackages.has(packageName(args.path))) return { path: studioCdnUrl(args.path, project) ?? args.path, external: true };
             return { errors: [{ text: `Undeclared browser dependency '${args.path}' imported by '${args.importer || entry.name}'. Add it to package.json or the project packages list.` }] };
           }
           const base = args.path.startsWith("/")

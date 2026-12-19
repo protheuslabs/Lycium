@@ -3,13 +3,14 @@ import { buildCodeStudioLectureDemo, parseCodeStudioLectureDemo } from "./codeSt
 
 describe("Code Studio lecture demos", () => {
   it("preserves approved binary assets and dependencies in each lecture stage", () => {
-    const project = { name: "Image demo", packages: ["react@19.1.0"], browserPackageLock: { react: { requested: "19.1.0", version: "19.1.0" } }, files: [
+    const project = { name: "Image demo", packages: ["react@19.1.0"], browserPackageLock: { react: { requested: "19.1.0", version: "19.1.0", dependencies: { scheduler: "^0.26.0" }, peerDependencies: { example: "^1.0.0" } } }, files: [
       { name: "index.html", lang: "html", content: "<img src='photo.png'>" },
       { name: "photo.png", lang: "js", content: "data:image/png;base64,YWJj" },
     ] };
     const demo = buildCodeStudioLectureDemo(project, []);
     expect(demo.stages[0]).toMatchObject({ packages: ["react@19.1.0"], assets: [project.files[1]] });
     expect(demo.stages[0]?.packageLock).toEqual(project.browserPackageLock);
+    expect(parseCodeStudioLectureDemo(demo).stages[0]?.packageLock).toEqual(project.browserPackageLock);
     expect(() => parseCodeStudioLectureDemo({ ...demo, stages: [{ ...demo.stages[0], assets: [{ name: "../x.png", content: "data:image/png;base64,YWJj" }] }] })).toThrow(/asset/);
   });
   it("creates a chronologically ordered demo from project snapshots and the current draft", () => {

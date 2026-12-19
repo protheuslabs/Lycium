@@ -11,6 +11,7 @@ export const AGENT_OPERATIONS = {
   diagnostics: { permissions: ["read"], input: "{}", output: "project diagnostics" },
   dependencies: { permissions: ["read"], input: "{}", output: "declared packages" },
   configureDependencies: { permissions: ["dependencies", "write"], input: "{ packages: string[] }", output: "updated packages" },
+  resolveDependencies: { permissions: ["dependencies", "write", "network"], input: "{}", output: "resolved direct browser package lock" },
   changes: { permissions: ["read"], input: "{}", output: "changes relative to a supplied workspace baseline" },
   build: { permissions: ["execute", "network"], input: "{}", output: "structured browser build result" },
   buildEntries: { permissions: ["execute", "network"], input: "{ entries: string[] }", output: "per-entry build results" },
@@ -27,7 +28,7 @@ export const AGENT_OPERATIONS = {
 } as const satisfies Record<string, { permissions: readonly AgentPermission[]; input: string; output: string }>;
 const stringField = { type: "string", maxLength: 4096 } as const;
 const inputFields: Record<keyof typeof AGENT_OPERATIONS, Record<string, { type: string; maxLength?: number }>> = {
-  workspace: {}, read: { path: stringField }, search: { query: stringField }, dependencies: {}, configureDependencies: { packages: { type: "array" } }, changes: {}, build: {}, buildEntries: { entries: { type: "array" } }, diagnostics: {},
+  workspace: {}, read: { path: stringField }, search: { query: stringField }, dependencies: {}, configureDependencies: { packages: { type: "array" } }, resolveDependencies: {}, changes: {}, build: {}, buildEntries: { entries: { type: "array" } }, diagnostics: {},
   write: { path: stringField, content: { type: "string", maxLength: 2097152 } },
   mkdir: { path: stringField }, delete: { path: stringField, recursive: { type: "boolean" } },
   run: {}, test: { path: stringField, id: stringField }, stop: {}, executions: {}, snapshot: {}, snapshots: {}, restore: { id: stringField },
@@ -38,6 +39,7 @@ const outputTypes: Record<keyof typeof AGENT_OPERATIONS, object> = {
   search: { type: "array", items: { type: "object", required: ["path", "line"] } },
   dependencies: { type: "object", required: ["packages", "errors"] }, diagnostics: { type: "array" },
   configureDependencies: { type: "object", required: ["packages"] }, changes: { type: "array" },
+  resolveDependencies: { type: "object" },
   build: { type: "object", required: ["buildId", "inputRevision", "status", "durationMs", "diagnostics", "generatedFiles"] },
   buildEntries: { type: "array" },
   write: { type: "object", required: ["path"] }, mkdir: { type: "object", required: ["path"] },
@@ -143,6 +145,14 @@ export class CodeStudioAgent {
           const report = inspectStudioDependencies(next);
           if (report.errors.length) throw new Error(report.errors.join(" "));
           environment.update(next); value = { packages: next.packages }; break;
+        }
+        case "resolveDependencies": {
+          const { resolveBrowserPackages } = await import("./codeStudioBrowserPackages");
+          const browserPackageLock = await resolveBrowserPackages(project, AbortSignal.timeout(30000));
+          const current = environment.project();
+          if (JSON.stringify([current.packages, current.files.find(file => file.name === "package.json")?.content]) !== JSON.stringify([project.packages, project.files.find(file => file.name === "package.json")?.content])) throw new Error("Dependency declarations changed during resolution.");
+          environment.update({ ...current, browserPackageLock, browserTypeFiles: undefined });
+          value = browserPackageLock; break;
         }
         case "changes": {
           const baseline = environment.baseline?.();
