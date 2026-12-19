@@ -197,3 +197,13 @@ test("React TypeScript template renders and updates state", async ({ page }) => 
   await preview.getByRole("button", { name: "Count: 0" }).click();
   await expect(preview.getByRole("button", { name: "Count: 1" })).toBeVisible();
 });
+
+test("Three.js template renders an animated WebGL canvas", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "Templates", exact: true }).click();
+  await page.getByRole("button", { name: /Three.js scene/ }).click();
+  const canvas = page.frameLocator('iframe[title="Code Studio Preview"]').locator("#scene canvas");
+  await expect(canvas).toBeVisible({ timeout: 60_000 });
+  await expect.poll(() => canvas.evaluate((el: HTMLCanvasElement) => el.width > 0 && el.height > 0 && Boolean(el.getContext("webgl2"))), { timeout: 60_000 }).toBe(true);
+});
