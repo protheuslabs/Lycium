@@ -3,7 +3,7 @@ import { studioBuildConfig, studioAliasPaths } from "./codeStudioBuildConfig";
 
 export type TypeScriptProjectFile = { id: string; name: string; content: string };
 export type TypeScriptDiagnostic = { fileId: string; fileName: string; line: number; column: number; code: number; message: string };
-export type StudioLanguageQuery = "completion" | "hover" | "references" | "rename" | "symbols" | "signature" | "fixes";
+export type StudioLanguageQuery = "completion" | "hover" | "references" | "rename" | "symbols" | "signature" | "fixes" | "organizeImports";
 export type StudioCodeFix = { description: string; changes: { fileName: string; start: number; length: number; text: string }[] };
 export type StudioLanguageResult = {
   completions?: string[];
@@ -176,6 +176,13 @@ export function createCodeStudioTypeScriptService(ts: typeof TypeScript, standar
       const point = source.getLineAndCharacterOfPosition(start);
       return { fileId: file.id, fileName: file.name, line: point.line + 1, column: point.character + 1, start, length, ...extra };
     };
+    if (kind === "organizeImports") {
+      const changes = service.organizeImports({ type: "file", fileName: path }, {}, {});
+      return { fixes: [{ description: "Organize imports", changes: changes.flatMap(change => {
+        const name = scriptNames.get(normalize(change.fileName));
+        return name ? change.textChanges.map(edit => ({ fileName: name, start: edit.span.start, length: edit.span.length, text: edit.newText })) : [];
+      }) }] };
+    }
     if (kind === "fixes") {
       const diagnostics = [...service.getSyntacticDiagnostics(path), ...service.getSemanticDiagnostics(path)]
         .filter(item => item.start !== undefined && item.length !== undefined && item.start <= offset && offset <= item.start + item.length);

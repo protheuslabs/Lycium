@@ -1342,14 +1342,15 @@ export function CodeStudioWorkspace() {
     onOpenSymbol={(position) => openTypeScriptSymbol(file.name, position)}
     onLanguageQuery={(kind, position) => queryLanguage(file.name, position, kind)}
     onLanguageAction={(kind, position) => {
-      if (kind !== "fixes") { void languageAction(file.name, position, kind); return; }
-      void queryLanguage(file.name, position, "fixes").then(result => {
+      if (kind !== "fixes" && kind !== "organizeImports") { void languageAction(file.name, position, kind); return; }
+      void queryLanguage(file.name, position, kind).then(result => {
         const fixes = result.fixes ?? [];
+        if (kind === "organizeImports" && !fixes[0]?.changes.length) { setFormatStatus("Imports are already organized."); return; }
         if (!fixes.length) { setFormatStatus("No TypeScript fixes at the cursor."); return; }
-        const choice = window.prompt("Choose a TypeScript fix:\n" + fixes.map((fix, i) => `${i + 1}. ${fix.description}`).join("\n"), "1");
+        const choice = kind === "organizeImports" ? "1" : window.prompt("Choose a TypeScript fix:\n" + fixes.map((fix, i) => `${i + 1}. ${fix.description}`).join("\n"), "1");
         if (!choice || !/^\d+$/.test(choice)) return;
         const fix = fixes[Number(choice) - 1];
-        if (!fix || !window.confirm("Apply: " + fix.description + "?")) return;
+        if (!fix || (kind !== "organizeImports" && !window.confirm("Apply: " + fix.description + "?"))) return;
         updateProject(project => {
           if (fix.changes.some(change => project.files.find(item => item.name === change.fileName)?.content !== activeProject.files.find(item => item.name === change.fileName)?.content)) return project;
           return { ...project, files: project.files.map(item => {
@@ -1359,7 +1360,7 @@ export function CodeStudioWorkspace() {
           return edits.length ? { ...item, content } : item;
           }) };
         });
-        setFormatStatus("Applied TypeScript fix.");
+        setFormatStatus(kind === "organizeImports" ? "Organized imports." : "Applied TypeScript fix.");
       }).catch((error: unknown) => setFormatStatus(error instanceof Error ? error.message : "TypeScript fix failed."));
     }}
   />;

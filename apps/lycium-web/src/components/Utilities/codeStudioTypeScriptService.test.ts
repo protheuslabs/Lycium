@@ -10,6 +10,18 @@ const libraries = Object.fromEntries(readdirSync(libraryDirectory)
   .map((name) => [name, readFileSync(join(libraryDirectory, name), "utf8")]));
 
 describe("Code Studio TypeScript language service", () => {
+  it("organizes imports without changing unrelated files", () => {
+    const service = createCodeStudioTypeScriptService(ts, libraries);
+    const app = { id: "app", name: "app.ts", content: "import { unused, used } from './lib';\nused();" };
+    service.update([app, { id: "lib", name: "lib.ts", content: "export const unused = 1; export function used() {}" }]);
+    const changes = service.intelligence("organizeImports", app.name, 0).fixes?.[0].changes ?? [];
+    expect(changes.length).toBeGreaterThan(0);
+    expect(changes.every(change => change.fileName === app.name)).toBe(true);
+    let content = app.content;
+    for (const change of changes.sort((a, b) => b.start - a.start)) content = content.slice(0, change.start) + change.text + content.slice(change.start + change.length);
+    expect(content).not.toContain("unused");
+    expect(content).toContain("used");
+  });
   it("reports syntax errors in project problems", () => {
     const service = createCodeStudioTypeScriptService(ts, libraries);
     service.update([{ id: "broken", name: "broken.ts", content: "const value = ;" }]);
