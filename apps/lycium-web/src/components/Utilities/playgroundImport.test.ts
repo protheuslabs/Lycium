@@ -9,6 +9,16 @@ function archive(files: Record<string, string>) {
 }
 
 describe("portable playground imports", () => {
+  it("preserves root package dependencies alongside CodePen src without installing packages", async () => {
+    const project = await importPlayground(archive({
+      "src/index.html": "<main>Example</main>", "src/main.tsx": "export const value = 1;",
+      "dist/index.html": "<p>Built</p>",
+      "package.json": JSON.stringify({ dependencies: { react: "^18.3.1", "@scope/widget": "1.2.0", unsafe: "file:../private" } }),
+    }));
+    expect(project.packages).toEqual(["react@^18.3.1", "@scope/widget@1.2.0"]);
+    expect(project.files.some(f => f.name === "dist/index.html")).toBe(false);
+    expect(project.entryFile).toBe("main.tsx");
+  });
   it("recognizes Stylus source without changing its content", async () => {
     const project = await importPlayground(archive({ "src/styles.styl": "accent = red\nbody\n  color accent" }));
     expect(project.playground?.css).toBe("stylus");
