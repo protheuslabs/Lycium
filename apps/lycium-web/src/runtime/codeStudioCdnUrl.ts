@@ -2,6 +2,19 @@ import type { SandboxProject } from "../components/Utilities/codePlaygroundHelpe
 import { satisfies, valid } from "semver";
 import { inspectStudioDependencies } from "./codeStudioDependencies";
 
+/** Explicit stylesheet subpaths are files, not JavaScript modules. */
+export function studioPackageStylesheetUrl(specifier: string, project: SandboxProject): string | null {
+  const match = specifier.match(/^((?:@[a-z0-9._-]+\/)?[a-z0-9._-]+)\/([a-z0-9._/-]+\.css)$/i);
+  if (!match || match[2]!.split("/").some(part => !part || part === "." || part === "..")) return null;
+  const name = match[1]!;
+  const declared = inspectStudioDependencies(project).packages.find(item => item.name === name);
+  if (!declared) return null;
+  const lock = project.browserPackageLock?.[name];
+  const version = lock && lock.requested === declared.requested && valid(lock.version) ? lock.version : declared.requested;
+  if (!valid(version)) return null;
+  return "https://cdn.jsdelivr.net/npm/" + name + "@" + version + "/" + match[2];
+}
+
 /** Pin shared dependencies in esm.sh's generated module graph, including subpath imports. */
 export function studioCdnUrl(specifier: string, project: SandboxProject): string | null {
   const match = specifier.match(/^((?:@[a-z0-9._-]+\/)?[a-z0-9._-]+)(\/[^?#]*)?$/i);

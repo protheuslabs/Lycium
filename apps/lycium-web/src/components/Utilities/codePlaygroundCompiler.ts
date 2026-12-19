@@ -2,7 +2,7 @@ import type { SandboxProject } from "./codePlaygroundHelpers";
 import { SourceMapConsumer, type RawSourceMap } from "source-map-js";
 import { parseCsv } from "./csvJsonModel";
 import { studioBuildConfig, studioAliasPaths } from "./codeStudioBuildConfig";
-import { studioCdnUrl } from "../../runtime/codeStudioCdnUrl";
+import { studioCdnUrl, studioPackageStylesheetUrl } from "../../runtime/codeStudioCdnUrl";
 import { inspectStudioDependencies } from "../../runtime/codeStudioDependencies";
 import { resolveStudioModuleAssets } from "../../runtime/codeStudioModuleAssets";
 
@@ -236,6 +236,12 @@ async function compileProjectUncached(project: SandboxProject, explicitEntry?: s
           }
           const query = args.path.match(/^(.+)\?(url|raw)$/);
           const specifier = query ? query[1]! : args.path;
+          if (!query && !specifier.startsWith(".") && !specifier.startsWith("/")) {
+            const stylesheet = studioPackageStylesheetUrl(specifier, project);
+            if (stylesheet) return args.kind === "import-rule" || args.kind === "url-token"
+              ? { path: stylesheet, external: true }
+              : { path: stylesheet, namespace: "lycium-package-css" };
+          }
           if (!args.path.startsWith(".") && !args.path.startsWith("/")) {
             for (const alias of studioAliasPaths(specifier, config)) {
               const found = [alias, ...[...Object.keys(loaders), ...Object.keys(assetLoader), "vue", "svelte", "scss", "sass"].map(ext => alias + "." + ext), alias + "/index.ts", alias + "/index.js"].find(path => filesByPath.has(path));
@@ -271,6 +277,13 @@ async function compileProjectUncached(project: SandboxProject, explicitEntry?: s
           }
           return found ? { path: found, namespace: "lycium-project" } : { errors: [{ text: `Cannot resolve '${args.path}' imported by '${args.importer || entry.name}'. Check the path and file extension.` }] };
         });
+        build.onLoad({ filter: /.*/, namespace: "lycium-package-css" }, args => ({
+          contents: `const href = ${JSON.stringify(args.path)};
+if (typeof document !== "undefined" && !Array.from(document.querySelectorAll('link[rel="stylesheet"]')).some(link => link.getAttribute("href") === href)) {
+  const link = document.createElement("link"); link.rel = "stylesheet"; link.href = href; document.head.appendChild(link);
+}
+export default href;`, loader: "js"
+        }));
         build.onLoad({ filter: /.*/, namespace: "lycium-asset-query" }, args => {
           const asset = assetQueries.get(args.path);
           if (!asset) return { errors: [{ text: "Unknown asset query." }] };
