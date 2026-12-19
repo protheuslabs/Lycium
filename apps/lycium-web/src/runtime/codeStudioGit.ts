@@ -5,6 +5,11 @@ import { readCodeArchive } from "../components/Utilities/codeStudioArchive";
 
 /** Local Git repository per project. Explicit snapshots never overwrite the editor implicitly. */
 export async function openStudioGit(project: SandboxProject) {
+  // isomorphic-git expects Buffer in browser builds. Load it only for Git.
+  if (!(globalThis as typeof globalThis & { Buffer?: unknown }).Buffer) {
+    const { Buffer } = await import("buffer");
+    (globalThis as typeof globalThis & { Buffer?: unknown }).Buffer = Buffer;
+  }
   const [{ default: git }, { default: LightningFS }] = await Promise.all([
     import("isomorphic-git"), import("@isomorphic-git/lightning-fs"),
   ]);
