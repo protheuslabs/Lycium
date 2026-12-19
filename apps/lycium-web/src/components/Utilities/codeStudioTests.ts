@@ -24,6 +24,29 @@ globalThis.afterAll = run => afterAll.push({ file, suite: [...suite], run });
 globalThis.test = (name, run) => { if (typeof name !== "string" || typeof run !== "function") throw Error("Invalid test"); cases.push({id: JSON.stringify([file, cases.length]), name: [${paths.length > 1 ? "file" : '""'}, ...suite, name].filter(Boolean).join(" › "), suite: [...suite], file, run}); };
 const assert = (condition, message = "Assertion failed") => { if (!condition) throw Error(message); };
 assert.equal = (actual, expected) => { if (!Object.is(actual, expected)) throw Error("Expected " + String(expected) + ", received " + String(actual)); };
+const equivalent = (a, b, seen = new WeakMap()) => {
+  if (Object.is(a, b)) return true;
+  if (!a || !b || typeof a !== "object" || typeof b !== "object" || Object.getPrototypeOf(a) !== Object.getPrototypeOf(b)) return false;
+  if (a instanceof Date) return Object.is(a.getTime(), b.getTime());
+  if (a instanceof RegExp) return String(a) === String(b);
+  if (Array.isArray(a) && a.length !== b.length) return false;
+  if (seen.has(a)) return seen.get(a) === b;
+  seen.set(a, b);
+  const keys = Object.keys(a);
+  return keys.length === Object.keys(b).length && keys.every(key => Object.prototype.hasOwnProperty.call(b, key) && equivalent(a[key], b[key], seen));
+};
+const show = value => { try { return JSON.stringify(value) ?? String(value); } catch { return String(value); } };
+assert.deepEqual = (actual, expected) => { if (!equivalent(actual, expected)) throw Error("Expected " + show(expected) + ", received " + show(actual)); };
+assert.throws = (run, message) => {
+  let thrown = false, error;
+  try { run(); } catch (caught) { thrown = true; error = caught; }
+  if (!thrown || message !== undefined && !String(error?.message ?? error).includes(String(message))) throw Error("Expected function to throw" + (message ? " containing " + message : ""));
+};
+assert.rejects = async (run, message) => {
+  let thrown = false, error;
+  try { await (typeof run === "function" ? run() : run); } catch (caught) { thrown = true; error = caught; }
+  if (!thrown || message !== undefined && !String(error?.message ?? error).includes(String(message))) throw Error("Expected rejection" + (message ? " containing " + message : ""));
+};
 globalThis.assert = assert;
 const send = results => self.postMessage({ type: "lycium-studio-test", token: ${JSON.stringify(token)}, results });
 try {

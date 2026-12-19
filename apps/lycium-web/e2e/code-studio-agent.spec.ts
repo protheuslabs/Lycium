@@ -53,7 +53,12 @@ test("agent corrects a data-driven project, verifies output and snapshots it", a
         beforeEach(() => { count++; });
         afterEach(() => { count++; });
         afterAll(() => { assert.equal(count, 5); });
-        test("first", () => assert.equal(count, 2));
+        test("first", async () => {
+          assert.equal(count, 2);
+          assert.deepEqual({ items: [1, 2] }, { items: [1, 2] });
+          assert.throws(() => { throw Error("invalid input"); }, "invalid");
+          await assert.rejects(async () => { throw Error("offline"); }, "offline");
+        });
         test("second", () => assert.equal(count, 4));
       });` });
     return api.invoke("test", { path: "hooks.test.js" });
