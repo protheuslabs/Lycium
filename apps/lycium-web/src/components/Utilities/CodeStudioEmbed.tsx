@@ -120,7 +120,7 @@ export function CodeStudioEmbed() {
     if (!project) return;
     const encoded = btoa(encodeURIComponent(JSON.stringify({ version: 1, project })));
     if (encoded.length > 16000) { setError("Example is too large for a handoff link."); return; }
-    window.open(browserPathForRoute("/utilities/code-playground") + "#code=" + encoded, "_blank", "noopener,noreferrer");
+    window.open(browserPathForRoute("/utilities/code-playground") + "?workspace=ide#code=" + encoded, "_blank", "noopener,noreferrer");
   };
   return <main className="cs-embed" aria-label="Code Studio example">
     {project && <div className="cs-embed-actions" aria-label="Example controls">

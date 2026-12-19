@@ -243,6 +243,20 @@ test("Instructional authors can hide optional block actions", async ({ page }) =
   await expect(page.getByLabel("Console output")).toContainText("42", { timeout: 60_000 });
 });
 
+test("Code block handoff opens the full IDE for a reviewed copy", async ({ page, context }) => {
+  const artifact = { version: 2, artifactId: "handoff", language: "javascript", runtime: "browser", mode: "split",
+    execution: { autoRun: false }, permissions: { edit: false, run: true, handoff: true },
+    project: { id: "handoff", name: "Handoff", packages: [], files: [{ id: "js", name: "script.js", lang: "js", content: "console.log(42)" }] } };
+  const encoded = Buffer.from(encodeURIComponent(JSON.stringify(artifact))).toString("base64");
+  await page.goto(`/Lycium/embed/code-studio#code=${encoded}`);
+  const opened = context.waitForEvent("page");
+  await page.getByRole("button", { name: "Open in Code Studio" }).click();
+  const ide = await opened;
+  await expect(ide.getByRole("button", { name: "IDE", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(ide.getByRole("button", { name: "Save Copy & Run" })).toBeVisible();
+  await ide.close();
+});
+
 test("Repeated embedded runs release their iframe and reset execution state", async ({ page }) => {
   test.setTimeout(120_000);
   const artifact = { version: 2, artifactId: "lifecycle", language: "javascript", runtime: "browser", mode: "split",

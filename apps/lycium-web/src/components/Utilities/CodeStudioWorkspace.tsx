@@ -183,7 +183,8 @@ export function CodeStudioWorkspace() {
   useEffect(() => {
     try {
       const prefs = JSON.parse(localStorage.getItem("lycium.code-studio.playground.preferences.v1") ?? "{}");
-      if (prefs.mode === "ide") setPlaygroundMode(false);
+      const requestedMode = new URLSearchParams(window.location.search).get("workspace");
+      if (requestedMode === "ide" || (requestedMode !== "playground" && prefs.mode === "ide")) setPlaygroundMode(false);
       if (typeof prefs.autoSave === "boolean") setAutoSave(prefs.autoSave);
       if (typeof prefs.formatOnSave === "boolean") setFormatOnSave(prefs.formatOnSave);
       if (typeof prefs.debounceMs === "number") setDebounceMs(Math.max(100, Math.min(5000, prefs.debounceMs)));
