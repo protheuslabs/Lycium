@@ -91,7 +91,10 @@ test("Project duplication is independent and deleted copies can be restored afte
   const copyId = await projectPicker.inputValue();
   expect(copyId).not.toBe(originalId);
   const css = await cssEditor(page);
-  await css.fill("body { color: rgb(12, 34, 56); }");
+  await css.click();
+  await css.press("ControlOrMeta+a");
+  await page.keyboard.insertText("body { color: rgb(12, 34, 56); }");
+  await expect(css).toContainText("rgb(12, 34, 56)");
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await expect(page.getByText(/Local project · Saved/)).toBeVisible();
   await projectPicker.selectOption(originalId);
