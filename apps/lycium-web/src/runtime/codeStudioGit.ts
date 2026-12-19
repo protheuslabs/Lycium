@@ -54,6 +54,13 @@ export async function openStudioGit(project: SandboxProject) {
       return git.commit({ fs, dir, message, author });
     },
     log: () => git.log({ fs, dir }),
+    headFile: async (name: string): Promise<Uint8Array | null> => {
+      const filepath = safePath(name);
+      const tracked = await git.listFiles({ fs, dir, ref: "HEAD" });
+      if (!tracked.includes(filepath)) return null;
+      const oid = await git.resolveRef({ fs, dir, ref: "HEAD" });
+      return (await git.readBlob({ fs, dir, oid, filepath })).blob;
+    },
     branch: (ref: string) => git.branch({ fs, dir, ref }),
     checkout: (ref: string) => git.checkout({ fs, dir, ref }),
     mergeFastForward: async (theirs: string) => {

@@ -2,6 +2,7 @@
 import { useState } from "react";
 import type { SandboxProject } from "./codePlaygroundHelpers";
 import type { openStudioGit } from "../../runtime/codeStudioGit";
+import { compareStudioText } from "../../runtime/codeStudioDiff";
 
 export function CodeStudioGitPanel({ project, onCheckout }: { project: SandboxProject; onCheckout: (project: SandboxProject) => Promise<void> }) {
   const [repo, setRepo] = useState<Awaited<ReturnType<typeof openStudioGit>> | null>(null);
@@ -15,6 +16,7 @@ export function CodeStudioGitPanel({ project, onCheckout }: { project: SandboxPr
   const [branches, setBranches] = useState<string[]>([]);
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
+  const [diff, setDiff] = useState<{ path: string; before: string; after: string } | null>(null);
   const action = async (fn: () => Promise<void>) => {
     setBusy(true); setNotice("");
     try { await fn(); } catch (error) { setNotice(error instanceof Error ? error.message : "Git operation failed."); }
@@ -32,6 +34,27 @@ export function CodeStudioGitPanel({ project, onCheckout }: { project: SandboxPr
     })}>{repo ? "Refresh working tree" : "Initialize local repository"}</button>
     {repo && <>
       {rows.map(([path, head, work, stage]) => <label key={path}><input type="checkbox" checked={selected.includes(path)} onChange={() => setSelected(old => old.includes(path) ? old.filter(p => p !== path) : [...old, path])} /> {path} · {head === work && work === stage ? "clean" : stage === work ? "staged" : "changed"}</label>)}
+      <button disabled={busy || selected.length !== 1} onClick={() => void action(async () => {
+        const path = selected[0]!;
+        const bytes = await repo.headFile(path);
+        const current = project.files.find(file => file.name === path);
+        if (current?.content.startsWith("data:")) throw new Error("Binary files cannot be displayed as text diffs.");
+        setDiff({ path, before: bytes ? new TextDecoder().decode(bytes) : "", after: current?.content ?? "" });
+      })}>Compare selected to HEAD</button>
+      {diff && <details open><summary>Diff: {diff.path}</summary><pre>{compareStudioText(diff.before, diff.after).map((line, index) =>
+        <span key={index} style={{ display: "block", color: line.kind === "added" ? "#269b62" : line.kind === "removed" ? "#db5656" : "inherit" }}>
+          {line.kind === "added" ? "+ " : line.kind === "removed" ? "- " : "  "}{line.text}
+        </span>)}</pre></details>}
+      <button disabled={busy || selected.length !== 1} onClick={() => void action(async () => {
+        const path = selected[0]!;
+        const bytes = await repo.headFile(path);
+        if (!bytes) throw new Error("File is not present in HEAD.");
+        const file = project.files.find(item => item.name === path);
+        if (!file || file.content.startsWith("data:")) throw new Error("Restore currently supports existing text files only.");
+        if (!window.confirm("Restore " + path + " from HEAD? A project snapshot will be saved first.")) return;
+        await onCheckout({ ...project, files: project.files.map(item => item.name === path ? { ...item, content: new TextDecoder().decode(bytes) } : item) });
+        setDiff(null); setNotice("Restored " + path + " in the editor.");
+      })}>Restore selected from HEAD</button>
       <button disabled={busy || !selected.length} onClick={() => void action(async () => { await repo.stage(selected); setRows(await repo.status()); setSelected([]); })}>Stage selected</button>
       <button disabled={busy || !selected.length} onClick={() => void action(async () => { await repo.unstage(selected); setRows(await repo.status()); setSelected([]); })}>Unstage selected</button>
       <label>Commit message <input value={message} onChange={e => setMessage(e.target.value)} /></label>
