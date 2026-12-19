@@ -33,6 +33,8 @@ export const AGENT_OPERATIONS = {
   run: { permissions: ["execute", "network"], input: "{}", output: "started" },
   test: { permissions: ["execute"], input: "{ path: string, id?: string }", output: "structured test results" },
   testReport: { permissions: ["execute"], input: "{ path: string }", output: "versioned test report" },
+  pythonRun: { permissions: ["execute", "network"], input: "{ path: string }", output: "Python execution result" },
+  pythonTest: { permissions: ["execute", "network"], input: "{ path: string }", output: "Python unittest result" },
   stop: { permissions: ["execute"], input: "{}", output: "stopped" },
   executions: { permissions: ["read"], input: "{}", output: "bounded execution records" },
   snapshot: { permissions: ["write"], input: "{}", output: "snapshot saved" },
@@ -46,7 +48,7 @@ const inputFields: Record<keyof typeof AGENT_OPERATIONS, Record<string, { type: 
   workspace: {}, read: { path: stringField }, search: { query: stringField }, dependencies: {}, configureDependencies: { packages: { type: "array" } }, resolveDependencies: {}, changes: {}, build: {}, buildEntries: { entries: { type: "array" } }, diagnostics: {},
   write: { path: stringField, content: { type: "string", maxLength: 2097152 } },
   mkdir: { path: stringField }, move: { path: stringField, destination: stringField }, copy: { path: stringField, destination: stringField }, delete: { path: stringField, recursive: { type: "boolean" } },
-  run: {}, test: { path: stringField, id: stringField }, testReport: { path: stringField }, stop: {}, executions: {}, snapshot: {}, snapshots: {}, restore: { id: stringField },
+  run: {}, test: { path: stringField, id: stringField }, testReport: { path: stringField }, pythonRun: { path: stringField }, pythonTest: { path: stringField }, stop: {}, executions: {}, snapshot: {}, snapshots: {}, restore: { id: stringField },
 };
 const outputTypes: Record<keyof typeof AGENT_OPERATIONS, object> = {
   operations: { type: "array" }, cancelOperation: { type: "object", required: ["cancelled"] },
@@ -66,6 +68,8 @@ const outputTypes: Record<keyof typeof AGENT_OPERATIONS, object> = {
   delete: { type: "object", required: ["path"] }, run: { type: "object", required: ["started"] },
   test: { type: "array", items: { type: "object", required: ["name", "passed"] } },
   testReport: { type: "object", required: ["schemaVersion", "projectId", "startedAt", "finishedAt", "passed", "failed", "results"] },
+  pythonRun: { type: "object", required: ["stdout", "stderr", "error", "artifacts"] },
+  pythonTest: { type: "object", required: ["stdout", "stderr", "error", "artifacts"] },
   stop: { type: "object", required: ["stopped"] }, executions: { type: "array" },
   snapshot: { type: "object", required: ["saved"] }, snapshots: { type: "array" },
   restore: { type: "object", required: ["restored"] },
@@ -89,6 +93,7 @@ export interface AgentEnvironment {
   run(): void;
   stop(): void;
   test?(path: string, id?: string, signal?: AbortSignal): Promise<unknown>;
+  python?(path: string, test: boolean, signal: AbortSignal): Promise<unknown>;
   diagnostics?(): Promise<unknown>;
   executions(): unknown;
   snapshot(): Promise<unknown>;
@@ -242,6 +247,11 @@ export class CodeStudioAgent {
         case "test": {
           if (!environment.test) throw new Error("Test execution unavailable.");
           value = await this.operations.run(project.id, op, signal => environment.test!(string("path"), args.id === undefined ? undefined : string("id"), signal));
+          break;
+        }
+        case "pythonRun": case "pythonTest": {
+          if (!environment.python) throw new Error("Python execution unavailable.");
+          value = await this.operations.run(project.id, op, signal => environment.python!(string("path"), op === "pythonTest", signal));
           break;
         }
         case "testReport": {

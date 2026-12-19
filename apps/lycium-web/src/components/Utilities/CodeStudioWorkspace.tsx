@@ -40,6 +40,7 @@ import { inspectStudioDependencies } from "../../runtime/codeStudioDependencies"
 import { runStudioTests } from "./codeStudioTests";
 import { CodeStudioTestsPanel } from "./CodeStudioTestsPanel";
 import { CodeStudioPythonPanel } from "./CodeStudioPythonPanel";
+import { CodeStudioPythonAgent, type PythonAgentHandle } from "./CodeStudioPythonAgent";
 import { CodeStudioAssetPreview } from "./CodeStudioAssetPreview";
 import { CodeStudioTerminal } from "./CodeStudioTerminal";
 import { CodeStudioEditorGroup, type EditorNavigationRequest } from "./CodeStudioEditorGroup";
@@ -123,6 +124,13 @@ function downloadArchive(name: string, files: SandboxProject["files"], folderPat
 export function CodeStudioWorkspace() {
   const [projects, setProjects] = useState<SandboxProject[]>(() => [makeProject("My Sandbox", "counter")]);
   const [projectsLoaded, setProjectsLoaded] = useState(false);
+  const [pythonAgentMounted, setPythonAgentMounted] = useState(false);
+  const pythonAgent = useRef<PythonAgentHandle | null>(null);
+  const pythonAgentReady = useRef<(() => void) | null>(null);
+  const attachPythonAgent = useCallback((handle: PythonAgentHandle | null) => {
+    pythonAgent.current = handle;
+    if (handle) pythonAgentReady.current?.();
+  }, []);
   const [deletedProjects, setDeletedProjects] = useState<SandboxProject[]>([]);
   const [trashLoaded, setTrashLoaded] = useState(false);
   useEffect(() => {
@@ -386,6 +394,22 @@ export function CodeStudioWorkspace() {
             },
             run: () => { api.runPreview(); },
             diagnostics: () => analyzeCodeStudioProject(currentProject().files, browserPathForRoute("/code-studio/typescript-libs.json")),
+            python: async (path, test, signal) => {
+              const projectId = currentProject().id;
+              if (!pythonAgent.current) {
+                if (pythonAgentReady.current) throw new Error("Python kernel is starting.");
+                await new Promise<void>((resolve, reject) => {
+                  const abort = () => { pythonAgentReady.current = null; reject(new Error("Python execution cancelled.")); };
+                  signal.addEventListener("abort", abort, { once: true });
+                  pythonAgentReady.current = () => { signal.removeEventListener("abort", abort); pythonAgentReady.current = null; resolve(); };
+                  setPythonAgentMounted(true);
+                  if (signal.aborted) abort();
+                });
+              }
+              signal.throwIfAborted();
+              if (currentProject().id !== projectId || !agent.current.authorize(projectId, ["execute", "network"])) throw new Error("Python access changed.");
+              return pythonAgent.current!.run(currentProject(), path, test, signal);
+            },
             test: async (path, id, signal) => {
               if (activeTest) throw new Error("A test execution is already active.");
               const controller = new AbortController(); activeTest = controller;
@@ -1680,6 +1704,7 @@ export function CodeStudioWorkspace() {
 
   return (
     <div className="cp-ide">
+      {pythonAgentMounted && <CodeStudioPythonAgent ref={attachPythonAgent} />}
       {pendingShared && (
         <div className="cp-toolbar" style={{ background: "#1e293b", borderBottom: "1px solid #3b82f6" }}>
           <span style={{ fontSize: "12px" }}>Shared project detected ({pendingShared.files.length} files). Review before running untrusted code.</span>

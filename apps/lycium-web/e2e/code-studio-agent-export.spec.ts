@@ -69,3 +69,20 @@ test("imported image previews only on request", async ({ page }) => {
   await page.getByRole("button", { name: "Hide preview" }).click();
   await expect(page.getByAltText("Preview of sample.svg")).toHaveCount(0);
 });
+
+test("authorized agent runs a Python project and unittest", async ({ page }) => {
+  test.setTimeout(180_000);
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "Advanced", exact: true }).click();
+  await grantCodeStudioPermissions(page, ["read", "write", "execute", "network"]);
+  const result = await page.evaluate(async () => {
+    const api = window.lyciumCodeStudio!;
+    await api.invoke("write", { path: "main.py", content: "print(6 * 7)" });
+    await api.invoke("write", { path: "test_math.py", content: "import unittest\nclass MathTest(unittest.TestCase):\n def test_sum(self): self.assertEqual(2+2, 4)" });
+    const run = await api.invoke("pythonRun", { path: "main.py" });
+    const test = await api.invoke("pythonTest", { path: "test_math.py" });
+    return { run, test };
+  });
+  expect(result.run).toMatchObject({ ok: true, value: { stdout: "42\n", error: null } });
+  expect(result.test).toMatchObject({ ok: true, value: { tests: [{ passed: true }] } });
+});

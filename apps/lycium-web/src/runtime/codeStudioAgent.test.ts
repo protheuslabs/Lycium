@@ -10,6 +10,15 @@ function setup() {
 }
 describe("Code Studio agent permissions", () => {
   afterEach(() => vi.unstubAllGlobals());
+  it("requires execution and network grants for Python and returns structured results", async () => {
+    const { agent, environment } = setup();
+    environment.python = vi.fn(async () => ({ stdout: "42\n", stderr: "", error: null, artifacts: [] }));
+    agent.setPermission("p", "execute", true);
+    expect(await agent.invoke("pythonRun", { path: "main.py" }, environment)).toMatchObject({ error: { code: "PERMISSION_DENIED" } });
+    agent.setPermission("p", "network", true);
+    expect(await agent.invoke("pythonTest", { path: "test_main.py" }, environment)).toMatchObject({ ok: true, value: { stdout: "42\n" } });
+    expect(environment.python).toHaveBeenCalledWith("test_main.py", true, expect.any(AbortSignal));
+  });
   it("withholds asynchronous results after permission revocation or project switching", async () => {
     const { agent, environment } = setup();
     let complete!: (value: unknown) => void;
