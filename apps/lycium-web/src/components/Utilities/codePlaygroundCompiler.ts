@@ -74,7 +74,8 @@ function graphShape(project: SandboxProject, entry?: string) {
 
 function graphInputs(project: SandboxProject, compiled: StudioCompiledProject): Map<string, string> | null {
   if (!compiled.buildGraph || project.files.some(file => /\.(?:vue|svelte|scss|sass)$/i.test(file.name))) return null;
-  const paths = new Set(compiled.buildGraph.inputs.map(input => input.path.replace(/^lycium-project:/, "").replace(/^\//, "")));
+  const paths = new Set(compiled.buildGraph.inputs.map(input => input.path
+    .replace(/^lycium-project:/, "").replace(/^lycium-asset-query:/, "").replace(/\?(?:url|raw)$/, "").replace(/^\//, "")));
   // Configuration, HTML entry selection and CSS are also consumed outside the graph.
   return new Map(project.files.filter(file => paths.has(cleanPath(file.name)) || file.content.startsWith("data:") || /\.(?:html?|css|json)$/i.test(file.name)).map(file => [file.name, file.content]));
 }
@@ -200,6 +201,7 @@ async function compileProjectUncached(project: SandboxProject, explicitEntry?: s
   const consumedBlocks = new Set<string>();
   const componentStyles = new Map<string, string>();
   const vueStyleModules = new Map<string, string>();
+  const assetQueries = new Map<string, { file: SandboxProject["files"][number]; mode: "url" | "raw" }>();
   const options: import("esbuild-wasm").BuildOptions = {
     absWorkingDir: "/project",
     entryPoints: [`/${cleanPath(entry.name)}`],
@@ -226,6 +228,8 @@ async function compileProjectUncached(project: SandboxProject, explicitEntry?: s
           if (args.path === "vitest" && filesByPath.has("__lycium_vitest_shim__.js")) {
             return { path: "__lycium_vitest_shim__.js", namespace: "lycium-project" };
           }
+          const query = args.path.match(/^(.+)\?(url|raw)$/);
+          const specifier = query ? query[1]! : args.path;
           if (!args.path.startsWith(".") && !args.path.startsWith("/")) {
             for (const alias of studioAliasPaths(args.path, config)) {
               const found = [alias, ...[...Object.keys(loaders), "vue", "svelte", "scss", "sass"].map(ext => alias + "." + ext), alias + "/index.ts", alias + "/index.js"].find(path => filesByPath.has(path));
@@ -234,12 +238,34 @@ async function compileProjectUncached(project: SandboxProject, explicitEntry?: s
             if (/^https:\/\//i.test(args.path) || declaredPackages.has(packageName(args.path))) return { path: studioCdnUrl(args.path, project) ?? args.path, external: true };
             return { errors: [{ text: `Undeclared browser dependency '${args.path}' imported by '${args.importer || entry.name}'. Add it to package.json or the project packages list.` }] };
           }
-          const base = args.path.startsWith("/")
-            ? cleanPath(args.path)
-            : cleanPath(`${args.importer ? args.importer.split("/").slice(0, -1).join("/") : ""}/${args.path}`);
+          const base = specifier.startsWith("/")
+            ? cleanPath(specifier)
+            : cleanPath(`${args.importer ? args.importer.split("/").slice(0, -1).join("/") : ""}/${specifier}`);
           const candidates = [base, ...[...Object.keys(loaders), "vue", "svelte", "scss", "sass"].map((extension) => `${base}.${extension}`), ...Object.keys(assetLoader).map((extension) => `${base}.${extension}`), ...["index.tsx", "index.ts", "index.jsx", "index.js", "index.mjs", "index.mts", "index.cts", "index.css", "index.json"].map((name) => `${base}/${name}`)];
           const found = candidates.find((candidate) => filesByPath.has(candidate));
+          if (found && query) {
+            const key = found + "?" + query[2];
+            assetQueries.set(key, { file: filesByPath.get(found)!, mode: query[2] as "url" | "raw" });
+            return { path: key, namespace: "lycium-asset-query" };
+          }
           return found ? { path: found, namespace: "lycium-project" } : { errors: [{ text: `Cannot resolve '${args.path}' imported by '${args.importer || entry.name}'. Check the path and file extension.` }] };
+        });
+        build.onLoad({ filter: /.*/, namespace: "lycium-asset-query" }, args => {
+          const asset = assetQueries.get(args.path);
+          if (!asset) return { errors: [{ text: "Unknown asset query." }] };
+          const { file, mode } = asset;
+          if (mode === "raw") {
+            try {
+              const value = file.content.startsWith("data:")
+                ? new TextDecoder().decode(Uint8Array.from(atob(file.content.split(",")[1] ?? ""), char => char.charCodeAt(0)))
+                : file.content;
+              return { contents: "export default " + JSON.stringify(value), loader: "js" };
+            } catch { return { errors: [{ text: "Invalid raw asset: " + file.name }] }; }
+          }
+          if (file.content.startsWith("data:")) return { contents: "export default " + JSON.stringify(file.content), loader: "js" };
+          const extension = file.name.split(".").at(-1)?.toLowerCase();
+          const mime = extension === "svg" ? "image/svg+xml" : extension === "json" ? "application/json" : "text/plain";
+          return { contents: "export default " + JSON.stringify("data:" + mime + ";charset=utf-8," + encodeURIComponent(file.content)), loader: "js" };
         });
         build.onLoad({ filter: /.*/, namespace: "lycium-vue-style" }, args => {
           const css = vueStyleModules.get(args.path);
