@@ -81,6 +81,16 @@ describe("Code Studio agent permissions", () => {
     expect(await agent.invoke("gitCommit", { message: "m", name: "A", email: "a@b" }, environment)).toMatchObject({ ok: true, value: { oid: "abc" } });
     expect(git).toHaveBeenCalledTimes(2);
   });
+  it("scopes Git history and diff to read permission and validates paths", async () => {
+    const { agent, environment } = setup();
+    environment.git = vi.fn(async () => []);
+    expect(await agent.invoke("gitHistory", {}, environment)).toMatchObject({ error: { code: "PERMISSION_DENIED" } });
+    agent.setPermission("p", "read", true);
+    expect(await agent.invoke("gitHistory", {}, environment)).toMatchObject({ ok: true });
+    expect(await agent.invoke("gitDiff", { path: "../secret" }, environment)).toMatchObject({ ok: false });
+    expect(await agent.invoke("gitDiff", { path: "src/main.ts" }, environment)).toMatchObject({ ok: true });
+    expect(environment.git).toHaveBeenCalledTimes(2);
+  });
   it("resolves dependencies only with explicit network and write grants", async () => {
     const { agent, environment, project } = setup();
     vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, json: async () => ({ versions: { "1.2.3": { license: "MIT" } } }) })));

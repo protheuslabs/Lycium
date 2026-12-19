@@ -343,6 +343,8 @@ export function CodeStudioWorkspace() {
               const repo = await (await import("../../runtime/codeStudioGit")).openStudioGit(project);
               if (activeId() !== project.id) throw new Error("Active project changed.");
               if (operation === "gitStatus") return { branch: await repo.currentBranch(), rows: await repo.status() };
+              if (operation === "gitHistory") return (await repo.log()).slice(0, 100).map(({ oid, commit }) => ({ oid, message: commit.message, author: commit.author.name, timestamp: commit.author.timestamp }));
+              if (operation === "gitDiff") return (await import("../../runtime/codeStudioGitInspection")).inspectGitDiff(repo, project, args.path as string);
               if (operation === "gitStage") {
                 const paths = args.paths as string[];
                 await repo.sync(project); await repo.stage(paths); return { paths };

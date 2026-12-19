@@ -17,6 +17,8 @@ export const AGENT_OPERATIONS = {
   changes: { permissions: ["read"], input: "{}", output: "changes relative to a supplied workspace baseline" },
   watch: { permissions: ["read"], input: "{ revision: number }", output: "bounded session change journal" },
   gitStatus: { permissions: ["read"], input: "{}", output: "local Git status and branch" },
+  gitHistory: { permissions: ["read"], input: "{}", output: "bounded local commit history" },
+  gitDiff: { permissions: ["read"], input: "{ path: string }", output: "text difference against HEAD" },
   gitStage: { permissions: ["write"], input: "{ paths: string[] }", output: "staged paths" },
   gitCommit: { permissions: ["write"], input: "{ message: string, name: string, email: string }", output: "commit object id" },
   operations: { permissions: ["read"], input: "{}", output: "operation receipts" },
@@ -44,7 +46,7 @@ export const AGENT_OPERATIONS = {
 const stringField = { type: "string", maxLength: 4096 } as const;
 const inputFields: Record<keyof typeof AGENT_OPERATIONS, Record<string, { type: string; maxLength?: number }>> = {
   operations: {}, cancelOperation: { id: stringField }, exportSource: {}, exportBuild: {}, watch: { revision: { type: "number" } },
-  gitStatus: {}, gitStage: { paths: { type: "array" } }, gitCommit: { message: stringField, name: stringField, email: stringField },
+  gitStatus: {}, gitHistory: {}, gitDiff: { path: stringField }, gitStage: { paths: { type: "array" } }, gitCommit: { message: stringField, name: stringField, email: stringField },
   workspace: {}, read: { path: stringField }, search: { query: stringField }, dependencies: {}, configureDependencies: { packages: { type: "array" } }, resolveDependencies: {}, changes: {}, build: {}, buildEntries: { entries: { type: "array" } }, diagnostics: {},
   write: { path: stringField, content: { type: "string", maxLength: 2097152 } },
   mkdir: { path: stringField }, move: { path: stringField, destination: stringField }, copy: { path: stringField, destination: stringField }, delete: { path: stringField, recursive: { type: "boolean" } },
@@ -54,7 +56,7 @@ const outputTypes: Record<keyof typeof AGENT_OPERATIONS, object> = {
   operations: { type: "array" }, cancelOperation: { type: "object", required: ["cancelled"] },
   watch: { type: "object", required: ["revision", "reset", "events"] },
   exportSource: { type: "object", required: ["encoding", "mediaType", "data"] }, exportBuild: { type: "object", required: ["encoding", "mediaType", "data"] },
-  gitStatus: { type: "object", required: ["branch", "rows"] }, gitStage: { type: "object", required: ["paths"] }, gitCommit: { type: "object", required: ["oid"] },
+  gitStatus: { type: "object", required: ["branch", "rows"] }, gitHistory: { type: "array" }, gitDiff: { type: "object", required: ["path", "before", "after"] }, gitStage: { type: "object", required: ["paths"] }, gitCommit: { type: "object", required: ["oid"] },
   workspace: { type: "object", required: ["id", "name", "files", "folders"] },
   read: { type: "object", required: ["path", "content"] },
   search: { type: "array", items: { type: "object", required: ["path", "line"] } },
@@ -87,7 +89,7 @@ export type AgentReply = { ok: true; value: unknown } | { ok: false; error: { co
 export interface AgentActivity { time: number; operation: string; outcome: "allowed" | "denied" | "error" }
 
 export interface AgentEnvironment {
-  git?(operation: "gitStatus" | "gitStage" | "gitCommit", args: Record<string, unknown>): Promise<unknown>;
+  git?(operation: "gitStatus" | "gitHistory" | "gitDiff" | "gitStage" | "gitCommit", args: Record<string, unknown>): Promise<unknown>;
   project(): SandboxProject;
   update(project: SandboxProject): void;
   run(): void;
@@ -170,9 +172,10 @@ export class CodeStudioAgent {
           }); break;
         }
         case "cancelOperation": { const id = string("id"); this.operations.cancel(project.id, id); value = { cancelled: id }; break; }
-        case "gitStatus": case "gitStage": case "gitCommit": {
+        case "gitStatus": case "gitHistory": case "gitDiff": case "gitStage": case "gitCommit": {
           if (!environment.git) throw new Error("Local Git is unavailable.");
           if (op === "gitStage" && (!Array.isArray(args.paths) || !args.paths.length || args.paths.length > 100 || args.paths.some(path => typeof path !== "string" || !path.length || path.length > 4096))) throw new Error("Invalid Git paths.");
+          if (op === "gitDiff") { const path = projectPath(string("path")).slice(1); if (!path || path.split("/").includes(".git")) throw new Error("Invalid Git path."); }
           if (op === "gitCommit") { string("message"); string("name"); if (!string("email").includes("@")) throw new Error("Invalid author email."); }
           value = await environment.git(op, args); break;
         }

@@ -3,6 +3,24 @@ import { grantCodeStudioPermissions } from "./code-studio-permissions";
 import { unzipSync } from "fflate";
 import { readFile } from "node:fs/promises";
 
+test("agent inspects committed Git history and editor differences", async ({ page }) => {
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "Advanced", exact: true }).click();
+  await grantCodeStudioPermissions(page, ["read", "write"]);
+  const result = await page.evaluate(async () => {
+    const api = window.lyciumCodeStudio!;
+    await api.invoke("write", { path: "tracked.txt", content: "before" });
+    const stage = await api.invoke("gitStage", { paths: ["tracked.txt"] });
+    if (!stage.ok) throw new Error(stage.error.message);
+    const commit = await api.invoke("gitCommit", { message: "Initial file", name: "Example", email: "example@example.org" });
+    if (!commit.ok) throw new Error(commit.error.message);
+    await api.invoke("write", { path: "tracked.txt", content: "after" });
+    return { history: await api.invoke("gitHistory", {}), diff: await api.invoke("gitDiff", { path: "tracked.txt" }) };
+  });
+  expect(result.history).toMatchObject({ ok: true, value: [{ message: "Initial file\n", author: "Example" }] });
+  expect(result.diff).toMatchObject({ ok: true, value: { path: "tracked.txt", before: "before", after: "after" } });
+});
+
 test("Git checkout preserves unknown binary assets", async ({ page }) => {
   test.setTimeout(120_000);
   await page.goto("/Lycium/utilities/code-playground");
