@@ -247,7 +247,11 @@ export function buildSandboxedSrcDoc(project: SandboxProject, sessionToken: stri
         return url.origin === "https://project.invalid" ? assets.get(decodeURIComponent(url.pathname.slice(1))) ?? reference : reference;
       } catch { return reference; }
     };
-    return content.replace(/(\b(?:src|href|poster)\s*=\s*)(["'])([^"']*)\2/gi, (_, prefix: string, quote: string, reference: string) => prefix + quote + resolve(reference) + quote)
+    return content.replace(/(\bsrcset\s*=\s*)(["'])([^"']*)\2/gi, (original, prefix: string, quote: string, candidates: string) => {
+      // Data URLs contain commas; leave an authored data-URL srcset intact.
+      if (/\bdata:/i.test(candidates)) return original;
+      return prefix + quote + candidates.split(",").map(candidate => candidate.replace(/^(\s*)(\S+)/, (_, space: string, url: string) => space + resolve(url))).join(",") + quote;
+    }).replace(/(\b(?:src|href|poster)\s*=\s*)(["'])([^"']*)\2/gi, (_, prefix: string, quote: string, reference: string) => prefix + quote + resolve(reference) + quote)
       .replace(/(url\(\s*)(["']?)([^)'"\s]+)\2(\s*\))/gi, (_, prefix: string, quote: string, reference: string, suffix: string) => prefix + quote + resolve(reference) + quote + suffix);
   };
   const htmlAll = project.files.filter((f) => f.lang === "html" && !f.content.startsWith("data:")).map((f) => {
