@@ -135,6 +135,19 @@ test("parameterized tests report and rerun individual cases", async ({ page }) =
   await expect(panel.getByText("0 passed · 1 failed")).toBeVisible({ timeout: 30_000 });
 });
 
+test("suite teardown failure marks the final test failed", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "Advanced", exact: true }).click();
+  await grantCodeStudioPermissions(page, ["write", "execute"]);
+  const report = await page.evaluate(async () => {
+    const api = window.lyciumCodeStudio!;
+    await api.invoke("write", { path: "teardown.test.js", content: 'describe("suite", () => { afterAll(() => { throw Error("cleanup failed"); }); test("works", () => assert(true)); });' });
+    return api.invoke("testReport", { path: "teardown.test.js" });
+  });
+  expect(report).toMatchObject({ ok: true, value: { passed: 0, failed: 1, results: [{ name: expect.stringContaining("works"), passed: false, error: expect.stringContaining("cleanup failed") }] } });
+});
+
 test("individual reruns do not import unrelated test files", async ({ page }) => {
   test.setTimeout(120_000);
   await page.goto("/Lycium/utilities/code-playground");

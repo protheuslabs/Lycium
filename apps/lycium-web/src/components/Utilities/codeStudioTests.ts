@@ -194,15 +194,19 @@ try {
     }
     catch (error) { fail(error); }
     finally { for (const hook of after.filter(applies).reverse()) { try { await hook.run(); } catch (error) { fail(error); } } }
-    results.push({ id: item.id, name: item.name.slice(0, 200), passed: !failed, durationMs: Math.round(performance.now() - started), ...(failed ? { error: String(failure?.stack ?? failure).slice(0, 8000) } : {}) });
     const next = runnable[runnable.indexOf(item) + 1];
     const closing = afterAll.filter(hook => !closedHooks.has(hook) && applies(hook) &&
       (!next || next.file !== hook.file || !hook.suite.every((part, i) => next.suite[i] === part)))
       .sort((a, b) => b.suite.length - a.suite.length);
     for (const hook of closing) {
       closedHooks.add(hook);
-      try { await hook.run(); } catch (error) { results.push({ name: "Suite teardown", passed: false, error: String(error?.stack || error).slice(0, 8000) }); }
+      try { await hook.run(); } catch (error) {
+        const detail = "Suite teardown: " + String(error?.stack ?? error);
+        if (failed) failure = String(failure?.stack ?? failure) + " | " + detail;
+        else fail(new Error(detail));
+      }
     }
+    results.push({ id: item.id, name: item.name.slice(0, 200), passed: !failed, durationMs: Math.round(performance.now() - started), ...(failed ? { error: String(failure?.stack ?? failure).slice(0, 8000) } : {}) });
     progress();
   }
   send(results);
