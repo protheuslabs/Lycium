@@ -8,6 +8,12 @@ Lecture artifacts retain supported base64 image/font assets and declared depende
 
 Vue and Svelte interactive browser acceptance cases have been added; execution requires a working local static export or deployed build. Their presence is not a passing browser result.
 
+## Local filesystem benchmark
+
+The Vitest synthetic benchmark (`vitest bench --run src/runtime/codeStudioFilesystem.bench.ts`) measured mean edit/copy times of 0.011/0.023 ms for 10 files, 0.095/0.204 ms for 100 files, and 0.912/2.058 ms for 1,000 files. This measures in-memory project operations on the local Node runtime, not IndexedDB, UI rendering, or physical devices. Re-run on the same machine for comparisons.
+
+Local Git additionally supports fast-forward-only merges into the current branch with a clean working tree. Divergent merges and remote operations are not supported.
+
 ## Baseline and release gate
 
 The Classic release was merged at aeb192b1. At the start of this checkpoint, Pages last deployed 1507b3bc; the main-branch Pages, CI and visual workflows were pending or queued. A merge is not a deployment. Recheck the workflow and deployed SHA before declaring Classic production verification complete.
