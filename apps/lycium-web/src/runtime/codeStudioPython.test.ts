@@ -11,6 +11,20 @@ const project: SandboxProject = { id: "p", name: "Science", packages: [], files:
   { id: "helper", name: "helper.py", lang: "js", content: "def square(n): return n*n" },
 ] };
 describe("Python project adapter", () => {
+  it("discovers nested test files with distinct identities", () => {
+    const temporary = mkdtempSync(join(tmpdir(), "lycium-python-test-"));
+    try {
+      const content = "import unittest\nclass Cases(unittest.TestCase):\n def test_ok(self): self.assertTrue(True)";
+      const input = { ...project, files: ["tests/test_one.py", "other/test_two.py"].map(name => ({ id: name, name, lang: "js" as const, content })) };
+      const code = buildPythonProjectCode(input, "*", [], true).replace('"/tmp/lycium-code-project"', JSON.stringify(join(temporary, "project")));
+      const collector = new PythonResultCollector();
+      collector.add(execFileSync("python3", ["-c", code], { encoding: "utf8" }));
+      expect(collector.result().tests).toEqual([
+        expect.objectContaining({ name: "lycium_test_module_0.Cases.test_ok", passed: true }),
+        expect.objectContaining({ name: "lycium_test_module_1.Cases.test_ok", passed: true }),
+      ]);
+    } finally { rmSync(temporary, { recursive: true, force: true }); }
+  });
   it("reports failed subtests and skips without marking their parent as passed", () => {
     const temporary = mkdtempSync(join(tmpdir(), "lycium-python-test-"));
     try {

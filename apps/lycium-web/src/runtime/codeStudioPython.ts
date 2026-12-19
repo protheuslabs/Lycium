@@ -8,8 +8,9 @@ export interface PythonProjectResult { stdout: string; stderr: string; error: st
 
 /** Builds a project entry point for the existing isolated Notebook Pyodide kernel. */
 export function buildPythonProjectCode(project: SandboxProject, entry: string, packages: readonly string[] = [], testMode = false): string {
-  const path = projectPath(entry).slice(1);
-  if (!path.endsWith(".py") || !project.files.some(file => file.name === path && !file.content.startsWith("data:"))) throw new Error("Select an existing Python entry file.");
+  const allTests = testMode && entry === "*";
+  const path = allTests ? "*" : projectPath(entry).slice(1);
+  if (allTests ? !project.files.some(file => /(?:^|\/)test[^/]*\.py$/.test(file.name) && !file.content.startsWith("data:")) : !path.endsWith(".py") || !project.files.some(file => file.name === path && !file.content.startsWith("data:"))) throw new Error("Select an existing Python entry file.");
   if (packages.some(name => !(PYTHON_SCIENCE_PACKAGES as readonly string[]).includes(name))) throw new Error("Unsupported Python package.");
   if (project.files.length > 100) throw new Error("Python projects support up to 100 files.");
   const files = project.files.map(file => {
@@ -81,11 +82,16 @@ def __lycium_project_run():
                         self._active = False
                         tests.append({"name": test.id(), "passed": not self.problems and not self.skips, "skipped": bool(self.skips and not self.problems), "durationMs": round((time.perf_counter() - self.started) * 1000), **({"error": "\\n".join(self.problems + self.skips)[-8000:]} if self.problems or self.skips else {})})
                         super().stopTest(test)
-                namespace = runpy.run_path(os.path.join(root, payload["entry"]), run_name="lycium_test_module")
-                import types
-                module = types.ModuleType("lycium_test_module")
-                module.__dict__.update(namespace)
-                suite = unittest.defaultTestLoader.loadTestsFromModule(module)
+                import importlib.util
+                entries = sorted(item["name"] for item in payload["files"] if not item["binary"] and item["name"].split("/")[-1].startswith("test") and item["name"].endswith(".py")) if payload["entry"] == "*" else [payload["entry"]]
+                suite = unittest.TestSuite()
+                for index, entry in enumerate(entries):
+                    module_name = "lycium_test_module_" + str(index)
+                    spec = importlib.util.spec_from_file_location(module_name, os.path.join(root, entry))
+                    module = importlib.util.module_from_spec(spec)
+                    sys.modules[module_name] = module
+                    spec.loader.exec_module(module)
+                    suite.addTests(unittest.defaultTestLoader.loadTestsFromModule(module))
                 result = Result()
                 suite.run(result)
             else:

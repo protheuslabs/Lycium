@@ -13,6 +13,8 @@ export function CodeStudioPythonPanel({ project, onChange }: { project: SandboxP
   const original = useRef(project);
   const entries = project.files.filter(file => file.name.endsWith(".py") && !file.content.startsWith("data:"));
   const [entry, setEntry] = useState("");
+  const [testEntry, setTestEntry] = useState("*");
+  const testFiles = entries.filter(file => /(?:^|\/)test[^/]*\.py$/.test(file.name));
   const [packages, setPackages] = useState<string[]>([]);
   const [status, setStatus] = useState("Starting isolated kernel");
   const [ready, setReady] = useState(false);
@@ -22,7 +24,7 @@ export function CodeStudioPythonPanel({ project, onChange }: { project: SandboxP
   const run = async (testMode = false) => {
     setError(""); setResult(null); setRunning(true);
     try {
-      const selected = testMode ? (entries.find(file => file.name === entry && /(?:^|\/)test.*\.py$/.test(file.name)) ?? entries.find(file => /(?:^|\/)test.*\.py$/.test(file.name)))?.name : entry || entries[0]?.name;
+      const selected = testMode ? testEntry : entry || entries[0]?.name;
       if (!selected) throw new Error("Create a test*.py file containing unittest cases first.");
       const code = buildPythonProjectCode(project, selected, packages, testMode);
       original.current = structuredClone(project);
@@ -46,7 +48,10 @@ export function CodeStudioPythonPanel({ project, onChange }: { project: SandboxP
     </label>)}</fieldset>
     <p role="status">{status}</p>
     <button type="button" className="cp-btn" disabled={!ready || running || !entries.length} onClick={() => { void run(); }}>Run Python</button>
-    <button type="button" className="cp-btn" disabled={!ready || running || !entries.some(file => /(?:^|\/)test.*\.py$/.test(file.name))} onClick={() => { void run(true); }}>Run unittest</button>
+    <label>Test suite <select value={testEntry} onChange={event => setTestEntry(event.target.value)}>
+      <option value="*">All test files</option>{testFiles.map(file => <option key={file.id} value={file.name}>{file.name}</option>)}
+    </select></label>
+    <button type="button" className="cp-btn" disabled={!ready || running || !testFiles.length || testEntry !== "*" && !testFiles.some(file => file.name === testEntry)} onClick={() => { void run(true); }}>Run unittest</button>
     <button type="button" className="cp-btn" disabled={!running} onClick={() => { kernel.current?.restart("Execution cancelled."); }}>Cancel</button>
     {error && <p role="alert">{error}</p>}
     {result && <><pre>{result.stdout}{result.stderr}{result.error}</pre>
