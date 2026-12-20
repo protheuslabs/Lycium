@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { deckFromPreview, exportDeckCsv, exportDeckJson, parseCardText, parseDeckJson } from "./flashcardImport";
+import { deckFromPreview, exportDeckCsv, exportDeckJson, parseCardText, parseDeckJson, parseUploadedCardText } from "./flashcardImport";
 import { MAX_CARDS, starterDeck } from "./flashcardDomain";
 
 describe("flashcard portability", () => {
@@ -23,6 +23,18 @@ describe("flashcard portability", () => {
     expect(copied.color).toBe("#8060b5");
     expect(exportDeckJson(copied)).not.toContain("reviewCount");
     expect(() => parseDeckJson('{"format":"unknown"}')).toThrow();
+  });
+  it("imports semicolon spreadsheet files without making a card from a requested header", () => {
+    const text = 'Prompt label;Response label\r\n"Term; with punctuation";"First line\nSecond line"';
+    const imported = parseUploadedCardText(text, ",", true);
+    expect(imported.delimiter).toBe(";");
+    expect(imported.preview.cards).toEqual([{ front: "Term; with punctuation", back: "First line\nSecond line" }]);
+    expect(parseUploadedCardText(text, ",", false).preview.cards).toHaveLength(2);
+  });
+  it("keeps a valid preferred separator and refuses ambiguous fallback", () => {
+    const text = "term;group,definition";
+    expect(parseUploadedCardText(text, ",", false).preview.cards).toEqual([{ front: "term;group", back: "definition" }]);
+    expect(() => parseUploadedCardText(text, "\t", false)).toThrow(/two non-empty/);
   });
   it("reports malformed and oversized imports", () => {
     expect(() => parseCardText('"unclosed,cell', ",")).toThrow(/closed/);
