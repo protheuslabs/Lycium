@@ -103,7 +103,7 @@ export function JobTrackerUtility({ initialInput = "" }: { initialInput?: string
       workArrangement: draft.workArrangement, employmentType: draft.employmentType, compensationMin: draft.compensationMin,
       compensationMax: draft.compensationMax, compensationCurrency: draft.compensationCurrency, applicationSource: draft.applicationSource,
       appliedAt: draft.appliedAt, closingAt: draft.closingAt, stageId: draft.stageId, priority: draft.priority,
-      nextAction: draft.nextAction, followUpAt: draft.followUpAt, contactIds: draft.contactIds, notes: draft.notes,
+      nextAction: draft.nextAction, ...(!editing || draft.followUpAt !== editing.followUpAt ? { followUpAt: draft.followUpAt } : {}), contactIds: draft.contactIds, notes: draft.notes,
       rejectionReason: draft.rejectionReason, withdrawalReason: draft.withdrawalReason,
     };
     const ok = await perform(() => editing ? api.update_application(editing.id, { ...patch, companyId: patch.companyId || editing.companyId }) : api.create_application(patch), editing ? "Application updated." : "Application added.");

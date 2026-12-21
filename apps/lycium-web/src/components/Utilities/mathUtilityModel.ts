@@ -85,7 +85,9 @@ export function percentageChange(from: number, to: number) {
 
 export function reversePercentage(part: number, percentage: number) {
   finite(part, "Part"); finite(percentage, "Percentage");
-  if (percentage === 0) throw new Error("A zero percent rate cannot produce a nonzero part.");
+  if (percentage === 0) throw new Error(part === 0
+    ? "Zero is 0% of any value; there is no unique original value."
+    : "A zero percent rate cannot produce a nonzero part.");
   const result = part * 100 / percentage;
   finite(result, "Original value");
   return result;
@@ -222,7 +224,7 @@ export function significantFigureOperation(a: number, b: number, operation: "+" 
 }
 
 function decimalPlaces(input: string) {
-  const [mantissa, exponent = "0"] = input.toLowerCase().split("e");
+  const [mantissa, exponent = "0"] = input.trim().toLowerCase().split("e");
   return (mantissa!.split(".")[1]?.length ?? 0) - Number(exponent);
 }
 

@@ -1,0 +1,137 @@
+{
+  "id": "average-mass-assignment-review",
+  "artifact_type": "assessment",
+  "title": "Guided practice: Average atomic mass",
+  "description": "Review candidate aligned to the average atomic mass lecture. Self-study results are not independently verified grades.",
+  "visibility": "private",
+  "discoverable": false,
+  "revision": 1,
+  "document": {
+    "format": "lycium-assessment",
+    "version": 1,
+    "id": "average-mass-assignment-review",
+    "revision": 1,
+    "title": "Guided practice: Average atomic mass",
+    "description": "Review candidate aligned to the average atomic mass lecture. Self-study results are not independently verified grades.",
+    "grading": "ungraded",
+    "completionPolicy": "all_tasks",
+    "tasks": [
+      {
+        "id": "weighted-mean-questions",
+        "type": "quiz",
+        "title": "Apply the weighted mean",
+        "instructions": "Choose the best answer for each question. Use the isotope fractions and check the range of your result.",
+        "data": {
+          "questionsPerAttempt": 5,
+          "maxAttempts": 3,
+          "showAnswers": true,
+          "questions": [
+            {
+              "id": "mass-q-1",
+              "question": "Which statement distinguishes mass number from isotopic mass?",
+              "options": [
+                "Mass number counts nucleons; isotopic mass is measured in u.",
+                "Both are always integers.",
+                "Mass number is the weighted mean of a sample."
+              ],
+              "answers": [
+                0
+              ],
+              "feedback": "Mass number is a count. The mass of an isotope need not be an integer."
+            },
+            {
+              "id": "mass-q-2",
+              "question": "A sample is 80% isotope A and 20% isotope B. What fraction weights isotope B?",
+              "options": [
+                "20",
+                "0.20",
+                "0.80"
+              ],
+              "answers": [
+                1
+              ],
+              "feedback": "Divide a percentage by 100 to obtain its fractional abundance."
+            },
+            {
+              "id": "mass-q-3",
+              "question": "Hypothetical isotope masses are 20.0 u and 22.0 u, with fractions 0.8 and 0.2. What is the mean?",
+              "options": [
+                "21.0 u",
+                "20.4 u",
+                "21.6 u"
+              ],
+              "answers": [
+                1
+              ],
+              "feedback": "The contributions are 16.0 u and 4.4 u. Their sum is 20.4 u."
+            },
+            {
+              "id": "mass-q-4",
+              "question": "Why must the mean of two isotope masses with positive fractions lie between them?",
+              "options": [
+                "The fractions are nonnegative and sum to one.",
+                "The larger mass always dominates.",
+                "The mean is a mass number."
+              ],
+              "answers": [
+                0
+              ],
+              "feedback": "A weighted average with normalized nonnegative weights cannot lie outside the interval."
+            },
+            {
+              "id": "mass-q-5",
+              "question": "For hypothetical masses 20.0 u and 22.0 u, a mean of 20.4 u implies what heavier-isotope fraction?",
+              "options": [
+                "0.8",
+                "0.4",
+                "0.2"
+              ],
+              "answers": [
+                2
+              ],
+              "feedback": "The fraction is (20.4 − 20.0) / (22.0 − 20.0) = 0.2."
+            }
+          ]
+        }
+      },
+      {
+        "id": "explain-weight",
+        "type": "response",
+        "title": "Explain your reasoning",
+        "instructions": "Describe how changing abundance changes the mean.",
+        "prompt": "Why is the mean closer to 20.0 u in the hypothetical example? State what changes if both isotopes are equally abundant.",
+        "required": true
+      }
+    ]
+  },
+  "source_references": [
+    {
+      "id": "library-source:publication:louis-general-chemistry-science-majors",
+      "type": "textbook",
+      "title": "General Chemistry, Section 2.3: Atomic Structure and Symbolism",
+      "url": "https://protheuslabs.github.io/Lycium/library/?book=louis-general-chemistry-science-majors&edition=louis-general-chemistry-2022-7522fe2bf68a59bc338c834f6cd27d5a5f68584e69e54d81673d9288cc222605-r4&section=louis-7522fe2bf68a59bc338c834f6cd27d5a5f68584e69e54d81673d9288cc222605-r4-section-2-3",
+      "publicationId": "louis-general-chemistry-science-majors",
+      "editionId": "louis-general-chemistry-2022-7522fe2bf68a59bc338c834f6cd27d5a5f68584e69e54d81673d9288cc222605-r4",
+      "sectionId": "louis-7522fe2bf68a59bc338c834f6cd27d5a5f68584e69e54d81673d9288cc222605-r4-section-2-3",
+      "publisher": "LOUIS: The Louisiana Library Network",
+      "publishedAt": "2022",
+      "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+      "sourceId": "library-source:publication:louis-general-chemistry-science-majors"
+    },
+    {
+      "id": "nist-isotopic-compositions-chlorine",
+      "type": "reference-data",
+      "title": "NIST, Atomic Weights and Isotopic Compositions for Chlorine",
+      "url": "https://physics.nist.gov/cgi-bin/Compositions/stand_alone.pl?ele=Cl",
+      "publisher": "National Institute of Standards and Technology",
+      "license": "NIST reference data; cite the source record and verify reuse terms before republishing data extracts.",
+      "sourceId": "nist-isotopic-compositions-chlorine",
+      "location": "Chlorine-35 and chlorine-37 rows; rounded masses and representative fractions"
+    }
+  ],
+  "metadata": {
+    "reviewStatus": "editorial-review-required",
+    "lectureRef": "chemistry-average-atomic-mass-v1",
+    "lectureRevision": 3
+  }
+}
