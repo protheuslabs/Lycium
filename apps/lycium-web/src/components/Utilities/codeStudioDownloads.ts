@@ -19,4 +19,3 @@ export function downloadArchive(name: string, files: SandboxProject["files"], fo
   anchor.click();
   URL.revokeObjectURL(url);
 }
-

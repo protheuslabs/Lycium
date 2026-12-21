@@ -5,5 +5,3 @@ export function FileIcon({ name }: { name: string }) {
   const Icon = lower.endsWith(".json") ? FileJson : /\.(html?|css|js|mjs|ts|tsx|jsx)$/.test(lower) ? FileCode2 : FileText;
   return <Icon aria-hidden="true" size={14} style={{ flex: "0 0 14px", color }} />;
 }
-
-
