@@ -1,5 +1,6 @@
 import { createId, MAX_CARDS, MAX_IMPORT_BYTES, MAX_SIDE_LENGTH, parseDeck, record, type Flashcard, type FlashcardDeck } from "./flashcardDomain";
 
+export type CardDelimiter = "\t" | "," | ";";
 export type CardText = Pick<Flashcard, "front" | "back">;
 export type ImportPreview = { title: string; description: string; color?: string; cards: CardText[]; duplicates: number };
 
@@ -21,7 +22,7 @@ export function duplicateCount(cards: readonly CardText[]): number {
 }
 
 /** Two-column CSV/TSV with escaped quotes and multiline quoted fields. */
-export function parseCardText(text: string, delimiter: "\t" | "," | ";", skipHeader = false): ImportPreview {
+export function parseCardText(text: string, delimiter: CardDelimiter, skipHeader = false): ImportPreview {
   checkSize(text);
   const rows: string[][] = [];
   let row: string[] = [], field = "", quoted = false, closed = false;
@@ -56,6 +57,27 @@ export function parseCardText(text: string, delimiter: "\t" | "," | ";", skipHea
     return { front: cells[0], back: cells[1] };
   });
   return { title: "Imported deck", description: "", cards, duplicates: duplicateCount(cards) };
+}
+
+/** Keep the preferred separator when it works; recover only an unambiguous two-column alternative. */
+export function parseUploadedCardText(
+  text: string,
+  preferred: CardDelimiter,
+  skipHeader: boolean,
+): { delimiter: CardDelimiter; preview: ImportPreview } {
+  checkSize(text);
+  try {
+    return { delimiter: preferred, preview: parseCardText(text, preferred, skipHeader) };
+  } catch (preferredError) {
+    const delimiters: readonly CardDelimiter[] = [",", "\t", ";"];
+    const alternatives = delimiters.flatMap((delimiter) => {
+      if (delimiter === preferred) return [];
+      try { return [{ delimiter, preview: parseCardText(text, delimiter, skipHeader) }]; }
+      catch { return []; }
+    });
+    if (alternatives.length === 1) return alternatives[0];
+    throw preferredError;
+  }
 }
 
 export function cardsFromText(cards: readonly CardText[]): Flashcard[] {

@@ -85,3 +85,9 @@ Existing import supports CSV/TSV and duplicate detection. Further bulk editing r
 ## 2026-12-17 bulk editing
 
 Added case-sensitive find/replace across filtered cards, retaining IDs and review schedules. Empty card sides are skipped.
+
+## 2026-12-20 spreadsheet upload recovery
+
+- File uploads now respect “Skip first row,” including unfamiliar header labels. If the expected separator fails, the existing two-column parser accepts an unambiguous comma, tab, or semicolon alternative and updates the visible separator. If no alternative or multiple alternatives fit, the app leaves the error and controls available for correction. Known header matching, quote escapes, multiline cards, duplicates, file caps, and local deck persistence remain in place.
+- Documentation references: [Anki text import](https://docs.ankiweb.net/importing/text-files.html) (separator choices); [Quizlet content imports](https://help.quizlet.com/hc/en-us/articles/360029977151-Creating-sets-by-importing-content) (delimited term/definition pairing); [Brainscape file imports](https://brainscape.zendesk.com/hc/en-us/articles/115002369931-How-do-I-import-various-files-to-create-flashcards) (file-to-deck workflow); [RFC 4180](https://datatracker.ietf.org/doc/html/rfc4180) (optional headers and quoted fields); [W3C tabular data model](https://www.w3.org/TR/tabular-data-model/) (delimiter and header dialects). These are references, not signed-in comparisons or imported code.
+- Reused the existing Flashcards parser and storage paths. No dependency, migration, or maturity change. The synthetic regression covers an uploaded semicolon file with a custom header and a multiline answer saved to the deck. Excel workbook imports remain out of scope.
