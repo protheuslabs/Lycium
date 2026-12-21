@@ -5,7 +5,7 @@ import "./pomodoro.css";
 import { completePomodoroPhase, DEFAULT_FOCUS_STATE, focusRemaining, getPomodoroSnapshot, subscribePomodoro, todayFocusSeconds, updatePomodoro } from "./pomodoroStore";
 import type { FocusMode, FocusPhase, PomodoroState } from "./pomodoroStore";
 import { AMBIENT_NOISE_COLORS, generateAmbientNoise, saveAmbientPreset, setAmbientLevel, stopAmbientMix } from "./ambientSoundModel";
-import { DATAMIND_EMBED_ORIGIN, parseDataMindStateMessage } from "./studyRadioModel";
+import { DATAMIND_EMBED_ORIGIN, parseDataMindStateMessage, isStudyRadioCommandRequest, readStudyRadioAmbientLevels, STUDY_RADIO_AMBIENT_KEY, STUDY_RADIO_COMMAND_EVENT, STUDY_RADIO_FAVORITE_KEY, STUDY_RADIO_OPEN_EVENT, STUDY_RADIO_STATE_EVENT } from "./studyRadioModel";
 import type { StudyRadioPlaybackState } from "./studyRadioModel";
 import { DEFAULT_SOUND_PREFS, loadSoundPrefs, playAlarmSound, playTickSound, saveSoundPrefs, startAmbientSound, stopAmbientSound, type AmbientSoundKind, type PomodoroSoundId, type PomodoroSoundPrefs } from "./pomodoroSounds";
 import "./studyRadio.css";
@@ -135,17 +135,47 @@ export function PomodoroTimerUtility() {
 }
 
 export function StudyRadioUtility() {
-  const [playing, setPlaying] = useState(false);
-  const [volume, setVolume] = useState(70);
+  const [radioState, setRadioState] = useState<StudyRadioPlaybackState>({ playing: false, muted: false, volume: 0.5, title: "Live station" });
   const [favorite, setFavorite] = useState(false);
-  const [rainLevel, setRainLevel] = useState(0);
-  const [fireLevel, setFireLevel] = useState(0);
-  const [brownLevel, setBrownLevel] = useState(0);
+  const [ambient, setAmbient] = useState({ Rain: 0, Fireplace: 0, "Brown noise": 0 });
+
+  // Hydrate device-local preferences after the same default state renders on the server.
+  useEffect(() => {
+    try {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setFavorite(localStorage.getItem(STUDY_RADIO_FAVORITE_KEY) === "true");
+      setAmbient(readStudyRadioAmbientLevels(localStorage.getItem(STUDY_RADIO_AMBIENT_KEY)));
+    } catch { /* The controls still work when browser storage is unavailable. */ }
+    const onState = (event: Event) => {
+      const detail = (event as CustomEvent<unknown>).detail;
+      if (!detail || typeof detail !== "object") return;
+      const state = detail as Partial<StudyRadioPlaybackState>;
+      if (typeof state.playing === "boolean" && typeof state.muted === "boolean" && typeof state.volume === "number" && typeof state.title === "string") {
+        setRadioState(state as StudyRadioPlaybackState);
+      }
+    };
+    window.addEventListener(STUDY_RADIO_STATE_EVENT, onState);
+    return () => window.removeEventListener(STUDY_RADIO_STATE_EVENT, onState);
+  }, []);
 
   const togglePlay = () => {
-    const next = !playing;
-    setPlaying(next);
-    if (next) window.dispatchEvent(new Event("lycium:radio-open"));
+    if (radioState.playing) {
+      window.dispatchEvent(new CustomEvent(STUDY_RADIO_COMMAND_EVENT, { detail: { command: "stop" } }));
+      return;
+    }
+    window.dispatchEvent(new Event(STUDY_RADIO_OPEN_EVENT));
+    window.dispatchEvent(new CustomEvent(STUDY_RADIO_COMMAND_EVENT, { detail: { command: "play" } }));
+  };
+  const setAmbientLevel = (name: keyof typeof ambient, level: number) => {
+    const next = { ...ambient, [name]: Math.min(100, Math.max(0, Math.round(level))) };
+    setAmbient(next);
+    let mix: Record<string, number> = next;
+    try {
+      const saved = JSON.parse(localStorage.getItem(STUDY_RADIO_AMBIENT_KEY) || "{}") as Record<string, number>;
+      mix = { ...saved, ...next };
+      localStorage.setItem(STUDY_RADIO_AMBIENT_KEY, JSON.stringify(mix));
+    } catch { /* Local playback remains available without storage. */ }
+    window.dispatchEvent(new CustomEvent("lycium:ambient-levels", { detail: mix }));
   };
 
   return (
@@ -155,8 +185,8 @@ export function StudyRadioUtility() {
           <Headphones size={56} />
         </div>
         <div className="sr-hero-info">
-          <span className="sr-live-badge">
-            <span className="sr-live-dot" /> {playing ? "LIVE RADIO" : "READY"}
+          <span className="sr-live-badge" role="status">
+            <span className="sr-live-dot" /> {radioState.playing ? "LIVE RADIO" : "READY"}
           </span>
           <h2>Deep Focus</h2>
           <p className="sr-subtitle">Lo-fi &amp; ambient study beats</p>
@@ -164,12 +194,16 @@ export function StudyRadioUtility() {
 
           <div className="sr-now-playing">
             <span className="sr-now-label">NOW PLAYING</span>
-            <strong>{playing ? "DataMind FM — Live Study Stream" : "Press play to start listening"}</strong>
+            <strong>{radioState.playing ? (radioState.title || "DataMind FM — Live Study Stream") : "Press play to start listening"}</strong>
             <div className="sr-transport">
-              <button type="button" className="sr-play-btn" aria-label={playing ? "Pause radio" : "Play radio"} onClick={togglePlay}>
-                {playing ? <Pause size={18} /> : <Play size={18} fill="currentColor" />}
+              <button type="button" className="sr-play-btn" aria-label={radioState.playing ? "Stop radio" : "Play radio"} onClick={togglePlay}>
+                {radioState.playing ? <Pause size={18} /> : <Play size={18} fill="currentColor" />}
               </button>
-              <button type="button" className="utility-chip" aria-pressed={favorite} onClick={() => setFavorite((v) => !v)}>
+              <button type="button" className="utility-chip" aria-pressed={favorite} onClick={() => setFavorite(value => {
+                const next = !value;
+                try { localStorage.setItem(STUDY_RADIO_FAVORITE_KEY, String(next)); } catch { /* Favorite is still reflected for this session. */ }
+                return next;
+              })}>
                 {favorite ? "♥ Favorited" : "♡ Favorite"}
               </button>
               <Volume2 size={16} />
@@ -178,9 +212,10 @@ export function StudyRadioUtility() {
                 aria-label="Radio volume"
                 className="sr-volume-slider"
                 min={0}
-                max={100}
-                value={volume}
-                onChange={(e) => setVolume(Number(e.target.value))}
+                max={1}
+                step="0.05"
+                value={radioState.volume}
+                onChange={(e) => window.dispatchEvent(new CustomEvent(STUDY_RADIO_COMMAND_EVENT, { detail: { command: "setVolume", value: Number(e.target.value) } }))}
               />
             </div>
           </div>
@@ -192,7 +227,7 @@ export function StudyRadioUtility() {
           <h3>Explore stations</h3>
         </div>
         <div className="sr-stations-grid">
-          <button type="button" className="sr-station-card" aria-pressed={true} onClick={togglePlay}>
+          <button type="button" className="sr-station-card" aria-pressed={radioState.playing} onClick={togglePlay}>
             <strong>DataMind FM — Deep Focus</strong>
             <small>Lo-fi &amp; cinematic beats</small>
           </button>
@@ -206,18 +241,18 @@ export function StudyRadioUtility() {
         <div className="sr-ambient-list">
           <label className="sr-ambient-row">
             <span><CloudRain size={14} /> Rain</span>
-            <input type="range" min={0} max={100} value={rainLevel} onChange={(e) => setRainLevel(Number(e.target.value))} />
-            <span>{rainLevel}%</span>
+            <input type="range" min={0} max={100} value={ambient.Rain} onChange={(e) => setAmbientLevel("Rain", Number(e.target.value))} />
+            <span>{ambient.Rain}%</span>
           </label>
           <label className="sr-ambient-row">
             <span><Flame size={14} /> Fireplace</span>
-            <input type="range" min={0} max={100} value={fireLevel} onChange={(e) => setFireLevel(Number(e.target.value))} />
-            <span>{fireLevel}%</span>
+            <input type="range" min={0} max={100} value={ambient.Fireplace} onChange={(e) => setAmbientLevel("Fireplace", Number(e.target.value))} />
+            <span>{ambient.Fireplace}%</span>
           </label>
           <label className="sr-ambient-row">
             <span><Waves size={14} /> Brown noise</span>
-            <input type="range" min={0} max={100} value={brownLevel} onChange={(e) => setBrownLevel(Number(e.target.value))} />
-            <span>{brownLevel}%</span>
+            <input type="range" min={0} max={100} value={ambient["Brown noise"]} onChange={(e) => setAmbientLevel("Brown noise", Number(e.target.value))} />
+            <span>{ambient["Brown noise"]}%</span>
           </label>
         </div>
       </section>
@@ -247,8 +282,52 @@ export function ProductivityAudioHost() {
   const [radio,setRadio]=useState(false),[radioState,setRadioState]=useState<StudyRadioPlaybackState>({playing:false,muted:false,volume:.5,title:"Live station"});
   const radioFrame=useRef<HTMLIFrameElement>(null);
   const radioStateRef=useRef(radioState);
-  const radioCommand=(command:string,value?:number)=>{const frame=radioFrame.current?.contentWindow;if(!frame)return;frame.postMessage({type:"dmfm:command",command,value},DATAMIND_EMBED_ORIGIN);if(command==="mute"||command==="unmute"||command==="setVolume"){const next={...radioStateRef.current,...(command==="mute"||command==="unmute"?{muted:command==="mute"}:{volume:value??radioStateRef.current.volume})};radioStateRef.current=next;setRadioState(next);}};
+  const radioReadyRef=useRef(false);
+  const pendingCommandRef=useRef<{command:string;value?:number}|null>(null);
+  const publishRadioState=(next:StudyRadioPlaybackState)=>{
+    radioStateRef.current=next;
+    setRadioState(next);
+    window.dispatchEvent(new CustomEvent(STUDY_RADIO_STATE_EVENT,{detail:next}));
+  };
+  const radioCommand=(command:string,value?:number)=>{
+    if(!radioReadyRef.current||!radioFrame.current?.contentWindow){pendingCommandRef.current={command,value};return;}
+    radioFrame.current.contentWindow.postMessage({type:"dmfm:command",command,value},DATAMIND_EMBED_ORIGIN);
+    if(command==="mute"||command==="unmute"||command==="setVolume"){
+      publishRadioState({...radioStateRef.current,...(command==="mute"||command==="unmute"?{muted:command==="mute"}:{volume:value??radioStateRef.current.volume})});
+    }
+  };
+  const radioCommandRef=useRef(radioCommand);
+  radioCommandRef.current=radioCommand;
+  const onRadioFrameLoad=()=>{
+    radioReadyRef.current=true;
+    const pending=pendingCommandRef.current;
+    pendingCommandRef.current=null;
+    if(pending)radioCommandRef.current(pending.command,pending.value);
+  };
   useEffect(()=>{const unlock=()=>{focusSoundContext??=new AudioContext();void focusSoundContext.resume();};window.addEventListener("lycium:focus-audio-unlock",unlock);return()=>window.removeEventListener("lycium:focus-audio-unlock",unlock);},[]);
-  useEffect(()=>{let context:AudioContext|null=null;let sources:AudioBufferSourceNode[]=[];let nodes:AudioNode[]=[];let restoreRadioAfterNarration=false;const stopMix=()=>{sources.forEach(source=>{try{source.stop();}catch{/* Browser storage is optional. */}});nodes.forEach(node=>node.disconnect());sources=[];nodes=[];};const open=()=>setRadio(true);const change=(event:Event)=>{const mix=(event as CustomEvent<Record<string,number>>).detail;stopMix();if(!Object.values(mix).some(level=>level>0)){if(context)void context.suspend();return;}context??=new AudioContext();void context.resume();const bands:{name:string;frequency:number;type:BiquadFilterType}[]=[{name:"Rain",frequency:1400,type:"lowpass"},{name:"Thunder",frequency:120,type:"lowpass"},{name:"Fireplace",frequency:480,type:"lowpass"},{name:"Forest",frequency:2400,type:"lowpass"},{name:"Ocean",frequency:300,type:"lowpass"},{name:"Café",frequency:900,type:"bandpass"},{name:"White noise",frequency:8000,type:"lowpass"},{name:"Pink noise",frequency:1200,type:"lowpass"},{name:"Brown noise",frequency:250,type:"lowpass"}];for(const {name,frequency,type} of bands){const volume=mix[name]||0;if(volume<=0)continue;const source=context.createBufferSource();const buffer=context.createBuffer(1,context.sampleRate*2,context.sampleRate);buffer.getChannelData(0).set(generateAmbientNoise(AMBIENT_NOISE_COLORS[name]||"white",buffer.length));source.buffer=buffer;source.loop=true;const filter=context.createBiquadFilter();filter.type=type;filter.frequency.value=frequency;const gain=context.createGain();gain.gain.value=volume/100*.13;source.connect(filter);filter.connect(gain);gain.connect(context.destination);source.start();sources.push(source);nodes.push(source,filter,gain);}};const message=(event:MessageEvent)=>{const next=parseDataMindStateMessage(event.origin,event.source,radioFrame.current?.contentWindow,event.data);if(!next)return;radioStateRef.current=next;setRadioState(next);};const narration=(event:Event)=>{const active=Boolean((event as CustomEvent<{active:boolean}>).detail?.active);if(active){restoreRadioAfterNarration=radioStateRef.current.playing&&!radioStateRef.current.muted;if(restoreRadioAfterNarration)radioCommand("mute");}else if(restoreRadioAfterNarration){radioCommand("unmute");restoreRadioAfterNarration=false;}};const complete=(event:Event)=>{const detail=(event as CustomEvent<{sound:boolean;notifications:boolean;phase:string}>).detail;if(detail.sound){try{const soundContext=focusSoundContext??=new AudioContext();const oscillator=soundContext.createOscillator(),gain=soundContext.createGain();oscillator.frequency.value=detail.phase==="focus"?880:660;gain.gain.setValueAtTime(.0001,soundContext.currentTime);gain.gain.exponentialRampToValueAtTime(.08,soundContext.currentTime+.025);gain.gain.exponentialRampToValueAtTime(.0001,soundContext.currentTime+.45);oscillator.connect(gain);gain.connect(soundContext.destination);oscillator.start();oscillator.stop(soundContext.currentTime+.46);}catch{/* Sound may be blocked by browser policy. */}}if(detail.notifications&&"Notification" in window&&Notification.permission==="granted")new Notification("Focus session complete",{body:detail.phase==="focus"?"Time for a break.":"Ready to focus again?"});};window.addEventListener("lycium:radio-open",open);window.addEventListener("lycium:ambient-levels",change);window.addEventListener("lycium:focus-complete",complete);window.addEventListener("lycium:narration-state",narration);window.addEventListener("message",message);return()=>{window.removeEventListener("lycium:radio-open",open);window.removeEventListener("lycium:ambient-levels",change);window.removeEventListener("lycium:focus-complete",complete);window.removeEventListener("lycium:narration-state",narration);window.removeEventListener("message",message);stopMix();if(context)void context.close();};},[]);
-  return <>{radio&&<aside className="productivity-radio-dock" aria-label="Study Radio"><div><strong>Study Radio</strong><button type="button" onClick={()=>{radioCommand("stop");setRadio(false);}} aria-label="Stop and close radio dock">×</button></div><p className="productivity-radio-track" aria-live="polite"><strong>{radioState.title || "Now playing unavailable"}</strong></p><iframe ref={radioFrame} title="DataMind FM player" src={`${DATAMIND_EMBED_ORIGIN}/?layout=mini&theme=auto&title=1`} allow="autoplay"/><div className="productivity-radio-controls"><button type="button" aria-label={radioState.playing?"Stop radio":"Play radio"} onClick={()=>radioCommand(radioState.playing?"stop":"play")}>{radioState.playing?<Pause size={14}/>:<Play size={14}/>}</button><button type="button" aria-label={radioState.muted?"Unmute radio":"Mute radio"} onClick={()=>radioCommand(radioState.muted?"unmute":"mute")}>{radioState.muted?<VolumeX size={14}/>:<Volume2 size={14}/>}</button><label><span>Volume</span><input aria-label="Radio volume" type="range" min="0" max="1" step=".05" value={radioState.volume} onChange={event=>radioCommand("setVolume",Number(event.target.value))}/></label></div><a href="https://datamind.fm/" target="_blank" rel="noreferrer">Powered by DataMind FM</a></aside>}</>;
+  useEffect(()=>{
+    let context:AudioContext|null=null;
+    let sources:AudioBufferSourceNode[]=[];
+    let nodes:AudioNode[]=[];
+    let restoreRadioAfterNarration=false;
+    const stopMix=()=>{sources.forEach(source=>{try{source.stop();}catch{/* Browser storage is optional. */}});nodes.forEach(node=>node.disconnect());sources=[];nodes=[];};
+    const open=()=>{if(!radioFrame.current?.contentWindow)radioReadyRef.current=false;setRadio(true);};
+    const command=(event:Event)=>{const request=(event as CustomEvent<unknown>).detail;if(isStudyRadioCommandRequest(request))radioCommandRef.current(request.command,request.value);};
+    const change=(event:Event)=>{
+      const mix=(event as CustomEvent<Record<string,number>>).detail;
+      if(!mix||typeof mix!=="object")return;
+      stopMix();
+      if(!Object.values(mix).some(level=>level>0)){if(context)void context.suspend();return;}
+      context??=new AudioContext();void context.resume();
+      const bands:{name:string;frequency:number;type:BiquadFilterType}[]=[{name:"Rain",frequency:1400,type:"lowpass"},{name:"Thunder",frequency:120,type:"lowpass"},{name:"Fireplace",frequency:480,type:"lowpass"},{name:"Forest",frequency:2400,type:"lowpass"},{name:"Ocean",frequency:300,type:"lowpass"},{name:"Café",frequency:900,type:"bandpass"},{name:"White noise",frequency:8000,type:"lowpass"},{name:"Pink noise",frequency:1200,type:"lowpass"},{name:"Brown noise",frequency:250,type:"lowpass"}];
+      for(const {name,frequency,type} of bands){const volume=mix[name]||0;if(volume<=0)continue;const source=context.createBufferSource();const buffer=context.createBuffer(1,context.sampleRate*2,context.sampleRate);buffer.getChannelData(0).set(generateAmbientNoise(AMBIENT_NOISE_COLORS[name]||"white",buffer.length));source.buffer=buffer;source.loop=true;const filter=context.createBiquadFilter();filter.type=type;filter.frequency.value=frequency;const gain=context.createGain();gain.gain.value=volume/100*.13;source.connect(filter);filter.connect(gain);gain.connect(context.destination);source.start();sources.push(source);nodes.push(source,filter,gain);}
+    };
+    const message=(event:MessageEvent)=>{const next=parseDataMindStateMessage(event.origin,event.source,radioFrame.current?.contentWindow,event.data);if(next)publishRadioState(next);};
+    const narration=(event:Event)=>{const active=Boolean((event as CustomEvent<{active:boolean}>).detail?.active);if(active){restoreRadioAfterNarration=radioStateRef.current.playing&&!radioStateRef.current.muted;if(restoreRadioAfterNarration)radioCommandRef.current("mute");}else if(restoreRadioAfterNarration){radioCommandRef.current("unmute");restoreRadioAfterNarration=false;}};
+    const complete=(event:Event)=>{const detail=(event as CustomEvent<{sound:boolean;notifications:boolean;phase:string}>).detail;if(detail.sound){try{const soundContext=focusSoundContext??=new AudioContext();const oscillator=soundContext.createOscillator(),gain=soundContext.createGain();oscillator.frequency.value=detail.phase==="focus"?880:660;gain.gain.setValueAtTime(.0001,soundContext.currentTime);gain.gain.exponentialRampToValueAtTime(.08,soundContext.currentTime+.025);gain.gain.exponentialRampToValueAtTime(.0001,soundContext.currentTime+.45);oscillator.connect(gain);gain.connect(soundContext.destination);oscillator.start();oscillator.stop(soundContext.currentTime+.46);}catch{/* Sound may be blocked by browser policy. */}}if(detail.notifications&&"Notification" in window&&Notification.permission==="granted")new Notification("Focus session complete",{body:detail.phase==="focus"?"Time for a break.":"Ready to focus again?"});};
+    window.addEventListener(STUDY_RADIO_OPEN_EVENT,open);window.addEventListener(STUDY_RADIO_COMMAND_EVENT,command);window.addEventListener("lycium:ambient-levels",change);window.addEventListener("lycium:focus-complete",complete);window.addEventListener("lycium:narration-state",narration);window.addEventListener("message",message);
+    return()=>{window.removeEventListener(STUDY_RADIO_OPEN_EVENT,open);window.removeEventListener(STUDY_RADIO_COMMAND_EVENT,command);window.removeEventListener("lycium:ambient-levels",change);window.removeEventListener("lycium:focus-complete",complete);window.removeEventListener("lycium:narration-state",narration);window.removeEventListener("message",message);stopMix();if(context)void context.close();};
+  },[]);
+  const closeRadio=()=>{radioReadyRef.current=false;pendingCommandRef.current=null;setRadio(false);publishRadioState({...radioStateRef.current,playing:false});};
+  return <>{radio&&<aside className="productivity-radio-dock" aria-label="Study Radio"><div><strong>Study Radio</strong><button type="button" onClick={()=>{radioCommandRef.current("stop");closeRadio();}} aria-label="Stop and close radio dock">×</button></div><p className="productivity-radio-track" aria-live="polite"><strong>{radioState.title || "Now playing unavailable"}</strong></p><iframe ref={radioFrame} onLoad={onRadioFrameLoad} title="DataMind FM player" src={`${DATAMIND_EMBED_ORIGIN}/?layout=mini&theme=auto&title=1`} allow="autoplay"/><div className="productivity-radio-controls"><button type="button" aria-label={radioState.playing?"Stop radio":"Play radio"} onClick={()=>radioCommandRef.current(radioState.playing?"stop":"play")}>{radioState.playing?<Pause size={14}/>:<Play size={14}/>}</button><button type="button" aria-label={radioState.muted?"Unmute radio":"Mute radio"} onClick={()=>radioCommandRef.current(radioState.muted?"unmute":"mute")}>{radioState.muted?<VolumeX size={14}/>:<Volume2 size={14}/>}</button><label><span>Volume</span><input aria-label="Radio volume" type="range" min="0" max="1" step=".05" value={radioState.volume} onChange={event=>radioCommandRef.current("setVolume",Number(event.target.value))}/></label></div><a href="https://datamind.fm/" target="_blank" rel="noreferrer">Powered by DataMind FM</a></aside>}</>;
 }

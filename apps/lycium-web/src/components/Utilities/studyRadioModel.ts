@@ -1,4 +1,12 @@
 export const DATAMIND_EMBED_ORIGIN = "https://embed.datamind.fm";
+export const STUDY_RADIO_OPEN_EVENT = "lycium:radio-open";
+export const STUDY_RADIO_COMMAND_EVENT = "lycium:radio-command";
+export const STUDY_RADIO_STATE_EVENT = "lycium:radio-state";
+export const STUDY_RADIO_FAVORITE_KEY = "lycium-study-radio-favorite";
+export const STUDY_RADIO_AMBIENT_KEY = "lycium-ambient-levels";
+
+export type StudyRadioCommand = "play" | "stop" | "mute" | "unmute" | "setVolume";
+export type StudyRadioCommandRequest = { command: StudyRadioCommand; value?: number };
 
 export type StudyRadioPlaybackState = {
   playing: boolean;
@@ -6,6 +14,27 @@ export type StudyRadioPlaybackState = {
   volume: number;
   title: string;
 };
+
+export function isStudyRadioCommandRequest(value: unknown): value is StudyRadioCommandRequest {
+  if (!value || typeof value !== "object") return false;
+  const request = value as { command?: unknown; value?: unknown };
+  if (!["play", "stop", "mute", "unmute", "setVolume"].includes(String(request.command))) return false;
+  return request.command !== "setVolume" || (typeof request.value === "number" && Number.isFinite(request.value));
+}
+
+export function readStudyRadioAmbientLevels(storageValue: string | null): { Rain: number; Fireplace: number; "Brown noise": number } {
+  try {
+    const parsed: unknown = storageValue ? JSON.parse(storageValue) : {};
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return { Rain: 0, Fireplace: 0, "Brown noise": 0 };
+    const values = parsed as Record<string, unknown>;
+    const level = (name: string) => typeof values[name] === "number" && Number.isFinite(values[name])
+      ? Math.min(100, Math.max(0, Math.round(values[name] as number)))
+      : 0;
+    return { Rain: level("Rain"), Fireplace: level("Fireplace"), "Brown noise": level("Brown noise") };
+  } catch {
+    return { Rain: 0, Fireplace: 0, "Brown noise": 0 };
+  }
+}
 
 export function parseDataMindStateMessage(
   origin: string,
