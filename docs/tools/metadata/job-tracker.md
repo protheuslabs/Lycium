@@ -50,3 +50,7 @@ The overview previously showed scheduled reminders and recently edited records, 
 ## 2026-12-18 reminder integrity
 
 Saving an application without changing its follow-up date now leaves reminder IDs, dates, contacts and descriptions intact. An explicit change updates only the uniquely matched pending reminder; if several reminders share that date, it does not guess. Unit coverage checks both reminders, descriptions and contacts, rescheduling, clearing, and ambiguous matches. A synthetic browser test saves notes, reloads, and verifies both reminders are still open. No new data fields, dependency, network access, or rating change.
+
+## 2026-12-21 bulk stage safety
+
+Changing search, stage, or priority clears the Applications selection. Bulk stage changes apply only to selected records visible in the table, and a successful operation clears the selection. The existing CRM stage service, pipeline data, and table are reused without dependencies or a storage change. The synthetic browser regression checks that a filtered-out record keeps its old stage. [Huntr's job board](https://help.huntr.co/en/articles/13413245-the-job-board) and [Shopify's filtered bulk actions](https://help.shopify.com/en/manual/products/searching-filtering) were reviewed as workflow references only. No scoring or maturity change.
