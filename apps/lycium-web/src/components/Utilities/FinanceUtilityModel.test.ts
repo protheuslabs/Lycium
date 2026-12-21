@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calculateBreakEven, calculateLoan, calculateMarginAndMarkup, calculateNpv, compoundBalance, requiredSellingPrice } from "./FinanceUtilityModel";
+import { calculateBreakEven, calculateLoan, calculateMarginAndMarkup, calculateNpv, compoundBalance, parseNpvCashFlows, requiredSellingPrice } from "./FinanceUtilityModel";
 import { annualizedRoi, purchasingPower } from "./DataUtilityModel";
 
 describe("finance improvement calculations", () => {
@@ -78,4 +78,15 @@ describe("net present value", () => {
     expect(() => calculateNpv("", 5)).toThrow("1 to 1,000");
     expect(() => calculateNpv("100,200", -100)).toThrow("greater than −100%");
   });
+});
+
+it("keeps cash flow period identity and rejects implicit blanks", () => {
+  expect(parseNpvCashFlows("−1000; 300 400, 0")).toEqual([-1000, 300, 400, 0]);
+  expect(calculateNpv("−1000; 300 400, 0", 0)).toBe(-300);
+  expect(() => calculateNpv("-1000,,500", 10)).toThrow("every period");
+  expect(() => parseNpvCashFlows("0x10, 500")).toThrow("decimal amounts");
+});
+it("keeps a zero-funded term at zero and reports out-of-range margins", () => {
+  expect(compoundBalance(0, 0, 1000, 100, 365).balance).toBe(0);
+  expect(() => calculateMarginAndMarkup(Number.MIN_VALUE, 1e307)).toThrow("outside the supported");
 });
