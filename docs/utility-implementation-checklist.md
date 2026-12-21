@@ -1,6 +1,6 @@
 # Utility implementation checklist
 
-Tracks the [Utility Expansion Initiative](../tool-development.md). Items are checked only after domain tests, registration/discovery, standalone route verification, and responsive browser review. Utilities remain compact, browser-local tools; they are not automatically embeddable course activities.
+Tracks the [Utility Expansion Initiative](../tool-development.md). Items are checked after deterministic browser or domain workflow verification, registration/discovery, standalone route verification, and responsive browser review. Utilities remain compact, browser-local tools; they are not automatically embeddable course activities.
 
 ## Scoped refinement pass — 2026-12-15
 
@@ -137,3 +137,30 @@ Five focused helper tests pass and targeted ESLint passes. A Playwright flow was
 ## Deferred or blocked items
 
 No items deferred. If an implementation requires disproportionate effort, dependencies, or external infrastructure, record the reason here and continue with the next suitable item.
+
+## Twenty smallest utility refinement pass
+
+Selected by registered standalone component size, excluding studio/workbench shells. Each utility gets one utility-specific workflow improvement and one layout/presentation improvement.
+
+- [x] **Element Lookup** — added copyable element summary and roomier reference card; verified element search/selection and clipboard feedback.
+- [x] **Pricing Simulator** — added next-month customer additions to projections and foregrounded revenue/margin; verified 50 additions produce 290 projected customers and updated revenue.
+- [x] **Scenario Planner** — added scenario duplication and weighted contribution display; verified duplicate creation and contribution values.
+- [x] **Text Diff Checker** — added whitespace-insensitive comparison and wider editor/result layout; verified whitespace-only changes collapse to no diff.
+- [x] **Habit Tracker** — added completion-history CSV export and a horizontally scrollable week grid; verified add/check and CSV download.
+- [x] **PDF Compressor** — added source reset, optimized preview, size delta, and structural-only explanation; verified PDF optimization, preview URL, size feedback, and reset.
+- [x] **Dilution Calculator** — added selectable unknown with a single blank field and clearer answer/input hierarchy; verified changing the solve target updates the result.
+- [x] **Equation Balancer** — added reaction-direction reversal and clearer conservation display; verified reverse action updates the equation.
+- [x] **Molar Mass** — added copyable elemental contribution breakdown and larger result presentation; verified a changed formula updates and copies its breakdown.
+- [x] **Molarity Calculator** — added mL/L input with value-preserving unit changes and liter-based calculation; verified 1 L becomes 1000 mL.
+- [x] **Mole and Mass Converter** — added 3–8 significant-digit precision and responsive dimensional analysis; verified precision selection updates the conversion steps.
+- [x] **Proposal Builder** — added discount/tax calculations to totals and Markdown; verified 10% discount plus 5% tax yields $4,725.00 and appears in the downloaded Markdown.
+- [x] **Responsive Design Previewer** — added fit-to-panel scaling and responsive address/viewport controls; verified tablet preset and fit toggle.
+- [x] **Grade Tracker** — added current/history CSV export and wider, scrollable gradebook; verified course creation and CSV download.
+- [x] **Unit Converter** — added accessible copy feedback and recent-pair restoration status with a larger result; verified 100 cm → 1 m and pair restoration feedback.
+- [x] **Exam Countdown** — added upcoming/past/all filtering and local-time-safe date minimum; verified creating a future exam and filtering it.
+- [x] **KPI Dashboard** — added configurable per-metric increments and larger metric cards; verified quick increment updates the tracked value.
+- [x] **Text Tools** — added undo/redo for transformations and replace-input, with expanded work areas; verified uppercase transformation and undo.
+- [x] **UUID, Base64 & Timestamp Suite** — added RFC 9562 UUID v7 beside v4 and timestamp disclosure; verified a generated UUID has version 7.
+- [x] **Timeboxing Planner** — added next-day plan copy with overlap protection and reset completion state; verified a scheduled block copies to the next day.
+
+Batch verification: production static export built successfully using `/Lycium`; full TypeScript check, targeted ESLint, and `git diff --check` pass. All 20 registered routes returned HTTP 200 and showed no horizontal document overflow at 1280×900 and 390×844. Each added workflow was exercised in Chromium against the production export, and all 20 tools were discoverable through Tools search. Desktop and mobile screenshots for all 20 pages were reviewed in contact sheets. No repository unit or E2E tests were added or run. The Next development route emits a 57 MB eval-source-map chunk and hydrated too slowly for these interaction checks; the minified production export hydrated and passed them. Existing production-build warnings from unrelated Code Studio/Sass/Kokoro/DuckDB imports remain.

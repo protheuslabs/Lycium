@@ -1,0 +1,134 @@
+/* Small utilities use the available page width when their controls benefit from it. */
+.utility-page-content:has(.utility-element-lookup),
+.utility-page-content:has(.pricing-simulator-workspace),
+.utility-page-content:has(.scenario-planner-workspace),
+.utility-page-content:has(.text-diff-workspace),
+.utility-page-content:has(.utility-id-habit-tracker),
+.utility-page-content:has(.utility-id-pdf-compressor),
+.utility-page-content:has(.utility-id-dilution),
+.utility-page-content:has(.utility-id-equation-balancer),
+.utility-page-content:has(.utility-id-molar-mass),
+.utility-page-content:has(.utility-id-molarity),
+.utility-page-content:has(.utility-id-mole-mass),
+.utility-page-content:has(.proposal-builder-workspace),
+.utility-page-content:has(.utility-id-responsive-preview),
+.utility-page-content:has(.utility-id-grade-tracker),
+.utility-page-content:has(.utility-id-unit-converter),
+.utility-page-content:has(.utility-id-exam-countdown),
+.utility-page-content:has(.utility-id-kpi-dashboard),
+.utility-page-content:has(.utility-id-text-tools),
+.utility-page-content:has(.utility-id-dev-encoding),
+.utility-page-content:has(.utility-id-timeboxing-planner) { width: min(100%, 96rem); }
+.utility-page-workspace:has(.utility-element-lookup),
+.utility-page-workspace:has(.pricing-simulator-workspace),
+.utility-page-workspace:has(.scenario-planner-workspace),
+.utility-page-workspace:has(.text-diff-workspace),
+.utility-page-workspace.utility-id-habit-tracker,
+.utility-page-workspace.utility-id-pdf-compressor,
+.utility-page-workspace.utility-id-dilution,
+.utility-page-workspace.utility-id-equation-balancer,
+.utility-page-workspace.utility-id-molar-mass,
+.utility-page-workspace.utility-id-molarity,
+.utility-page-workspace.utility-id-mole-mass,
+.utility-page-workspace.utility-id-proposal-builder,
+.utility-page-workspace.utility-id-responsive-preview,
+.utility-page-workspace.utility-id-grade-tracker,
+.utility-page-workspace.utility-id-unit-converter,
+.utility-page-workspace.utility-id-exam-countdown,
+.utility-page-workspace.utility-id-kpi-dashboard,
+.utility-page-workspace.utility-id-text-tools,
+.utility-page-workspace.utility-id-dev-encoding,
+.utility-page-workspace.utility-id-timeboxing-planner { width: 100%; max-width: none; }
+
+.utility-element-lookup { gap: 1rem; }
+.utility-element-card { align-items: flex-start; gap: clamp(1rem, 3vw, 2.5rem); padding: clamp(1rem, 2.5vw, 2rem); }
+.utility-element-card > div { display: grid; align-content: start; gap: .25rem; }
+.utility-element-card h3 { font-size: clamp(1.4rem, 3vw, 2rem); }
+.utility-element-card .utility-chip { justify-self: start; margin-top: .65rem; }
+.utility-element-actions { display: flex; flex-wrap: wrap; gap: .6rem 1.5rem; }
+
+.pricing-simulator-workspace { display: grid; gap: 1rem; }
+.pricing-simulator-workspace > div:first-child { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .8rem; }
+.pricing-simulator-results { display: grid; gap: .7rem; }
+.pricing-simulator-primary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7rem; }
+.pricing-simulator-primary article { display: grid; align-content: center; gap: .35rem; min-height: 7.5rem; padding: clamp(1rem, 2vw, 1.5rem); border: 1px solid var(--lycium-color-border); border-radius: .85rem; background: var(--lycium-color-surface); }
+.pricing-simulator-primary small, .pricing-simulator-secondary { color: var(--lycium-color-text-muted); }
+.pricing-simulator-primary strong { font-size: clamp(1.4rem, 3vw, 2.25rem); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.pricing-simulator-secondary { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; padding: .9rem 1rem; border-radius: .7rem; background: var(--lycium-color-surface-muted, rgba(127,127,127,.08)); font-size: .85rem; }
+.pricing-simulator-secondary span:last-child { color: var(--lycium-color-text); font-weight: 700; }
+
+.scenario-planner-workspace { gap: 1rem; }
+.scenario-planner-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 23rem), 1fr)); gap: .8rem; }
+.scenario-planner-card { align-content: start; }
+.scenario-contribution { display: grid; grid-template-columns: 1fr auto; gap: .35rem .75rem; align-items: center; padding-top: .65rem; border-top: 1px solid var(--lycium-color-border); }
+.scenario-contribution span { color: var(--lycium-color-text-muted); font-size: .78rem; }
+.scenario-contribution strong { font-variant-numeric: tabular-nums; }
+.scenario-contribution progress { grid-column: 1 / -1; width: 100%; }
+
+.text-diff-workspace .utility-subgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.text-diff-workspace .utility-chem-field textarea { min-height: clamp(14rem, 32vh, 30rem); }
+.text-diff-options { display: flex; flex-wrap: wrap; gap: .6rem 1rem; }
+.text-diff-results { max-height: min(62vh, 48rem); overflow: auto; }
+
+.habit-tracker-heading,.grade-tracker-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+.habit-week-scroll { min-width: 0; overflow-x: auto; padding-bottom: .35rem; }
+.habit-week-head,.habit-row { min-width: 39rem; }
+.pdf-compressor-workspace { display: grid; gap: 1rem; }
+.pdf-compressor-dropzone { display: grid; justify-items: start; gap: .65rem; padding: clamp(1.2rem, 4vw, 3rem); border: 2px dashed var(--lycium-color-border); border-radius: 1rem; background: var(--lycium-color-surface-muted, rgba(127,127,127,.06)); cursor: pointer; }
+.pdf-compressor-dropzone input { max-width: 100%; }
+.pdf-compressor-file { display: grid; grid-template-columns: minmax(0,1fr) auto auto; align-items: center; gap: .75rem; padding: 1rem; border: 1px solid var(--lycium-color-border); border-radius: .8rem; }
+.pdf-compressor-file > div { display: grid; gap: .3rem; min-width: 0; }
+.pdf-compressor-file > div span { color: var(--lycium-color-text-muted); font-size: .82rem; }
+.utility-id-dilution .utility-chemistry,.utility-id-equation-balancer .utility-chemistry,.utility-id-molar-mass .utility-chemistry,.utility-id-molarity .utility-chemistry,.utility-id-mole-mass .utility-chemistry { max-width: 74rem; margin-inline: auto; gap: 1rem; }
+.utility-id-dilution .utility-chemistry > label:first-child,.utility-id-molarity .utility-chemistry > label:first-child { padding: .9rem 1rem; border-inline-start: 3px solid var(--lycium-color-accent); background: var(--lycium-color-surface-muted, rgba(127,127,127,.07)); }
+.utility-id-equation-balancer .utility-chem-result output,.utility-id-molar-mass .utility-chem-result output,.utility-id-molarity .utility-chem-result output { font-size: clamp(1.4rem, 3vw, 2rem); }
+.proposal-builder-workspace { width: 100%; gap: 1rem; }
+.proposal-builder-investment { padding: clamp(1rem, 2vw, 1.6rem); }
+.proposal-builder-adjustments { display: grid; grid-template-columns: repeat(2,minmax(0,12rem)); gap: .75rem; }
+.proposal-builder-totals { display: grid; gap: .3rem; max-width: 32rem; margin: 0 0 0 auto; width: 100%; }
+.proposal-builder-totals > div { display: flex; justify-content: space-between; gap: 1rem; padding: .35rem 0; }
+.proposal-builder-totals dt { color: var(--lycium-color-text-muted); }
+.proposal-builder-totals dd { margin: 0; font-variant-numeric: tabular-nums; }
+.proposal-builder-grand-total { border-top: 1px solid var(--lycium-color-border); font-size: 1.15rem; font-weight: 750; }
+.responsive-preview-workspace { width: 100%; gap: 1rem; }
+.responsive-preview-frame { position: relative; flex: none; overflow: hidden; border: 1px solid var(--lycium-color-border); border-radius: .65rem; background: #fff; box-shadow: var(--lycium-shadow-control); }
+.responsive-preview-frame iframe { display: block; border: 0; }
+.responsive-preview-stage { display: grid; justify-items: center; overflow: auto; min-height: 20rem; padding: clamp(.5rem, 2vw, 1.5rem); }
+.grade-tracker-summary { grid-template-columns: repeat(auto-fit,minmax(8rem,1fr)); }
+.grade-tracker-table-wrap { max-width: 100%; overflow-x: auto; }
+.utility-conversion-result output { font-size: clamp(1.5rem,4vw,2.4rem) !important; }
+.utility-copy-feedback { color: var(--lycium-color-accent); font-size: .8rem; }
+.exam-countdown-results-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.exam-countdown-results-heading h2 { margin: 0; font-size: 1.15rem; }
+.exam-countdown-results-heading label { display: flex; align-items: center; gap: .5rem; color: var(--lycium-color-text-muted); font-size: .8rem; }
+.exam-countdown-results-heading select { min-height: 2.3rem; padding: .3rem .6rem; border: 1px solid var(--lycium-color-border); border-radius: .5rem; background: var(--lycium-color-surface); color: var(--lycium-color-text); }
+.utility-id-kpi-dashboard .utility-chemistry > div:last-of-type { grid-template-columns: repeat(auto-fit,minmax(min(100%,20rem),1fr)); }
+.kpi-progress-card { display: grid; align-content: start; gap: .8rem; padding: clamp(1rem,2vw,1.5rem); }
+.kpi-quick-update { display: flex; align-items: center; gap: .4rem; }
+.kpi-quick-update span { flex: 1; color: var(--lycium-color-text-muted); font-size: .78rem; }
+.text-tools-workspace { width: 100%; gap: 1rem; }
+.text-tools-workspace > div:nth-child(2) { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
+.text-tools-workspace textarea { min-height: clamp(14rem,32vh,30rem); }
+.utility-uuid-controls { display: grid; grid-template-columns: minmax(0,14rem) auto; align-items: end; gap: .7rem; }
+.utility-uuid-controls > small { grid-column: 1 / -1; color: var(--lycium-color-text-muted); }
+.timeboxing-planner { width: 100%; }
+.timeboxing-toolbar { display: flex; align-items: end; justify-content: space-between; gap: 1rem; }
+.timeboxing-toolbar .timeboxing-date { flex: 1; max-width: 28rem; }
+.timeboxing-day-scroll { max-height: min(70vh, 58rem); }
+@media (max-width: 680px) {
+  .habit-tracker-heading,.grade-tracker-heading,.timeboxing-toolbar { align-items: stretch; flex-direction: column; }
+  .pdf-compressor-file { grid-template-columns: minmax(0,1fr); }
+  .proposal-builder-adjustments { grid-template-columns: 1fr; }
+  .text-tools-workspace > div:nth-child(2) { grid-template-columns: 1fr !important; }
+  .text-tools-workspace textarea { min-height: 10rem; }
+  .utility-uuid-controls { grid-template-columns: 1fr; }
+  .utility-uuid-controls > small { grid-column: auto; }
+}
+
+@media (max-width: 680px) {
+  .utility-element-card { flex-direction: column; }
+  .pricing-simulator-primary { grid-template-columns: 1fr; }
+  .pricing-simulator-primary article { min-height: 5rem; }
+  .text-diff-workspace .utility-subgrid { grid-template-columns: 1fr; }
+  .text-diff-workspace .utility-chem-field textarea { min-height: 10rem; }
+}

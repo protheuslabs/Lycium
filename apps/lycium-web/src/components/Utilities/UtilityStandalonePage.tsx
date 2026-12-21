@@ -47,7 +47,7 @@ export function UtilityStandalonePage({ utilityId }: { utilityId: string }) {
     />
     <main id="main-content" className="utility-page-main" tabIndex={-1}>
       <div className="utility-page-content">
-        <section className="utility-page-workspace" aria-label={utility.name} data-utility-ready={ready ? "true" : undefined}>
+        <section className={`utility-page-workspace utility-id-${utility.id}`} aria-label={utility.name} data-utility-ready={ready ? "true" : undefined}>
           <utility.component initialInput={initialInput} initialCategory={initialCategory}/>
         </section>
         {!isFullWorkspace && related.length > 0 && (

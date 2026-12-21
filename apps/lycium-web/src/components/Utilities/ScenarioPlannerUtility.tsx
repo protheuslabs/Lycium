@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Copy, Plus, Trash2 } from "lucide-react";
+import { Copy, CopyPlus, Plus, Trash2 } from "lucide-react";
 import { weightedScenarioOutcome } from "./scenarioPlannerModel";
 import "./studentUtilities.css";
 
@@ -25,7 +25,7 @@ export function ScenarioPlannerUtility() {
       setCopied(true); setCopyError(""); window.setTimeout(() => setCopied(false), 1500);
     } catch { setCopyError("Clipboard unavailable in this browser."); }
   };
-  return <section className="utility-chemistry">
+  return <section className="utility-chemistry scenario-planner-workspace">
     <div className="utility-list-card">
       <small>Probability-weighted outcome</small>
       <strong className="text-2xl">{result ? result.expected.toLocaleString("en-US", { maximumFractionDigits: 2 }) : "—"}</strong>
@@ -36,14 +36,15 @@ export function ScenarioPlannerUtility() {
       <button type="button" className="utility-chip" disabled={!scenarios.length} onClick={copy}><Copy size={14}/> {copied ? "Copied" : "Copy summary"}</button>
     </div>
     {copyError && <p role="alert">{copyError}</p>}
-    <div className="grid gap-3 md:grid-cols-2">{scenarios.map(s => <article key={s.id} className="utility-list-card grid gap-3">
-      <div className="utility-row-actions" style={{ justifyContent: "space-between" }}><strong>{s.name || "Untitled scenario"}</strong><button className="utility-chip" type="button" aria-label={`Remove ${s.name}`} onClick={() => setScenarios(items => items.filter(item => item.id !== s.id))}><Trash2 size={14}/></button></div>
+    <div className="scenario-planner-cards">{scenarios.map(s => <article key={s.id} className="utility-list-card scenario-planner-card">
+      <div className="utility-row-actions" style={{ justifyContent: "space-between" }}><strong>{s.name || "Untitled scenario"}</strong><div className="utility-chip-row"><button className="utility-chip" type="button" aria-label={`Duplicate ${s.name || "scenario"}`} onClick={() => setScenarios(items => { const index = items.findIndex(item => item.id === s.id); const copy = { ...s, id: crypto.randomUUID(), name: `${s.name || "Scenario"} copy` }; return [...items.slice(0, index + 1), copy, ...items.slice(index + 1)]; })}><CopyPlus size={14}/><span>Duplicate</span></button><button className="utility-chip" type="button" aria-label={`Remove ${s.name}`} onClick={() => setScenarios(items => items.filter(item => item.id !== s.id))}><Trash2 size={14}/></button></div></div>
       <label className="utility-chem-field"><span>Scenario name</span><input value={s.name} onChange={e => update(s.id, { name: e.target.value })}/></label>
       <div className="grid gap-2 sm:grid-cols-2">
         <label className="utility-chem-field"><span>Probability (%)</span><input type="number" min={0} max={100} step="any" value={s.probability} onChange={e => update(s.id, { probability: e.target.value })}/></label>
         <label className="utility-chem-field"><span>Outcome</span><input type="number" step="any" value={s.outcome} onChange={e => update(s.id, { outcome: e.target.value })}/></label>
       </div>
       <label className="utility-chem-field"><span>Assumptions</span><textarea rows={2} value={s.notes} onChange={e => update(s.id, { notes: e.target.value })}/></label>
+      <div className="scenario-contribution"><span>Weighted contribution</span><strong>{result ? (s.probability.trim() && Number.isFinite(Number(s.outcome)) ? (Number(s.probability) / result.total * Number(s.outcome)).toLocaleString("en-US", { maximumFractionDigits: 2 }) : "—") : "—"}</strong><progress aria-label={`${s.name || "Scenario"} probability`} max="100" value={Math.min(100, Math.max(0, Number(s.probability) || 0))}/></div>
     </article>)}</div>
   </section>;
 }

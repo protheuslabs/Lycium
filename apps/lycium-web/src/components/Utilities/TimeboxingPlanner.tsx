@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CalendarDays, Check, Clock3, Trash2, ChevronDown, ChevronUp } from "lucide-react";
-import { addTimebox, DEFAULT_TIMEBOX_DATA, formatTimeboxMinute, moveTimebox, parseTimeInput, removeTimebox, selectTimeboxes, toggleTimebox } from "./timeboxingModel";
+import { addTimebox, copyTimeboxDay, DEFAULT_TIMEBOX_DATA, formatTimeboxMinute, moveTimebox, parseTimeInput, removeTimebox, selectTimeboxes, toggleTimebox } from "./timeboxingModel";
 import type { TimeboxData } from "./timeboxingModel";
 
 const STORAGE_KEY = "lycium-timeboxes-v1";
@@ -42,10 +42,11 @@ export function TimeboxingPlannerUtility() {
   };
   const shiftBlock=(id:string,delta:number)=>{const block=blocks.find(item=>item.id===id);if(!block)return;const next=moveTimebox(data,id,block.startMinute+delta);if(next===data){setError("That move overlaps another block or falls outside this day.");return;}setData(next);setError("");};
   const finishDrag=(event:React.PointerEvent<HTMLLIElement>)=>{const active=drag.current;if(!active||active.id!==event.currentTarget.dataset.blockId)return;const delta=Math.round((event.clientY-active.y)/15)*15;drag.current=null;if(delta===0)return;const next=moveTimebox(data,active.id,active.start+delta);if(next===data)setError("That move overlaps another block or falls outside this day.");else{setData(next);setError("");}};
+  const copyToNextDay = () => { const target = new Date(`${date}T12:00:00`); target.setDate(target.getDate() + 1); const nextDate = `${target.getFullYear()}-${String(target.getMonth()+1).padStart(2,"0")}-${String(target.getDate()).padStart(2,"0")}`; const next = copyTimeboxDay(data, date, nextDate, () => crypto.randomUUID()); if (next === data) setError("The plan could not be copied. The next day may already contain overlapping blocks."); else { setData(next); setDate(nextDate); setError(""); } };
 
   return <section className="timeboxing-planner" aria-label="Timeboxing Planner" aria-busy={!loaded}>
     <header><div><span><CalendarDays size={18}/> Daily timebox</span><p>Drag a block to move it in 15-minute steps, or use its move buttons. Blocks on the same day cannot overlap.</p></div></header>
-    <label className="timeboxing-date"><span>Planning day</span><input aria-label="Planning day" type="date" value={date} onChange={event => setDate(event.target.value)}/></label>
+    <div className="timeboxing-toolbar"><label className="timeboxing-date"><span>Planning day</span><input aria-label="Planning day" type="date" value={date} onChange={event => setDate(event.target.value)}/></label><button type="button" className="utility-chip" disabled={!blocks.length} onClick={copyToNextDay}>Copy plan to next day</button></div>
     <form className="timeboxing-form" onSubmit={addBlock}>
       <label><span>Task or activity</span><input aria-label="Task or activity" placeholder="Read chapter 4" value={title} onChange={event => setTitle(event.target.value)} required maxLength={100}/></label>
       <label><span>Start</span><input aria-label="Start time" type="time" value={start} onChange={event => setStart(event.target.value)} required/></label>

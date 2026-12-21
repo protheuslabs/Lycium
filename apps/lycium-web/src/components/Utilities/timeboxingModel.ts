@@ -30,6 +30,14 @@ export function selectTimeboxes(data: TimeboxData, date: string) {
   return data.blocks.filter(block => block.date === date).sort((a, b) => a.startMinute - b.startMinute);
 }
 
+export function copyTimeboxDay(data: TimeboxData, sourceDate: string, targetDate: string, createId: () => string): TimeboxData {
+  if (sourceDate === targetDate || !/^\d{4}-\d{2}-\d{2}$/.test(targetDate)) return data;
+  const source = selectTimeboxes(data, sourceDate);
+  if (!source.length || source.some(block => data.blocks.some(existing => existing.date === targetDate && block.startMinute < existing.endMinute && block.endMinute > existing.startMinute))) return data;
+  const copied = source.map(block => ({ ...block, id: createId(), date: targetDate, done: false }));
+  return { blocks: [...data.blocks, ...copied].sort((a, b) => a.date.localeCompare(b.date) || a.startMinute - b.startMinute) };
+}
+
 export function parseTimeInput(value: string): number | null {
   const match = /^(\d{2}):(\d{2})$/.exec(value);
   if (!match) return null;

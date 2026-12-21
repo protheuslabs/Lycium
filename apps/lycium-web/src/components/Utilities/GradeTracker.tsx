@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { GraduationCap, Trash2 } from "lucide-react";
+import { Download, GraduationCap, Trash2 } from "lucide-react";
 import { DEFAULT_GRADE_TRACKER, LETTER_GRADES, addTrackedCourse, archiveGradeTerm, cumulativeGradeGpa, historicalTermGpa, normalizeGradeTracker, removeGradeTerm, removeTrackedCourse, termCredits, termGpa, updateTrackedCourse } from "./gradeTrackerModel";
 import type { GradeTrackerData } from "./gradeTrackerModel";
 
@@ -34,9 +34,17 @@ export function GradeTrackerUtility() {
     try { setData(current => archiveGradeTerm(current, { id: newId(), name: termName, courses: [] })); setTermName(""); }
     catch (cause) { setError(cause instanceof Error ? cause.message : "Check the semester name and courses."); }
   };
+  const exportCsv = () => {
+    const quote = (value: string | number) => `"${String(value).replace(/"/g, '""')}"`;
+    const rows: (string | number)[][] = [["Term", "Course", "Credits", "Grade"]];
+    if (data.courses.length) rows.push(...data.courses.map(course => ["Current term", course.name, course.credits, course.grade]));
+    data.terms.forEach(term => rows.push(...term.courses.map(course => [term.name, course.name, course.credits, course.grade])));
+    const blob = new Blob([rows.map(row => row.map(quote).join(",")).join("\n")], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob), link = document.createElement("a"); link.href = url; link.download = "grade-tracker.csv"; link.click(); window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
 
   return <section className="grade-tracker" aria-label="Grade Tracker" aria-busy={!loaded}>
-    <header><div><span><GraduationCap size={18} aria-hidden="true"/> Semester gradebook</span><p>Track courses by term, review your semester history, and see a credit-weighted cumulative GPA.</p></div></header>
+    <header className="grade-tracker-heading"><div><span><GraduationCap size={18} aria-hidden="true"/> Semester gradebook</span><p>Track courses by term, review your semester history, and see a credit-weighted cumulative GPA.</p></div><button type="button" className="utility-chip" disabled={!data.courses.length && !data.terms.length} onClick={exportCsv}><Download size={14}/> Export CSV</button></header>
     <div className="grade-tracker-summary"><div><span>Current term GPA</span><strong>{gpa === null ? "—" : gpa.toFixed(2)}</strong></div><div><span>Cumulative GPA</span><strong>{cumulativeGpa === null ? "—" : cumulativeGpa.toFixed(2)}</strong></div><div><span>Current courses</span><strong>{data.courses.length}</strong></div><div><span>Current credits</span><strong>{termCredits(data)}</strong></div><label>Grade scale<select aria-label="Grade scale" value={data.scale} onChange={event => setData(current => normalizeGradeTracker({ ...current, scale: event.target.value }))}><option value="4.0">4.0</option><option value="4.3">4.3</option><option value="5.0">5.0</option></select></label></div>
     <form className="grade-tracker-add" onSubmit={submit}>
       <label>Course<input aria-label="Course name" value={name} onChange={event => setName(event.target.value)} placeholder="General Chemistry I" required maxLength={100}/></label>

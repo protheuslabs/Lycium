@@ -11,11 +11,12 @@ export function TextDiffUtility() {
   const [right, setRight] = useState("Line 1: Alpha\nLine 2: Beta Updated\nLine 3: Gamma\nLine 4: Delta");
 
   const [changesOnly, setChangesOnly] = useState(false);
+  const [ignoreWhitespace, setIgnoreWhitespace] = useState(false);
   const [copied, setCopied] = useState(false);
   const { rows, error } = useMemo(() => {
-    try { return { rows: compareTextLines(left, right), error: "" }; }
+    try { return { rows: compareTextLines(left, right, { ignoreWhitespace }), error: "" }; }
     catch (cause) { return { rows: [] as TextDiffRow[], error: cause instanceof Error ? cause.message : "Comparison unavailable." }; }
-  }, [left, right]);
+  }, [left, right, ignoreWhitespace]);
   const added = rows.filter(r => r.kind === "added").length;
   const removed = rows.filter(r => r.kind === "removed").length;
   const visible = changesOnly ? rows.filter(r => r.kind !== "unchanged") : rows;
@@ -35,7 +36,7 @@ export function TextDiffUtility() {
       <button type="button" className="utility-chip" onClick={() => { setLeft(right); setRight(left); }}><ArrowLeftRight size={13}/> Swap texts</button>
       {error ? <p role="alert">{error}</p> : <div className="utility-list-card text-diff-results">
         <div className="utility-row-actions" style={{ flexWrap: "wrap" }}><p role="status">{added} added · {removed} removed</p><button type="button" className="utility-chip" disabled={!rows.length} onClick={download}><Download size={13}/> Export</button><button type="button" className="utility-chip" disabled={!rows.length} onClick={() => void navigator.clipboard.writeText(formatDiffReport(rows)).then(() => { setCopied(true); window.setTimeout(() => setCopied(false), 1200); }).catch(() => setCopied(false))}>{copied ? <Check size={13}/> : <Copy size={13}/>} {copied ? "Copied" : "Copy diff report"}</button></div>
-        <label className="utility-inline-check"><input type="checkbox" checked={changesOnly} onChange={event => setChangesOnly(event.target.checked)} />Show changes only</label>
+        <div className="text-diff-options"><label className="utility-inline-check"><input type="checkbox" checked={changesOnly} onChange={event => setChangesOnly(event.target.checked)} />Show changes only</label><label className="utility-inline-check"><input type="checkbox" checked={ignoreWhitespace} onChange={event => setIgnoreWhitespace(event.target.checked)} />Ignore whitespace differences</label></div>
         {!visible.length && <p>{left || right ? "No differing lines." : "Enter text to compare."}</p>}
         {visible.map(r => (
           <div key={`${r.oldLine ?? "-"}:${r.newLine ?? "-"}`} className={`utility-list-row text-diff-row is-${r.kind}`}>
