@@ -58,3 +58,9 @@ Inspect the actual desktop and mobile tool, light and dark themes, primary inter
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
 - [x] Replace the calculation-mode dropdown with natural-language equations containing editable numerical fields.
+
+## 2026-12-19 reliability pass
+
+- [Calculator.net Percentage Calculator](https://www.calculator.net/percent-calculator.html) (competitive benchmark): separate natural-language templates prompt for operands before solving. Keep Lycium's live equations, but distinguish “not entered” from an explicit zero.
+- [CalculatorSoup Percentage Change](https://www.calculatorsoup.com/calculators/algebra/percent-change-calculator.php) (workflow reference): labels old and new operands separately; preserve the baseline order and warn when the baseline is zero.
+- Before: clearing the base returned 0, and a zero part at 0% produced the same message as an impossible nonzero part. Now: no answer for missing inputs; explicit zero remains valid where defined. Reverse calculation distinguishes no unique solution from no solution. Added model and standalone browser regressions. No dependency or upstream source adopted. Next: evaluate inline validation placement at narrow widths. Quality score unchanged.

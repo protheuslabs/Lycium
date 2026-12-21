@@ -60,3 +60,8 @@ Inspect the actual desktop and mobile tool, light and dark themes, primary inter
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
 - [x] Add a small parabola preview showing real roots and the vertex. Clearly distinguish complex roots.
+
+## 2026-12-19 correctness pass
+
+- [OpenStax, Quadratic Formula](https://openstax.org/books/elementary-algebra-2e/pages/10-3-solve-quadratic-equations-using-the-quadratic-formula) (mathematical reference): the discriminant classifies the roots and the formula divides by 2a. Use the solved coordinates for spacing instead of a second inconsistent formula.
+- Before: deleting a silently solved a linear equation, and 2x² − 6x + 4 = 0 showed roots 1 and 2 but a spacing of about 1.414. Now: missing coefficients suppress the solution and graph, explicit a = 0 is still supported, and spacing matches the solved roots. Added standalone browser regression. No dependency or upstream source adopted. Next: align the vertex marker with its actual x-coordinate. Quality score unchanged.
