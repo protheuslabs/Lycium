@@ -200,3 +200,16 @@
   .speech-studio-workspace #speech-studio-main .tts-transport-secondary .tts-download-button { width: 100%; justify-content: center; }
   .tts-export-options { align-items: stretch; flex-direction: column; }
 }
+
+/* Keep the settings control reachable when the standalone sidebar is collapsed. */
+.speech-studio-workspace .tts-heading:has([aria-controls="tts-studio-sidebar"]) {
+  display: flex;
+  justify-content: flex-end;
+}
+.speech-studio-workspace .tts-heading:has([aria-controls="tts-studio-sidebar"]) .tts-title-lockup,
+.speech-studio-workspace .tts-heading:has([aria-controls="tts-studio-sidebar"]) .tts-local-badge {
+  display: none;
+}
+.speech-studio-workspace #tts-studio-sidebar .tts-private-toggle {
+  display: flex !important;
+}

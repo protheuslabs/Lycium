@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Download, Plus, Trash2, Trophy } from "lucide-react";
+import { Copy, Download, Plus, Trash2, Trophy } from "lucide-react";
 import { decisionScaleValue, scoreDecisionOptions, type DecisionCriterion, type DecisionOption } from "./decisionMatrixModel";
 import "./studentUtilities.css";
 
@@ -33,6 +33,7 @@ export function DecisionMatrixUtility() {
       <div className="utility-list-card">
         <div className="utility-row-actions" style={{ justifyContent: "space-between" }}>
           <strong style={{ fontSize: "0.85rem" }}>Criteria (Weight 1–10)</strong>
+          <button type="button" className="utility-chip" disabled={!criteria.length} onClick={() => setCriteria(current => current.map(c => ({ ...c, weight: 1 })))}>Equal weights</button>
           <button
             type="button"
             className="utility-chip"
@@ -90,6 +91,7 @@ export function DecisionMatrixUtility() {
                         value={opt.name}
                         onChange={(e) => setOptions((curr) => curr.map((o) => (o.id === opt.id ? { ...o, name: e.target.value } : o)))}
                       />
+                      <button type="button" className="utility-chip" aria-label={`Duplicate ${opt.name}`} onClick={() => setOptions(curr => [...curr, { id: crypto.randomUUID(), name: `${opt.name} copy`, scores: { ...opt.scores } }])}><Copy size={13}/></button>
                       <button type="button" className="decision-remove-option" aria-label={`Remove ${opt.name || `option ${index + 1}`}`} onClick={() => setOptions((curr) => curr.filter((option) => option.id !== opt.id))}>
                         <Trash2 size={13} />
                       </button>
@@ -134,8 +136,8 @@ export function DecisionMatrixUtility() {
       {leader && leaders.length > 0 && (
         <div className="decision-leader-summary" role="status">
           <span className="decision-leader-icon"><Trophy size={16} /></span>
-          <div><small>{leaders.length > 1 ? "Tied for highest score" : "Highest weighted score"}</small>
-            <strong>{leaders.map(({ option }) => option.name.trim() || "Untitled option").join(", ")}</strong></div>
+          <div><small>Highest weighted score</small>
+            <strong>{leaders.length > 1 ? "Tied for top choice: " : "Top choice: "}{leaders.map(({ option }) => option.name.trim() || "Untitled option").join(", ")}</strong></div>
           <span className="decision-leader-score">{leader.percent}%</span>
         </div>
       )}

@@ -1,21 +1,11 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Download, Trash2 } from "lucide-react";
+import { Download, Pencil, Trash2 } from "lucide-react";
+import { editEventTask, renameGuest, type EventTask, type Guest } from "./plannerEdits";
 import "./studentUtilities.css";
 import "./eventPlannerRefinements.css";
-
-interface EventTask {
-  id: string;
-  title: string;
-  done: boolean;
-}
-
-interface Guest {
-  id: string;
-  name: string;
-  rsvp: "Invited" | "Going" | "Declined";
-}
+import "./plannerEditing.css";
 
 const STORAGE_KEY = "lycium_event_planner_v1";
 
@@ -32,7 +22,9 @@ export function EventPlannerUtility() {
   ]);
   const [newTask, setNewTask] = useState("");
   const [newGuest, setNewGuest] = useState("");
+  const [rsvpFilter, setRsvpFilter] = useState<Guest["rsvp"] | "All">("All");
   const [hydrated, setHydrated] = useState(false);
+  const [editing, setEditing] = useState<{ kind: "task" | "guest"; id: string; value: string } | null>(null);
 
   useEffect(() => {
     try {
@@ -93,7 +85,7 @@ export function EventPlannerUtility() {
   };
 
   return (
-    <div className="utility-chemistry event-planner">
+    <div className="utility-chemistry event-planner" inert={!hydrated} aria-busy={!hydrated}>
       <div className="event-settings">
         <label className="utility-chem-field"><span>Event name</span>
           <input
@@ -142,14 +134,19 @@ export function EventPlannerUtility() {
                   />
                   <span className={t.done ? "is-done" : ""}>{t.title}</span>
                 </label>
-                <button
+                <div className="planner-row-actions"><button type="button" className="event-remove" aria-label={`Edit task ${t.title}`} onClick={() => setEditing({ kind: "task", id: t.id, value: t.title })}><Pencil size={14}/></button><button
                   type="button"
                   aria-label={`Remove task ${t.title}`}
                   onClick={() => setTasks((prev) => prev.filter((x) => x.id !== t.id))}
                   className="event-remove"
                 >
                   <Trash2 size={14} />
-                </button>
+                </button></div>
+                {editing?.kind === "task" && editing.id === t.id && <form className="planner-inline-edit" onSubmit={event => {
+                  event.preventDefault(); if (!editing.value.trim()) return;
+                  setTasks(current => editEventTask(current, t.id, editing.value)); setEditing(null);
+                }}><label>Task title<input value={editing.value} onChange={event => setEditing({ ...editing, value: event.target.value })} required maxLength={150}/></label>
+                  <button type="submit">Save task</button><button type="button" onClick={() => setEditing(null)}>Cancel</button></form>}
               </li>
             ))}
           </ul>
@@ -169,8 +166,9 @@ export function EventPlannerUtility() {
               Add
             </button>
           </form>
+          <label className="utility-chem-field"><span>Filter by RSVP</span><select value={rsvpFilter} onChange={event => setRsvpFilter(event.target.value as typeof rsvpFilter)}>{(["All", "Invited", "Going", "Maybe", "Declined"] as const).map(value => <option key={value}>{value}</option>)}</select></label>
           <ul className="event-list">
-            {guests.map((g) => (
+            {guests.filter(g => rsvpFilter === "All" || g.rsvp === rsvpFilter).map((g) => (
               <li key={g.id} className="event-list-row">
                 <span>{g.name}</span>
                 <div>
@@ -188,6 +186,7 @@ export function EventPlannerUtility() {
                     <option value="Going">Going</option>
                     <option value="Declined">Declined</option>
                   </select>
+                  <button type="button" className="event-remove" aria-label={`Edit guest ${g.name}`} onClick={() => setEditing({ kind: "guest", id: g.id, value: g.name })}><Pencil size={14}/></button>
                   <button
                     type="button"
                     aria-label={`Remove guest ${g.name}`}
@@ -197,6 +196,11 @@ export function EventPlannerUtility() {
                     <Trash2 size={14} />
                   </button>
                 </div>
+                {editing?.kind === "guest" && editing.id === g.id && <form className="planner-inline-edit" onSubmit={event => {
+                  event.preventDefault(); if (!editing.value.trim()) return;
+                  setGuests(current => renameGuest(current, g.id, editing.value)); setEditing(null);
+                }}><label>Guest name<input value={editing.value} onChange={event => setEditing({ ...editing, value: event.target.value })} required maxLength={100}/></label>
+                  <button type="submit">Save guest</button><button type="button" onClick={() => setEditing(null)}>Cancel</button></form>}
               </li>
             ))}
           </ul>

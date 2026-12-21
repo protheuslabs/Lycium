@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Download, Plus, Trash2 } from "lucide-react";
+import { Download, Pencil, Plus, Trash2 } from "lucide-react";
 import "./studentUtilities.css";
+import "./plannerEditing.css";
 
 type AgendaItem = { id: string; topic: string; minutes: number };
 const STORAGE_KEY = "lycium-meeting-planner-v1";
@@ -16,6 +17,8 @@ export function MeetingPlannerUtility() {
   const [notes, setNotes] = useState("");
   const [topic, setTopic] = useState("");
   const [minutes, setMinutes] = useState("15");
+  const [hydrated, setHydrated] = useState(false);
+  const [editing, setEditing] = useState<AgendaItem | null>(null);
 
   useEffect(() => {
     try {
@@ -27,11 +30,13 @@ export function MeetingPlannerUtility() {
         if (parsed.notes !== undefined) setNotes(parsed.notes);
       }
     } catch { /* Optional */ }
+    setHydrated(true);
   }, []);
 
   useEffect(() => {
+    if (!hydrated) return;
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ title, agenda, notes })); } catch { /* Optional */ }
-  }, [title, agenda, notes]);
+  }, [title, agenda, notes, hydrated]);
 
   const totalMin = agenda.reduce((s, a) => s + a.minutes, 0);
 
@@ -46,9 +51,16 @@ export function MeetingPlannerUtility() {
     URL.revokeObjectURL(url);
   };
 
+  const moveAgenda = (id: string, direction: -1 | 1) => setAgenda(current => {
+    const index = current.findIndex(item => item.id === id);
+    const target = index + direction;
+    if (index < 0 || target < 0 || target >= current.length) return current;
+    const next = [...current]; [next[index], next[target]] = [next[target]!, next[index]!]; return next;
+  });
+
   return (
-    <div className="utility-chemistry">
-      <label className="utility-chem-field"><span>Meeting Title</span><input value={title} onChange={(e) => setTitle(e.target.value)} /></label>
+    <div className="utility-chemistry" inert={!hydrated}>
+      <label className="utility-chem-field"><span>Meeting Title</span><input disabled={!hydrated} value={title} onChange={(e) => setTitle(e.target.value)} /></label>
 
       <form
         onSubmit={(e) => {
@@ -67,13 +79,23 @@ export function MeetingPlannerUtility() {
 
       <div className="utility-list-card">
         <small>Total agenda duration: <strong>{totalMin} min</strong></small>
-        {agenda.map((a) => (
+        {agenda.map((a, index) => (
           <div key={a.id} className="utility-list-row">
             <span style={{ flex: 1 }}>{a.topic}</span>
             <small>{a.minutes}m</small>
+            <button type="button" className="utility-chip" aria-label={`Move ${a.topic} up`} disabled={index === 0} onClick={() => moveAgenda(a.id, -1)}>↑</button>
+            <button type="button" className="utility-chip" aria-label={`Move ${a.topic} down`} disabled={index === agenda.length - 1} onClick={() => moveAgenda(a.id, 1)}>↓</button>
+            <button type="button" className="utility-chip" aria-label={`Edit ${a.topic}`} onClick={() => setEditing({ ...a })}><Pencil size={13}/></button>
             <button type="button" className="utility-chip" aria-label={`Remove ${a.topic}`} onClick={() => setAgenda((curr) => curr.filter((i) => i.id !== a.id))}>
               <Trash2 size={12} />
             </button>
+            {editing?.id === a.id && <form className="planner-inline-edit" onSubmit={event => {
+              event.preventDefault(); if (!editing.topic.trim() || !Number.isInteger(editing.minutes) || editing.minutes < 1) return;
+              setAgenda(current => current.map(item => item.id === editing.id ? { ...editing, topic: editing.topic.trim() } : item)); setEditing(null);
+            }}><label>Topic<input required value={editing.topic} onChange={event => setEditing({ ...editing, topic: event.target.value })}/></label>
+              <label>Minutes<input type="number" min={1} step={1} required value={editing.minutes} onChange={event => setEditing({ ...editing, minutes: Number(event.target.value) })}/></label>
+              <button type="submit">Save topic</button><button type="button" onClick={() => setEditing(null)}>Cancel</button>
+            </form>}
           </div>
         ))}
       </div>

@@ -1,5 +1,6 @@
 import LyciumClientShell from "../LyciumClientShell";
+import SectionAvailability from "../../components/Tools/SectionAvailability";
 
 export default function ToolsPage() {
-  return <LyciumClientShell initialPath="/tools" />;
+  return <SectionAvailability section="tools"><LyciumClientShell initialPath="/tools" /></SectionAvailability>;
 }

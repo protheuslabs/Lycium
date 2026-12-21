@@ -14,6 +14,8 @@ export type ExamPrepManifest = {
   publishedFixedQuestions: number;
   editorialApprovedQuestions?: number;
   independentlyCheckedQuestions?: number;
+  independentAgentReviewedQuestions?: number;
+  automatedSolvedQuestions?: number;
   aiEditorialReviewedQuestions?: number;
   automatedValidationQuestions?: number;
   legacyUnverifiedQuestions?: number;

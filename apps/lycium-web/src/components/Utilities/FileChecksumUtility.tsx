@@ -63,12 +63,13 @@ export function FileChecksumUtility() {
         <input type="file" hidden disabled={busy} aria-label="Select file to hash" onChange={(e) => { void handleFile(e.target.files?.[0]); e.currentTarget.value = ""; }} />
       </label>
 
-      {fileName && <div className="checksum-file-summary"><strong>{fileName}</strong>{busy && <span role="status">Hashing locally…</span>}</div>}
+      {fileName && <div className="checksum-file-summary"><strong>{fileName}</strong>{busy && <span role="status">Hashing locally…</span>}<button type="button" className="utility-chip" disabled={busy} onClick={() => { setFileName(""); setHashes(null); setExpected(""); setFileInfo(null); setError(""); setManifestStatus(""); setCopied(""); }}>Clear file</button></div>}
       {error && <p role="alert">{error}</p>}
 
       {hashes && (
         <div className="utility-list-card checksum-digests">
           {(["SHA-256", "SHA-512", "SHA-1"] as const).map((algorithm) => { const key = algorithm.toLowerCase().replace("-", "") as "sha256" | "sha512" | "sha1"; return <div key={algorithm}><strong>{algorithm}</strong><code>{hashes[key]}</code><button type="button" className="utility-chip" aria-label={`Copy ${algorithm}`} onClick={() => void copyDigest(algorithm, hashes[key])}>{copied === algorithm ? <Check size={14}/> : <Copy size={14}/>}<span>{copied === algorithm ? "Copied" : "Copy"}</span></button></div>; })}
+          <button type="button" className="utility-chip" disabled={!fileInfo || /[\r\n\\]/.test(fileInfo.name)} onClick={() => fileInfo && void copyDigest("SHA-256 line", `${hashes.sha256}  ${fileInfo.name}`)}>{copied === "SHA-256 line" ? "Copied" : "Copy sha256sum line"}</button>
           <button type="button" className="utility-chip checksum-manifest" onClick={downloadManifest}><Download size={14}/> Download checksum manifest</button>
         </div>
       )}

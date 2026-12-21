@@ -1,6 +1,8 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import { SSF } from "xlsx";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { readWorkbookSheets, writeWorkbookSheets } from "./spreadsheetInterchange";
 import "./spreadsheetStudio.css";
 import { buildCleanSpreadsheetCsv, evaluateSpreadsheetWorkbook, profileSpreadsheetSheet, spreadsheetCellKey } from "./spreadsheetStudioModel";
 
@@ -8,7 +10,12 @@ const COLS = Array.from({ length: 26 }, (_, index) => String.fromCharCode(65 + i
 const ROWS = 40;
 const STORAGE_KEY = "lycium_spreadsheet_studio_v1";
 type SheetData = Record<string, string>;
-interface Sheet { id: string; name: string; data: SheetData }
+interface Sheet { id: string; name: string; data: SheetData; numberFormats?: Record<string, string> }
+const NUMBER_FORMATS = ["General", "0", "0.00", "#,##0.00", "0.00%", "$#,##0.00", "0.00E+00"];
+function formattedCell(value: string, format?: string): string {
+  if (!format || !value || value.startsWith("#") || !Number.isFinite(Number(value))) return value;
+  try { return SSF.format(format, Number(value)); } catch { return value; }
+}
 
 function parseCellRef(ref: string): { col: number; row: number } | null {
   const match = ref.trim().toUpperCase().match(/^([A-Z]+)(\d+)$/);
@@ -40,6 +47,8 @@ export function SpreadsheetStudioUtility() {
   const [trimText, setTrimText] = useState(false);
   const [removeBlankRows, setRemoveBlankRows] = useState(true);
   const [profileExportStatus, setProfileExportStatus] = useState("");
+  const [fileStatus, setFileStatus] = useState("");
+  const fileInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     try {
@@ -90,6 +99,28 @@ export function SpreadsheetStudioUtility() {
     const id = crypto.randomUUID(); const sheet = { id, name: `Sheet ${sheets.length + 1}`, data: {} };
     setSheets((current) => [...current, sheet]); setActiveSheetId(id); setSelectedCell("A1");
   };
+  const importWorkbook = async (file?: File) => {
+    if (!file) return;
+    try {
+      if (!/\.(csv|xlsx)$/i.test(file.name) || file.size > 10 * 1024 * 1024) throw new Error("Choose a CSV or XLSX file under 10 MiB.");
+      const xlsx = await import("xlsx");
+      const book = xlsx.read(await file.arrayBuffer(), { type: "array", cellFormula: true, cellNF: true, raw: true });
+      const imported = readWorkbookSheets(book, xlsx.utils.decode_cell);
+      if (!window.confirm("Replace the current workbook with the imported file?")) return;
+      setSheets(imported); setActiveSheetId(imported[0].id); setSelectedCell("A1");
+      setFileStatus(`Imported ${imported.length} sheet(s). Review formulas in the workspace.`);
+    } catch (error) { setFileStatus(error instanceof Error ? error.message : "Could not import workbook."); }
+  };
+  const exportWorkbook = async () => {
+    try {
+      const xlsx = await import("xlsx");
+      const bytes = xlsx.write(writeWorkbookSheets(sheets), { bookType: "xlsx", type: "array" }) as ArrayBuffer;
+      const url = URL.createObjectURL(new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+      const anchor = document.createElement("a"); anchor.href = url; anchor.download = "workbook.xlsx"; anchor.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setFileStatus("Workbook exported.");
+    } catch (error) { setFileStatus(error instanceof Error ? error.message : "Could not export workbook."); }
+  };
   const exportCsv = () => {
     const rows = Array.from({ length: usedRange.lastRow }, (_, row) => Array.from({ length: usedRange.lastCol + 1 }, (_, col) => {
       const address = `${columnName(col)}${row + 1}`;
@@ -132,8 +163,9 @@ export function SpreadsheetStudioUtility() {
     <section className="spreadsheet-studio" aria-label="Spreadsheet workspace">
       <header className="spreadsheet-toolbar">
         <div className="spreadsheet-brand"><strong>{activeSheet.name}</strong><span>{saved ? "Saved on this device" : "Saving…"}</span></div>
-        <div className="spreadsheet-actions"><button type="button" aria-pressed={profileOpen} onClick={() => setProfileOpen((open) => !open)}>Data profile</button><button type="button" onClick={addSheet}>＋ Sheet</button><button type="button" className="primary" onClick={exportCsv}>Export CSV</button></div>
+        <div className="spreadsheet-actions"><input ref={fileInput} type="file" accept=".csv,.xlsx" hidden onChange={event => { const file = event.currentTarget.files?.[0]; event.currentTarget.value = ""; void importWorkbook(file); }}/><button type="button" onClick={() => fileInput.current?.click()}>Import CSV / XLSX</button><button type="button" onClick={() => void exportWorkbook()}>Export XLSX</button><button type="button" aria-pressed={profileOpen} onClick={() => setProfileOpen((open) => !open)}>Data profile</button><button type="button" onClick={addSheet}>＋ Sheet</button><button type="button" className="primary" onClick={exportCsv}>Export CSV</button></div>
       </header>
+      {fileStatus && <p role="status">{fileStatus}</p>}
       {profileOpen && <section className="spreadsheet-profile" aria-label="Dataset profile">
         <div className="spreadsheet-profile-heading"><div><h2>Data profile</h2><p>{dataProfile.records} data rows · {dataProfile.columns.length} columns · {dataProfile.blankRows} fully blank rows</p></div><button type="button" onClick={() => setProfileOpen(false)} aria-label="Close data profile">×</button></div>
         <div className="spreadsheet-profile-summary" aria-label="Dataset summary">
@@ -163,6 +195,14 @@ export function SpreadsheetStudioUtility() {
         <span aria-hidden="true">fx</span>
         <input aria-label={`Formula or value for ${selectedCell}`} value={formula} onChange={(event) => setCell(selectedCell, event.target.value)} placeholder="Enter a value or formula, e.g. =SUM(B2:B4)" />
       </div>
+      <label className="spreadsheet-number-format">Number format
+        <select aria-label="Cell number format" value={activeSheet.numberFormats?.[selectedCell] ?? "General"} onChange={event => {
+          const format = event.target.value;
+          setSheets(current => current.map(sheet => sheet.id === activeSheet.id ? { ...sheet, numberFormats: { ...sheet.numberFormats, [selectedCell]: format } } : sheet));
+        }}>
+          {Array.from(new Set([...NUMBER_FORMATS, activeSheet.numberFormats?.[selectedCell] ?? "General"])).map(format => <option key={format}>{format}</option>)}
+        </select>
+      </label>
       <div className="spreadsheet-grid-scroll">
         <table className="spreadsheet-grid" aria-label={`${activeSheet.name} cells`}>
           <thead><tr><th aria-label="Row numbers" />{COLS.map((col) => <th key={col}>{col}</th>)}</tr></thead>
@@ -172,7 +212,7 @@ export function SpreadsheetStudioUtility() {
               const address = `${col}${row}`; const selected = address === selectedCell;
               const value = evaluatedCells.get(spreadsheetCellKey(activeSheet.id, address)) ?? activeSheet.data[address] ?? "";
               return <td key={address} className={selected ? "is-selected" : ""}>
-                <input aria-label={`${address}${selected ? ", selected" : ""}${value.startsWith("#") ? `, error ${value}` : ""}`} className={value.startsWith("#") ? "is-error" : undefined} title={value.startsWith("#") ? value : undefined} value={selected ? formula : value} onFocus={() => setSelectedCell(address)} onChange={(event) => setCell(address, event.target.value)} onPaste={pasteCells} onKeyDown={(event) => {
+                <input aria-label={`${address}${selected ? ", selected" : ""}${value.startsWith("#") ? `, error ${value}` : ""}`} className={value.startsWith("#") ? "is-error" : undefined} title={value.startsWith("#") ? value : undefined} value={selected ? formula : formattedCell(value, activeSheet.numberFormats?.[address])} onFocus={() => setSelectedCell(address)} onChange={(event) => setCell(address, event.target.value)} onPaste={pasteCells} onKeyDown={(event) => {
                   if (event.key === "Enter") { event.preventDefault(); moveSelection(1, 0); }
                   if (event.key === "Tab") { event.preventDefault(); moveSelection(0, event.shiftKey ? -1 : 1); }
                   if (event.key === "Escape") event.currentTarget.blur();

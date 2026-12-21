@@ -1,20 +1,24 @@
 "use client";
 
+import { matchesUtilitySearch, UtilityListSearch } from "./UtilityListSearch";
+
 import { useEffect, useState } from "react";
-import { Download, Plus, Trash2 } from "lucide-react";
+import { Download, Pencil, Plus, Trash2 } from "lucide-react";
 import "./studentUtilities.css";
 import "./personalInventoryRefinements.css";
-import "./personalInventoryRefinements.css";
+import "./plannerEditing.css";
 
 type InventoryItem = { id: string; name: string; value: number; warrantyUntil: string };
 const STORAGE_KEY = "lycium-personal-inventory-v1";
 
 export function PersonalInventoryUtility() {
+  const [listQuery, setListQuery] = useState("");
   const [items, setItems] = useState<InventoryItem[]>([]);
   const [name, setName] = useState("");
   const [value, setValue] = useState("100");
   const [warrantyUntil, setWarrantyUntil] = useState("");
   const [hydrated, setHydrated] = useState(false);
+  const [editing, setEditing] = useState<InventoryItem | null>(null);
 
   useEffect(() => {
     try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) setItems(JSON.parse(raw) as InventoryItem[]); } catch { /* Optional */ }
@@ -51,17 +55,17 @@ export function PersonalInventoryUtility() {
   };
 
   return (
-    <div className="utility-chemistry">
+    <div className="utility-chemistry" inert={!hydrated}>
       <form
         onSubmit={(e) => {
           e.preventDefault();
           if (!name.trim()) return;
-          setItems((curr) => [{ id: `inv-${Date.now()}`, name: name.trim(), value: Math.max(0, Number(value) || 0), warrantyUntil }, ...curr]);
+          setItems((curr) => [{ id: crypto.randomUUID(), name: name.trim(), value: Math.max(0, Number(value) || 0), warrantyUntil }, ...curr]);
           setName("");
         }}
         className="utility-subgrid"
       >
-        <input aria-label="Item name" placeholder="Item (e.g. Laptop)" value={name} onChange={(e) => setName(e.target.value)} />
+        <input disabled={!hydrated} aria-label="Item name" placeholder="Item (e.g. Laptop)" value={name} onChange={(e) => setName(e.target.value)} />
         <input type="number" min={0} aria-label="Estimated value" value={value} onChange={(e) => setValue(e.target.value)} />
         <input type="date" aria-label="Warranty expiration" value={warrantyUntil} onChange={(e) => setWarrantyUntil(e.target.value)} />
         <button type="submit" className="utility-primary-button"><Plus size={14} /> Add</button>
@@ -72,15 +76,25 @@ export function PersonalInventoryUtility() {
       {items.length > 0 && (
         <section className="inventory-ledger">
           <h3>Items <span>{items.length}</span></h3>
-          {items.map((item) => (
+          <UtilityListSearch value={listQuery} onChange={setListQuery} count={items.filter(item => matchesUtilitySearch(listQuery, item.name)).length} label="Inventory items search"/>
+          {items.filter(item => matchesUtilitySearch(listQuery, item.name)).map((item) => (
             <div key={item.id} className="utility-list-row">
               <span>
                 <strong>{item.name}</strong>{warrantyStatus(item.warrantyUntil) && <small className={warrantyStatus(item.warrantyUntil) === "Expired" ? "is-expired" : warrantyStatus(item.warrantyUntil)?.startsWith("Expires") ? "is-expiring" : ""}>{warrantyStatus(item.warrantyUntil)}</small>}
               </span>
               <small>${item.value.toFixed(2)}</small>
+              <button type="button" className="utility-chip" aria-label={`Edit ${item.name}`} onClick={() => setEditing({ ...item })}><Pencil size={13}/></button>
               <button type="button" className="utility-chip" aria-label={`Remove ${item.name}`} onClick={() => setItems((curr) => curr.filter((i) => i.id !== item.id))}>
                 <Trash2 size={12} />
               </button>
+              {editing?.id === item.id && <form className="planner-inline-edit" onSubmit={event => {
+                event.preventDefault(); if (!editing.name.trim() || !Number.isFinite(editing.value) || editing.value < 0) return;
+                setItems(current => current.map(entry => entry.id === editing.id ? { ...editing, name: editing.name.trim() } : entry)); setEditing(null);
+              }}><label>Item name<input required value={editing.name} onChange={event => setEditing({ ...editing, name: event.target.value })}/></label>
+                <label>Value<input required type="number" min={0} step=".01" value={editing.value} onChange={event => setEditing({ ...editing, value: Number(event.target.value) })}/></label>
+                <label>Warranty expiration<input type="date" value={editing.warrantyUntil} onChange={event => setEditing({ ...editing, warrantyUntil: event.target.value })}/></label>
+                <button type="submit">Save item</button><button type="button" onClick={() => setEditing(null)}>Cancel</button>
+              </form>}
             </div>
           ))}
         </section>

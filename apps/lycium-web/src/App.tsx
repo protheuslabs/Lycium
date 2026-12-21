@@ -16,6 +16,7 @@ import CourseOverview from "./components/LearnerPages/CourseOverview";
 import CourseLoadState from "./components/LearnerPages/CourseLoadState";
 import ToolsPage from "./components/Tools/ToolsPage";
 import LibraryWorkspace from "./components/Library/LibraryWorkspace";
+import LibraryDiscoverHome from "./components/Library/LibraryDiscoverHome";
 import AcademicDirectory from "./components/AcademicDirectory/AcademicDirectory";
 import { localCourses } from "./courseData/localCourses";
 import { localPrograms,programBenchmarks } from "./courseData/programs";
@@ -386,13 +387,17 @@ function App({ initialPath }: AppProps = {}) {
   });
 
   return (
-    <div className="app-root">
+    <div className="app-root" inert={!clientMounted}>
       {!(viewRoute.kind === "course" && viewRoute.unitSlug) && <TopBar onOpenSettings={routeToSettings} onOpenCatalog={routeToHome} currentPage={viewRoute.kind} auth={courseAuthoringAuth} />}
 
       {viewRoute.kind === "tools" ? (
         <ToolsPage />
       ) : viewRoute.kind === "library" ? (
-        <LibraryWorkspace />
+        currentPath.split("?", 1)[0].replace(/\/$/, "").endsWith("/library") && !/[?&](?:view=catalog(?:&|$)|book=)/.test(currentPath) ? (
+          <LibraryDiscoverHome />
+        ) : (
+          <LibraryWorkspace />
+        )
       ) : viewRoute.kind === "directory" ? (
         <AcademicDirectory />
       ) : viewRoute.kind === "practice" || viewRoute.kind === "assessments" ? (
@@ -407,7 +412,7 @@ function App({ initialPath }: AppProps = {}) {
         <CourseCatalog
           studioMode={viewRoute.kind === "studio"}
           isLoadingCourses={courseLoad.loading && courses.length === 0}
-          courses={courses}
+          courses={routeCourses}
           programs={programs}
           catalogView={viewRoute.kind === "home" ? viewRoute.catalogView ?? null : null}
           catalogProgramId={selectedCatalogProgram?.id ?? null}

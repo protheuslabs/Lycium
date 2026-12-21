@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 import { autocompletion } from "@codemirror/autocomplete";
 import { defaultKeymap, history, historyKeymap, indentWithTab, toggleComment } from "@codemirror/commands";
 import { PostgreSQL, StandardSQL, sql, type SQLDialect, type SQLNamespace } from "@codemirror/lang-sql";
@@ -15,6 +15,7 @@ type Props = {
   dialect?: "postgresql" | "duckdb";
   onChange: (value: string) => void;
   onRun: (sql: string) => void;
+  readSqlRef?: RefObject<(() => string) | null>;
 };
 
 const editorTheme = EditorView.theme({
@@ -28,7 +29,7 @@ const editorTheme = EditorView.theme({
   "&.cm-focused": { outline: "none" },
 });
 
-export function DatabaseStudioSqlEditor({ value, schema, dialect = "postgresql", onChange, onRun }: Props) {
+export function DatabaseStudioSqlEditor({ value, schema, dialect = "postgresql", onChange, onRun, readSqlRef }: Props) {
   const hostRef = useRef<HTMLDivElement | null>(null);
   const viewRef = useRef<EditorView | null>(null);
   const onChangeRef = useRef(onChange);
@@ -90,8 +91,10 @@ export function DatabaseStudioSqlEditor({ value, schema, dialect = "postgresql",
       parent: host,
     });
     viewRef.current = view;
+    if (readSqlRef) readSqlRef.current = () => view.state.doc.toString();
     return () => {
       viewRef.current = null;
+      if (readSqlRef) readSqlRef.current = null;
       view.destroy();
     };
     // The editor is mounted once; external document and schema changes are applied below.

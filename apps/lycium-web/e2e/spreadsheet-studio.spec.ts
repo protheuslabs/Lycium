@@ -62,6 +62,7 @@ test("Spreadsheet Studio profiles a dataset and exports selected cleaning withou
   await panel.getByRole("button", { name: "Export cleaned CSV" }).click();
   expect(await (await download).path()).toBeTruthy();
   await expect(panel.getByRole("status")).toHaveText("Cleaned CSV exported. Your workbook was not changed.");
+  await profileButton.click();
   await page.getByRole("textbox", { name: "B4", exact: true }).click();
   await expect(page.getByRole("textbox", { name: "Formula or value for B4" })).toHaveValue("=SUM(B2:B3)");
 });

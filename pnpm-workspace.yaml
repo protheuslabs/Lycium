@@ -2,6 +2,8 @@ packages:
   - apps/*
   - packages/*
 allowBuilds:
+  core-js: false
+  es5-ext: false
   esbuild: set this to true or false
   onnxruntime-node: set this to true or false
   protobufjs: set this to true or false

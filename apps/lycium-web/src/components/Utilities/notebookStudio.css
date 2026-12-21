@@ -311,3 +311,9 @@
   .notebook-statusbar>span:nth-child(3) { display: none; }
   .notebook-statusbar>span:nth-child(4) { display: none; }
 }
+.notebook-variable-inspector { padding: .65rem 1rem; border-block: 1px solid var(--border, #64748b55); font-size: .85rem; }
+.notebook-variable-inspector header { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.notebook-variable-inspector table { width: 100%; border-collapse: collapse; text-align: left; }
+.notebook-variable-inspector td, .notebook-variable-inspector th { padding: .3rem; border-bottom: 1px solid var(--border, #64748b44); }
+.notebook-dataframe-explorer > label { display: inline-flex; align-items: center; gap: .4rem; margin: .3rem .7rem .3rem 0; }
+.notebook-dataframe-explorer th button { font: inherit; color: inherit; cursor: pointer; background: none; border: 0; }

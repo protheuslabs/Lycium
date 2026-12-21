@@ -1,3 +1,4 @@
+import { openCourseOutline } from "./fixtures/siteNavigation";
 import { preparePage } from "./catalog-fixtures";
 import { expect,test } from "@playwright/test";
 import { firstUsableCourseCard,seedReadyForReviewCourse } from "./catalog-fixtures";
@@ -17,7 +18,8 @@ test("forked courses expose stable edit-mode controls", async ({ page }) => {
   await page.getByRole("button", { name: "Fork course" }).click();
 
   await expect(page).toHaveURL(/\/Lycium\/courses\//);
-  await expect(page.locator(".sidebar")).toBeVisible();
+  await expect(await openCourseOutline(page)).toBeVisible();
+  if (await page.getByRole("button", { name: "Close course outline" }).isVisible()) await page.getByRole("button", { name: "Close course outline" }).click();
   await expect(page.locator(".content-view")).toBeVisible();
   const forkUrl = page.url();
   const forkCourseName = (await page.locator(".course-name").innerText()).trim();
@@ -60,7 +62,9 @@ test("forked courses expose stable edit-mode controls", async ({ page }) => {
   await page.keyboard.press("Escape");
   await expect(page.locator(".course-edit-native-dialog")).toHaveCount(0);
 
+  await openCourseOutline(page);
   await page.locator(".sidebar-source-tab").click();
+  if (await page.getByRole("button", { name: "Close course outline" }).isVisible()) await page.getByRole("button", { name: "Close course outline" }).click();
   await expect(page.locator(".course-sources-page")).toBeVisible();
 
   await page.getByRole("button", { name: "Save course edits" }).click();

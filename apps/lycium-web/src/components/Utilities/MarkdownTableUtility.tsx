@@ -31,6 +31,10 @@ export function MarkdownTableUtility() {
         </button>
         <button type="button" className="utility-chip" disabled={headers.length <= 1} onClick={() => { setHeaders(h => h.slice(0, -1)); setAlignment(a => a.slice(0, -1)); setRows(r => r.map(row => row.slice(0, -1))); }}><Minus size={13}/> Column</button>
         <button type="button" className="utility-chip" disabled={!rows.length} onClick={() => setRows(r => r.slice(0, -1))}><Minus size={13}/> Row</button>
+        <button type="button" className="utility-chip" disabled={!rows.length} onClick={() => {
+          const transposed = headers.map((header, i) => [header, ...rows.map(row => row[i] ?? "")]);
+          setHeaders(transposed[0]!); setRows(transposed.slice(1)); setAlignment(transposed[0]!.map(() => "left"));
+        }}>Transpose</button>
       </div>
 
       <div className="utility-table-wrap">

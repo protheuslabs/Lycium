@@ -61,3 +61,8 @@ Fabric was selected over custom canvas selection/transform code because the requ
 - [Penpot user guide](https://help.penpot.app/user-guide/) — open design workflow documentation; live interaction not tested.
 - [Fabric.js 7.4.0 source](https://github.com/fabricjs/fabric.js/tree/ce64f450bad811750cb5a75aa749fc1502c644be/src) — MIT browser canvas editing implementation, imported as a pinned dependency.
 - [W3C SVG 2 specification](https://www.w3.org/TR/SVG2/) — vector import/export interoperability reference.
+
+
+## 2026-12-17 portfolio consolidation
+
+Added path-node controls, closure and configurable snapping using existing Fabric 7.4 controls.

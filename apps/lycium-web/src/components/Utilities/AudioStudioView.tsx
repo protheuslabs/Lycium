@@ -7,6 +7,7 @@ import {
   SlidersHorizontal, Square, Trash2, Undo2, Upload, Volume2, X,
 } from "lucide-react";
 import { audioClipDurationUs, getAudioProjectDurationUs, type AudioClip, type AudioProject } from "../../runtime/audioStudioModel";
+import { AudioSpectrumPanel } from "./AudioSpectrumPanel";
 import type { AudioStudioViewProps } from "./audioStudioController";
 import { HEADER_WIDTH, formatTime, makeId } from "./audioStudioHelpers";
 
@@ -192,7 +193,23 @@ export function AudioStudioView(props: AudioStudioViewProps) {
           <div className="audio-studio-inspector-buttons"><button onClick={() => executeCommands([{ type: "clip.restore-trim", id: selectedClip.id }], "Restored trimmed source")}>Restore source</button><button onClick={() => executeCommands([{ type: "clip.duplicate", id: selectedClip.id, newId: makeId("clip") }], "Duplicated clip")}>Duplicate</button></div>
           <label className="audio-studio-field audio-studio-range-field">Clip gain <BufferedRange label="Clip gain" min={0} max={2} step={.01} value={selectedClip.gain} onCommit={gain => changeClip({ gain }, "Adjusted clip gain")}/><span>{selectedClip.gain.toFixed(2)}×</span></label>
           <div className="audio-studio-property-grid"><label className="audio-studio-field">Fade in (s)<input type="number" min="0" step="0.05" value={(selectedClip.fadeInUs / 1_000_000).toFixed(2)} onChange={event => changeClip({ fadeInUs: Math.max(0, Math.round(Number(event.target.value) * 1_000_000)) }, "Adjusted fade-in")}/></label><label className="audio-studio-field">Fade out (s)<input type="number" min="0" step="0.05" value={(selectedClip.fadeOutUs / 1_000_000).toFixed(2)} onChange={event => changeClip({ fadeOutUs: Math.max(0, Math.round(Number(event.target.value) * 1_000_000)) }, "Adjusted fade-out")}/></label></div>
-          <div className="audio-studio-effects"><h3>Effects</h3>{(["normalize", "reverse", "lowpass", "highpass"] as const).map(kind => <label key={kind}><input type="checkbox" checked={selectedClip.effects.some(effect => effect.kind === kind && effect.enabled)} onChange={event => toggleEffect(kind, event.target.checked)}/><span>{kind === "lowpass" ? "Low-pass filter" : kind === "highpass" ? "High-pass filter" : kind[0]!.toUpperCase() + kind.slice(1)}</span></label>)}</div>
+          <div className="audio-studio-effects"><h3>Effects</h3>{(["normalize", "reverse", "lowpass", "highpass", "noise-reduction"] as const).map(kind => <label key={kind}><input type="checkbox" disabled={kind === "noise-reduction" && selectedAsset.durationUs > 60_000_000} checked={selectedClip.effects.some(effect => effect.kind === kind && effect.enabled)} onChange={event => toggleEffect(kind, event.target.checked)}/><span>{kind === "noise-reduction" ? "Reduce stationary noise" : kind === "lowpass" ? "Low-pass filter" : kind === "highpass" ? "High-pass filter" : kind[0]!.toUpperCase() + kind.slice(1)}</span></label>)}</div>
+          {selectedClip.effects.some(effect => effect.kind === "noise-reduction" && effect.enabled) && <label className="audio-studio-field">Noise reduction strength
+            <BufferedRange label="Noise reduction strength" min={0} max={1} step={.05} value={selectedClip.effects.find(effect => effect.kind === "noise-reduction")?.strength ?? .65} onCommit={strength => changeClip({ effects: selectedClip.effects.map(effect => effect.kind === "noise-reduction" ? { ...effect, strength } : effect) }, "Adjusted noise reduction")}/>
+            <small>Uses the first 200 ms as a noise profile. Supports source files up to 60 seconds.</small>
+          </label>}
+          <AudioSpectrumPanel key={selectedClip.id + selectedClip.assetId} engine={engine} clip={selectedClip} playheadUs={playheadUs}/>
+          <div className="audio-studio-effects"><h3>Noise cleanup</h3>
+            <button type="button" onClick={() => toggleEffect("highpass", true)}>Reduce low-frequency rumble</button>
+            <small>Non-destructive high-pass filtering. Preview by playing the timeline.</small>
+            {selectedClip.effects.some(e => e.kind === "highpass" && e.enabled) && <label>Cutoff (Hz)
+              <input type="number" min="20" max="2000" value={selectedClip.effects.reduce((hz, e) => e.kind === "highpass" ? e.frequencyHz : hz, 120)}
+                onChange={event => {
+                  const frequencyHz = Math.max(20, Math.min(2000, Number(event.target.value) || 20));
+                  changeClip({ effects: selectedClip.effects.map(e => e.kind === "highpass" ? { ...e, frequencyHz } : e) }, "Adjusted rumble filter");
+                }}/>
+            </label>}
+          </div>
           <div className="audio-studio-source-info"><FileAudio2 size={14}/><span>{selectedAsset.fileName}<small>{selectedAsset.sampleRate.toLocaleString()} Hz · {selectedAsset.channelCount} channel{selectedAsset.channelCount === 1 ? "" : "s"}</small></span></div>
         </div> : <div className="audio-studio-export-content">
           <p>Render the edited timeline into a new PCM WAV file. Original source files remain unchanged.</p>

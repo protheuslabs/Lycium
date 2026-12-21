@@ -1,9 +1,12 @@
 "use client";
 
+import { matchesUtilitySearch, UtilityListSearch } from "./UtilityListSearch";
+
 import React, { useEffect, useState } from "react";
-import { Download, Trash2 } from "lucide-react";
+import { Download, Pencil, Trash2 } from "lucide-react";
 import "./studentUtilities.css";
 import "./relationshipManagerRefinements.css";
+import "./plannerEditing.css";
 
 interface Contact {
   id: string;
@@ -21,6 +24,7 @@ function todayIso(): string {
 }
 
 export function RelationshipManagerUtility() {
+  const [listQuery, setListQuery] = useState("");
   const [contacts, setContacts] = useState<Contact[]>([
     { id: "1", name: "Jordan", relation: "Friend", lastContact: todayIso(), notes: "Catch up over coffee" },
   ]);
@@ -28,6 +32,7 @@ export function RelationshipManagerUtility() {
   const [relation, setRelation] = useState("Friend");
   const [notes, setNotes] = useState("");
   const [hydrated, setHydrated] = useState(false);
+  const [editing, setEditing] = useState<Contact | null>(null);
 
   useEffect(() => {
     try {
@@ -78,11 +83,11 @@ export function RelationshipManagerUtility() {
   };
 
   return (
-    <div className="utility-chemistry relationship-manager">
+    <div className="utility-chemistry relationship-manager" inert={!hydrated}>
       <form onSubmit={addContact} className="relationship-form">
         <input
           type="text"
-          aria-label="Contact name"
+          disabled={!hydrated} aria-label="Contact name"
           placeholder="Name..."
           value={name}
           onChange={(e) => setName(e.target.value)}
@@ -108,7 +113,8 @@ export function RelationshipManagerUtility() {
 
       <section className="relationship-ledger">
         <header><div><h3>Contacts</h3><span>{contacts.length} saved</span></div><button type="button" className="utility-chip" onClick={exportContacts} disabled={!contacts.length}><Download size={14} /> Export CSV</button></header>
-        {contacts.map((c) => (
+        <UtilityListSearch value={listQuery} onChange={setListQuery} count={contacts.filter(item => matchesUtilitySearch(listQuery, item.name, item.relation, item.notes)).length} label="Contacts search"/>
+          {contacts.filter(item => matchesUtilitySearch(listQuery, item.name, item.relation, item.notes)).map((c) => (
           <article key={c.id} className="relationship-card">
             <div className="relationship-info">
               <div><strong>{c.name}</strong><span>{c.relation}</span></div>
@@ -124,6 +130,7 @@ export function RelationshipManagerUtility() {
               >
                 Checked In Today
               </button>
+              <button type="button" className="utility-chip" aria-label={`Edit ${c.name}`} onClick={() => setEditing({ ...c })}><Pencil size={13}/></button>
               <button
                 type="button"
                 onClick={() => setContacts((prev) => prev.filter((x) => x.id !== c.id))}
@@ -133,6 +140,14 @@ export function RelationshipManagerUtility() {
                 <Trash2 size={14} />
               </button>
             </div>
+            {editing?.id === c.id && <form className="planner-inline-edit" onSubmit={event => {
+              event.preventDefault(); if (!editing.name.trim()) return;
+              setContacts(current => current.map(contact => contact.id === editing.id ? { ...editing, name: editing.name.trim(), relation: editing.relation.trim() || "Contact" } : contact)); setEditing(null);
+            }}><label>Name<input required value={editing.name} onChange={event => setEditing({ ...editing, name: event.target.value })}/></label>
+              <label>Relationship<input value={editing.relation} onChange={event => setEditing({ ...editing, relation: event.target.value })}/></label>
+              <label>Notes<input value={editing.notes} onChange={event => setEditing({ ...editing, notes: event.target.value })}/></label>
+              <button type="submit">Save contact</button><button type="button" onClick={() => setEditing(null)}>Cancel</button>
+            </form>}
           </article>
         ))}
       </section>

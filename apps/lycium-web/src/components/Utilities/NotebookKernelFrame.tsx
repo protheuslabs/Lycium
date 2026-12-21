@@ -16,6 +16,7 @@ type Props = {
   onStatus: (status: NotebookKernelStatus, detail?: string) => void;
   onStream: (requestId: string, name: "stdout" | "stderr", text: string) => void;
   onRestart: (reason: string) => void;
+  timeoutMs?: number;
 };
 
 type PendingRun = { resolve: (output: NotebookOutput[]) => void; reject: (error: Error) => void; timeout: number };
@@ -24,7 +25,7 @@ function createSessionId(): string {
   return globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-notebook-kernel-session`;
 }
 
-export const NotebookKernelFrame = forwardRef<NotebookKernelHandle, Props>(function NotebookKernelFrame({ notebookId, files, onStatus, onStream, onRestart }, ref) {
+export const NotebookKernelFrame = forwardRef<NotebookKernelHandle, Props>(function NotebookKernelFrame({ notebookId, files, onStatus, onStream, onRestart, timeoutMs = NOTEBOOK_EXECUTION_TIMEOUT_MS }, ref) {
   const [sessionId, setSessionId] = useState(createSessionId);
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const frameReadyRef = useRef(false);
@@ -139,9 +140,9 @@ export const NotebookKernelFrame = forwardRef<NotebookKernelHandle, Props>(funct
       }
       const timeout = window.setTimeout(() => {
         pendingRef.current.delete(requestId);
-        reset("Execution exceeded 30 seconds. The isolated kernel was restarted and its variables were cleared.");
-        reject(new Error("Execution timed out after 30 seconds. The kernel restarted, so its variables were cleared."));
-      }, NOTEBOOK_EXECUTION_TIMEOUT_MS);
+        reset("Execution exceeded its time limit. The isolated kernel was restarted.");
+        reject(new Error("Execution timed out. The isolated kernel restarted."));
+      }, timeoutMs);
       pendingRef.current.set(requestId, { resolve, reject, timeout });
       frame.postMessage({ type: "run", sessionId, requestId, language, code }, "*");
     }),
@@ -153,7 +154,7 @@ export const NotebookKernelFrame = forwardRef<NotebookKernelHandle, Props>(funct
       iframeRef.current?.contentWindow?.postMessage({ type: "package", sessionId, packageName }, "*");
     },
     restart: reason => reset(reason ?? "Kernel restarted; variables in memory were cleared."),
-  }), [sessionId]);
+  }), [sessionId, timeoutMs]);
 
   const onLoad = () => {
     frameReadyRef.current = false;

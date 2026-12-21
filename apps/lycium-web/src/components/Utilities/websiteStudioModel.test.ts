@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { strFromU8, unzipSync } from "fflate";
-import { compilePageHtml, compileWebsiteArchive, createStarterProject, createUniquePageSlug, makeNode, parseWebsiteProject, serializeWebsiteProject } from "./websiteStudioModel";
+import { moveWebsiteNode, compilePageHtml, compileWebsiteArchive, createStarterProject, createUniquePageSlug, makeNode, parseWebsiteProject, serializeWebsiteProject } from "./websiteStudioModel";
 
 describe("Website Studio project model and export", () => {
   it("creates distinct starter templates with stable page structure", () => {
@@ -58,4 +58,16 @@ describe("Website Studio project model and export", () => {
     expect(createUniquePageSlug("Course Catalog", project.pages)).toBe("course-catalog-2.html");
     expect(createUniquePageSlug("🔥", project.pages)).toBe("page.html");
   });
+});
+
+it("moves nested nodes between containers without allowing cycles", () => {
+  const a = makeNode("section", { id: "a", children: [makeNode("paragraph", { id: "p" })] });
+  const b = makeNode("container", { id: "b", children: [] });
+  const nodes = [a, b];
+  const moved = moveWebsiteNode(nodes, "p", "b", "inside");
+  expect(moved[0]?.children).toEqual([]);
+  expect(moved[1]?.children?.map(n => n.id)).toEqual(["p"]);
+  expect(moveWebsiteNode(nodes, "a", "p", "after")).toBe(nodes);
+  expect(moveWebsiteNode(nodes, "a", "p", "inside")).toBe(nodes);
+  expect(moveWebsiteNode(moved, "p", null, "root").map(n => n.id)).toEqual(["a", "b", "p"]);
 });

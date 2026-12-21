@@ -6,12 +6,15 @@ test("dockable IDE panels stay usable from 200 to 900px and in short layouts", a
   await page.clock.setFixedTime(new Date("2026-12-13T12:00:00.000Z"));
   await page.setViewportSize({ width: 1600, height: 900 });
   await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "Advanced", exact: true }).click();
+  await page.getByRole("button", { name: "Templates", exact: true }).click();
   await page.getByRole("button", { name: /Interactive Counter/ }).click();
 
   const preview = page.frameLocator(".cp-iframe");
   await expect(preview.getByRole("heading", { name: "Counter" })).toBeVisible();
   await page.getByRole("button", { name: "Run", exact: true }).click();
   await expect(preview.getByRole("heading", { name: "Counter" })).toBeVisible();
+  await expect(page.getByRole("log", { name: "Build events" })).toContainText("Build completed");
   await page.locator(".cp-debug-console").getByRole("textbox", { name: "Debug Console input" }).fill("console.warn('responsive-marker'); ({ answer: 42 })");
   const commandInput = page.getByRole("textbox", { name: "Debug Console input" });
   await commandInput.press("Enter");
@@ -78,11 +81,11 @@ test("dockable IDE panels stay usable from 200 to 900px and in short layouts", a
         expect(promptVisibility.promptBottom).toBeLessThanOrEqual(promptVisibility.panelBottom + 1);
       }
       if (process.platform === "darwin" && test.info().project.name === "chromium" && ([200, 400].includes(width) || (name === "console" && width === 600) || (name === "console" && width === 300))) {
-        await expect(panel).toHaveScreenshot(`code-studio-${name}-${width}px.png`, { animations: "disabled", caret: "hide", maxDiffPixelRatio: 0.025, scale: "css" });
+        await expect(panel).toHaveScreenshot(`code-studio-${name}-${width}px.png`, { animations: "disabled", caret: "hide", maxDiffPixelRatio: 0.025, scale: "css", ...(name === "build" ? { mask: [panel.locator(".cp-build-log")] } : {}) });
       }
     }
     await dockContainer.evaluate((element) => { const container = element as HTMLElement; container.style.width = "360px"; container.style.height = "150px"; });
-    await expect.poll(() => panel.evaluate((element) => element.clientHeight)).toBe(150);
+    await expect.poll(() => panel.evaluate((element) => element.clientHeight), { message: `${name} should fill the short panel` }).toBe(150);
     const panelOverflow = await panel.evaluate((element) => element.scrollWidth - element.clientWidth);
     expect(panelOverflow, `${name} content should not force horizontal overflow in a short panel`).toBeLessThanOrEqual(1);
     if (name === "console") await expect(commandInput).toBeVisible();

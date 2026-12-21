@@ -1,7 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { Copy, Plus, Trash2 } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { Copy, Plus, RotateCcw, Trash2 } from "lucide-react";
 import { COMMON_TIMEZONES, computeTimezoneOverlap, isValidTimeZone, type TimezoneParticipant } from "./timezoneOverlapModel";
 import "./studentUtilities.css";
 import "./timezoneOverlapRefinements.css";
@@ -16,6 +16,8 @@ export function TimezoneOverlapUtility() {
   const [dateIso, setDateIso] = useState(() => new Date().toISOString().slice(0, 10));
   const [members, setMembers] = useState<TimezoneParticipant[]>(INITIAL_PEOPLE);
   const [copied, setCopied] = useState("");
+  const [ready, setReady] = useState(false);
+  useEffect(() => { setReady(true); }, []);
 
   const { rows, windows, error } = useMemo(() => {
     try {
@@ -50,6 +52,8 @@ export function TimezoneOverlapUtility() {
           <span>Meeting date (UTC)</span>
           <input type="date" aria-label="Meeting date (UTC)" value={dateIso} onChange={e => setDateIso(e.target.value)} />
         </label>
+        <button type="button" className="utility-chip" onClick={() => setDateIso(new Date().toISOString().slice(0, 10))}>Today (UTC)</button>
+        <button type="button" disabled={!ready} className="utility-chip" onClick={() => setMembers(current => current.map(person => ({ ...person, startHour: 9, endHour: 17 })))}><RotateCcw size={14}/> Set all to 9–5</button>
         <button type="button" className="utility-chem-action" onClick={addMember} disabled={members.length >= 6}><Plus size={14} /> Add member</button>
       </div>
 

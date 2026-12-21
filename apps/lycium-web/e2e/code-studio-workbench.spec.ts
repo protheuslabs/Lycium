@@ -1,4 +1,113 @@
+import { grantCodeStudioPermissions } from "./code-studio-permissions";
 import { expect, test } from "@playwright/test";
+
+test("keyboard users can leave the code editor with Tab", async ({ page }) => {
+  await page.goto("/Lycium/utilities/code-playground");
+  const editor = page.locator(".cm-content").first();
+  await editor.click();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: "Tab: Move focus" }).first()).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("Tab");
+  await expect(editor).not.toBeFocused();
+});
+
+test("inline HTML modules resolve nested project imports", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "Advanced", exact: true }).click();
+  await grantCodeStudioPermissions(page, ["read", "write"]);
+  const proposal = await page.evaluate(() => {
+    const api = (window as Window & { lyciumCodeStudio?: { proposeChanges: (changes: { path: string; content: string }[]) => unknown } }).lyciumCodeStudio;
+    return api?.proposeChanges([
+      { path: "index.html", content: '<body><script type="module">import { value } from "./src/value.js"; document.body.dataset.result = value;</script></body>' },
+      { path: "src/value.js", content: 'export const value = "nested-ready";' },
+    ]);
+  });
+  expect(proposal).toEqual({ queuedForReview: 2 });
+  const review = page.locator(".cp-change-review-panel");
+  for (let index = 0; index < 2; index++) await review.getByRole("button", { name: "Accept file" }).first().click();
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await expect(page.frameLocator(".cp-iframe").locator("body")).toHaveAttribute("data-result", "nested-ready", { timeout: 60_000 });
+});
+
+test("multiple local module scripts run in the same preview", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "Advanced", exact: true }).click();
+  await grantCodeStudioPermissions(page, ["read", "write"]);
+  const proposal = await page.evaluate(() => {
+    const api = (window as Window & { lyciumCodeStudio?: { proposeChanges: (changes: { path: string; content: string }[]) => unknown } }).lyciumCodeStudio;
+    return api?.proposeChanges([
+      { path: "index.html", content: '<body><h1>Modules</h1><script type="module" src="./first.js"></script><script type="module" src="./second.js"></script></body>' },
+      { path: "first.js", content: 'document.body.dataset.first = "ready";' },
+      { path: "second.js", content: 'document.body.dataset.second = "ready";' },
+    ]);
+  });
+  expect(proposal).toEqual({ queuedForReview: 3 });
+  const review = page.locator(".cp-change-review-panel");
+  for (let index = 0; index < 3; index++) await review.getByRole("button", { name: "Accept file" }).first().click();
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  const body = page.frameLocator(".cp-iframe").locator("body");
+  await expect(body).toHaveAttribute("data-first", "ready", { timeout: 60_000 });
+  await expect(body).toHaveAttribute("data-second", "ready", { timeout: 60_000 });
+});
+
+test("selected preview survives moving its folder and deleting the page", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "Advanced", exact: true }).click();
+  await grantCodeStudioPermissions(page, ["read", "write"]);
+  await page.evaluate(async () => {
+    const api = window.lyciumCodeStudio!;
+    await api.invoke("mkdir", { path: "pages" });
+    await api.proposeChanges([
+      { path: "index.html", content: '<body><a href="./pages/about.html">About</a></body>' },
+      { path: "pages/about.html", content: "<body><h1>Selected page</h1></body>" },
+    ]);
+  });
+  const review = page.locator(".cp-change-review-panel");
+  for (let i = 0; i < 2; i++) await review.getByRole("button", { name: "Accept file" }).first().click();
+  await page.getByRole("button", { name: "Open Explorer" }).click();
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  const frame = page.frameLocator(".cp-iframe");
+  await frame.getByRole("link", { name: "About" }).click();
+  await expect(frame.getByRole("heading", { name: "Selected page" })).toBeVisible();
+  await page.getByRole("button", { name: "Folder actions for pages" }).click();
+  page.once("dialog", dialog => dialog.accept("renamed"));
+  await page.getByRole("group", { name: "Actions for pages" }).getByRole("button", { name: "Rename" }).click();
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await expect(frame.getByRole("heading", { name: "Selected page" })).toBeVisible();
+  await page.getByRole("button", { name: "File actions for renamed/about.html" }).click();
+  page.once("dialog", dialog => dialog.accept());
+  await page.getByRole("group", { name: "Actions for renamed/about.html" }).getByRole("button", { name: "Delete" }).click();
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await expect(frame.getByRole("link", { name: "About" })).toBeVisible();
+});
+
+test("Code Studio navigates between imported local HTML documents", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "Advanced", exact: true }).click();
+  await grantCodeStudioPermissions(page, ["read", "write"]);
+  const proposal = await page.evaluate(() => {
+    const api = (window as Window & { lyciumCodeStudio?: { proposeChanges: (changes: { path: string; content: string }[]) => unknown } }).lyciumCodeStudio;
+    return api?.proposeChanges([
+      { path: "index.html", content: '<html><body><h1>Navigation home</h1><a href="./pages/about.html">About</a></body></html>' },
+      { path: "pages/about.html", content: '<html><head><title>About</title></head><body><h1>Navigation about</h1><a href="../index.html">Home</a></body></html>' },
+    ]);
+  });
+  expect(proposal).toEqual({ queuedForReview: 2 });
+  const review = page.locator(".cp-change-review-panel");
+  for (let index = 0; index < 2; index++) await review.getByRole("button", { name: "Accept file" }).first().click();
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  const frame = page.frameLocator(".cp-iframe");
+  await expect(frame.getByRole("heading", { name: "Navigation home" })).toBeVisible({ timeout: 60_000 });
+  await frame.getByRole("link", { name: "About" }).click();
+  await expect(frame.getByRole("heading", { name: "Navigation about" })).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByLabel("Preview path")).toHaveValue("/pages/about.html");
+  await frame.getByRole("link", { name: "Home" }).click();
+  await expect(frame.getByRole("heading", { name: "Navigation home" })).toBeVisible({ timeout: 60_000 });
+});
 
 test("Code Studio preserves a live preview across workspace changes and runs real project-file commands", async ({ page }) => {
   test.setTimeout(120_000);
@@ -10,6 +119,8 @@ test("Code Studio preserves a live preview across workspace changes and runs rea
   });
   const workerResponse = page.waitForResponse((response) => response.url().includes("/Lycium/code-studio/typecheck-worker.js"));
   await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "Advanced", exact: true }).click();
+  await page.getByRole("button", { name: "Templates", exact: true }).click();
   expect((await workerResponse).status()).toBe(200);
   const buildOutput = page.locator(".cp-build-output");
   const starter = page.getByRole("button", { name: /Interactive Counter/ });
@@ -65,8 +176,11 @@ test("Code Studio runs a conventional multi-file React project in its browser WA
   test.setTimeout(120_000);
   await page.addInitScript(() => { if (window.top === window) localStorage.clear(); });
   await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "Advanced", exact: true }).click();
+  await page.getByRole("button", { name: "Templates", exact: true }).click();
   await page.getByRole("button", { name: /React \+ TypeScript/ }).click();
   await expect(page.locator(".cp-build-output")).toContainText("Build completed", { timeout: 60_000 });
+  await grantCodeStudioPermissions(page, ["read", "write"]);
   const api = page.evaluate(() => {
     const codeStudio = (window as Window & { lyciumCodeStudio?: { proposeChanges: (changes: { path: string; content: string }[]) => unknown } }).lyciumCodeStudio;
     return codeStudio?.proposeChanges([
@@ -92,8 +206,26 @@ test("Code Studio runs a conventional multi-file React project in its browser WA
   await preview.getByRole("button", { name: "Run nested component" }).click();
   await expect(page.getByRole("log", { name: "Preview console messages" })).toContainText("nested component ran");
   await preview.getByRole("button", { name: "Trigger mapped error" }).click();
+  await grantCodeStudioPermissions(page, ["read", "write"]);
   await expect.poll(() => page.evaluate(() => {
-    const api = (window as Window & { lyciumCodeStudio?: { getConsole: () => { fileName?: string; line?: number; text: string }[] } }).lyciumCodeStudio;
+    const api = (window as Window & { lyciumCodeStudio?: { getConsole: () => { fileName?: string; line?: number; column?: number; text: string }[] } }).lyciumCodeStudio;
     return api?.getConsole().find((entry) => entry.text.includes("source-map-runtime-marker"));
-  })).toMatchObject({ fileName: "src/components/App.tsx", line: 1 });
+  })).toMatchObject({ fileName: "src/components/App.tsx", line: 1, column: expect.any(Number) });
+  await expect(page.getByRole("button", { name: /src\/components\/App\.tsx:1:/ }).first()).toBeVisible();
+});
+
+test("stopping Code Studio removes the running preview and restarting creates a fresh one", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "Advanced", exact: true }).click();
+  await page.getByRole("button", { name: "Templates", exact: true }).click();
+  await page.getByRole("button", { name: /Interactive Counter/ }).click();
+  const frame = page.frameLocator(".cp-iframe");
+  await expect(frame.getByRole("heading", { name: "Counter" })).toBeVisible({ timeout: 60_000 });
+  await frame.getByRole("button", { name: "+", exact: true }).click();
+  await expect(frame.getByText("1", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Stop Preview", exact: true }).click();
+  await expect(page.locator(".cp-iframe")).toHaveCount(0);
+  await page.getByRole("button", { name: "Run preview", exact: true }).click();
+  await expect(frame.getByText("0", { exact: true })).toBeVisible({ timeout: 60_000 });
 });

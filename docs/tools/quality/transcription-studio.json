@@ -5,6 +5,26 @@
   "referenceDoc": "docs/tools/metadata/transcription-studio.md",
   "status": "unevaluated",
   "current": null,
-  "findings": [],
-  "history": []
+  "findings": [
+    {
+      "id": "portfolio-2026-12-17",
+      "title": "Added searchable, editable timestamped segments and notebook/flashcard file exports.",
+      "severity": "medium",
+      "effort": "m",
+      "affectedDimensions": [
+        "functionality",
+        "usability",
+        "interoperability"
+      ],
+      "status": "resolved",
+      "evidence": [
+        "docs/tools/metadata/transcription-studio.md#2026-12-17-portfolio-consolidation"
+      ],
+      "createdAt": "2026-12-17",
+      "updatedAt": "2026-12-17",
+      "resolvedInCommit": "480be28f"
+    }
+  ],
+  "history": [],
+  "primitiveValueRef": "docs/tools/primitive-value/assessments.json#transcription-studio"
 }

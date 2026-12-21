@@ -73,3 +73,76 @@ The ACT writing candidate batch can be validated with:
 ```sh
 corepack pnpm --filter @lycium/contracts assessment-bank:check -- ../../assessment-bank/candidates/act-writing-prompts-v1.json
 ```
+
+## Published procedural mathematics
+
+The first release in `assessment-bank/v1/procedural/math-v1.json` contains 12
+versioned families, six aligned to SAT and six to ACT, spanning 11 distinct
+skill identifiers. Two families address percentages. The learner can launch
+four newly generated numeric questions from the Assessment Library. Results
+with matching skill identifiers also launch generated practice. Each saved
+question includes its family revision, seed, parameter values, rendered prompt,
+answer and explanation. Drafts and history are currently device-local.
+
+The release uses the existing Practice Engine compiler and seeded generator.
+The focused test checks 100 seeds per family against separate formula
+implementations and verifies reproducibility, question uniqueness, grading and
+snapshot serialization. This is 1,200 checked instances, not 1,200 authored
+families. Review is AI editorial plus automated independent-formula checking.
+No human editorial approval or empirical difficulty calibration is recorded.
+
+Run the release and learner checks with
+
+```sh
+corepack pnpm --filter @lycium/contracts assessment-bank:check-published-procedural
+corepack pnpm --filter @lycium/web exec vitest run src/components/Assessments/proceduralPractice.test.ts
+```
+
+To publish a reviewed release envelope, use
+`assessment-bank:publish-procedural -- <path> --allow-ai-reviewed` from the
+contracts package. The command checks the existing family schema, review
+evidence and advancing revisions, writes a new immutable release and updates
+the learner index. Add independent formula checks for every new family,
+run the tests, and refresh the public manifests with the assessment bank
+publication workflow. Never edit a previously released family in place.
+
+## Authoring generated tasks
+
+The standalone assessment editor can add a published generated mathematics
+question, select its family, inspect its solution and preview another seed.
+The saved assessment stores the exact rendered question and its family revision,
+seed and parameters. Import validates the snapshot against the immutable
+published family revision. Learners enter numeric answers and receive
+deterministic feedback after checking. This editor currently pins one instance
+per task; it does not generate a new instance for each course attempt.
+
+## ACT Science and Writing
+
+The second Science release adds 36 original fixed questions across 12
+stimuli. The bank now contains 43 Science questions and supports an optional
+40-question, 40-minute section after the ACT core. A separate deterministic
+scenario check derives or evaluates answers from the stimulus measurements and
+experimental controls. Editorial review is AI-assisted. No independent-agent
+or human editorial review is claimed for this batch.
+
+The publication command permits this specific evidence type with
+`--allow-automated-reviewed`. It requires a separate automated solution
+check and editorial review record. Run
+`assessmentScienceReview.test.ts` as part of the contracts test suite when
+changing the batch. The source batch remains available for provenance.
+
+The separate ACT Writing release contains 20 original, AI-editorial-reviewed
+prompts. Learners can start a 40-minute essay, return to a saved draft and
+review the rubric after submission or expiration. Drafts are device-local.
+Writing is unscored and does not contribute to objective raw accuracy.
+
+## Multipart assessment tasks
+
+The assessment editor supports weighted numeric and single-choice parts,
+conditional follow-ups, and explicit carried-forward credit for a numeric
+operation on an earlier response. Each visible part contributes its own
+maximum points. Method credit replaces the part's accuracy credit when the
+reference answer is wrong and the configured operation is correct. Skipped
+branches contribute no points. Supported operations are addition, subtraction,
+multiplication and division by a constant. Unsupported symbolic methods
+require another grading strategy.

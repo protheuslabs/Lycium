@@ -1,20 +1,22 @@
 "use client";
 
+import { matchesUtilitySearch, UtilityListSearch } from "./UtilityListSearch";
+
 import { useEffect, useState } from "react";
-import { Check, Download, Plus, Trash2 } from "lucide-react";
+import { Check, Download, Pencil, Plus, Trash2 } from "lucide-react";
+import { editGift, type GiftItem } from "./plannerEdits";
 import "./studentUtilities.css";
 import "./giftPlannerRefinements.css";
-import "./giftPlannerRefinements.css";
+import "./plannerEditing.css";
 
-type GiftItem = { id: string; recipient: string; idea: string; budget: number; bought: boolean };
 const STORAGE_KEY = "lycium-gift-planner-v1";
 
 export function GiftPlannerUtility() {
+  const [listQuery, setListQuery] = useState("");
   const [gifts, setGifts] = useState<GiftItem[]>([]);
-  const [recipient, setRecipient] = useState("");
-  const [idea, setIdea] = useState("");
-  const [budget, setBudget] = useState("25");
   const [hydrated, setHydrated] = useState(false);
+  const [editing, setEditing] = useState<GiftItem | null>(null);
+  const [editBudget, setEditBudget] = useState("");
 
   useEffect(() => {
     try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) setGifts(JSON.parse(raw) as GiftItem[]); } catch { /* Optional */ }
@@ -41,21 +43,26 @@ export function GiftPlannerUtility() {
   };
 
   return (
-    <div className="utility-chemistry">
+    <div className="utility-chemistry" inert={!hydrated} aria-busy={!hydrated}>
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          if (!recipient.trim() || !idea.trim()) return;
-          setGifts((curr) => [{ id: crypto.randomUUID(), recipient: recipient.trim(), idea: idea.trim(), budget: Math.max(0, Number(budget) || 0), bought: false }, ...curr]);
-          setRecipient("");
-          setIdea("");
+          const form = e.currentTarget;
+          const fields = new FormData(form);
+          const recipient = String(fields.get("recipient") ?? "").trim();
+          const idea = String(fields.get("idea") ?? "").trim();
+          const budget = Number(fields.get("budget"));
+          if (!recipient || !idea || !Number.isFinite(budget) || budget < 0) return;
+          const gift = { id: crypto.randomUUID(), recipient, idea, budget, bought: false };
+          setGifts(curr => [gift, ...curr]);
+          form.reset();
         }}
         className="utility-subgrid"
       >
-        <input aria-label="Recipient" placeholder="Recipient" value={recipient} onChange={(e) => setRecipient(e.target.value)} />
-        <input aria-label="Gift idea" placeholder="Gift idea" value={idea} onChange={(e) => setIdea(e.target.value)} />
-        <input type="number" min={0} aria-label="Budget" value={budget} onChange={(e) => setBudget(e.target.value)} />
-        <button type="submit" className="utility-primary-button"><Plus size={14} /> Add</button>
+        <input disabled={!hydrated} name="recipient" aria-label="Recipient" placeholder="Recipient" required maxLength={100}/>
+        <input disabled={!hydrated} name="idea" aria-label="Gift idea" placeholder="Gift idea" required maxLength={150}/>
+        <input disabled={!hydrated} name="budget" type="number" min={0} step="0.01" aria-label="Budget" defaultValue="25" required/>
+        <button disabled={!hydrated} type="submit" className="utility-primary-button"><Plus size={14} /> Add</button>
       </form>
 
       <section className="gift-budget-summary"><div><span>Planned budget</span><strong>${totalBudget.toFixed(2)}</strong></div><div><span>Purchased</span><strong>${boughtBudget.toFixed(2)}</strong></div><div><span>Still planned</span><strong>${(totalBudget - boughtBudget).toFixed(2)}</strong></div><button type="button" className="utility-chip" onClick={exportGifts} disabled={!gifts.length}><Download size={14} /> Export CSV</button></section>
@@ -63,7 +70,8 @@ export function GiftPlannerUtility() {
       {gifts.length > 0 && (
         <section className="gift-ledger">
           <h3>Gift ideas <span>{gifts.length}</span></h3>
-          {gifts.map((g) => (
+          <UtilityListSearch value={listQuery} onChange={setListQuery} count={gifts.filter(item => matchesUtilitySearch(listQuery, item.recipient, item.idea)).length} label="Gift ideas search"/>
+          {gifts.filter(item => matchesUtilitySearch(listQuery, item.recipient, item.idea)).map((g) => (
             <div key={g.id} className={`utility-list-row gift-row${g.bought ? " is-bought" : ""}`}>
               <button type="button" className="utility-chip" aria-label={`Mark ${g.idea} ${g.bought ? "not purchased" : "purchased"}`} aria-pressed={g.bought} onClick={() => setGifts((curr) => curr.map((i) => (i.id === g.id ? { ...i, bought: !i.bought } : i)))}>
                 <Check size={12} />
@@ -72,9 +80,20 @@ export function GiftPlannerUtility() {
                 <strong>{g.recipient}:</strong> {g.idea}
               </span>
               <small>${g.budget.toFixed(2)}</small>
+              <button type="button" className="utility-chip" aria-label={`Edit ${g.idea}`} onClick={() => { setEditing({ ...g }); setEditBudget(String(g.budget)); }}><Pencil size={12}/></button>
               <button type="button" className="utility-chip" aria-label={`Remove ${g.idea}`} onClick={() => setGifts((curr) => curr.filter((i) => i.id !== g.id))}>
                 <Trash2 size={12} />
               </button>
+              {editing?.id === g.id && <form className="planner-inline-edit" onSubmit={event => {
+                event.preventDefault();
+                const next = editGift(gifts, g.id, { recipient: editing.recipient, idea: editing.idea, budget: Number(editBudget) });
+                if (next !== gifts) { setGifts(next); setEditing(null); }
+              }}>
+                <label>Recipient<input value={editing.recipient} onChange={event => setEditing({ ...editing, recipient: event.target.value })} required maxLength={100}/></label>
+                <label>Gift idea<input value={editing.idea} onChange={event => setEditing({ ...editing, idea: event.target.value })} required maxLength={150}/></label>
+                <label>Budget<input type="number" min="0" step="0.01" value={editBudget} onChange={event => setEditBudget(event.target.value)} required/></label>
+                <button type="submit">Save gift</button><button type="button" onClick={() => setEditing(null)}>Cancel</button>
+              </form>}
             </div>
           ))}
         </section>

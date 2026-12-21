@@ -1,9 +1,12 @@
 "use client";
 
+import { matchesUtilitySearch, UtilityListSearch } from "./UtilityListSearch";
+
 import React, { useEffect, useState } from "react";
-import { Download, Trash2 } from "lucide-react";
+import { Download, Pencil, Trash2 } from "lucide-react";
 import "./studentUtilities.css";
 import "./screenTimeJournalRefinements.css";
+import "./plannerEditing.css";
 
 interface ScreenLog {
   id: string;
@@ -20,12 +23,14 @@ function localDate(date = new Date()): string {
 }
 
 export function ScreenTimeJournalUtility() {
+  const [listQuery, setListQuery] = useState("");
   const [logs, setLogs] = useState<ScreenLog[]>([]);
   const [app, setApp] = useState("");
   const [category, setCategory] = useState<ScreenLog["category"]>("Social");
   const [minutes, setMinutes] = useState("30");
   const [range, setRange] = useState<"7" | "30" | "all">("7");
   const [hydrated, setHydrated] = useState(false);
+  const [editing, setEditing] = useState<ScreenLog | null>(null);
 
   useEffect(() => {
     try {
@@ -75,7 +80,7 @@ export function ScreenTimeJournalUtility() {
   };
 
   return (
-    <div className="utility-chemistry screen-time-journal">
+    <div className="utility-chemistry screen-time-journal" inert={!hydrated}>
       <section className="screen-time-summary">
         <header><div><h3>Screen time</h3><span>{range === "all" ? "All time" : `Past ${range} days`} · {filteredLogs.length} entries</span></div><div className="utility-chip-row"><button type="button" className="utility-chip" aria-pressed={range === "7"} onClick={() => setRange("7")}>7 days</button><button type="button" className="utility-chip" aria-pressed={range === "30"} onClick={() => setRange("30")}>30 days</button><button type="button" className="utility-chip" aria-pressed={range === "all"} onClick={() => setRange("all")}>All</button><button type="button" className="utility-chip" onClick={exportLogs} disabled={!logs.length}><Download size={14} /> Export</button></div></header>
         <strong className="screen-time-total">
@@ -87,6 +92,7 @@ export function ScreenTimeJournalUtility() {
       <form onSubmit={addLog} className="screen-time-form">
         <input
           type="text"
+          disabled={!hydrated}
           aria-label="App or site"
           placeholder="App or site (e.g. YouTube)"
           value={app}
@@ -111,7 +117,7 @@ export function ScreenTimeJournalUtility() {
           onChange={(e) => setMinutes(e.target.value)}
           placeholder="Min"
         />
-        <button type="submit" className="utility-primary-button" disabled={!app.trim() || Number(minutes) < 1 || Number(minutes) > 1440}>
+        <button type="submit" className="utility-primary-button" disabled={!hydrated || !app.trim() || Number(minutes) < 1 || Number(minutes) > 1440}>
           Log
         </button>
       </form>
@@ -121,10 +127,12 @@ export function ScreenTimeJournalUtility() {
         {filteredLogs.length === 0 && (
           <p className="screen-time-empty">No screen time entries in this period.</p>
         )}
-        {filteredLogs.map((l) => (
+        <UtilityListSearch value={listQuery} onChange={setListQuery} count={filteredLogs.filter(item => matchesUtilitySearch(listQuery, item.app, item.category)).length} label="Usage entries search"/>
+          {filteredLogs.filter(item => matchesUtilitySearch(listQuery, item.app, item.category)).map((l) => (
           <article key={l.id} className="screen-time-row">
             <div><strong>{l.app}</strong><span>{l.category} · {l.date}</span></div>
             <div><strong>{l.minutes}m</strong>
+              <button type="button" className="screen-time-remove" aria-label={`Edit ${l.app} entry`} onClick={() => setEditing({ ...l })}><Pencil size={14}/></button>
               <button
                 type="button"
                 onClick={() => setLogs((prev) => prev.filter((x) => x.id !== l.id))}
@@ -134,6 +142,7 @@ export function ScreenTimeJournalUtility() {
                 <Trash2 size={14} />
               </button>
             </div>
+            {editing?.id === l.id && <form className="planner-inline-edit" onSubmit={event => { event.preventDefault(); if (!editing.app.trim() || !Number.isInteger(editing.minutes) || editing.minutes < 1 || editing.minutes > 1440) return; setLogs(current => current.map(entry => entry.id === editing.id ? { ...editing, app: editing.app.trim() } : entry)); setEditing(null); }}><label>App or site<input required maxLength={100} value={editing.app} onChange={event => setEditing({ ...editing, app: event.target.value })}/></label><label>Minutes<input required type="number" min={1} max={1440} step={1} value={editing.minutes} onChange={event => setEditing({ ...editing, minutes: Number(event.target.value) })}/></label><label>Category<select value={editing.category} onChange={event => setEditing({ ...editing, category: event.target.value as ScreenLog["category"] })}>{["Social", "Entertainment", "Study/Work", "Other"].map(value => <option key={value}>{value}</option>)}</select></label><button type="submit">Save entry</button><button type="button" onClick={() => setEditing(null)}>Cancel</button></form>}
           </article>
         ))}
       </section>

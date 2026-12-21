@@ -25,13 +25,18 @@ export function DiceSimulatorUtility() {
   const validRoll = validCount && validModifier && validTarget;
   const chance = useMemo(() => validRoll && target !== null ? probabilityAtLeast(count, sides, target, modifier) : null, [validRoll, count, sides, target, modifier]);
 
-  const roll = () => {
-    if (!validRoll) return;
-    const values = rollDice(count, sides);
-    const result = { sides, values, modifier, target };
+  const performRoll = (rollCount: number, rollSides: number, rollModifier: number, rollTarget: number | null) => {
+    const values = rollDice(rollCount, rollSides);
+    const result = { sides: rollSides, values, modifier: rollModifier, target: rollTarget };
     setLastRoll(result); setHistory(previous => [result, ...previous].slice(0, 10));
   };
 
+  const roll = () => { if (validRoll) performRoll(count, sides, modifier, target); };
+  const repeatRoll = () => {
+    if (!lastRoll) return;
+    setSides(lastRoll.sides); setCountInput(String(lastRoll.values.length)); setModifierInput(String(lastRoll.modifier)); setTargetInput(lastRoll.target === null ? "" : String(lastRoll.target));
+    performRoll(lastRoll.values.length, lastRoll.sides, lastRoll.modifier, lastRoll.target);
+  };
   const summary = lastRoll ? summarizeRolls(lastRoll.values) : null;
   const sameDieHistory = history.filter(roll => roll.sides === sides).flatMap(roll => roll.values);
   const frequency = summarizeRolls(sameDieHistory);
@@ -61,12 +66,13 @@ export function DiceSimulatorUtility() {
       {!validTarget && <p role="alert">Target must be a whole number from 1 to 2,100.</p>}
       {chance !== null && <div className="utility-verdict" role="status"><strong>{(chance * 100).toFixed(2)}%</strong> chance to meet or exceed {target} with the current roll settings.</div>}
       {lastRoll && summary && <section className="dice-result" role="status" aria-label="Latest dice roll">
-        <header><div><small>Latest roll · {lastRoll.values.length}d{lastRoll.sides}{lastRoll.modifier ? ` ${lastRoll.modifier > 0 ? "+" : "−"} ${Math.abs(lastRoll.modifier)}` : ""}</small><span>Adjusted total</span></div><strong className="dice-total">{summary.total + lastRoll.modifier}</strong></header>
+        <header><div><small>Latest roll · {lastRoll.values.length}d{lastRoll.sides}{lastRoll.modifier ? ` ${lastRoll.modifier > 0 ? "+" : "−"} ${Math.abs(lastRoll.modifier)}` : ""}</small><span>Adjusted total</span></div><strong className="dice-total">{summary.total + lastRoll.modifier}</strong><button type="button" className="utility-chip" onClick={repeatRoll}>Repeat roll</button></header>
         <div className="dice-roll-values" aria-label="Individual dice values">{lastRoll.values.map((value, index) => <span key={index}>{value}</span>)}</div>
         <div className="dice-result-details"><small>Dice sum {summary.total}{lastRoll.modifier ? ` ${lastRoll.modifier > 0 ? "+" : "−"} ${Math.abs(lastRoll.modifier)} modifier` : ""} · Average per die {summary.mean.toFixed(2)}</small>
           {lastRoll.target !== null && <strong className={summary.total + lastRoll.modifier >= lastRoll.target ? "is-success" : "is-short"}>{summary.total + lastRoll.modifier >= lastRoll.target ? `Success · meets target ${lastRoll.target}` : `Below target ${lastRoll.target}`}</strong>}
         </div>
       </section>}
+      {lastRoll && summary && <button type="button" className="utility-chip" onClick={() => void navigator.clipboard.writeText(`${lastRoll.values.join(" + ")} ${lastRoll.modifier < 0 ? "−" : "+"} ${Math.abs(lastRoll.modifier)} = ${summary.total + lastRoll.modifier}`)}>Copy roll calculation</button>}
       {frequency.frequencies.length > 0 && <section className="dice-history"><div className="utility-row-actions"><strong>Recent d{sides} results</strong><button type="button" className="utility-chip" onClick={() => setHistory([])}>Clear history</button></div><small>{sameDieHistory.length} dice across up to 10 rolls</small><div className="dice-frequency-list">{frequency.frequencies.map(({ face, count: occurrences }) => <div key={face}><span>d{sides} · {face}</span><meter min="0" max={sameDieHistory.length} value={occurrences} aria-label={`Face ${face}: ${occurrences} times`}/><strong>{occurrences}</strong></div>)}</div></section>}
     </div>
   );

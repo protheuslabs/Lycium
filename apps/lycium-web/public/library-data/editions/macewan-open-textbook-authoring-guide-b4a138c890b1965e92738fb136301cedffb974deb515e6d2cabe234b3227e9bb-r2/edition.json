@@ -1293,13 +1293,29 @@
       "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1965e92738fb136301cedffb974deb515e6d2cabe234b3227e9bb-r2/sections/node-75c05b4095f22b4a90bb30c2b3addec6.json"
     }
   ],
-  "assets": [],
+  "assets": [
+    {
+      "id": "macewan-guide-cover-pressbooks-2022",
+      "path": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1965e92738fb136301cedffb974deb515e6d2cabe234b3227e9bb-r2/assets/macewan-guide-cover.jpg",
+      "mediaType": "image/jpeg",
+      "sha256": "9529c3c52ebc2c9b1a8fedbf25516a52bfcc27a7468c499390b9b4e9064fba36",
+      "alt": "Cover of MacEwan Open Textbook Authoring Guide",
+      "caption": "Cover design by Robyn Hall; cover photograph by DavidZydd via Pixabay.",
+      "attribution": "MacEwan Open Textbook Authoring Guide, Copyright 2019 MacEwan University Library. Cover design by Robyn Hall; cover photograph by DavidZydd via Pixabay under the Pixabay License. Publisher cover source: https://openbooks.macewan.ca/authorsguide/.",
+      "license": {
+        "identifier": "CC-BY-4.0; Pixabay License",
+        "name": "CC BY 4.0 (book/cover design); Pixabay License (cover photograph)",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Book and cover design: MacEwan University Library, CC BY 4.0 except where otherwise noted. Cover photograph by DavidZydd via Pixabay under the Pixabay License: https://pixabay.com/service/license-summary/. Cover designer: Robyn Hall. Source: https://openbooks.macewan.ca/authorsguide/."
+      }
+    }
+  ],
   "searchIndexPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1965e92738fb136301cedffb974deb515e6d2cabe234b3227e9bb-r2/search-index.json",
   "importReport": {
     "status": "needs-review",
     "nodeCount": 58,
     "passageCount": 1115,
-    "assetCount": 0,
+    "assetCount": 1,
     "warnings": [
       "Omitted figure EPUB/assets/1-import-set-up-docx-r-1024x579.png: asset-specific license and attribution were not verified.",
       "Omitted figure EPUB/assets/2-import-utilities-import.png: asset-specific license and attribution were not verified.",

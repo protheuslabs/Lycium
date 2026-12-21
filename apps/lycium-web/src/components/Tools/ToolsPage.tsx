@@ -6,8 +6,9 @@ import Link from "next/link";
 import CatalogFooter from "../CatalogFooter/CatalogFooter";
 import { TOOL_REGISTRY, type ToolClassification } from "./toolRegistry";
 import { TOOL_CATEGORIES, resolveToolCategory, resolveToolTags, type ToolCategoryId } from "./toolCategories";
-import { APPLICATION_RELEASE_METADATA, applicationStatus, filterApplications, getPublicationRecommendation, isReleaseVisible, type ApplicationCatalogSurface } from "../../releaseVisibility";
+import { APPLICATION_RELEASE_METADATA, applicationStatus, filterApplications, getPublicationRecommendation, isApplicationFeatureable, isReleaseVisible, type ApplicationCatalogSurface } from "../../releaseVisibility";
 import ToolPreview from "./ToolPreview";
+import PrimitiveValueReview from "./PrimitiveValueReview";
 
 type CategoryFilter = "all" | ToolCategoryId;
 type ListingFilter = "all" | ToolClassification;
@@ -18,26 +19,32 @@ export default function ToolsPage() {
   const [classification, setClassification] = useState<ListingFilter>("all");
   const [query, setQuery] = useState("");
   const [catalogView, setCatalogView] = useState<"public" | "experimental" | "development">("public");
+  const [earlyAccess, setEarlyAccess] = useState(false);
   const featuredCarouselRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
+    const sync = () => setEarlyAccess(localStorage.getItem("lycium-early-access") === "true");
+    sync();
+    window.addEventListener("lycium-release-preferences", sync);
+    window.addEventListener("storage", sync);
     const params = new URLSearchParams(window.location.search);
     const requested = params.get("catalog");
     const requestedQuery = params.get("q");
     if (requestedQuery) setQuery(requestedQuery);
-    if (requested === "experimental") setCatalogView("experimental");
+    if (requested === "experimental" && localStorage.getItem("lycium-early-access") === "true") setCatalogView("experimental");
     else if (requested === "development" && process.env.NODE_ENV !== "production") setCatalogView("development");
+    return () => { window.removeEventListener("lycium-release-preferences", sync); window.removeEventListener("storage", sync); };
   }, []);
 
   const normalizedQuery = query.trim().toLowerCase();
   const catalogEntries = useMemo(() => {
     if (catalogView === "development") return [...TOOL_REGISTRY];
     if (!isReleaseVisible("tools")) return [];
-    if (catalogView === "experimental") return filterApplications(TOOL_REGISTRY, item => item.id, "experimentalCatalog");
+    if (catalogView === "experimental") return filterApplications(TOOL_REGISTRY, item => item.id, "experimentalCatalog", undefined, { earlyAccess });
     return filterApplications(TOOL_REGISTRY, item => item.id, "toolsPage");
-  }, [catalogView]);
+  }, [catalogView, earlyAccess]);
   const searchSurface: ApplicationCatalogSurface = catalogView === "development" ? "development" : catalogView === "experimental" ? "experimentalCatalog" : "search";
-  const searchEntries = useMemo(() => catalogView === "development" ? [...TOOL_REGISTRY] : !isReleaseVisible("tools") ? [] : filterApplications(TOOL_REGISTRY, item => item.id, searchSurface), [catalogView, searchSurface]);
+  const searchEntries = useMemo(() => catalogView === "development" ? [...TOOL_REGISTRY] : !isReleaseVisible("tools") ? [] : filterApplications(TOOL_REGISTRY, item => item.id, searchSurface, undefined, { earlyAccess }), [catalogView, searchSurface, earlyAccess]);
   const matches = useMemo(() => (normalizedQuery ? searchEntries : catalogEntries).filter(item => {
     const categoryId = resolveToolCategory(item.id, item.subject, item.name, item.description);
     const tags = resolveToolTags(item.id, item.subject, categoryId);
@@ -49,7 +56,7 @@ export default function ToolsPage() {
 
   const visibleFeatured = FEATURED_APPLICATION_IDS
     .map(id => catalogEntries.find(item => item.id === id))
-    .filter((item): item is (typeof TOOL_REGISTRY)[number] => Boolean(item && matches.some(match => match.id === item.id)));
+    .filter((item): item is (typeof TOOL_REGISTRY)[number] => Boolean(item && matches.some(match => match.id === item.id) && isApplicationFeatureable(item.id)));
 
   const groupedTools = TOOL_CATEGORIES.map(group => ({
     id: group.id,
@@ -77,6 +84,17 @@ export default function ToolsPage() {
           <input type="search" aria-label="Search tools" placeholder="Find a tool…" value={query} onChange={event => setQuery(event.target.value)} />
         </label>
 
+        <div className="tools-release-preference">
+          <label><input type="checkbox" checked={earlyAccess} onChange={event => {
+            const value = event.target.checked; localStorage.setItem("lycium-early-access", String(value));
+            setEarlyAccess(value); if (!value) setCatalogView("public");
+            window.dispatchEvent(new Event("lycium-release-preferences"));
+          }}/> Enable early access</label>
+          {earlyAccess && <><button type="button" onClick={() => setCatalogView(catalogView === "experimental" ? "public" : "experimental")}>{catalogView === "experimental" ? "Return to public catalog" : "Browse early access"}</button>
+          <a href="https://github.com/protheuslabs/Lycium/issues" target="_blank" rel="noopener noreferrer">Give feedback</a></>}
+          {catalogView === "experimental" && <p>Early-access applications may have limitations.</p>}
+        </div>
+        {catalogView === "development" && <PrimitiveValueReview />}
         {catalogView === "development" && <details className="tools-publication-review">
           <summary>Publication review recommendations ({TOOL_REGISTRY.length})</summary>
           <p>Recommendations are evidence prompts for human review. They never change publication status automatically.</p>

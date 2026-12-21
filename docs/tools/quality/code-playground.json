@@ -1,0 +1,11 @@
+{
+  "schemaVersion": "1.0.0",
+  "toolId": "code-playground",
+  "tier": "flagship-studio",
+  "referenceDoc": "docs/tools/metadata/code-playground.md",
+  "status": "unevaluated",
+  "current": null,
+  "findings": [],
+  "history": [],
+  "primitiveValueRef": "docs/tools/primitive-value/assessments.json#code-playground"
+}

@@ -31,23 +31,27 @@ test("Pomodoro standalone modes, theme, and timer state work across reload", asy
   await expect(app).toBeVisible();
   await expect(app.getByRole("timer")).toHaveAccessibleName("25:00 remaining");
   await page.screenshot({ path: `test-results/pomodoro-standalone-${page.viewportSize()?.width}.png`, fullPage: true });
-  await app.getByLabel("Design concept").selectOption("Forest");
-  await expect(app).toHaveClass(/pomodoro-theme-forest/);
+  await app.getByRole("button", { name: "Appearance" }).click();
+  await page.getByRole("region", { name: "Appearance" }).getByRole("button", { name: "Forest" }).click();
+  await page.getByRole("button", { name: "Close panel" }).click();
+  await expect(app).toHaveClass(/theme-forest/);
 
-  await app.getByRole("button", { name: "Flow", exact: true }).click();
-  await app.getByRole("button", { name: "START" }).click();
-  const timerControl = app.locator(".pomodoro-start");
-  await expect(timerControl).toHaveText("PAUSE");
+  await app.getByRole("button", { name: "Timer settings" }).click();
+  await page.getByRole("group", { name: "Timer mode" }).getByRole("button", { name: "Flow", exact: true }).click();
+  await page.getByRole("button", { name: "Close panel" }).click();
+  await app.getByRole("button", { name: "Start focus" }).click();
+  const timerControl = app.locator(".pomo-primary-btn");
+  await expect(timerControl).toHaveText(/Pause/i);
   await timerControl.click();
-  await expect(timerControl).toHaveText("START");
+  await expect(timerControl).toHaveText(/Start focus/i);
 
   const savedState = await page.evaluate(() => JSON.parse(localStorage.getItem("lycium-focus-state-v2") || "{}"));
   expect(savedState).toMatchObject({ mode: "flow", theme: "Forest", running: false });
   expect(savedState.sessions).toHaveLength(1);
 
   await page.reload();
-  await expect(page.getByRole("region", { name: "Focus timer" }).getByRole("button", { name: "PAUSE" })).toHaveCount(0);
-  await expect(page.getByRole("region", { name: "Focus timer" })).toHaveClass(/pomodoro-theme-forest/);
+  await expect(page.getByRole("region", { name: "Focus timer" }).getByRole("button", { name: "Pause" })).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "Focus timer" })).toHaveClass(/theme-forest/);
   await expect(page.getByRole("region", { name: "Focus timer" }).getByRole("timer")).toHaveAccessibleName(/elapsed/);
 });
 
@@ -58,7 +62,7 @@ test("Pomodoro immersive mode uses the viewport and restores its normal layout",
   await app.getByRole("button", { name: "Enter immersive focus" }).click();
   await expect.poll(() => page.evaluate(() => Boolean(document.fullscreenElement))).toBe(true);
   await expect(app.getByText("CURRENT TASK")).toBeVisible();
-  await expect(app.getByLabel("Design concept")).toBeHidden();
+  await expect(app).toHaveClass(/is-immersive/);
   const sizes = await app.evaluate(node => ({ width: node.getBoundingClientRect().width, viewport: innerWidth }));
   expect(sizes.width).toBeGreaterThanOrEqual(sizes.viewport - 1);
   await page.keyboard.press("Escape");
@@ -67,7 +71,7 @@ test("Pomodoro immersive mode uses the viewport and restores its normal layout",
   await expect.poll(() => page.evaluate(() => Boolean(document.fullscreenElement))).toBe(true);
   await app.getByRole("button", { name: "Exit immersive focus" }).click();
   await expect.poll(() => page.evaluate(() => document.fullscreenElement === null)).toBe(true);
-  await expect(app.getByLabel("Design concept")).toBeVisible();
+  await expect(app.getByRole("button", { name: "Appearance" })).toBeVisible();
 });
 
 test("Pomodoro is searchable and usable inside Quick Tools", async ({ page }) => {
@@ -83,9 +87,11 @@ test("Pomodoro is searchable and usable inside Quick Tools", async ({ page }) =>
   await quickTools.getByRole("button", { name: "Open Pomodoro Timer" }).click();
   const timer = page.getByRole("dialog", { name: "Pomodoro Timer" }).getByRole("region", { name: "Focus timer" });
   await expect(timer).toBeVisible();
-  await timer.getByRole("button", { name: "Countdown", exact: true }).click();
-  await timer.getByRole("button", { name: "START" }).click();
-  await expect(timer.getByRole("button", { name: "PAUSE" })).toBeVisible();
+  await timer.getByRole("button", { name: "Timer settings" }).click();
+  await page.getByRole("group", { name: "Timer mode" }).getByRole("button", { name: "Countdown", exact: true }).click();
+  await page.getByRole("button", { name: "Close panel" }).click();
+  await timer.getByRole("button", { name: "Start focus" }).click();
+  await expect(timer.getByRole("button", { name: "Pause" })).toBeVisible();
   await page.screenshot({ path: `test-results/pomodoro-quick-tools-${page.viewportSize()?.width}.png`, fullPage: true });
 
   const box = await page.getByRole("dialog", { name: "Pomodoro Timer" }).boundingBox();

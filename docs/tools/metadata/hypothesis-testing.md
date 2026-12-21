@@ -31,3 +31,8 @@ Supports students and instructors running intro/intermediate statistical tests (
 ## Next review
 
 Verify responsive desktop/mobile rendering and light/dark contrast in a live Chromium session.
+
+
+## 2026-12-17 portfolio consolidation
+
+Added one-way ANOVA statistics, critical values, confidence intervals and assumptions guidance.

@@ -10,14 +10,16 @@ import "./dataTransformUtilities.css";
 export function BatchRenamerUtility() {
   const [files, setFiles] = useState<File[]>([]);
   const [prefix, setPrefix] = useState("study-");
+  const [start, setStart] = useState("1");
   const [find, setFind] = useState(" ");
   const [replaceWith, setReplaceWith] = useState("-");
+  const [casing, setCasing] = useState<"original" | "lower" | "upper">("original");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
   let renamed: ReturnType<typeof buildRenamePlan> = [];
   let planError = "";
-  try { renamed = buildRenamePlan(files.map(file => file.name), prefix, find, replaceWith); } catch (cause) { planError = cause instanceof Error ? cause.message : "Check rename rules."; }
+  try { renamed = buildRenamePlan(files.map(file => file.name), prefix, find, replaceWith, casing, start.trim() ? Number(start) : NaN); } catch (cause) { planError = cause instanceof Error ? cause.message : "Check rename rules."; }
   const visibleError = error || planError;
 
   const downloadZip = async () => {
@@ -49,9 +51,11 @@ export function BatchRenamerUtility() {
       </label>
 
       <div className="utility-subgrid">
+        <label className="utility-chem-field"><span>Start number</span><input type="number" min={0} step={1} value={start} onChange={e => setStart(e.target.value)}/></label>
         <label className="utility-chem-field"><span>Prefix</span><input value={prefix} onChange={(e) => { setPrefix(e.target.value); setError(""); }} /></label>
         <label className="utility-chem-field"><span>Find</span><input value={find} onChange={(e) => { setFind(e.target.value); setError(""); }} /></label>
         <label className="utility-chem-field"><span>Replace with</span><input value={replaceWith} onChange={(e) => { setReplaceWith(e.target.value); setError(""); }} /></label>
+        <label className="utility-chem-field"><span>Filename case</span><select value={casing} onChange={e => setCasing(e.target.value as typeof casing)}><option value="original">Preserve</option><option value="lower">lowercase</option><option value="upper">UPPERCASE</option></select></label>
       </div>
 
       {files.length > 0 && <div className="batch-renamer-summary" style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}><strong>{files.length} files selected</strong><button type="button" className="utility-chip" disabled={busy} onClick={() => { setFiles([]); setError(""); }}>Clear</button><button type="button" className="utility-primary-button" disabled={busy || !!planError} onClick={() => void downloadZip()}><Archive size={14}/>{busy ? "Creating ZIP…" : "Download renamed ZIP"}</button></div>}

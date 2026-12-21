@@ -5,6 +5,24 @@
   "referenceDoc": "docs/tools/metadata/pomodoro-timer.md",
   "status": "unevaluated",
   "current": null,
-  "findings": [],
+  "findings": [
+    {
+      "id": "portfolio-2026-12-17",
+      "title": "Existing timer supports configurable intervals, sounds, session history and open-ended modes.",
+      "severity": "medium",
+      "effort": "m",
+      "affectedDimensions": [
+        "functionality",
+        "usability",
+        "interoperability"
+      ],
+      "status": "deferred",
+      "evidence": [
+        "docs/tools/metadata/pomodoro-timer.md#2026-12-17-portfolio-consolidation"
+      ],
+      "createdAt": "2026-12-17",
+      "updatedAt": "2026-12-17"
+    }
+  ],
   "history": []
 }

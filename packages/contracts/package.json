@@ -10,7 +10,9 @@
     "assessment-bank:check-procedural": "node scripts/assessment-bank/assessment-bank.mjs check-procedural",
     "assessment-bank:report": "node scripts/assessment-bank/assessment-bank.mjs report",
     "assessment-bank:publish": "node scripts/assessment-bank/assessment-bank.mjs publish",
-    "test": "vitest run --config vitest.config.ts"
+    "test": "vitest run --config vitest.config.ts",
+    "assessment-bank:check-published-procedural": "node scripts/assessment-bank/assessment-bank.mjs check-published-procedural",
+    "assessment-bank:publish-procedural": "node scripts/assessment-bank/assessment-bank.mjs publish-procedural"
   },
   "exports": {
     ".": "./src/index.ts",

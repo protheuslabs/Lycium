@@ -152,3 +152,19 @@ test("all published Python starter notebooks execute in the browser kernel", asy
     expect(counts.every(count => /^\[\d+\]$/.test(count)), `${starter.title} should execute every code cell`).toBe(true);
   }
 });
+
+test("Python variable inspector reads the live kernel", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name === "mobile-chrome", "Run the Python download once on desktop.");
+  test.setTimeout(150_000);
+  await page.goto("/Lycium/utilities/notebook-studio");
+  await page.getByLabel("New notebook template").selectOption("python");
+  await page.getByRole("button", { name: "New", exact: true }).click();
+  await page.getByRole("button", { name: "Run all", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Run all", exact: true })).toBeEnabled({ timeout: 120_000 });
+  await expect(page.locator(".notebook-output-error")).toHaveCount(0);
+  await page.getByRole("button", { name: "Variables", exact: true }).click();
+  await page.getByRole("button", { name: "Refresh variables" }).click();
+  await expect(page.getByRole("button", { name: "numbers", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "numbers", exact: true }).click();
+  await expect(page.locator(".notebook-variable-inspector")).toContainText("12");
+});

@@ -20,3 +20,11 @@ Estimate bedtimes from a target wake time or wake times from a bedtime, accounti
 The assumed cycle length is user-configurable from 70 to 110 minutes; each estimate updates from that assumption. Results are explicitly labeled estimates, and the previous “Optimal” claim is replaced with “Common duration.” Reworked controls and responsive result cards use Lycium theme tokens.
 
 Verification: targeted ESLint passed without diagnostics; `git diff --check` passed. Typecheck and rendered review remain pending; no tests were run.
+
+## 2026-12-16 planner follow-up
+
+Added a minimum estimated duration filter and day labels to distinguish previous-day and next-day times. Estimates remain dependent on the selected cycle length.
+
+[CDC sleep guidance](https://www.cdc.gov/sleep/about/index.html) distinguishes duration needs by age. The filter is user-selected and does not prescribe a duration.
+
+Verification: targeted desktop/mobile browser checks cover the updated workflow.

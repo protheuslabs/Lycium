@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0.0",
+  "toolId": "family-organizer",
+  "tier": "simple-utility",
+  "referenceDoc": "docs/tools/metadata/family-organizer.md",
+  "status": "unevaluated",
+  "current": null,
+  "findings": [
+    {
+      "id": "family-organizer-followup-20261216",
+      "title": "Inline editing of title, assignee and category preserves completion. Storage waits for initial load.",
+      "severity": "medium",
+      "effort": "s",
+      "affectedDimensions": [
+        "functionality",
+        "usability"
+      ],
+      "status": "resolved",
+      "evidence": [
+        "docs/tools/metadata/family-organizer.md#2026-12-16-utility-follow-up"
+      ],
+      "createdAt": "2026-12-16",
+      "updatedAt": "2026-12-16",
+      "resolvedInCommit": null
+    }
+  ],
+  "history": []
+}

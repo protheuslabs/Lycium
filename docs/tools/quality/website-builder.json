@@ -60,7 +60,25 @@
       "createdAt": "2026-12-14",
       "updatedAt": "2026-12-14",
       "resolvedInCommit": "853198ce"
+    },
+    {
+      "id": "portfolio-2026-12-17",
+      "title": "Added mobile style overrides shared by canvas and exported CSS. Full nested drag/reparent parity remains unverified.",
+      "severity": "medium",
+      "effort": "m",
+      "affectedDimensions": [
+        "functionality",
+        "usability",
+        "interoperability"
+      ],
+      "status": "open",
+      "evidence": [
+        "docs/tools/metadata/website-builder.md#2026-12-17-portfolio-consolidation"
+      ],
+      "createdAt": "2026-12-17",
+      "updatedAt": "2026-12-17"
     }
   ],
-  "history": []
+  "history": [],
+  "primitiveValueRef": "docs/tools/primitive-value/assessments.json#website-builder"
 }

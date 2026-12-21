@@ -27,6 +27,13 @@ export function FractionCalculatorUtility() {
   return <div className="utility-chemistry"><MathField label="First fraction" value={left} onChange={setLeft} placeholder="e.g. 1 1/2"/><label className="utility-chem-field"><span>Operation</span><select value={operation} onChange={event => setOperation(event.target.value as typeof operation)}><option>+</option><option>−</option><option>×</option><option>÷</option></select></label><MathField label="Second fraction" value={right} onChange={setRight} placeholder="e.g. 3/4"/><StackedFraction value={stackMatch}/><MathResult>{result}</MathResult><MathError>{error}</MathError><small>Enter integers, finite decimals (0.75), fractions (3/4), or mixed numbers (1 1/2). Results are simplified.</small></div>;
 }
 
+function requiredDecimal(input: string, label: string) {
+  const literal = input.trim().replace(/−/g, "-");
+  if (!literal) throw new Error(`Enter ${label}.`);
+  if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(literal)) throw new Error(`Use a decimal number for ${label}.`);
+  return Number(literal);
+}
+
 type PercentageMode = "of" | "change" | "reverse";
 export function PercentageCalculatorUtility() {
   const [active, setActive] = useState<PercentageMode>("of");
@@ -39,9 +46,9 @@ export function PercentageCalculatorUtility() {
     catch (cause) { return { value: "—", error: cause instanceof Error ? cause.message : "Check the values." }; }
   };
 
-  const ofOut = evalRow(() => String(Number(percentageOf(Number(ofBase), Number(ofRate)).toPrecision(10))));
-  const changeOut = evalRow(() => `${percentageChange(Number(fromVal), Number(toVal)).toFixed(2)}%`);
-  const reverseOut = evalRow(() => String(Number(reversePercentage(Number(partVal), Number(partRate)).toPrecision(10))));
+  const ofOut = evalRow(() => String(Number(percentageOf(requiredDecimal(ofBase, "the base value"), requiredDecimal(ofRate, "the percentage")).toPrecision(10))));
+  const changeOut = evalRow(() => `${percentageChange(requiredDecimal(fromVal, "the starting value"), requiredDecimal(toVal, "the ending value")).toFixed(2)}%`);
+  const reverseOut = evalRow(() => String(Number(reversePercentage(requiredDecimal(partVal, "the part value"), requiredDecimal(partRate, "the percentage")).toPrecision(10))));
   const activeOut = active === "of" ? ofOut : active === "change" ? changeOut : reverseOut;
 
   return <div className="utility-chemistry">
@@ -135,18 +142,21 @@ export function SignificantFiguresUtility() {
 export function QuadraticSolverUtility() {
   const [a, setA] = useState("1"), [b, setB] = useState("-5"), [c, setC] = useState("6");
   let result = "—", error = "";
+  let rootA = 0, rootB = 0, rootC = 0;
+  let solution: ReturnType<typeof solveQuadratic> | undefined;
   try {
-    const solution = solveQuadratic(Number(a), Number(b), Number(c));
+    rootA = requiredDecimal(a, "coefficient a");
+    rootB = requiredDecimal(b, "coefficient b");
+    rootC = requiredDecimal(c, "coefficient c");
+    solution = solveQuadratic(rootA, rootB, rootC);
     result = solution.kind === "all" ? "Every real number is a solution."
       : solution.kind === "none" ? "No solution."
       : solution.kind === "complex" ? solution.roots.map(root => `${root.real.toPrecision(6)} ${root.imaginary < 0 ? "−" : "+"} ${Math.abs(root.imaginary).toPrecision(6)}i`).join("; ")
       : solution.roots.map(root => `x = ${Number(root.real.toPrecision(10))}`).join("; ");
   } catch (cause) { error = cause instanceof Error ? cause.message : "Check the coefficients."; }
-  const rootA = Number(a), rootB = Number(b), rootC = Number(c);
-  const discriminant = rootB * rootB - 4 * rootA * rootC;
-  const realRoots = discriminant >= 0 && rootA !== 0;
+  const realSolution = solution?.kind === "two-real" || solution?.kind === "repeated" ? solution : undefined;
   const vertexX = rootA !== 0 ? -rootB / (2 * rootA) : 0;
   const vertexY = rootA !== 0 ? rootA * vertexX * vertexX + rootB * vertexX + rootC : rootC;
-  const points = (rootA !== 0 || rootB !== 0) ? (() => { const range = Math.min(Math.max(Math.abs(rootA * 6 || 4), 4), 20), step = range * 2 / 24; return Array.from({ length: 25 }, (_, i) => { const x = -range + step * i; return rootA * x * x + rootB * x + rootC; }); })() : [];
-  return <div className="utility-chemistry"><p className="utility-equation-preview">ax² + bx + c = 0</p><div className="utility-chem-grid"><MathField label="a" value={a} onChange={setA}/><MathField label="b" value={b} onChange={setB}/><MathField label="c" value={c} onChange={setC}/></div><MathResult>{result}</MathResult><MathError>{error}</MathError>{realRoots && points.length > 0 && <UtilityLineChart title="Parabola preview" xLabel="x" yLabel="f(x)" series={[{label:"f(x)",values:points,color:"#5b8def"}]} marker={{fraction:0.5,label:`Vertex (${Number(vertexX.toPrecision(4))}, ${Number(vertexY.toPrecision(4))})`}}/>}{realRoots && <p className="utility-finance-detail">{discriminant === 0 ? "Repeated root at the vertex; the parabola touches the x-axis." : `Two real roots separated by ${Number(Math.sqrt(discriminant / Math.abs(rootA)).toPrecision(4)).toString()} along the x-axis.`}</p>}{!realRoots && rootA !== 0 && <p className="utility-finance-detail">Complex roots: the parabola does not cross the x-axis.</p>}<small>Supports real and complex roots, linear equations when a = 0, and degenerate cases.</small></div>;
+  const points = realSolution ? (() => { const range = Math.min(Math.max(Math.abs(rootA * 6 || 4), 4), 20), step = range * 2 / 24; return Array.from({ length: 25 }, (_, i) => { const x = -range + step * i; return rootA * x * x + rootB * x + rootC; }); })() : [];
+  return <div className="utility-chemistry"><p className="utility-equation-preview">ax² + bx + c = 0</p><div className="utility-chem-grid"><MathField label="a" value={a} onChange={setA}/><MathField label="b" value={b} onChange={setB}/><MathField label="c" value={c} onChange={setC}/></div><MathResult>{result}</MathResult><MathError>{error}</MathError>{realSolution && points.length > 0 && <UtilityLineChart title="Parabola preview" xLabel="x" yLabel="f(x)" series={[{label:"f(x)",values:points,color:"#5b8def"}]} marker={{fraction:0.5,label:`Vertex (${Number(vertexX.toPrecision(4))}, ${Number(vertexY.toPrecision(4))})`}}/>}{realSolution && <p className="utility-finance-detail">{realSolution.kind === "repeated" ? "Repeated root at the vertex; the parabola touches the x-axis." : `Two real roots separated by ${Number(Math.abs(realSolution.roots[1]!.real - realSolution.roots[0]!.real).toPrecision(4)).toString()} along the x-axis.`}</p>}{solution?.kind === "complex" && <p className="utility-finance-detail">Complex roots: the parabola does not cross the x-axis.</p>}<small>Supports real and complex roots, linear equations when a = 0, and degenerate cases.</small></div>;
 }

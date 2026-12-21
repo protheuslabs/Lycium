@@ -32,6 +32,7 @@ export function TextToolsUtility() {
         <button type="button" className="utility-chip" onClick={() => apply("lower")}>lowercase</button>
         <button type="button" className="utility-chip" onClick={() => apply("sort")}>Natural sort</button>
         <button type="button" className="utility-chip" onClick={() => apply("deduplicate")}>Remove duplicates</button>
+        <button type="button" className="utility-chip" onClick={() => apply("reverse-lines")}>Reverse lines</button>
         <button type="button" className="utility-chip" onClick={() => apply("trim")}>Trim line spaces</button>
         <button type="button" className="utility-chip" onClick={() => apply("remove-empty")}>Remove blank lines</button>
         <label className="utility-inline-check"><input type="checkbox" checked={ignoreCase} onChange={event => { setIgnoreCase(event.target.checked); setHasOutput(false); setOutput(""); }}/>Ignore case for sort/deduplicate</label>

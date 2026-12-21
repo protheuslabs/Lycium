@@ -162,3 +162,40 @@ def test_quality_evaluation_rejects_unjustified_mixed_tasks_in_new_course_sectio
     course["modules"][0]["sections"][0]["metadata"] = {"assessmentComposition": {"mode": "integrated", "rationale": "Learners read and respond to one integrated evidence case."}}
     report = _eval_assessment(course)
     assert not any("heterogeneous Assessment tasks" in finding["message"] for finding in report["findings"])
+
+
+def test_generated_task_requires_versioned_numeric_snapshot():
+    document = {
+        "format": "lycium-assessment", "version": 1, "id": "test-generated", "revision": 1,
+        "title": "Generated practice", "description": "", "grading": "graded", "passingScore": 70,
+        "completionPolicy": "all_tasks",
+        "tasks": [{"id": "generated-1", "type": "generated", "title": "Linear equation",
+                   "instructions": "Enter a number.", "question": {
+                       "type": "numeric-entry", "answer": 3,
+                       "procedural": {"familyId": "sat-solve-linear-equation", "familyRevision": 1, "seed": 42}
+                   }}],
+    }
+    assert _validate_generated_assessment_document(document) is None
+    document["tasks"][0]["question"]["procedural"]["seed"] = -1
+    assert "snapshot" in (_validate_generated_assessment_document(document) or "")
+
+
+def test_multipart_task_uses_shared_contract():
+    document = {
+        "format": "lycium-assessment", "version": 1, "id": "multipart-test", "revision": 1,
+        "title": "Density", "description": "", "grading": "graded", "passingScore": 70,
+        "completionPolicy": "all_tasks", "tasks": [{
+            "id": "task", "type": "multipart", "title": "Density", "instructions": "Complete both parts.",
+            "definition": {"parts": [
+                {"id": "a", "prompt": "Find density.", "weight": 2, "interaction": {"type": "numeric", "answer": 3, "tolerance": 0}, "feedback": "12/4 = 3."},
+                {"id": "b", "prompt": "Find mass.", "weight": 2, "interaction": {"type": "numeric", "answer": 15, "tolerance": 0},
+                 "feedback": "3 times 5 = 15.", "carriedForward": {"partId": "a", "operation": "multiply", "operand": 5, "credit": 1}},
+            ]},
+        }],
+    }
+    assert _validate_generated_assessment_document(document) is None
+    document["tasks"][0]["definition"]["parts"][1]["weight"] = -1
+    assert "invalid definition" in (_validate_generated_assessment_document(document) or "")
+    document["tasks"][0]["definition"]["parts"][1]["weight"] = 2
+    document["tasks"][0]["definition"]["parts"][1]["carriedForward"]["partId"] = "unknown"
+    assert "carried-forward" in (_validate_generated_assessment_document(document) or "")

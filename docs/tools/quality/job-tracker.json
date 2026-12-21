@@ -1,0 +1,48 @@
+{
+  "schemaVersion": "1.0.0",
+  "toolId": "job-tracker",
+  "tier": "advanced-utility",
+  "referenceDoc": "docs/tools/metadata/job-tracker.md",
+  "status": "unevaluated",
+  "current": null,
+  "findings": [
+    {
+      "id": "portfolio-2026-12-17",
+      "title": "Existing CRM already provides companies, contacts, activity and pipeline views. No replacement was needed.",
+      "severity": "medium",
+      "effort": "m",
+      "affectedDimensions": [
+        "functionality",
+        "usability",
+        "interoperability"
+      ],
+      "status": "deferred",
+      "evidence": [
+        "docs/tools/metadata/job-tracker.md#2026-12-17-portfolio-consolidation"
+      ],
+      "createdAt": "2026-12-17",
+      "updatedAt": "2026-12-17"
+    },
+    {
+      "id": "application-triage-sort-2026-12-20",
+      "title": "Priority sorted alphabetically and undated rows hid scheduled follow-ups.",
+      "severity": "medium",
+      "effort": "s",
+      "affectedDimensions": [
+        "functionality",
+        "usability",
+        "accessibility"
+      ],
+      "status": "resolved",
+      "evidence": [
+        "docs/tools/metadata/job-tracker.md#2026-12-20-application-triage",
+        "apps/lycium-web/src/components/Utilities/jobCrmTriage.test.ts",
+        "apps/lycium-web/e2e/job-crm-triage.spec.ts"
+      ],
+      "createdAt": "2026-12-20",
+      "updatedAt": "2026-12-20",
+      "resolvedInCommit": "10b95b6e3b7f243f52a36c4ecfce9d87dab44f55"
+    }
+  ],
+  "history": []
+}

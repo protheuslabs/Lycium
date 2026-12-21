@@ -47,3 +47,8 @@ def validate_course_schema(course: dict[str, Any]) -> list[str]:
         errors.append(f"{location}: {error.message}")
 
     return errors
+
+
+@lru_cache(maxsize=1)
+def assessment_contract_validator() -> Draft202012Validator:
+    return Draft202012Validator(_load_json(CONTRACT_SCHEMA_DIR / "lycium-assessment-v1.schema.json"))

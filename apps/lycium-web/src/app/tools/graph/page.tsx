@@ -1,3 +1,4 @@
+import { withToolRobots } from "../../../toolReleaseMetadata";
 import type { Metadata } from "next";
 import GraphingStudio from "../../../components/Tools/GraphingStudio";
 import ToolFrame from "../../../components/Tools/ToolFrame";
@@ -12,7 +13,7 @@ const graphUrl = `${siteUrl}/tools/graph/`;
 const title = "Orvane | Free Online Graphing Calculator | Lycium";
 const description = "Graph functions, explore sliders and intersections, plot data, and fit regression models with Orvane, Lycium's free online graphing calculator.";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withToolRobots("orvane", {
   title,
   description,
   keywords: [
@@ -34,11 +35,11 @@ export const metadata: Metadata = {
     siteName: "Lycium",
   },
   twitter: { card: "summary", title, description },
-};
+});
 
 export default function GraphPage() {
   return (
-    <StandaloneStudioShell><div className="graphing-workspace">
+    <StandaloneStudioShell toolId="orvane"><div className="graphing-workspace">
       <a className="skip-link" href="#main-content">Skip to graphing workspace</a>
       <InstrumentReturnButton tool="graph"/><ToolWorkspaceHeader title="Orvane" standaloneHref="/tools/graph" className="graphing-workspace-header" description={<p className="graphing-workspace-description">An interactive online graphing calculator for functions, datasets, and regression.</p>} actions={<div id="graphing-workspace-actions" />} />
       <main id="main-content" tabIndex={-1} className="graphing-workspace-main">

@@ -1,6 +1,11 @@
 "use client";
 
+import { matchesUtilitySearch, UtilityListSearch } from "./UtilityListSearch";
+
 import React, { useEffect, useState } from "react";
+import { Pencil } from "lucide-react";
+import "./studentUtilities.css";
+import "./plannerEditing.css";
 
 interface FamilyItem {
   id: string;
@@ -13,12 +18,15 @@ interface FamilyItem {
 const STORAGE_KEY = "lycium_family_organizer_v1";
 
 export function FamilyOrganizerUtility() {
+  const [listQuery, setListQuery] = useState("");
   const [items, setItems] = useState<FamilyItem[]>([
     { id: "1", title: "Grocery run", assignee: "Alex", category: "Shopping", done: false },
     { id: "2", title: "Soccer practice 4 PM", assignee: "Sam", category: "Schedule", done: false },
   ]);
   const [title, setTitle] = useState("");
   const [assignee, setAssignee] = useState("");
+  const [hydrated, setHydrated] = useState(false);
+  const [editing, setEditing] = useState<FamilyItem | null>(null);
   const [category, setCategory] = useState<FamilyItem["category"]>("Schedule");
 
   useEffect(() => {
@@ -31,15 +39,17 @@ export function FamilyOrganizerUtility() {
     } catch {
       // ignore
     }
+    setHydrated(true);
   }, []);
 
   useEffect(() => {
+    if (!hydrated) return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
     } catch {
       // ignore
     }
-  }, [items]);
+  }, [items, hydrated]);
 
   const addItem = (e: React.FormEvent) => {
     e.preventDefault();
@@ -53,9 +63,10 @@ export function FamilyOrganizerUtility() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="utility-chemistry family-organizer" inert={!hydrated}>
       <form onSubmit={addItem} className="flex flex-wrap gap-2">
         <input
+          disabled={!hydrated}
           type="text"
           placeholder="Event, chore, or item..."
           value={title}
@@ -85,10 +96,11 @@ export function FamilyOrganizerUtility() {
       </form>
 
       <div className="space-y-2">
-        {items.map((item) => (
+        <UtilityListSearch value={listQuery} onChange={setListQuery} count={items.filter(item => matchesUtilitySearch(listQuery, item.title, item.assignee, item.category)).length} label="Family items search"/>
+          {items.filter(item => matchesUtilitySearch(listQuery, item.title, item.assignee, item.category)).map((item) => (
           <div
             key={item.id}
-            className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-3 text-sm dark:border-slate-800 dark:bg-slate-900"
+            className="utility-list-row"
           >
             <label className="flex items-center gap-3">
               <input
@@ -104,6 +116,7 @@ export function FamilyOrganizerUtility() {
               </span>
               <span className="text-xs text-slate-500">· {item.assignee}</span>
             </label>
+            <button type="button" className="utility-chip" aria-label={`Edit ${item.title}`} onClick={() => setEditing({ ...item })}><Pencil size={13}/></button>
             <button
               type="button"
               onClick={() => setItems((prev) => prev.filter((x) => x.id !== item.id))}
@@ -111,6 +124,14 @@ export function FamilyOrganizerUtility() {
             >
               Remove
             </button>
+            {editing?.id === item.id && <form className="planner-inline-edit" onSubmit={event => {
+              event.preventDefault(); if (!editing.title.trim()) return;
+              setItems(current => current.map(entry => entry.id === editing.id ? { ...entry, title: editing.title.trim(), assignee: editing.assignee.trim() || "Anyone", category: editing.category } : entry)); setEditing(null);
+            }}><label>Title<input required value={editing.title} onChange={event => setEditing({ ...editing, title: event.target.value })}/></label>
+              <label>Assignee<input value={editing.assignee} onChange={event => setEditing({ ...editing, assignee: event.target.value })}/></label>
+              <label>Category<select value={editing.category} onChange={event => setEditing({ ...editing, category: event.target.value as FamilyItem["category"] })}>{["Schedule","Chore","Shopping","Note"].map(value => <option key={value}>{value}</option>)}</select></label>
+              <button type="submit">Save item</button><button type="button" onClick={() => setEditing(null)}>Cancel</button>
+            </form>}
           </div>
         ))}
       </div>

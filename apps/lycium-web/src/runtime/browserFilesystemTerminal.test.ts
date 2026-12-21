@@ -65,6 +65,19 @@ describe("Code Studio browser filesystem commands", () => {
     expect(() => run("rm /", session())).toThrow(/project root/);
   });
 
+  it("moves and copies directory trees and runs text pipelines with redirection", () => {
+    const moved = run("mv src assets");
+    expect(moved.project?.entryFile).toBe("assets/src/main.ts");
+    expect(moved.project?.folders).toContain("assets/src");
+    const copied = run("cp src assets");
+    expect(copied.project?.files.some(file => file.name === "assets/src/main.ts")).toBe(true);
+    expect(run("cat src/main.ts | grep export | head -n 1").output).toEqual(["export const main = true;"]);
+    const written = run("echo 'hello > world' > assets/result.txt");
+    expect(written.project?.files.find(file => file.name === "assets/result.txt")?.content).toBe("hello > world\n");
+    expect(() => run("echo hi > ../../outside")).toThrow();
+    expect(() => run("echo hi | rm index.html")).toThrow(/Only text commands/);
+  });
+
   it("rejects OS/process commands instead of fabricating shell behavior", () => {
     expect(() => run("npm install" )).toThrow(/not available in the browser project environment/);
     expect(browserFilesystemBackend.descriptor).toMatchObject({ execution: "project-filesystem", processExecution: false });

@@ -68,12 +68,13 @@ test("visible interactive catalog controls expose accessible names", async ({ pa
 test("primary dialogs keep modal semantics under keyboard navigation", async ({ page }) => {
   await page.goto("/Lycium/studio");
 
+  await expect(page.locator(".app-root:not([inert])")).toBeVisible();
   await page.keyboard.press("Tab");
   await expect.poll(async () => page.evaluate(() => document.activeElement?.tagName)).not.toBe("BODY");
 
   const createCourseButton = page.getByRole("button", { name: "Create", exact: true }).first();
   await expect(createCourseButton).toBeVisible();
-  await createCourseButton.click({ force: true });
+  await createCourseButton.click();
   await expect(page.getByRole("dialog", { name: "Create Course" })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog", { name: "Create Course" })).toHaveCount(0);
@@ -83,7 +84,7 @@ test("primary dialogs keep modal semantics under keyboard navigation", async ({ 
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog", { name: "Settings" })).toHaveCount(0);
 
-  await page.getByRole("button", { name: "Log in", exact: true }).click();
+  await page.getByRole("button", { name: "Sign In", exact: true }).click();
   await expect(page.getByRole("dialog", { name: "Sign in to Lycium" })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog", { name: "Sign in to Lycium" })).toHaveCount(0);

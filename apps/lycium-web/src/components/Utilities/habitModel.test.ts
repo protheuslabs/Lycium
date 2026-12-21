@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { addHabit, DEFAULT_HABIT_DATA, getHabitMonthSummary, getHabitStreak, getHabitWeekCount, removeHabit, toggleHabitDate } from "./habitModel";
+import { addHabit, DEFAULT_HABIT_DATA, getHabitMonthSummary, getHabitStreak, getHabitWeekCount, removeHabit, renameHabit, toggleHabitDate } from "./habitModel";
 
 describe("habit model", () => {
+  it("renames a habit without losing its check-ins", () => {
+    const data = toggleHabitDate(addHabit(DEFAULT_HABIT_DATA, "Read", "a", 1), "a", "2026-12-07");
+    expect(renameHabit(data, "a", " Read notes ").habits[0]).toMatchObject({ title: "Read notes", completedDates: ["2026-12-07"] });
+    expect(renameHabit(data, "a", " ")).toBe(data);
+  });
   it("adds habits with trimmed names and rejects blank entries", () => {
     const data = addHabit(DEFAULT_HABIT_DATA, " Read daily ", "a", 1);
     expect(data.habits[0].title).toBe("Read daily");

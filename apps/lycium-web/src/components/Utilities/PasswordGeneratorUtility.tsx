@@ -197,7 +197,7 @@ export function PasswordGeneratorUtility() {
 
       {bulkList.length > 0 && (
         <div className="utility-list-card password-batch-results">
-          <div className="utility-row-actions"><strong>{bulkList.length} secrets generated locally</strong><button type="button" className="utility-chip" onClick={downloadBulk}><Download size={13}/> Download .txt</button></div>
+          <div className="utility-row-actions"><strong>{bulkList.length} secrets generated locally</strong><button type="button" className="utility-chip" onClick={() => setBulkList([])}>Clear batch</button><button type="button" className="utility-chip" onClick={downloadBulk}><Download size={13}/> Download .txt</button></div>
           {bulkList.map((item, idx) => (
             <div key={idx} className="utility-list-row" style={{ fontFamily: "var(--lycium-font-mono, monospace)", fontSize: "0.84rem" }}>
               <span>{item}</span>

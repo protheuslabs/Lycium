@@ -1,5 +1,7 @@
 "use client";
 
+import { matchesUtilitySearch, UtilityListSearch } from "./UtilityListSearch";
+
 import React, { useEffect, useState } from "react";
 import "./ideaIncubatorRefinements.css";
 
@@ -14,6 +16,7 @@ interface Idea {
 const STORAGE_KEY = "lycium_idea_incubator_v1";
 
 export function IdeaIncubatorUtility() {
+  const [listQuery, setListQuery] = useState("");
   const [ideas, setIdeas] = useState<Idea[]>([
     { id: "1", title: "Interactive flashcards for anatomy", stage: "Exploring", impact: 5, effort: 2 },
     { id: "2", title: "Weekly study group matcher", stage: "Raw", impact: 4, effort: 3 },
@@ -91,7 +94,8 @@ export function IdeaIncubatorUtility() {
       </div>
       <div className="idea-incubator-list">
         {sorted.length === 0 && <p className="idea-incubator-empty">No ideas in this stage yet.</p>}
-        {sorted.map((idea) => (
+        <UtilityListSearch value={listQuery} onChange={setListQuery} count={sorted.filter(item => matchesUtilitySearch(listQuery, item.title, item.stage)).length} label="Ideas search"/>
+          {sorted.filter(item => matchesUtilitySearch(listQuery, item.title, item.stage)).map((idea) => (
           <article key={idea.id} className="idea-incubator-card">
             <div>
               <div className="font-medium">{idea.title}</div>

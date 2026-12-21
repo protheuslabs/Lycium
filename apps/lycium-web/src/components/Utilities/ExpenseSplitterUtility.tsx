@@ -35,6 +35,7 @@ export function ExpenseSplitterUtility() {
   const [copied, setCopied] = useState("");
   const [hydrated, setHydrated] = useState(false);
   const [expenseError, setExpenseError] = useState("");
+  const [reverseLedger, setReverseLedger] = useState(false);
 
   useEffect(() => {
     try {
@@ -161,6 +162,8 @@ export function ExpenseSplitterUtility() {
             </label>
           ))}
         </div>
+        <div className="utility-row-actions"><button type="button" disabled={!hydrated} className="utility-chip" onClick={() => setSplitAmongIds(participants.map(person => person.id))}>Select everyone</button>
+          <button type="button" disabled={!hydrated} className="utility-chip" onClick={() => setSplitAmongIds([])}>Clear selection</button></div>
         {expenseError && <p role="alert">{expenseError}</p>}
         <div className="utility-row-actions">
           <button type="submit" className="utility-primary-button">{editingId ? "Save expense" : "Add expense"}</button>
@@ -171,13 +174,15 @@ export function ExpenseSplitterUtility() {
       {expenses.length > 0 && (
         <section className="expense-ledger">
           <header><h3>Expense ledger <span>{expenses.length}</span></h3><button type="button" className="expense-export" onClick={exportLedger}><Download size={14} /> Export CSV</button></header>
-          {expenses.map(exp => {
+          <button type="button" className="utility-chip" aria-pressed={reverseLedger} onClick={() => setReverseLedger(v => !v)}>Reverse order</button>
+          {(reverseLedger ? [...expenses].reverse() : expenses).map(exp => {
             const payer = participants.find(p => p.id === exp.payerId)?.name ?? "Unknown";
             return (
               <div key={exp.id} className="utility-list-row">
                 <span><strong>{exp.title}</strong> · paid by {payer} (${exp.amount.toFixed(2)}{exp.taxTipPercent ? ` + ${exp.taxTipPercent}%` : ""})</span>
                 <div className="utility-row-actions">
                   <button type="button" className="utility-chip" onClick={() => startEdit(exp)}>Edit</button>
+                  <button type="button" className="utility-chip" onClick={() => { startEdit(exp); setEditingId(null); setTitle(`${exp.title} copy`); }}>Duplicate</button>
                   <button type="button" className="utility-chip" onClick={() => setExpenses(curr => curr.filter(item => item.id !== exp.id))}>Remove</button>
                 </div>
               </div>

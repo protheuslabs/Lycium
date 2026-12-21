@@ -1,19 +1,34 @@
-# Release visibility
+# Progressive release visibility
 
-Lycium uses `apps/lycium-web/src/releaseVisibility.ts` as the shared TypeScript contract and discovery filter for subsystem maturity. Supported statuses are `Internal`, `Experimental`, `Preview`, `Production`, and `Flagship`. Public discovery includes classified `Production` and `Flagship` items. Status is separate from the optional `qualityProfile` field; a later release policy may require both a status and a defined quality profile.
+Development, deployment, maturity, distribution approval, and discoverability are separate decisions. The default `current` profile preserves existing discovery. Changing a profile is a release decision. The Tools-only profile is a preview until the launch cohort is approved.
 
-## Current rollout
+## Configuration
 
-The subsystem registry is intentionally unclassified until each area receives a maturity review. During this rollout, entries without a status preserve their existing visibility so the public navigation and discovery defaults do not change. After review, add a registry entry for the subsystem. Its direct route and implementation remain available regardless of whether discovery surfaces include it. Hiding a link is not access control.
+`apps/lycium-web/src/platformReleasePolicy.ts` defines the validated section configuration, profiles, thresholds, resolution and regression proposal rules. Tool identities remain in the existing tool registry. `releaseVisibility.ts` holds the existing quality profiles and the distribution decisions for each registered ID. The generated `toolMaturity.json` projects existing Markdown front matter using `node scripts/generate-tool-maturity.mjs`. The existing metadata check verifies its freshness. No maturity or production evidence has been inferred from a build.
 
-## Developer and preview visibility
+Build-time variables are supported on GitHub Pages.
 
-Set `NEXT_PUBLIC_LYCIUM_RELEASE_VISIBILITY=all` for local development or an access-controlled preview deployment. This centralized setting makes all known subsystem statuses visible through the shared filter. Do not enable it on a public deployment: it is client-visible configuration, not authorization. Remove/reset it to use public rules.
+| Variable | Purpose |
+| --- | --- |
+| `NEXT_PUBLIC_LYCIUM_RELEASE_PROFILE` | `current`, `public-tools`, `education-preview`, or `full-development` |
+| `NEXT_PUBLIC_LYCIUM_VISIBILITY_CONFIG` | Optional complete JSON configuration, validated at build |
+| `NEXT_PUBLIC_LYCIUM_RELEASE_THRESHOLDS` | Optional JSON with earlyAccess, public, featured, maxReviewAgeDays, maxProductionAgeDays |
+| `NEXT_PUBLIC_LYCIUM_ENABLE_RELEASE_PREVIEW` | Set to 1 to include the read-only proposal interface in a production build |
 
-The shared filter is used by the desktop and mobile navigation, homepage ecosystem links and shortcuts, Tools directory, and Quick Tools discovery. Add new public discovery surfaces through `filterReleaseVisible` or `isReleaseVisible`; do not duplicate status checks in components or CSS. Route handlers must continue to enforce any real authorization independently.
+The development preview is at `/dev/release-visibility`. It edits a local draft, previews navigation, and exports validated configuration, reports and override proposals. Review and commit proposals through the normal release process. It cannot write production configuration. The production preview is omitted by default. Full-development is intended for a trusted development deployment, never a public launch.
 
-## Classification and promotion
+## Resolution
 
-When reviewing a subsystem, set its `status` in `SUBSYSTEM_RELEASE_METADATA` using its stable subsystem ID. Keep a short rationale and evidence in the relevant subsystem documentation. Internal, Experimental, and Preview items are hidden from public discovery; Production and Flagship items are shown. Direct links remain functional.
+Section availability and authorization determine navigation. Distribution state and explicit approval are separate from maturity. Public discovery requires fresh human-reviewed verified evidence, recent production verification, passing evidence in all quality dimensions, no critical defect or suppressed regression, and at least M3. Featured promotion additionally requires featured approval and M4. Early access requires opt-in and M2 with reviewed evidence. Unlisted routes remain directly accessible and are excluded from discovery and indexing. Retired routes show guidance. An override records author, reason, date, previous state and optional expiration. It cannot restore a retired application or bypass quality gates. Regression proposals require an explicitly enabled policy and fresh verified critical production evidence. They do not mutate release data automatically.
 
-Routine autonomous improvement agents may recommend a status change and provide evidence, but must not change a subsystem to `Production` or `Flagship`. Promotion requires an explicit human review. Agents may update ordinary implementation and quality-profile evidence without changing release status. Quality scores do not automatically promote or demote a subsystem.
+The compatibility profile preserves previously unclassified applications. Strict profiles treat them as internal. Existing embedded routes remain independent of standalone distribution so published artifacts continue to work.
+
+## Security and deployment
+
+Client configuration, noindex, and hidden links do not protect code, data, or routes. Use authenticated backend authorization for confidential material. The existing client session can control presentation of signed-in sections, but operator authorization is not available on the static site. Never put secrets in public environment variables or exported proposals. GitHub Pages requires a rebuild to apply configuration. This implementation uses existing TypeScript and registries without a new feature-flag service or dependency.
+
+## Launch review
+
+The proposed candidate list in `releasePortfolio.ts` is a review queue, not an approved cohort. It includes PDF Organizer, OCR Scanner, Speech Studio, Transcription Studio, Pomodoro, Flashcards, Job Search CRM, JSON Studio, QR Generator, Orvane, Invoice Studio, SQL Scratchpad, Scientific Calculator and Unit Converter. No candidate has been promoted by this change. Review actual task output, persistence, accessibility, mobile behavior, privacy and production availability before recording evidence and approving a release. Preserve the portfolio freeze and count hidden applications in the development inventory.
+
+Use the preview to examine the Tools-only navigation and export the report. Obtain approval before changing production from `current`. A verified regression may be proposed for suppression; unrelated CI failures do not qualify. Restore eligibility after a fresh production verification and review.

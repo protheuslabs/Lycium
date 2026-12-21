@@ -26,3 +26,13 @@ Verification at that checkpoint: targeted ESLint and `git diff --check` passed. 
 - Added in-place field label/type/required editing, ordering, and deletion. The live preview uses native form validation and explicitly states that responses are not submitted.
 - Split the field editor and live preview into responsive, theme-aware panels; made JSON copy and file download distinct actions.
 - TypeScript and targeted ESLint passed. The rendered editor was inspected in the local browser; no automated tests were run for this checkpoint.
+
+
+## External references
+
+- [Reference implementation or product documentation](https://github.com/json-schema-org/json-schema-spec)
+
+
+## 2026-12-17 portfolio consolidation
+
+Added conditional visibility, validation, local submissions and CSV export.

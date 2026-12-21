@@ -51,14 +51,23 @@ export function ContentBlock({ block, assets }: { block: LibraryContentBlock; as
     return <aside {...id} className="library-worked-example is-exercise"><strong>Exercise{block.label ? " " + block.label : ""}</strong>{block.text && <p>{block.text}</p>}{Boolean(block.questions?.length) && <ul className="library-exercise-questions">{renderQuestions(block.questions!)}</ul>}{block.note && <small>{block.note}</small>}</aside>;
   }
   if (block.type === "worked-example" || block.type === "solution") return <aside {...id} className={`library-worked-example is-${block.type}`}><strong>{block.type === "worked-example" ? "Worked example" : "Solution"}</strong><p>{block.text}</p></aside>;
-  if (block.type === "generic" && block.note) return <aside {...id} className="library-asset-note"><strong>{block.text?.split(" ").slice(0, 2).join(" ")}</strong><span>{block.text}</span><small>{block.note}</small></aside>;
+  if (block.type === "generic" && block.note) return <aside {...id} className="library-asset-note"><span>{block.text}</span><small>{block.note}</small></aside>;
   return <p {...id} className={block.type === "generic" ? "library-generic-block" : "library-text-paragraph"}>{block.html ? renderImportedMarkup(block.html) : block.text}</p>;
 }
 
 export function SearchSnippet({ hit }: { hit: LibrarySearchHit }) {
-  const text = (hit.snippet ?? hit.passage.text).slice(0, 280);
-  const parts = text.split(/(LYCIUM_HL_START[\s\S]*?LYCIUM_HL_END)/g);
-  return <>{parts.map((part, index) => part.startsWith("LYCIUM_HL_START") && part.endsWith("LYCIUM_HL_END")
-    ? <mark key={index}>{part.slice("LYCIUM_HL_START".length, -"LYCIUM_HL_END".length)}</mark>
-    : <span key={index}>{part}</span>)}</>;
+  const text = hit.snippet ?? hit.passage.text;
+  const parts = text.split(/(LYCIUM_HL_START|LYCIUM_HL_END)/g);
+  const plainTextLength = text.replace(/LYCIUM_HL_START|LYCIUM_HL_END/g, "").length;
+  let highlighted = false;
+  let remaining = 280;
+  const rendered = parts.map((part, index) => {
+    if (part === "LYCIUM_HL_START") { highlighted = true; return null; }
+    if (part === "LYCIUM_HL_END") { highlighted = false; return null; }
+    if (!remaining) return null;
+    const visible = part.slice(0, remaining);
+    remaining -= visible.length;
+    return highlighted ? <mark key={index}>{visible}</mark> : <span key={index}>{visible}</span>;
+  });
+  return <>{rendered}{plainTextLength > 280 ? "…" : null}</>;
 }

@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppWindow, Download, DoorOpen, FilePlus2, Grid2X2, Maximize2, MoveDown, MoveLeft, MoveRight, MoveUp, Printer, RotateCw, Ruler, Save, Trash2, Upload, ZoomIn, ZoomOut } from "lucide-react";
+import { detectFloorRooms, validPartition } from "./floorPlanRooms";
 import { addFurniture, createFloorPlan, editOpening, FURNITURE_PRESETS, moveFurniture, roomArea, validateFloorPlan, type FloorPlanDocument, type FloorPlanOpening, type FurnitureKind, type OpeningKind, type WallSide } from "./floorPlanModel";
 import { listFloorPlans, loadFloorPlan, saveFloorPlan, type SavedFloorPlan } from "./floorPlanStorage";
 import "./floorPlanStudio.css";
@@ -32,6 +33,10 @@ export function FloorPlanUtility() {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [openingSide, setOpeningSide] = useState<WallSide>("north");
+  const [drawingWall, setDrawingWall] = useState(false);
+  const [wallStart, setWallStart] = useState<{ x: number; y: number } | null>(null);
+  const [wallPreview, setWallPreview] = useState<{ x: number; y: number } | null>(null);
+  const [wallPoints, setWallPoints] = useState({ x1: 0, y1: 0, x2: 0, y2: 1 });
   const [zoom, setZoom] = useState(1);
   const [viewPan, setViewPan] = useState({ x: 0, y: 0 });
   const svgRef = useRef<SVGSVGElement>(null);
@@ -218,7 +223,34 @@ export function FloorPlanUtility() {
     return point.matrixTransform(transform);
   };
 
+  const wallPoint = (event: { clientX: number; clientY: number }) => {
+    const local = getSvgPoint(event);
+    if (!local || !geometry || !plan) return null;
+    const snap = (value: number, max: number) => Math.max(0, Math.min(max, Number((Math.round(value / plan.grid) * plan.grid).toFixed(4))));
+    const x = (local.x - geometry.x) / scale, y = (local.y - geometry.y) / scale;
+    if (x < 0 || y < 0 || x > plan.roomWidth || y > plan.roomDepth) return null;
+    return { x: snap(x, plan.roomWidth), y: snap(y, plan.roomDepth) };
+  };
+  const orthogonalPoint = (start: { x: number; y: number }, point: { x: number; y: number }) =>
+    Math.abs(point.x - start.x) >= Math.abs(point.y - start.y) ? { x: point.x, y: start.y } : { x: start.x, y: point.y };
+  const drawWallPoint = (event: React.PointerEvent<SVGSVGElement>) => {
+    if (!drawingWall) return;
+    const point = wallPoint(event);
+    if (!point) return;
+    if (!wallStart) { setWallStart(point); setWallPreview(point); return; }
+    const end = orthogonalPoint(wallStart, point);
+    const wall = { id: crypto.randomUUID(), x1: wallStart.x, y1: wallStart.y, x2: end.x, y2: end.y };
+    if (!validPartition(wall, plan!.roomWidth, plan!.roomDepth)) return;
+    updatePlan(current => ({ ...current, partitions: [...(current.partitions ?? []), wall], updatedAt: new Date().toISOString() }));
+    setWallStart(end); setWallPreview(end);
+  };
+
   const moveSelected = (event: React.PointerEvent<SVGSVGElement>) => {
+    if (drawingWall && wallStart) {
+      const point = wallPoint(event);
+      if (point) setWallPreview(orthogonalPoint(wallStart, point));
+      return;
+    }
     const drag = dragRef.current;
     if (!drag || !svgRef.current || !geometry) return;
     const local = getSvgPoint(event);
@@ -280,12 +312,25 @@ export function FloorPlanUtility() {
         <label>Wall thickness ({plan.unit})<input aria-label="Wall thickness" type="number" min="0.05" max="1" step="0.025" value={Number((plan.unit === "m" ? plan.wallThickness : plan.wallThickness * 3.280839895).toFixed(2))} onChange={event => { const value = Number(event.target.value); if (Number.isFinite(value) && value > 0) updatePlan(current => ({ ...current, wallThickness: plan.unit === "m" ? value : value / 3.280839895, updatedAt: new Date().toISOString() })); }}/></label>
         <div className="floor-plan-area"><Ruler size={16}/><span><strong>{roomArea(plan).toFixed(2)} m²</strong><small>{(roomArea(plan) * 10.7639).toFixed(1)} ft² inside area</small></span></div>
         <div className="floor-plan-tool-section"><strong>Furniture</strong><div className="floor-plan-add-grid">{(Object.keys(FURNITURE_PRESETS) as FurnitureKind[]).map(kind => <button type="button" key={kind} onClick={() => updatePlan(current => addFurniture(current, kind))}>+ {FURNITURE_PRESETS[kind].label}</button>)}</div></div>
-        <div className="floor-plan-tool-section"><strong>Walls and openings</strong><button type="button" onClick={() => addPartition("vertical")}>+ Vertical partition</button><button type="button" onClick={() => addPartition("horizontal")}>+ Horizontal partition</button>
+        <div className="floor-plan-tool-section"><strong>Walls and openings</strong><button type="button" aria-pressed={drawingWall} onClick={() => { setDrawingWall(value => !value); setWallStart(null); setWallPreview(null); }}>{drawingWall ? "Finish drawing walls" : "Draw connected walls"}</button>
+          {drawingWall && <small>Click inside the room to start, then click to add horizontal or vertical segments.</small>}<button type="button" onClick={() => addPartition("vertical")}>+ Vertical partition</button><button type="button" onClick={() => addPartition("horizontal")}>+ Horizontal partition</button>
           <label>Wall side<select aria-label="Opening wall" value={openingSide} onChange={event => setOpeningSide(event.target.value as WallSide)}><option value="north">North</option><option value="east">East</option><option value="south">South</option><option value="west">West</option></select></label>
           <button type="button" onClick={() => addOpening("door", openingSide)}><DoorOpen size={15}/> Add door</button>
           <button type="button" onClick={() => addOpening("window", openingSide)}><AppWindow size={15}/> Add window</button>
         </div>
+        <fieldset className="floor-plan-connected-walls">
+          <legend>Connected wall · meters</legend>
+          {(["x1","y1","x2","y2"] as const).map(key => <label key={key}>{key}<input type="number" min="0" step={plan.grid} value={wallPoints[key]} onChange={e => setWallPoints(p => ({ ...p, [key]: Number(e.target.value) }))}/></label>)}
+          <button type="button" disabled={(plan.partitions?.length ?? 0) >= 60} onClick={() => {
+            const wall = { id: crypto.randomUUID(), ...wallPoints };
+            if (!validPartition(wall, plan.roomWidth, plan.roomDepth)) { setError("Use an in-bounds horizontal or vertical wall segment."); return; }
+            setError(""); updatePlan(c => ({ ...c, partitions: [...(c.partitions ?? []), wall], updatedAt: new Date().toISOString() }));
+          }}>Add wall segment</button>
+          <p>{detectFloorRooms(plan).length} enclosed room regions</p>
+          {detectFloorRooms(plan).map((room, i) => <small key={i}>Room {i + 1} · {(room.area * (plan.unit === "ft" ? 10.7639 : 1)).toFixed(2)} {plan.unit}² </small>)}
+        </fieldset>
         <ul className="floor-plan-object-list" aria-label="Objects in this plan">
+          {(plan.partitions ?? []).map((wall, i) => <li key={wall.id}><span>Wall segment {i + 1}</span><button type="button" aria-label={`Delete wall segment ${i + 1}`} onClick={() => updatePlan(c => ({ ...c, partitions: c.partitions?.filter(w => w.id !== wall.id), updatedAt: new Date().toISOString() }))}><Trash2 size={14}/></button></li>)}
           {plan.interiorWalls.map((wall, index) => <li key={wall.id}><span>{wall.orientation} partition {index + 1}</span><button type="button" aria-label={`Delete ${wall.orientation} partition ${index + 1}`} onClick={() => updatePlan(current => ({ ...current, interiorWalls: current.interiorWalls.filter(item => item.id !== wall.id), updatedAt: new Date().toISOString() }))}><Trash2 size={14}/></button></li>)}
           {plan.openings.map(opening => <li key={opening.id} className={selectedOpening === opening.id ? "is-selected" : ""}><button type="button" className="floor-plan-select-object" onClick={() => { setSelectedOpening(opening.id); setSelected(null); }}>{opening.kind} · {opening.side} · {formatMeasure(opening.width, plan.unit)}</button><button type="button" aria-label={`Delete ${opening.kind} ${opening.side}`} onClick={() => { updatePlan(current => ({ ...current, openings: current.openings.filter(item => item.id !== opening.id), updatedAt: new Date().toISOString() })); if (selectedOpening === opening.id) setSelectedOpening(null); }}><Trash2 size={14}/></button></li>)}
           {plan.furniture.map(item => <li key={item.id} className={selected === item.id ? "is-selected" : ""}><button type="button" className="floor-plan-select-object" onClick={() => setSelected(item.id)}>{item.label}</button><button type="button" aria-label={`Delete ${item.label}`} onClick={() => { updatePlan(current => ({ ...current, furniture: current.furniture.filter(candidate => candidate.id !== item.id), updatedAt: new Date().toISOString() })); if (selected === item.id) setSelected(null); }}><Trash2 size={14}/></button></li>)}
@@ -295,17 +340,19 @@ export function FloorPlanUtility() {
         <div className="floor-plan-canvas-heading"><div><h2>{plan.title}</h2><p>Drag furniture to arrange it. Dimensions snap to the selected grid.</p></div><div className="floor-plan-view-controls" aria-label="Canvas view controls"><button type="button" aria-label="Zoom out" title="Zoom out" disabled={zoom <= 0.5} onClick={() => setZoom(value => Math.max(0.5, Number((value - 0.25).toFixed(2))))}><ZoomOut size={15}/></button><span>{Math.round(zoom * 100)}%</span><button type="button" aria-label="Zoom in" title="Zoom in" disabled={zoom >= 2.5} onClick={() => setZoom(value => Math.min(2.5, Number((value + 0.25).toFixed(2))))}><ZoomIn size={15}/></button><button type="button" aria-label="Pan left" title="Pan left" disabled={viewPan.x <= -maxPanX} onClick={() => setViewPan(value => ({ ...value, x: Math.max(-maxPanX, value.x - 65) }))}><MoveLeft size={15}/></button><button type="button" aria-label="Pan right" title="Pan right" disabled={viewPan.x >= maxPanX} onClick={() => setViewPan(value => ({ ...value, x: Math.min(maxPanX, value.x + 65) }))}><MoveRight size={15}/></button><button type="button" aria-label="Pan up" title="Pan up" disabled={viewPan.y <= -maxPanY} onClick={() => setViewPan(value => ({ ...value, y: Math.max(-maxPanY, value.y - 65) }))}><MoveUp size={15}/></button><button type="button" aria-label="Pan down" title="Pan down" disabled={viewPan.y >= maxPanY} onClick={() => setViewPan(value => ({ ...value, y: Math.min(maxPanY, value.y + 65) }))}><MoveDown size={15}/></button><button type="button" aria-label="Center plan" title="Fit and center plan" onClick={() => { setZoom(1); setViewPan({ x: 0, y: 0 }); }}><Maximize2 size={15}/></button></div><span className={`floor-plan-save-state is-${saveState}`} role="status"><Save size={14}/>{saveState === "saved" ? "Saved" : saveState === "saving" ? "Saving…" : saveState === "loading" ? "Opening…" : "Save failed"}</span></div>
         {message && <p className="floor-plan-message" role="status">{message}</p>}{error && <p className="floor-plan-error" role="alert">{error}</p>}
         <div className="floor-plan-drawing-wrap">
-          <svg ref={svgRef} className="floor-plan-drawing" viewBox={`${viewX} ${viewY} ${viewWidth} ${viewHeight}`} role="img" aria-label={`${plan.title}, ${formatMeasure(plan.roomWidth, plan.unit)} by ${formatMeasure(plan.roomDepth, plan.unit)}`} onPointerMove={moveSelected} onPointerUp={() => { dragRef.current = null; }} onPointerCancel={() => { dragRef.current = null; }}>
+          <svg ref={svgRef} className="floor-plan-drawing" viewBox={`${viewX} ${viewY} ${viewWidth} ${viewHeight}`} role="img" aria-label={`${plan.title}, ${formatMeasure(plan.roomWidth, plan.unit)} by ${formatMeasure(plan.roomDepth, plan.unit)}`} tabIndex={0} onKeyDown={event => { if (event.key === "Escape") { setDrawingWall(false); setWallStart(null); setWallPreview(null); } }} onPointerDown={drawWallPoint} onPointerMove={moveSelected} onPointerUp={() => { dragRef.current = null; }} onPointerCancel={() => { dragRef.current = null; }}>
             <defs><pattern id="floor-grid" width={plan.grid * scale} height={plan.grid * scale} patternUnits="userSpaceOnUse"><path d={`M ${plan.grid * scale} 0 L 0 0 0 ${plan.grid * scale}`} fill="none" stroke="#dce3ea" strokeWidth="1"/></pattern><pattern id="floor-grid-major" width={plan.grid * scale * 5} height={plan.grid * scale * 5} patternUnits="userSpaceOnUse"><path d={`M ${plan.grid * scale * 5} 0 L 0 0 0 ${plan.grid * scale * 5}`} fill="none" stroke="#c6d0da" strokeWidth="1.3"/></pattern></defs>
             <rect x="0" y="0" width={VIEW_WIDTH} height={VIEW_HEIGHT} fill="#f8fafc"/>
             <rect x={geometry.x} y={geometry.y} width={geometry.width} height={geometry.height} fill="#fff" stroke="var(--floor-wall-fill)" strokeWidth={geometry.wall} />
             <rect x={geometry.x} y={geometry.y} width={geometry.width} height={geometry.height} fill="url(#floor-grid)" pointerEvents="none"/>
             <rect x={geometry.x} y={geometry.y} width={geometry.width} height={geometry.height} fill="url(#floor-grid-major)" pointerEvents="none"/>
             {plan.interiorWalls.map(wall => <g key={wall.id}><line x1={wall.orientation === "vertical" ? geometry.x + wall.offset * scale : geometry.x} y1={wall.orientation === "horizontal" ? geometry.y + wall.offset * scale : geometry.y} x2={wall.orientation === "vertical" ? geometry.x + wall.offset * scale : geometry.x + geometry.width} y2={wall.orientation === "horizontal" ? geometry.y + wall.offset * scale : geometry.y + geometry.height} stroke="var(--floor-wall-fill)" strokeWidth={Math.max(4, geometry.wall * 0.65)}/><line x1={wall.orientation === "vertical" ? geometry.x + wall.offset * scale : geometry.x} y1={wall.orientation === "horizontal" ? geometry.y + wall.offset * scale : geometry.y} x2={wall.orientation === "vertical" ? geometry.x + wall.offset * scale : geometry.x + geometry.width} y2={wall.orientation === "horizontal" ? geometry.y + wall.offset * scale : geometry.y + geometry.height} stroke="#fff" strokeWidth="2" strokeDasharray="5 4"/></g>)}
+            {(plan.partitions ?? []).map(w => <line key={w.id} x1={geometry.x + w.x1 * scale} y1={geometry.y + w.y1 * scale} x2={geometry.x + w.x2 * scale} y2={geometry.y + w.y2 * scale} stroke="var(--floor-wall-fill)" strokeWidth={geometry.wall}/>)}
             {plan.openings.map(renderOpening)}
             <text x={geometry.x + geometry.width / 2} y={geometry.y - 24} textAnchor="middle" className="floor-dimension-label">{formatMeasure(plan.roomWidth, plan.unit)}</text>
             <text x={geometry.x + geometry.width + 32} y={geometry.y + geometry.height / 2} textAnchor="middle" className="floor-dimension-label" transform={`rotate(90 ${geometry.x + geometry.width + 32} ${geometry.y + geometry.height / 2})`}>{formatMeasure(plan.roomDepth, plan.unit)}</text>
-            {plan.furniture.map(item => <g key={item.id} transform={`translate(${geometry.x + item.x * scale} ${geometry.y + item.y * scale}) rotate(${item.rotation} ${item.width * scale / 2} ${item.depth * scale / 2})`} onPointerDown={event => { event.preventDefault(); const local = getSvgPoint(event); if (!local) return; dragRef.current = { id: item.id, dx: (local.x - geometry.x) / scale - item.x, dy: (local.y - geometry.y) / scale - item.y }; setSelected(item.id); svgRef.current?.setPointerCapture(event.pointerId); }} onClick={() => setSelected(item.id)} className={`floor-plan-furniture ${selected === item.id ? "is-selected" : ""}`} role="button" tabIndex={0} aria-label={`${item.label}, ${formatMeasure(item.width, plan.unit)} by ${formatMeasure(item.depth, plan.unit)}`} onKeyDown={event => { if (event.key === "Delete" || event.key === "Backspace") updatePlan(current => ({ ...current, furniture: current.furniture.filter(candidate => candidate.id !== item.id), updatedAt: new Date().toISOString() })); if (event.key === "r" || event.key === "R") updatePlan(current => ({ ...current, furniture: current.furniture.map(candidate => candidate.id === item.id ? { ...candidate, rotation: (candidate.rotation + 90) % 360 } : candidate), updatedAt: new Date().toISOString() })); if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setSelected(item.id); } const delta = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key]; if (delta) updatePlan(current => moveFurniture(current, item.id, item.x + delta[0] * current.grid, item.y + delta[1] * current.grid)); }}>
+            {drawingWall && wallStart && wallPreview && <line pointerEvents="none" x1={geometry.x + wallStart.x * scale} y1={geometry.y + wallStart.y * scale} x2={geometry.x + wallPreview.x * scale} y2={geometry.y + wallPreview.y * scale} stroke="#2563eb" strokeWidth={geometry.wall} strokeDasharray="6 4"/>}
+            {plan.furniture.map(item => <g key={item.id} transform={`translate(${geometry.x + item.x * scale} ${geometry.y + item.y * scale}) rotate(${item.rotation} ${item.width * scale / 2} ${item.depth * scale / 2})`} onPointerDown={event => { if (drawingWall) return; event.stopPropagation(); event.preventDefault(); const local = getSvgPoint(event); if (!local) return; dragRef.current = { id: item.id, dx: (local.x - geometry.x) / scale - item.x, dy: (local.y - geometry.y) / scale - item.y }; setSelected(item.id); svgRef.current?.setPointerCapture(event.pointerId); }} onClick={() => setSelected(item.id)} className={`floor-plan-furniture ${selected === item.id ? "is-selected" : ""}`} role="button" tabIndex={0} aria-label={`${item.label}, ${formatMeasure(item.width, plan.unit)} by ${formatMeasure(item.depth, plan.unit)}`} onKeyDown={event => { if (event.key === "Delete" || event.key === "Backspace") updatePlan(current => ({ ...current, furniture: current.furniture.filter(candidate => candidate.id !== item.id), updatedAt: new Date().toISOString() })); if (event.key === "r" || event.key === "R") updatePlan(current => ({ ...current, furniture: current.furniture.map(candidate => candidate.id === item.id ? { ...candidate, rotation: (candidate.rotation + 90) % 360 } : candidate), updatedAt: new Date().toISOString() })); if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setSelected(item.id); } const delta = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key]; if (delta) updatePlan(current => moveFurniture(current, item.id, item.x + delta[0] * current.grid, item.y + delta[1] * current.grid)); }}>
               <rect width={item.width * scale} height={item.depth * scale} rx="4"/>
               <text x={item.width * scale / 2} y={item.depth * scale / 2} textAnchor="middle" dominantBaseline="middle">{item.label}</text>
             </g>)}

@@ -18,10 +18,10 @@ test("chrome-free Periodic Table embed preserves a logical viewport and accepts 
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(391);
 });
 
-test("a cross-origin public embed does not send learner state to its parent", async ({ page }) => {
-  const port = new URL(page.url()).port || "5001";
+test("a cross-origin public embed does not send learner state to its parent", async ({ page, baseURL }) => {
+  const port = new URL(baseURL!).port;
   await page.goto(`http://127.0.0.1:${port}/Lycium/`);
-  await page.setContent(`<iframe title="Third-party Periodic Table" src="http://localhost:${port}/Lycium/embed/periodic-table/"></iframe>`);
+  await page.setContent(`<iframe width="1100" height="760" title="Third-party Periodic Table" src="http://localhost:${port}/Lycium/embed/periodic-table/"></iframe>`);
   await page.evaluate(() => {
     const frame = document.querySelector("iframe");
     if (!frame) throw new Error("Missing external embed frame");
@@ -36,6 +36,7 @@ test("a cross-origin public embed does not send learner state to its parent", as
   });
   const externalFrame = page.frameLocator('iframe[title="Third-party Periodic Table"]');
   const sodium = externalFrame.getByRole("grid", { name: "Periodic table of elements" }).getByLabel("Sodium, atomic number 11");
+  await expect(externalFrame.getByRole("grid", { name: "Periodic table of elements" }).getByLabel("Chlorine, atomic number 17")).toHaveAttribute("aria-pressed", "true");
   await expect(sodium).toBeVisible();
   await sodium.click();
   await expect(sodium).toHaveAttribute("aria-pressed", "true");

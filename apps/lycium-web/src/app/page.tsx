@@ -1,5 +1,5 @@
-import LyciumClientShell from "./LyciumClientShell";
+import ConfiguredHome from "./ConfiguredHome";
 
 export default function HomePage() {
-  return <LyciumClientShell initialPath="/" />;
+  return <ConfiguredHome />;
 }

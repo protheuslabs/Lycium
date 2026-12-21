@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { OneWayAnovaPanel } from "./OneWayAnovaPanel";
 import { runHypothesisTest, type HypothesisTestKind, type TailMode } from "./hypothesisTestModel";
 import "./utilityVisuals.css";
 import "./studentUtilities.css";
@@ -171,6 +172,7 @@ export function HypothesisTestingUtility() {
 
       {error && <p role="alert">{error}</p>}
 
+      <OneWayAnovaPanel alpha={alpha}/>
       {result && (
         <>
           <div className={`utility-verdict ${result.rejectNull ? "is-reject" : "is-fail"}`}>

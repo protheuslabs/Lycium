@@ -52,6 +52,7 @@ export function LifeDashboardUtility() {
 
       <section className="life-dashboard-priorities">
         <header><div><h3>Top 3 priorities</h3><p>Mark each one as you finish it.</p></div><strong>{completedCount}/3 complete</strong></header>
+        <button type="button" className="utility-chip" disabled={!completedCount} onClick={() => setCompleted([false, false, false])}>Reset completion checks</button>
         <div className="life-dashboard-priority-list">
           {priorities.map((value, index) => (
             <div className={`life-dashboard-priority${completed[index] ? " is-complete" : ""}`} key={index}>

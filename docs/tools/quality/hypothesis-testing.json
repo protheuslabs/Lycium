@@ -5,6 +5,25 @@
   "referenceDoc": "docs/tools/metadata/hypothesis-testing.md",
   "status": "unevaluated",
   "current": null,
-  "findings": [],
+  "findings": [
+    {
+      "id": "portfolio-2026-12-17",
+      "title": "Added one-way ANOVA statistics, critical values, confidence intervals and assumptions guidance.",
+      "severity": "medium",
+      "effort": "m",
+      "affectedDimensions": [
+        "functionality",
+        "usability",
+        "interoperability"
+      ],
+      "status": "resolved",
+      "evidence": [
+        "docs/tools/metadata/hypothesis-testing.md#2026-12-17-portfolio-consolidation"
+      ],
+      "createdAt": "2026-12-17",
+      "updatedAt": "2026-12-17",
+      "resolvedInCommit": "480be28f"
+    }
+  ],
   "history": []
 }

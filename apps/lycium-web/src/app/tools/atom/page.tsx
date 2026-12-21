@@ -1,3 +1,4 @@
+import { withToolRobots } from "../../../toolReleaseMetadata";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import ToolFrame from "../../../components/Tools/ToolFrame";
@@ -6,14 +7,14 @@ import InstrumentReturnButton from "../../../components/Sandbox/InstrumentReturn
 import StandaloneStudioShell from "../../../components/Tools/StandaloneStudioShell";
 import AtomStudioFromQuery from "./AtomStudioFromQuery";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withToolRobots("atom", {
   title: "Atom Studio | Atomic Structure & Electron Configuration | Lycium",
   description: "Construct atoms, isotopes, ions, electron configurations, and orbital box diagrams in an interactive scientific workspace.",
-};
+});
 
 export default function AtomStudioPage() {
   return (
-    <StandaloneStudioShell>
+    <StandaloneStudioShell toolId="atom">
       <div className="atom-workspace">
         <a className="skip-link" href="#main-content">Skip to atomic workspace</a>
         <ToolWorkspaceHeader title="Atom Studio" standaloneHref="/tools/atom" />

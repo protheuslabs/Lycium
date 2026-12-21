@@ -1,10 +1,19 @@
 import { expect, test } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 
+async function openExplorerIfCollapsed(page: import("@playwright/test").Page) {
+  const expand = page.getByRole("button", { name: "Expand database explorer" });
+  if (await expand.isVisible()) await expand.click();
+}
+
 async function setEditor(page: import("@playwright/test").Page, sql: string) {
   const editor = page.locator(".database-studio-sql-editor .cm-content");
   await expect(editor).toBeVisible();
-  await editor.fill(sql);
+  // CodeMirror owns its document. Browser text input generates an editor transaction.
+  await editor.click();
+  await editor.press("ControlOrMeta+a");
+  await page.keyboard.insertText(sql);
+  await expect(editor).toContainText(sql.trim().slice(0, 24));
 }
 
 test("relational databases execute SQL, enforce constraints, support table edits, and persist", async ({ page }) => {
@@ -44,6 +53,7 @@ test("relational databases execute SQL, enforce constraints, support table edits
   await page.getByRole("button", { name: "Run", exact: true }).click();
   await expect(page.locator(".database-studio-query-error")).toContainText(/foreign key/i);
 
+  await openExplorerIfCollapsed(page);
   await page.getByRole("button", { name: "Open data from public.students" }).click();
   await expect(page.locator(".database-studio-results-grid")).toContainText("Grace");
   await page.getByLabel("Filter column").selectOption("name");
@@ -80,6 +90,7 @@ test("relational databases execute SQL, enforce constraints, support table edits
   await expect(page.getByText("PostgreSQL is ready.", { exact: false })).toBeVisible({ timeout: 60_000 });
   await expect(page.getByLabel("Database project")).toHaveValue(/.+/);
   await expect(page.locator(".database-studio-query-tab")).toHaveCount(3);
+  await openExplorerIfCollapsed(page);
   await page.getByRole("button", { name: "Open data from public.students" }).click();
   await expect(page.locator(".database-studio-results-grid")).toContainText("Ada");
   await expect(page.locator(".database-studio-results-grid")).not.toContainText("Katherine");
@@ -95,6 +106,7 @@ test("relational databases execute SQL, enforce constraints, support table edits
   });
   await expect(page.getByRole("option", { name: "restored-database" })).toBeAttached({ timeout: 60_000 });
   await expect(page.getByText("PostgreSQL is ready.", { exact: false })).toBeVisible({ timeout: 60_000 });
+  await openExplorerIfCollapsed(page);
   await page.getByRole("button", { name: "Open data from public.students" }).click();
   await expect(page.locator(".database-studio-results-grid")).toContainText("Ada");
 });
@@ -117,7 +129,8 @@ test("the visual designer applies related table DDL to the active PostgreSQL dat
   await expect(page.locator(".database-studio-ddl-preview")).toContainText('REFERENCES "public"."students" ("id")');
   await page.getByRole("button", { name: "Apply schema" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
-  await expect(page.getByText("enrollments", { exact: true })).toBeVisible();
+  await openExplorerIfCollapsed(page);
+  await expect(page.getByRole("button", { name: "Open data from public.enrollments" })).toBeVisible();
   await page.getByRole("button", { name: "ER diagram" }).click();
   await expect(page.locator(".database-studio-erd-canvas")).toContainText("students");
   await expect(page.locator(".database-studio-erd-canvas")).toContainText("enrollments");

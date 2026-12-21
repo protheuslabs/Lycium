@@ -9,3 +9,7 @@ describe("text transforms", () => {
     expect(transformText(" Apple \napple\n\nPear ", "remove-empty")).toBe(" Apple \napple\nPear ");
   });
 });
+
+it("reverses lines without altering their contents", () => {
+  expect(transformText("one\r\n two\nthree", "reverse-lines")).toBe("three\n two\none");
+});

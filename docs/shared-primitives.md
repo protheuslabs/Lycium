@@ -58,6 +58,14 @@ Substantial shared primitives must remain:
 - **Tests:** `apps/lycium-web/src/components/Library/libraryPdfSearch.test.ts`, `apps/lycium-web/src/components/Library/libraryPdfOutline.test.ts`, `apps/lycium-web/e2e/library-workspace.spec.ts`
 - **Known limits:** Does not modify, merge, split, or save PDFs. Preserve original Library PDFs as immutable reference artifacts.
 
+### `SVC-06C` — Reused PDF Page Thumbnails
+- **Location:** `apps/lycium-web/src/components/Library/libraryPdfThumbnails.ts`
+- **API:** Register/unregister the Reader's already-loaded PDF.js document by source URL; lazily render requested page thumbnails and reuse bounded cached results.
+- **Consumers:** Library Reader page-thumbnail navigation
+- **Dependencies:** Existing `pdfjs-dist` document from `LibraryPdfViewer`; no second document fetch or additional PDF runtime.
+- **Tests:** Verify through the Library Reader browser acceptance flow, including page navigation and document cleanup.
+- **Known limits:** Thumbnails are an in-session navigation aid, not durable cover assets. Cover acquisition remains a separate, rights-sensitive catalog workflow. Federated sources without an active PDF.js document do not expose this local thumbnail view.
+
 ### `SVC-06B` — Client-Side PDF Mutation Primitive (`pdf-lib`)
 - **Location:** `apps/lycium-web/src/runtime/pdfMutation.ts`
 - **API:** `inspectPdfFile`, `mergePdfDocuments`, `splitPdfDocument`, `transformPdfPages`, `PdfInspectionError`
@@ -115,10 +123,25 @@ Substantial shared primitives must remain:
 - **Tests:** `terminalSessionService.test.ts`, `browserFilesystemTerminal.test.ts`, and `e2e/code-studio-workbench.spec.ts`.
 - **Known limits:** Commands are constrained to the configured backend; Code Studio supports project file operations only.
 
+### Code Studio browser build and execution primitives
+
+- **Location:** `apps/lycium-web/src/components/Utilities/codePlaygroundCompiler.ts`, `apps/lycium-web/src/runtime/codeStudioExecutions.ts`, and `apps/lycium-web/src/runtime/codeStudioAgent.ts`.
+- **Consumers:** Code Studio workspace, permission-aware agent operations, and executable Slideshow demonstrations using the same compiler.
+- **Capabilities:** Bounded browser compilation and caching, explicit entry builds, structured diagnostics, isolated test execution and execution records. These are browser capabilities, not Node processes or a general package installer.
+- **Limits:** CDN dependency availability is external; browser isolation is not OS isolation. Reuse the compiler and artifact contracts where applicable rather than assuming support for arbitrary server code.
+- **Verification:** Compiler and runtime unit tests plus `e2e/code-studio-agent.spec.ts` and `e2e/code-studio-lecture-demo.spec.ts`. See `docs/architecture/code-studio-2-parity.md` for measured results and release gates.
+
+### Code Studio project change journal and asset workflows
+
+- **Location:** `apps/lycium-web/src/runtime/codeStudioWatch.ts` and `apps/lycium-web/src/components/Utilities/codeStudioProjectImports.ts`.
+- **Consumers:** Permission-aware agent change polling and the Code Studio workspace respectively.
+- **Limits:** The journal is bounded and session-local, not a persistent filesystem watcher. Archive imports are bounded to 512 entries and 10 MiB expanded. Asset previews and Python execution load on demand; Python uses the existing Pyodide runtime.
+- **Verification:** `codeStudioProjectImports.test.ts`, agent tests and desktop/mobile browser acceptance in `e2e/code-studio-agent-export.spec.ts` and `e2e/code-studio-playground.spec.ts`.
+
 ### `SVC-13` — Timed Assessment Attempt and Results Model
 - **Location:** `apps/lycium-web/src/components/Assessments/fullLengthExam.ts`; blueprint inputs in `docs/assessments/blueprints/`; grading and inventory in `examPrepEngine.ts`
-- **API:** Deterministic blueprint module assembly, seeded question and answer ordering, serializable attempt state, timestamp-based section deadlines, interruption-safe transitions, per-question/module time accounting, and raw skill/domain results in the shared player.
-- **Consumers:** Assessment Library SAT and Enhanced ACT full-length preview forms; the model can support later blueprint-backed formal assessments without tying the state transitions to React.
+- **API:** Deterministic blueprint module assembly, seeded question and answer ordering, serializable attempt state, timestamp-based section deadlines, interruption-safe transitions, per-question/module time accounting, raw skill/domain results in the shared player, revision-pinned generated questions, and weighted multipart grading with explicit carried-forward policies in `multipartGrading.ts`.
+- **Consumers:** Assessment Library SAT and Enhanced ACT forms, generated mathematics practice, and the standalone assessment editor and player.
 - **Dependencies:** Existing Assessment question bank, blueprint contracts, and math/grading engine; no new runtime dependency.
 - **Runtime:** Browser-local attempt snapshot in `localStorage`; timers derive from absolute deadlines so refresh and background throttling do not extend a section.
 - **Tests:** `fullLengthExam.test.ts` covers blueprint counts, deterministic non-duplicate assembly, module timing, breaks, question time accounting, and overdue background transitions.
@@ -158,3 +181,13 @@ Substantial shared primitives must remain:
 | --- | --- | --- |
 | `SVC-07` Local LLM Inference | **Deferred after candidate evaluation** | Candidate evidence is recorded in [Code Studio's model evaluation](architecture/code-studio-local-completion-evaluation.md). Tested ~100M candidates fail usefulness, artifact, or license gates; expanded 150–500M research found Qwen2.5-Coder-0.5B but its ONNX derivative licensing and ~487 MB artifact still need review and browser benchmarks. Do not add a model runtime until a candidate passes the acceptance gates. |
 | `SVC-04` AI Image Processing | **Deferred** | Benchmark ONNX model sizes, weights/licenses, tiled memory, and browser runtime speed (non-AI 2D Canvas utilities use `SVC-08`). |
+
+---
+
+## Application-local capability discovery
+
+The [Primitive Value assessment catalog](tools/primitive-value/methodology.md) links application-local capabilities to their owners, contracts, evidence, limitations and potential consumers. These entries do not imply shared extraction. The [portfolio report](tools/primitive-value/portfolio.md) distinguishes source review from unassessed applications. Existing shared primitive entries remain authoritative for independently reused infrastructure.
+
+## Code Studio compilation checkpoint
+
+The application-local `playgroundPipeline`, `playgroundCssProcessing`, `codePlaygroundCompiler` and `playgroundExport` compose source transformations, optional browser-target CSS processing, source maps and portable output. Preview, export and compiled-source inspection share this pipeline. The existing sandbox embed consumes it for educational handoffs. This is a reusable application-local candidate, not a new cross-product service; browser-specific execution and external network limits remain explicit.

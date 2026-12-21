@@ -22,6 +22,7 @@ function shiftDate(dateIso: string, days: number) {
 }
 
 export function DailyJournalUtility() {
+  const [entrySearch, setEntrySearch] = useState("");
   const [dateIso, setDateIso] = useState(() => localDateKey());
   const [entries, setEntries] = useState<Record<string, string>>({});
   const [loaded, setLoaded] = useState(false);
@@ -44,7 +45,11 @@ export function DailyJournalUtility() {
   return (
     <div className="utility-chemistry daily-journal-workspace">
       <div className="utility-row-actions" style={{ justifyContent: "space-between", flexWrap: "wrap" }}>
-        <div className="journal-date-control"><button type="button" className="utility-chip" aria-label="Previous day" onClick={() => setDateIso((date) => shiftDate(date, -1))}>←</button><label className="utility-chem-field journal-date"><span>Entry date</span><input type="date" aria-label="Journal date" value={dateIso} onChange={(e) => setDateIso(e.target.value)} /></label><button type="button" className="utility-chip" aria-label="Next day" onClick={() => setDateIso((date) => shiftDate(date, 1))}>→</button><button type="button" className="utility-chip" onClick={() => setDateIso(localDateKey())}>Today</button></div>
+        <div className="journal-date-control"><button type="button" className="utility-chip" disabled={!loaded} aria-label="Previous day" onClick={() => setDateIso((date) => shiftDate(date, -1))}>←</button><label className="utility-chem-field journal-date"><span>Entry date</span><input disabled={!loaded} type="date" aria-label="Journal date" value={dateIso} onChange={(e) => setDateIso(e.target.value)} /></label><button type="button" className="utility-chip" disabled={!loaded} aria-label="Next day" onClick={() => setDateIso((date) => shiftDate(date, 1))}>→</button><button type="button" disabled={!loaded} className="utility-chip" onClick={() => setDateIso(localDateKey())}>Today</button></div>
+        <label className="utility-chem-field"><span>Search journal entries</span><input type="search" value={entrySearch} onChange={event => setEntrySearch(event.target.value)} placeholder="Search entry text"/></label>
+        <label className="utility-chem-field"><span>Recorded entries</span><select aria-label="Recorded entries" disabled={!loaded || !Object.keys(entries).length} value="" onChange={event => { if (event.target.value) setDateIso(event.target.value); }}>
+          <option value="">Jump to entry</option>{Object.keys(entries).filter(day => entries[day]?.trim() && entries[day]!.toLocaleLowerCase().includes(entrySearch.trim().toLocaleLowerCase())).sort().reverse().map(day => <option key={day} value={day}>{day}</option>)}
+        </select></label>
         <div className="utility-chip-row">
           {PROMPTS.map((p, idx) => (
             <button
@@ -65,6 +70,7 @@ export function DailyJournalUtility() {
       </div>
 
       <textarea
+        disabled={!loaded}
         aria-label="Journal entry"
         rows={10}
         placeholder="Write your thoughts for today…"

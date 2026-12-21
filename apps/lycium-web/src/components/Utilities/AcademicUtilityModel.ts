@@ -4,14 +4,20 @@ const gradePoints: Record<GradeScale, Record<string, number>> = {
   "4.3": { "A+":4.3,"A":4,"A-":3.7,"B+":3.3,"B":3,"B-":2.7,"C+":2.3,"C":2,"C-":1.7,"D+":1.3,"D":1,"D-":.7,"F":0 },
   "5.0": { "A+":5,"A":4.7,"A-":4.3,"B+":4,"B":3.7,"B-":3.3,"C+":3,"C":2.7,"C-":2.3,"D+":2,"D":1.7,"D-":1.3,"F":0 },
 };
-export function calculateGpa(gradesInput: string, creditsInput: string, scale: GradeScale) {
+export function calculateGpaSummary(gradesInput: string, creditsInput: string, scale: GradeScale) {
   const grades = gradesInput.split(/[\s,;]+/).filter(Boolean).map(grade => grade.toUpperCase());
   const credits = creditsInput.split(/[\s,;]+/).filter(Boolean).map(Number);
   if (!grades.length || grades.length !== credits.length) throw new Error("Enter one credit value for each course grade.");
   if (credits.some(value => !Number.isFinite(value) || value <= 0)) throw new Error("Credits must be finite values greater than zero.");
   const points = gradePoints[scale];
   if (grades.some(grade => points[grade] === undefined)) throw new Error(`Use letter grades supported by the ${scale} scale (A+ through F).`);
-  return grades.reduce((total, grade, index) => total + points[grade]! * credits[index]!, 0) / credits.reduce((sum, credit) => sum + credit, 0);
+  const gradedCredits = credits.reduce((sum, credit) => sum + credit, 0);
+  const gpa = grades.reduce((total, grade, index) => total + points[grade]! * credits[index]!, 0) / gradedCredits;
+  return { gpa, gradedCredits };
+}
+
+export function calculateGpa(gradesInput: string, creditsInput: string, scale: GradeScale) {
+  return calculateGpaSummary(gradesInput, creditsInput, scale).gpa;
 }
 
 export function combineGpaPeriods(periods: { gpa: number; credits: number }[]) {
@@ -41,8 +47,30 @@ export function requiredFinalExamScore(targetPercent: number, currentPercent: nu
   return score;
 }
 
+// A displayed minimum cannot round down. Ignore floating-point noise at exact hundredths.
+export function roundMinimumExamScore(score: number): number {
+  const hundredths = score * 100;
+  const nearest = Math.round(hundredths);
+  if (nearest > 0 && Math.abs(hundredths - nearest) < 1e-8) return nearest / 100;
+  return Math.ceil(hundredths) / 100;
+}
+
+function textWords(text: string) {
+  return text.match(/[\p{L}\p{N}][\p{L}\p{M}\p{N}]*(?:(?:['’_-][\p{L}\p{N}]|[.,][\p{N}])[\p{L}\p{M}\p{N}]*)*/gu) ?? [];
+}
+
+export function keywordFrequencies(text: string, excludeCommon: boolean) {
+  const common = new Set(["a", "an", "and", "are", "as", "at", "be", "by", "for", "from", "in", "is", "it", "of", "on", "or", "that", "the", "this", "to", "was", "were", "will", "with"]);
+  const frequencies = new Map<string, number>();
+  for (const token of textWords(text)) {
+    const word = token.normalize("NFKC").replaceAll("’", "'").toLowerCase();
+    if (!excludeCommon || !common.has(word)) frequencies.set(word, (frequencies.get(word) ?? 0) + 1);
+  }
+  return [...frequencies].sort(([a, left], [b, right]) => right - left || a.localeCompare(b)).slice(0, 12);
+}
+
 export function countText(text: string) {
-  const words = text.match(/[\p{L}\p{N}][\p{L}\p{M}\p{N}'’_-]*(?:[.,][\p{N}]+)*/gu) ?? [];
+  const words = textWords(text);
   const sentences = text.trim() ? (text.trim().match(/[^.!?]+(?:[.!?]+|$)/g) ?? []).filter(value => /[\p{L}\p{N}]/u.test(value)).length : 0;
   const paragraphs = text.trim() ? text.trim().split(/\n\s*\n/).filter(value => value.trim()).length : 0;
   const characters = [...text];

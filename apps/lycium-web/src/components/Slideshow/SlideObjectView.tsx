@@ -27,6 +27,7 @@ type Props = {
   onFinishEditing?: () => void;
   allowEmbeddedInteraction?: boolean;
   passivePresentation?: boolean;
+  authorWorkspace?: boolean;
   instantApplicationTransitions?: boolean;
   parentApplicationPermissions?: EmbedPermissions;
   onApplicationState?: (objectId: string, state: unknown) => void;
@@ -37,7 +38,7 @@ type Props = {
   onMediaPosition?: (objectId: string, positionSeconds: number, durationSeconds: number | null) => void;
 };
 
-export default function SlideObjectView({ object, asset, selected = false, primary = false, onPointerDown, onResize, onRotate, thumbnail = false, editing = false, onTextChange, onTextSelection, onEquationChange, onStartEditing, onFinishEditing, allowEmbeddedInteraction = true, passivePresentation = false, instantApplicationTransitions = false, parentApplicationPermissions, onApplicationState, onApplicationComplete, videoSeekTarget, videoPlaybackCommand, reactionCommand, onMediaPosition }: Props) {
+export default function SlideObjectView({ object, asset, selected = false, primary = false, onPointerDown, onResize, onRotate, thumbnail = false, editing = false, onTextChange, onTextSelection, onEquationChange, onStartEditing, onFinishEditing, allowEmbeddedInteraction = true, passivePresentation = false, authorWorkspace = false, instantApplicationTransitions = false, parentApplicationPermissions, onApplicationState, onApplicationComplete, videoSeekTarget, videoPlaybackCommand, reactionCommand, onMediaPosition }: Props) {
   const transform = `translate(${object.x} ${object.y}) rotate(${object.rotation} ${object.width / 2} ${object.height / 2})`;
   if (object.type === "slide-application") {
     if (thumbnail) return <g data-object-id={object.id} transform={transform}>
@@ -49,8 +50,15 @@ export default function SlideObjectView({ object, asset, selected = false, prima
     const permissions = constrainEmbedPermissions(passivePresentation ? { allowInteraction: false, allowAssistance: false } : parentPermissions, { allowInteraction: object.interactionMode === "interactive" && object.permissions.allowInteraction, allowAssistance: object.permissions.allowAssistance });
     if (object.applicationId === "code-studio-demo") return <g data-object-id={object.id} transform={transform} onPointerDown={allowEmbeddedInteraction || passivePresentation ? undefined : onPointerDown} data-passive-presentation={passivePresentation || undefined} style={{ cursor: allowEmbeddedInteraction || passivePresentation ? "default" : "move" }}>
       <foreignObject width={object.width} height={object.height} style={{ overflow: "hidden" }}>
-        <CodeStudioDemoSlide artifactId={String(object.config.artifactId)} title={String(object.config.title)} stageCount={Number(object.config.stageCount)} stageIndex={Number(object.config.stageIndex ?? 0)} passivePresentation={passivePresentation} allowInteraction={permissions.allowInteraction} allowPreviewExecution={allowEmbeddedInteraction && !passivePresentation}/>
+        <CodeStudioDemoSlide artifactId={String(object.config.artifactId)} title={String(object.config.title)} stageCount={Number(object.config.stageCount)} stageIndex={Number(object.config.stageIndex ?? 0)} passivePresentation={passivePresentation} authorWorkspace={authorWorkspace} allowInteraction={permissions.allowInteraction} allowPreviewExecution={allowEmbeddedInteraction && !passivePresentation}/>
       </foreignObject>
+      {passivePresentation && <rect width={object.width} height={object.height} fill="transparent" pointerEvents="all" aria-hidden="true" onWheel={event => {
+        if (window.parent === window || event.ctrlKey || event.metaKey) return;
+        const deltaY = Math.max(-1200, Math.min(1200, event.deltaY));
+        if (!deltaY) return;
+        event.preventDefault();
+        window.parent.postMessage({ protocol: 1, type: "scroll", applicationId: "slideshow", deltaY }, window.location.origin);
+      }} />}
       {selected && <CanvasSelectionOverlay width={object.width} height={object.height} locked={object.locked} primary={primary} fullResizeHandles onResize={onResize} onRotate={onRotate}/>}
     </g>;
     return <g data-object-id={object.id} transform={transform} onPointerDown={allowEmbeddedInteraction || passivePresentation ? undefined : onPointerDown} data-passive-presentation={passivePresentation || undefined} style={{ cursor: allowEmbeddedInteraction || passivePresentation ? "default" : "move" }}>

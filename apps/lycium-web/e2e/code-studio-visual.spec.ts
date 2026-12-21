@@ -1,10 +1,14 @@
+import { grantCodeStudioPermissions } from "./code-studio-permissions";
 import { expect, test } from "@playwright/test";
 
-test("Code Studio workspace stays visually consistent", async ({ page }) => {
+test("Code Studio workspace stays visually consistent", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name === "chromium-audio-capture", "Audio capture uses the same desktop visual baseline.");
   test.skip(process.platform !== "darwin", "Visual baselines are pinned to the macOS runner to keep font rendering consistent.");
   test.setTimeout(120_000);
   await page.clock.setFixedTime(new Date("2026-12-13T10:00:00.000Z"));
   await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "Advanced", exact: true }).click();
+  await page.getByRole("button", { name: "Templates", exact: true }).click();
   await page.getByRole("button", { name: /Interactive Counter/ }).click();
   await page.mouse.move(0, 0);
   if ((page.viewportSize()?.width ?? 1280) < 900) {
@@ -21,6 +25,7 @@ test("Code Studio workspace stays visually consistent", async ({ page }) => {
     });
   }
 
+  await grantCodeStudioPermissions(page, ["read", "write"]);
   await expect.poll(async () => {
     try {
       return await page.evaluate(async () => {
@@ -32,6 +37,7 @@ test("Code Studio workspace stays visually consistent", async ({ page }) => {
     }
   }, { timeout: 30_000, intervals: [500, 1_000, 2_000] }).toMatchObject({ tag: "div", classes: ["card"] });
 
+  await grantCodeStudioPermissions(page, ["read", "write"]);
   await page.evaluate(() => {
     const api = (window as Window & { lyciumCodeStudio?: { proposeChanges: (changes: { path: string; content: string }[]) => unknown } }).lyciumCodeStudio;
     api?.proposeChanges([
@@ -62,6 +68,8 @@ test("Code Studio workspace stays visually consistent", async ({ page }) => {
 
 test("file action controls align to the row and own their hover highlight", async ({ page }) => {
   await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: "Advanced", exact: true }).click();
+  await page.getByRole("button", { name: "Templates", exact: true }).click();
   await page.getByRole("button", { name: /Interactive Counter/ }).click();
 
   const row = page.locator(".cp-file-row").filter({ has: page.getByRole("button", { name: "styles.css", exact: true }) });

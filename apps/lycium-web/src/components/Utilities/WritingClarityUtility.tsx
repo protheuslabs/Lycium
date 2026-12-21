@@ -88,6 +88,7 @@ export function WritingClarityUtility() {
       </label>
 
       <div className="utility-word-counts">
+        <div><span>Reading time · 200 wpm</span><strong>{Math.ceil((text.match(/\S+/g) ?? []).length / 200)} min</strong></div>
         <div>
           <span>Reading ease</span>
           <strong>{report.fleschReadingEase.toFixed(1)}</strong>

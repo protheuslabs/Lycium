@@ -31,3 +31,8 @@ Enables students and educators to transcribe recorded lectures and voice notes l
 ## Next review
 
 Benchmark real lecture recordings across Chrome, Safari, and Firefox and wire `SVC-09` handoff to `Notebook` and `Flashcards`.
+
+
+## 2026-12-17 portfolio consolidation
+
+Added searchable, editable timestamped segments and notebook/flashcard file exports.

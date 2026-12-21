@@ -137,9 +137,9 @@ export default function GraphingStudio({ workspace = false, initialDocument }: {
     const dismissEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") for (const menu of [settingsRef.current, analysisRef.current, helpRef.current, addMenuRef.current]) if (menu) menu.open = false;
     };
-    document.addEventListener("pointerdown", dismissOutside);
+    document.addEventListener("click", dismissOutside);
     document.addEventListener("keydown", dismissEscape);
-    return () => { document.removeEventListener("pointerdown", dismissOutside); document.removeEventListener("keydown", dismissEscape); };
+    return () => { document.removeEventListener("click", dismissOutside); document.removeEventListener("keydown", dismissEscape); };
   }, []);
 
   const updateExpression = (expressionId: string, update: Partial<GraphExpression>) => {
@@ -433,7 +433,12 @@ export default function GraphingStudio({ workspace = false, initialDocument }: {
             <div className="graphing-view-controls">
               <button type="button" className="graphing-icon-button" aria-label="Zoom in" title="Zoom in" onClick={() => graphRef.current?.zoom(0.8)}><ZoomIn size={19} aria-hidden="true" /></button>
               <button type="button" className="graphing-icon-button" aria-label="Zoom out" title="Zoom out" onClick={() => graphRef.current?.zoom(1.25)}><ZoomOut size={19} aria-hidden="true" /></button>
-              <button type="button" className="graphing-icon-button" aria-label="Reset view" title="Reset view" onClick={() => graphRef.current?.reset()}><RotateCcw size={18} aria-hidden="true" /></button>
+              <button type="button" className="graphing-icon-button" aria-label="Reset view" title="Reset view" onClick={() => {
+                graphRef.current?.reset();
+                const viewport = graphRef.current?.getViewport();
+                setAxisBounds({ xMin: "-10", xMax: "10", yMin: String(viewport?.y[0] ?? -10), yMax: String(viewport?.y[1] ?? 10) });
+                setAxisError("");
+              }}><RotateCcw size={18} aria-hidden="true" /></button>
             </div>
           <details ref={settingsRef} className="graph-settings"><summary aria-label="Graph settings" title="Graph settings"><Cog size={17} aria-hidden="true" /></summary><div className="graphing-trace-controls" role="group" aria-label="Coordinate readout settings">
             <label className="graphing-grid-toggle"><input type="checkbox" checked={grid} onChange={(event) => setGrid(event.target.checked)} />Grid</label>

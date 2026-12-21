@@ -16,10 +16,13 @@ const PRESETS = [
 export function CronBuilderUtility() {
   const [fields, setFields] = useState(["0", "9", "*", "*", "1-5"]);
   const [copied, setCopied] = useState(false);
+  const [copiedRun, setCopiedRun] = useState<number | null>(null);
   const [count, setCount] = useState(3);
+  const [utc, setUtc] = useState(false);
+  const [reference, setReference] = useState(() => new Date());
 
   const expr = fields.join(" ");
-  const schedule = useMemo(() => { try { return { times: nextCronOccurrences(expr, new Date(), count), error: "" }; } catch (cause) { return { times: [], error: cause instanceof Error ? cause.message : "Invalid cron expression." }; } }, [expr, count]);
+  const schedule = useMemo(() => { try { return { times: nextCronOccurrences(expr, reference, count), error: "" }; } catch (cause) { return { times: [], error: cause instanceof Error ? cause.message : "Invalid cron expression." }; } }, [expr, count, reference]);
   const updateField = (index: number, value: string) => setFields(current => current.map((field, i) => i === index ? value : field));
 
   return (
@@ -63,8 +66,8 @@ export function CronBuilderUtility() {
         </button>
       </div>
       {schedule.error ? <p className="utility-verdict is-fail" role="alert">{schedule.error}</p> : <section className="cron-next-runs" aria-label="Next scheduled runs">
-        <div className="utility-row-actions"><strong>Next runs</strong><label>Show <select value={count} onChange={event => setCount(Number(event.target.value))}>{[1, 2, 3, 4, 5].map(n => <option key={n} value={n}>{n}</option>)}</select></label></div>
-        {schedule.times.length ? <ol>{schedule.times.map((time, index) => <li key={index}><time dateTime={time.toISOString()}>{time.toLocaleString()}</time></li>)}</ol> : <p>No matching run time found in the next five years.</p>}
+        <div className="utility-row-actions"><strong>Next runs</strong><button type="button" className="utility-chip" aria-pressed={utc} onClick={() => setUtc(v => !v)}>{utc ? "UTC" : "Local"}</button><button type="button" className="utility-chip" onClick={() => setReference(new Date())}>Refresh</button><label>Show <select value={count} onChange={event => setCount(Number(event.target.value))}>{[1, 2, 3, 4, 5].map(n => <option key={n} value={n}>{n}</option>)}</select></label></div>
+        {schedule.times.length ? <ol>{schedule.times.map((time, index) => <li key={index}><time dateTime={time.toISOString()}>{utc ? time.toISOString().replace("T", " ").slice(0, 19) + " UTC" : time.toLocaleString()}</time> <button type="button" className="utility-chip" aria-label={`Copy run ${index + 1} as ISO`} onClick={() => void navigator.clipboard.writeText(time.toISOString()).then(() => { setCopiedRun(index); window.setTimeout(() => setCopiedRun(null), 1400); }).catch(() => setCopiedRun(null))}>{copiedRun === index ? "Copied" : "Copy ISO"}</button></li>)}</ol> : <p>No matching run time found in the next five years.</p>}
         <small>Timezone: {Intl.DateTimeFormat().resolvedOptions().timeZone}. Daylight-saving transitions follow local calendar behavior. Standard cron day-of-month and day-of-week rules match either field when both are restricted.</small>
       </section>}
       <small>Supports numeric values, comma lists, ascending ranges, *, and /step across the standard five fields. Month and weekday names, macros, and seconds are not supported.</small>

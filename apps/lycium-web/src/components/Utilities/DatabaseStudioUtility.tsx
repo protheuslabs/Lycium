@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import type { FormEvent } from "react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AlertCircle, LoaderCircle, RefreshCw } from "lucide-react";
 import {
   createDatabaseProject,
@@ -50,6 +50,7 @@ function errorMessage(error: unknown): string {
 }
 
 export function DatabaseStudioUtility() {
+  const readSqlRef = useRef<(() => string) | null>(null);
   const [projects, setProjects] = useState<DatabaseProject[]>([]);
   const [activeProjectId, setActiveProjectId] = useState("");
   const [session, setSession] = useState<DatabaseRuntimeSession | null>(null);
@@ -408,7 +409,7 @@ export function DatabaseStudioUtility() {
         onDesign={() => setShowDesigner(true)}
         onToggleDiagram={() => setShowDiagram((show) => !show)}
         onSave={() => void saveNow()}
-        onRun={() => void runQuery(activeQuery?.sql ?? "")}
+        onRun={() => void runQuery(readSqlRef.current?.() ?? activeQuery?.sql ?? "")}
       />
 
       {createOpen && <DatabaseStudioCreateForm name={projectName} setName={setProjectName} onSubmit={(event) => void createProject(event)} onCancel={() => { setCreateOpen(false); setProjectName(""); }}/>}
@@ -429,6 +430,7 @@ export function DatabaseStudioUtility() {
             onRefresh={() => void refreshSchema()}
             onClose={() => setSidebarOpen(false)}
             onOpenTable={(table) => {
+              if (window.matchMedia("(max-width: 640px)").matches) setSidebarOpen(false);
               const sql = buildTableSelectSql(table.schema, table.name);
               setTableFilterColumn(table.columns[0]?.name ?? "");
               setTableFilterValue("");
@@ -456,7 +458,7 @@ export function DatabaseStudioUtility() {
 
             {session && activeQuery && <>
               <div className="database-studio-editor-toolbar"><span>PostgreSQL · SQL</span><div><kbd>⌘</kbd><kbd>Enter</kbd><small>run selection or script</small></div></div>
-              <SqlEditor value={activeQuery.sql} schema={completionSchema} onChange={(value) => {
+              <SqlEditor readSqlRef={readSqlRef} value={activeQuery.sql} schema={completionSchema} onChange={(value) => {
                 setExecution(null);
                 patchActiveTab((tab) => {
                   if (tab.sql === value) return tab;

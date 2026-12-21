@@ -11,9 +11,17 @@
       "title": "Replace the static three-shape SVG demo with an editable persistent vector workflow",
       "severity": "high",
       "effort": "l",
-      "affectedDimensions": ["functionality", "usability", "reliability", "interoperability"],
+      "affectedDimensions": [
+        "functionality",
+        "usability",
+        "reliability",
+        "interoperability"
+      ],
       "status": "resolved",
-      "evidence": ["docs/tools/metadata/vector-studio.md#capability-audit", "apps/lycium-web/e2e/vector-studio.spec.ts"],
+      "evidence": [
+        "docs/tools/metadata/vector-studio.md#capability-audit",
+        "apps/lycium-web/e2e/vector-studio.spec.ts"
+      ],
       "createdAt": "2026-12-14",
       "updatedAt": "2026-12-14",
       "resolvedInCommit": "5f29a3cb"
@@ -23,13 +31,38 @@
       "title": "Add path-node editing and broaden SVG compatibility after import/export fixture review",
       "severity": "medium",
       "effort": "l",
-      "affectedDimensions": ["functionality", "interoperability", "reliability"],
+      "affectedDimensions": [
+        "functionality",
+        "interoperability",
+        "reliability"
+      ],
       "status": "open",
-      "evidence": ["docs/tools/metadata/vector-studio.md#remaining-limitations-and-next-work"],
+      "evidence": [
+        "docs/tools/metadata/vector-studio.md#remaining-limitations-and-next-work"
+      ],
       "createdAt": "2026-12-14",
       "updatedAt": "2026-12-14",
       "resolvedInCommit": null
+    },
+    {
+      "id": "portfolio-2026-12-17",
+      "title": "Added path-node controls, closure and configurable snapping using existing Fabric 7.4 controls.",
+      "severity": "medium",
+      "effort": "m",
+      "affectedDimensions": [
+        "functionality",
+        "usability",
+        "interoperability"
+      ],
+      "status": "resolved",
+      "evidence": [
+        "docs/tools/metadata/vector-studio.md#2026-12-17-portfolio-consolidation"
+      ],
+      "createdAt": "2026-12-17",
+      "updatedAt": "2026-12-17",
+      "resolvedInCommit": "480be28f"
     }
   ],
-  "history": []
+  "history": [],
+  "primitiveValueRef": "docs/tools/primitive-value/assessments.json#vector-studio"
 }

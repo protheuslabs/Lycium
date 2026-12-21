@@ -6,6 +6,8 @@ export type LibraryAnnotation = {
   editionId: string;
   sectionId: string;
   pageNumber?: number;
+  pageTextOffset?: number;
+  epubCfi?: string;
   quote: string;
   note: string;
   color: AnnotationColor;
@@ -13,6 +15,22 @@ export type LibraryAnnotation = {
 };
 
 const KEY_PREFIX = "lycium-library-annotations:v1";
+
+export function listLibraryAnnotations(): LibraryAnnotation[] {
+  const items: LibraryAnnotation[] = [];
+  try {
+    for (let index = 0; index < localStorage.length; index++) {
+      const key = localStorage.key(index);
+      if (!key?.startsWith(`${KEY_PREFIX}:`)) continue;
+      const parsed: unknown = JSON.parse(localStorage.getItem(key) ?? "[]");
+      if (Array.isArray(parsed)) items.push(...parsed.filter((item): item is LibraryAnnotation =>
+        Boolean(item && typeof item.id === "string" && typeof item.publicationId === "string" &&
+          typeof item.editionId === "string" && typeof item.sectionId === "string" &&
+          typeof item.quote === "string" && typeof item.note === "string" && typeof item.createdAt === "string")));
+    }
+  } catch { /* Local storage may be unavailable. */ }
+  return items.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
 
 function annotationsKey(publicationId: string, editionId: string): string {
   return `${KEY_PREFIX}:${publicationId}:${editionId}`;
@@ -75,6 +93,19 @@ export function removeEditionAnnotation(
   annotationId: string,
 ): LibraryAnnotation[] {
   const next = listEditionAnnotations(publicationId, editionId).filter((item) => item.id !== annotationId);
+  saveAnnotations(publicationId, editionId, next);
+  return next;
+}
+
+export function updateEditionAnnotationColor(
+  publicationId: string,
+  editionId: string,
+  annotationId: string,
+  color: AnnotationColor,
+): LibraryAnnotation[] {
+  const next = listEditionAnnotations(publicationId, editionId).map((item) =>
+    item.id === annotationId ? { ...item, color } : item,
+  );
   saveAnnotations(publicationId, editionId, next);
   return next;
 }

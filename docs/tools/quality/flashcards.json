@@ -5,6 +5,45 @@
   "referenceDoc": "docs/tools/metadata/flashcards.md",
   "status": "unevaluated",
   "current": null,
-  "findings": [],
+  "findings": [
+    {
+      "id": "portfolio-2026-12-17",
+      "title": "Bulk find/replace across filtered cards, preserving identities and review schedules",
+      "severity": "medium",
+      "effort": "m",
+      "affectedDimensions": [
+        "functionality",
+        "usability",
+        "interoperability"
+      ],
+      "status": "resolved",
+      "evidence": [
+        "docs/tools/metadata/flashcards.md#2026-12-17-portfolio-consolidation"
+      ],
+      "createdAt": "2026-12-17",
+      "updatedAt": "2026-12-17",
+      "resolvedInCommit": "32d88743"
+    },
+    {
+      "id": "spreadsheet-upload-recovery-2026-12-20",
+      "title": "Delimited uploads ignored the selected header option and rejected semicolon CSV.",
+      "severity": "medium",
+      "effort": "s",
+      "affectedDimensions": [
+        "functionality",
+        "usability",
+        "interoperability"
+      ],
+      "status": "resolved",
+      "evidence": [
+        "docs/tools/metadata/flashcards.md#2026-12-20-spreadsheet-upload-recovery",
+        "apps/lycium-web/src/components/Flashcards/flashcardImport.test.ts",
+        "apps/lycium-web/e2e/flashcard-upload-separator.spec.ts"
+      ],
+      "createdAt": "2026-12-20",
+      "updatedAt": "2026-12-20",
+      "resolvedInCommit": "87b95d52592d47b0addef33f0c8ccada30c625c4"
+    }
+  ],
   "history": []
 }

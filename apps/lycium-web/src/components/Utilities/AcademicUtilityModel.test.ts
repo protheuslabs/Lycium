@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calculateGpa, calculateWeightedGrade, combineGpaPeriods, countText, estimateDuration, estimateReadingAndSpeaking, requiredFinalExamScore } from "./AcademicUtilityModel";
+import { calculateGpa, calculateGpaSummary, calculateWeightedGrade, combineGpaPeriods, countText, keywordFrequencies, estimateDuration, estimateReadingAndSpeaking, requiredFinalExamScore, roundMinimumExamScore } from "./AcademicUtilityModel";
 
 describe("GPA calculation", () => {
   it("supports credit weighting and selectable grade scales", () => {
@@ -43,6 +43,16 @@ describe("text counts and time estimates", () => {
   it("counts Unicode words, characters, sentences, and paragraphs", () => {
     expect(countText("Café molecules.\n\nAtoms—ions!")).toEqual({ words: 4, characters: 28, charactersWithoutSpaces: 25, sentences: 2, paragraphs: 2 });
   });
+  it("ranks the same words it counts, ignoring apostrophe style and accent encoding", () => {
+    const text = "Don’t don't 'DON’T' co-op co-op Café Cafe\u0301 3.14 the";
+    expect(countText(text).words).toBe(9);
+    expect(keywordFrequencies(text, true)).toEqual([
+      ["don't", 3], ["café", 2], ["co-op", 2], ["3.14", 1],
+    ]);
+    expect(keywordFrequencies(text, false)).toContainEqual(["the", 1]);
+    expect(countText("word--word")).toMatchObject({ words: 2 });
+  });
+
   it("estimates reading and speaking durations and validates rates", () => {
     expect(estimateDuration(1000, 200)).toEqual({ minutes: 5, seconds: 300, display: "5 min 0 sec" });
     expect(estimateDuration(1000, 125).display).toBe("8 min 0 sec");
@@ -70,4 +80,17 @@ describe("mixed timing inputs and Unicode text", () => {
       reading: "0 min 0 sec", speaking: "0 min 0 sec", errors: [],
     });
   });
+});
+
+it("rounds attainable final exam minimums upward without shifting exact hundredths", () => {
+  expect(roundMinimumExamScore(requiredFinalExamScore(90, 90.2495, 80, 20))).toBe(89.01);
+  expect(roundMinimumExamScore(requiredFinalExamScore(90, 90, 80, 20))).toBe(90);
+  expect(roundMinimumExamScore(99.999)).toBe(100);
+  expect(roundMinimumExamScore(0.0000001)).toBe(0.01);
+});
+
+it("returns the same validated credits for GPA projection regardless of delimiters", () => {
+  for (const credits of ["3, 4, 3", "3 4 3", "3; 4; 3"]) {
+    expect(calculateGpaSummary("A B+ A-", credits, "4.0")).toEqual({ gpa: 3.63, gradedCredits: 10 });
+  }
 });
