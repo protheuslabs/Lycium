@@ -40,3 +40,7 @@ Existing CRM already provides companies, contacts, activity and pipeline views. 
 ## 2026-12-18 daily action list
 
 The overview previously showed scheduled reminders and recently edited records, but saved actions and application deadlines were scattered across application details. The dashboard now puts upcoming deadlines and next steps above the metrics, links each directly to its application, and keeps closed jobs and expired unsubmitted listings out of the queue. Scheduled follow-ups remain separate. [Teal’s dashboard](https://help.tealhq.com/en/articles/9524944-exploring-the-dashboard) surfaces deadlines in the job grid; [Huntr Activities](https://help.huntr.co/en/articles/10042702-activities) separates pending tasks from completed history. Both reviewed Dec 18. No new data model, dependency, network access, or rating change. Synthetic model and browser tests cover deadline ordering, closed jobs, and opening the correct record.
+
+## 2026-12-18 reminder integrity
+
+Saving an application without changing its follow-up date now leaves reminder IDs, dates, contacts and descriptions intact. An explicit change updates only the uniquely matched pending reminder; if several reminders share that date, it does not guess. Unit coverage checks both reminders, descriptions and contacts, rescheduling, clearing, and ambiguous matches. A synthetic browser test saves notes, reloads, and verifies both reminders are still open. No new data fields, dependency, network access, or rating change.
