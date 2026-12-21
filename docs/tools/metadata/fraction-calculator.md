@@ -75,3 +75,9 @@ These user-supplied proposals are candidates, not verified gaps. Audit the curre
 Negative results formatted with a Unicode minus did not paste back, and finite decimal values were rejected. The model now accepts pasted minus/fraction slash variants and converts finite decimal digits exactly to BigInt fractions. No stored state or network dependency. Next: compare recurring-decimal syntax and copy affordances.
 
 - Quality dimensions: correctness and reliability; no score change.
+
+## 2026-12-21 scoped reliability pass
+
+Pasted fraction glyphs such as ½ and −1½ now normalize to their exact ordinary/mixed fraction equivalents. Invalid mixed text remains rejected.
+
+Existing Calculator.net, math.js and Fraction.js references retained. The scoped input normalization uses native Unicode NFKC and does not change arithmetic or adopt a parser. Existing local models and UI primitives retained, no new dependencies or remote processing. This does not reassess maturity.

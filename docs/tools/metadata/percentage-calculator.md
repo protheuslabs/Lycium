@@ -64,3 +64,9 @@ These user-supplied proposals are candidates, not verified gaps. Audit the curre
 - [Calculator.net Percentage Calculator](https://www.calculator.net/percent-calculator.html) (competitive benchmark): separate natural-language templates prompt for operands before solving. Keep Lycium's live equations, but distinguish “not entered” from an explicit zero.
 - [CalculatorSoup Percentage Change](https://www.calculatorsoup.com/calculators/algebra/percent-change-calculator.php) (workflow reference): labels old and new operands separately; preserve the baseline order and warn when the baseline is zero.
 - Before: clearing the base returned 0, and a zero part at 0% produced the same message as an impossible nonzero part. Now: no answer for missing inputs; explicit zero remains valid where defined. Reverse calculation distinguishes no unique solution from no solution. Added model and standalone browser regressions. No dependency or upstream source adopted. Next: evaluate inline validation placement at narrow widths. Quality score unchanged.
+
+## 2026-12-21 scoped reliability pass
+
+Forward and reverse equations now avoid an unnecessary intermediate overflow when the actual result is in range, e.g. 100 percent of 1e307 or 1e307 at a 100 percent rate. Actual out-of-range results still fail validation.
+
+Existing percentage workflow references retained; no formula or denominator change. Existing local models and UI primitives retained, no new dependencies or remote processing. This does not reassess maturity.
