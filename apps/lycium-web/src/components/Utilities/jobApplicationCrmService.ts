@@ -40,7 +40,7 @@ export type JobApplicationCrmApi = {
   schedule_followup(input: { title: string; dueAt: string; description?: string; applicationId?: string; companyId?: string; contactId?: string }, options?: JobCrmWriteOptions): Promise<JobCrmActivity>;
   complete_followup(activityId: string, options?: JobCrmWriteOptions): Promise<JobCrmActivity>;
   add_note(input: AddNoteInput, options?: JobCrmWriteOptions): Promise<JobCrmNote>;
-  attach_document(input: { name: string; applicationIds?: string[]; companyId?: string; contactId?: string; referenceUrl?: string; file?: File }, options?: JobCrmWriteOptions): Promise<JobCrmDocument>;
+  attach_document(input: { name: string; kind?: JobCrmDocument["kind"]; applicationIds?: string[]; companyId?: string; contactId?: string; referenceUrl?: string; file?: File }, options?: JobCrmWriteOptions): Promise<JobCrmDocument>;
   remove_document(id: string, options?: JobCrmWriteOptions): Promise<void>;
   configure_stages(stages: JobCrmStage[], options?: JobCrmWriteOptions): Promise<JobCrmStage[]>;
   bulk_update_stage(applicationIds: string[], stageId: string, options?: JobCrmWriteOptions): Promise<JobCrmApplication[]>;
@@ -237,7 +237,9 @@ export function createJobApplicationCrm(repository: JobApplicationCrmRepository 
       if (!input.name.trim()) throw new JobCrmError("VALIDATION", "Document name is required.");
       if (input.referenceUrl && !validUrl(input.referenceUrl)) throw new JobCrmError("VALIDATION", "Document links must use a valid HTTP or HTTPS URL.");
       if (!input.file && !input.referenceUrl) throw new JobCrmError("VALIDATION", "Choose a local file or enter a document link.");
-      const document: JobCrmDocument = { id, name: input.name.trim(), mimeType: input.file?.type || "application/octet-stream", size: input.file?.size ?? 0, applicationIds: [...new Set(input.applicationIds ?? [])], ...(input.companyId ? { companyId: input.companyId } : {}), ...(input.contactId ? { contactId: input.contactId } : {}), ...(input.referenceUrl ? { referenceUrl: input.referenceUrl.trim() } : {}), storage: input.file ? "local" : "reference", createdAt: now, provenance: "user" };
+      if (input.kind === "resume" && (!input.file || input.referenceUrl)) throw new JobCrmError("VALIDATION", "Save the résumé as a local file, not a link.");
+      if (input.kind === "resume" && input.file && (input.file.size === 0 || input.file.size > 10 * 1024 * 1024)) throw new JobCrmError("VALIDATION", "Choose a nonempty résumé file up to 10 MB.");
+      const document: JobCrmDocument = { ...(input.kind === "resume" ? { kind: input.kind, originalFilename: input.file?.name } : {}), id, name: input.name.trim(), mimeType: input.file?.type || "application/octet-stream", size: input.file?.size ?? 0, applicationIds: [...new Set(input.applicationIds ?? [])], ...(input.companyId ? { companyId: input.companyId } : {}), ...(input.contactId ? { contactId: input.contactId } : {}), ...(input.referenceUrl ? { referenceUrl: input.referenceUrl.trim() } : {}), storage: input.file ? "local" : "reference", createdAt: now, provenance: "user" };
       if (input.file) await repository.putAttachment({ id, blob: input.file, name: document.name, mimeType: document.mimeType, size: document.size, createdAt: now });
       try {
         const saved = await execute("attach_document", "document", id, (workspace) => {

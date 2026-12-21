@@ -40,3 +40,11 @@ Existing CRM already provides companies, contacts, activity and pipeline views. 
 ## 2026-12-18 daily action list
 
 The overview previously showed scheduled reminders and recently edited records, but saved actions and application deadlines were scattered across application details. The dashboard now puts upcoming deadlines and next steps above the metrics, links each directly to its application, and keeps closed jobs and expired unsubmitted listings out of the queue. Scheduled follow-ups remain separate. [Teal’s dashboard](https://help.tealhq.com/en/articles/9524944-exploring-the-dashboard) surfaces deadlines in the job grid; [Huntr Activities](https://help.huntr.co/en/articles/10042702-activities) separates pending tasks from completed history. Both reviewed Dec 18. No new data model, dependency, network access, or rating change. Synthetic model and browser tests cover deadline ordering, closed jobs, and opening the correct record.
+
+## 2026-12-20 résumé versions and agent handoff
+
+Documents supports named browser-local résumé versions from uploads or pasted text, an optional application link, and a résumé-only filter. The user downloads one selected file for an agent chat, not the complete CRM backup. No background access, upload to an agent, server storage, or application submission is implied. Existing documents and backups remain supported; the optional document kind and original filename preserve categorization and file type without requiring a migration. [Teal's job tracking guide](https://help.tealhq.com/en/articles/14435727-how-to-track-your-job-applications) is a workflow reference for linking the specific résumé version to a job.
+
+### Open-Source Implementations
+
+- Reference only: [OpenResume](https://github.com/xitanggg/open-resume/tree/4f8255a2c763479837f69f1dccf2a3338730cd79) at `4f8255a2c763479837f69f1dccf2a3338730cd79`, AGPL-3.0 per repository LICENSE. Reviewed the README's browser PDF parsing and `parseResumeFromPdf` architecture. Parser adoption, dependency integration, and license obligations are out of scope: reuse Lycium's existing IndexedDB attachment and download primitives instead. No third-party code or new dependencies.

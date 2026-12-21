@@ -154,6 +154,24 @@ describe("Job CRM operation service", () => {
     expect((await target.api.load_workspace()).notes[0].body).toBe("Bring portfolio examples");
   });
 
+  it("preserves the résumé label, original filename, and application link through backup", async () => {
+    const { api } = setup();
+    const app = await api.create_application({ companyName: "Example", position: "Engineer" });
+    const file = new File(["Synthetic résumé"], "engineering.txt", { type: "text/plain" });
+    const first = await api.attach_document({ name: "Engineering version", kind: "resume", file, applicationIds: [app.id] });
+    await api.attach_document({ name: "Portfolio", referenceUrl: "https://example.com" });
+    const target = setup();
+    await target.api.restore_json_backup(await api.export_json_backup());
+    const documents = (await target.api.load_workspace()).documents;
+    expect(documents.find(item => item.id === first.id)).toMatchObject({
+      kind: "resume", originalFilename: "engineering.txt", applicationIds: [app.id], storage: "local",
+    });
+    expect(documents.find(item => item.name === "Portfolio")?.kind).toBeUndefined();
+    expect(await (await target.api.get_document_blob(first.id))?.text()).toBe("Synthetic résumé");
+    await expect(api.attach_document({ name: "Not local", kind: "resume", referenceUrl: "https://example.com" })).rejects.toMatchObject({ code: "VALIDATION" });
+    await expect(api.attach_document({ name: "Empty", kind: "resume", file: new File([], "empty.txt") })).rejects.toMatchObject({ code: "VALIDATION" });
+  });
+
   it("returns structured validation errors and refuses incomplete backups", async () => {
     const { api } = setup();
     await expect(api.create_application({ companyName: " ", position: " " })).rejects.toBeInstanceOf(JobCrmError);

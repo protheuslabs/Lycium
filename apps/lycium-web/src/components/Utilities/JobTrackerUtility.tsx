@@ -18,7 +18,8 @@ const asDate = (value?: string) => value ? value.slice(0, 10) : "";
 const asDateTime = (value?: string) => value && !Number.isNaN(Date.parse(value)) ? new Date(value).toISOString().slice(0, 16) : "";
 const dateLabel = (value?: string) => value && !Number.isNaN(Date.parse(value)) ? new Date(value).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "—";
 type Draft = Partial<JobCrmApplication> & { companyName?: string };
-type DocumentDraft = { name: string; url: string; applicationId: string; file?: File };
+type DocumentDraft = { name: string; url: string; applicationId: string; file?: File; kind?: "resume"; resumeText?: string };
+const blankDocument = (): DocumentDraft => ({ name: "", url: "", applicationId: "" });
 const blankDraft = (): Draft => ({ companyName: "", position: "", postingUrl: "", description: "", location: "", workArrangement: "unspecified", employmentType: "", compensationCurrency: "USD", applicationSource: "", stageId: "interested", priority: "normal", nextAction: "", contactIds: [], notes: "", rejectionReason: "", withdrawalReason: "" });
 
 export function JobTrackerUtility({ initialInput = "" }: { initialInput?: string }) {
@@ -43,7 +44,7 @@ export function JobTrackerUtility({ initialInput = "" }: { initialInput?: string
   const [contactForm, setContactForm] = useState({ name: "", companyId: "", position: "", email: "", phone: "", linkedInUrl: "", relationship: "recruiter" as JobCrmContact["relationship"], notes: "" });
   const [activityForm, setActivityForm] = useState({ title: "", description: "", type: "email-sent" as JobCrmActivityType, applicationId: "", companyId: "", contactId: "", occurredAt: new Date().toISOString().slice(0, 16), dueAt: "" });
   const [noteText, setNoteText] = useState("");
-  const [documentForm, setDocumentForm] = useState<DocumentDraft>({ name: "", url: "", applicationId: "" });
+  const [documentForm, setDocumentForm] = useState<DocumentDraft>(blankDocument);
   const [stages, setStages] = useState<JobCrmStage[]>([]);
   const [companyEditId, setCompanyEditId] = useState<string | null>(null);
   const [companyEdit, setCompanyEdit] = useState<Partial<JobCrmCompany>>({});
@@ -147,7 +148,7 @@ export function JobTrackerUtility({ initialInput = "" }: { initialInput?: string
       {tab==="Companies"&&<Companies workspace={workspace} form={companyForm} setForm={setCompanyForm} onCreate={input=>perform(()=>api.create_company(input),"Company added.")} editId={companyEditId} setEditId={setCompanyEditId} edit={companyEdit} setEdit={setCompanyEdit} onSave={id=>void perform(async()=>{await api.update_company(id,companyEdit);setCompanyEditId(null);},"Company updated.")}/>}
       {tab==="Contacts"&&<Contacts workspace={workspace} form={contactForm} setForm={setContactForm} onCreate={(input:CreateContactInput)=>perform(()=>api.create_contact(input),"Contact added.")} editId={contactEditId} setEditId={setContactEditId} edit={contactEdit} setEdit={setContactEdit} onSave={id=>void perform(async()=>{await api.update_contact(id,contactEdit);setContactEditId(null);},"Contact updated.")}/>}
       {tab==="Activities"&&<Activities workspace={workspace} activities={timeline} applications={activeApplications} companies={companies} currentTime={currentTime} form={activityForm} setForm={setActivityForm} note={noteText} setNote={setNoteText} onLog={input=>perform(()=>api.log_activity(input),"Activity logged.")} onSchedule={input=>perform(()=>api.schedule_followup(input),"Follow-up scheduled.")} onComplete={id=>void perform(()=>api.complete_followup(id),"Follow-up completed.")} onNote={input=>perform(()=>api.add_note(input),"Note saved.")}/>}
-      {tab==="Documents"&&<Documents documents={workspace.documents} applications={activeApplications} companies={companies} form={documentForm} setForm={setDocumentForm} onAdd={input=>perform(()=>api.attach_document(input),"Document added.")} onDownload={async item=>{const blob=await api.get_document_blob(item.id);if(blob)await downloadFile(item.name,blob);else setError("The local file is missing. Restore it from a JSON backup.");}} onRemove={id=>void perform(()=>api.remove_document(id),"Document removed.")}/>}
+      {tab==="Documents"&&<Documents documents={workspace.documents} applications={activeApplications} companies={companies} form={documentForm} setForm={setDocumentForm} onAdd={input=>perform(()=>api.attach_document(input),"Document added.")} onDownload={async item=>{const blob=await api.get_document_blob(item.id);if(blob)await downloadFile(item.originalFilename ?? item.name,blob);else setError("The local file is missing. Restore it from a JSON backup.");}} onRemove={id=>void perform(()=>api.remove_document(id),"Document removed.")}/>}
       {tab==="Analytics"&&<Analytics workspace={workspace} stats={statistics} followups={followups} overdue={overdue}/>}
       {tab==="Stages"&&<StageEditor stages={stages} setStages={setStages} applications={activeApplications} onSave={()=>void perform(()=>api.configure_stages(stages),"Pipeline stages saved.")}/>}
     </main>
@@ -214,9 +215,53 @@ function Activities({workspace,activities,applications,companies,currentTime,for
   </div>;
 }
 
-function Documents({documents,applications,companies,form,setForm,onAdd,onDownload,onRemove}:{documents:JobCrmDocument[];applications:JobCrmApplication[];companies:Map<string,JobCrmCompany>;form:DocumentDraft;setForm:(value:DocumentDraft)=>void;onAdd:(input:{name:string;referenceUrl?:string;applicationIds?:string[];file?:File})=>Promise<boolean>;onDownload:(document:JobCrmDocument)=>void;onRemove:(id:string)=>void}){
-  async function submit(event:FormEvent){event.preventDefault();if(!form.name.trim()||(!form.file&&!form.url.trim()))return;const saved=await onAdd({name:form.name,referenceUrl:form.url||undefined,applicationIds:form.applicationId?[form.applicationId]:[],file:form.file});if(saved)setForm({name:"",url:"",applicationId:"",file:undefined});}
-  return <div className="job-crm-view"><div className="job-crm-view-heading"><div><span className="job-crm-kicker">YOUR MATERIALS</span><h2>Documents</h2><p>Local attachments remain on this device; links open from their saved address.</p></div><strong>{documents.length} documents</strong></div><form className="job-crm-panel job-crm-document-form" onSubmit={submit}><h3>Add a document</h3><Field label="Display name" required><input required aria-label="Document name" value={form.name} onChange={event=>setForm({...form,name:event.target.value})} placeholder="Resume — Analyst"/></Field><Field label="Local file"><input aria-label="Choose local document" key={form.file?.name ?? "empty-document-input"} type="file" onChange={event=>{const file=event.target.files?.[0];setForm({...form,file,name:form.name||file?.name||""});}}/></Field><Field label="Or link"><input type="url" aria-label="Document reference URL" value={form.url} onChange={event=>setForm({...form,url:event.target.value,file:undefined})} placeholder="https://"/></Field><Field label="Application"><select aria-label="Document application" value={form.applicationId} onChange={event=>setForm({...form,applicationId:event.target.value})}><option value="">No specific application</option>{applications.map(app=><option value={app.id} key={app.id}>{companies.get(app.companyId)?.name} — {app.position}</option>)}</select></Field><button className="job-crm-primary"><Plus size={15}/> Add document</button></form>{documents.length?<div className="job-crm-document-list">{documents.map(item=><article key={item.id} className="job-crm-document-row"><span><FileText size={18}/></span><div><strong>{item.name}</strong><small>{item.storage==="local"?`${item.mimeType} · ${bytes(item.size)} · On this device`:item.referenceUrl}</small>{item.applicationIds.map(id=>applications.find(app=>app.id===id)).filter(Boolean).map(app=><small key={app!.id}>{companies.get(app!.companyId)?.name} — {app!.position}</small>)}</div><div>{item.storage==="local"&&<button aria-label={`Download ${item.name}`} onClick={()=>onDownload(item)}><Download size={15}/></button>}<button aria-label={`Remove ${item.name}`} onClick={()=>onRemove(item.id)}><Trash2 size={15}/></button></div></article>)}</div>:<Empty icon={FileText} title="No documents attached" body="Add local resumes, cover letters, or interview-preparation files."/>}</div>;
+function Documents({documents,applications,companies,form,setForm,onAdd,onDownload,onRemove}:{
+  documents:JobCrmDocument[]; applications:JobCrmApplication[]; companies:Map<string,JobCrmCompany>;
+  form:DocumentDraft; setForm:(value:DocumentDraft)=>void;
+  onAdd:(input:{name:string; kind?:JobCrmDocument["kind"]; referenceUrl?:string; applicationIds?:string[]; file?:File})=>Promise<boolean>;
+  onDownload:(document:JobCrmDocument)=>void; onRemove:(id:string)=>void;
+}){
+  const [resumesOnly, setResumesOnly] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [fileInputVersion, resetFileInput] = useState(0);
+  const isResume = form.kind === "resume";
+  const visibleDocuments = resumesOnly ? documents.filter(item=>item.kind==="resume") : documents;
+  async function submit(event:FormEvent){
+    event.preventDefault();
+    const title = form.name.trim();
+    if (!title || saving) return;
+    const filename = title.replace(/[^a-zA-Z0-9._-]+/g,"-").replace(/^[.-]+|[.-]+$/g,"") || "resume";
+    const file = form.file ?? (isResume && form.resumeText?.trim() ? new File([form.resumeText], `${filename}.txt`, {type:"text/plain"}) : undefined);
+    if (!file && (isResume || !form.url.trim())) return;
+    setSaving(true);
+    try {
+      const saved = await onAdd({name:title,kind:form.kind,referenceUrl:!file&&!isResume?form.url.trim()||undefined:undefined,applicationIds:form.applicationId?[form.applicationId]:[],file});
+      if (saved) { setResumesOnly(isResume); setForm(blankDocument()); resetFileInput(value=>value+1); }
+    } finally { setSaving(false); }
+  }
+  const renderDocument = (item:JobCrmDocument) => <article key={item.id} className="job-crm-document-row">
+    <span><FileText size={18}/></span><div><strong>{item.name}</strong>
+    <small>{item.kind==="resume"?"Résumé · ":""}{item.storage==="local"?`${item.mimeType} · ${bytes(item.size)} · On this device`:item.referenceUrl}</small>
+    {item.applicationIds.map(id=>applications.find(app=>app.id===id)).filter(Boolean).map(app=><small key={app!.id}>{companies.get(app!.companyId)?.name} — {app!.position}</small>)}</div>
+    <div>{item.storage==="local"&&<button aria-label={`Download ${item.name}`} title={item.kind==="resume"?"Download this résumé to share it with an agent":undefined} onClick={()=>onDownload(item)}><Download size={15}/></button>}
+    <button aria-label={`Remove ${item.name}`} onClick={()=>onRemove(item.id)}><Trash2 size={15}/></button></div>
+  </article>;
+  return <div className="job-crm-view">
+    <div className="job-crm-view-heading"><div><span className="job-crm-kicker">YOUR MATERIALS</span><h2>Documents</h2>
+    <p>Keep distinct résumé versions on this device. To use one with an agent, download just that résumé and attach it to your chat. Don't share the full CRM backup.</p></div><strong>{documents.length} documents</strong></div>
+    <form className="job-crm-panel job-crm-document-form" onSubmit={submit}>
+      <h3>Add a document</h3>
+      <Field label="Document type"><select value={form.kind??"other"} onChange={event=>setForm({...form,kind:event.target.value==="resume"?"resume":undefined,url:"",resumeText:""})}><option value="other">Other document</option><option value="resume">Résumé</option></select></Field>
+      <Field label="Display name" required><input required aria-label="Document name" value={form.name} onChange={event=>setForm({...form,name:event.target.value})} placeholder="Résumé — Software internships"/></Field>
+      <Field label="Local file"><input aria-label="Choose local document" key={fileInputVersion} type="file" onChange={event=>{const file=event.target.files?.[0];setForm({...form,file,url:"",resumeText:"",name:form.name||file?.name||""});}}/></Field>
+      {isResume ? <Field label="Or paste résumé text"><textarea rows={4} maxLength={100000} value={form.resumeText??""} onChange={event=>{if(form.file)resetFileInput(value=>value+1);setForm({...form,resumeText:event.target.value,file:undefined});}}/></Field>
+        : <Field label="Or link"><input type="url" aria-label="Document reference URL" value={form.url} onChange={event=>{if(form.file)resetFileInput(value=>value+1);setForm({...form,url:event.target.value,file:undefined});}} placeholder="https://"/></Field>}
+      <Field label="Application"><select aria-label="Document application" value={form.applicationId} onChange={event=>setForm({...form,applicationId:event.target.value})}><option value="">No specific application</option>{applications.map(app=><option value={app.id} key={app.id}>{companies.get(app.companyId)?.name} — {app.position}</option>)}</select></Field>
+      <button className="job-crm-primary" disabled={saving}><Plus size={15}/> {isResume?"Add résumé":"Add document"}</button>
+    </form>
+    <div><button className="job-crm-secondary" aria-pressed={resumesOnly} onClick={()=>setResumesOnly(!resumesOnly)}>Résumés only</button></div>
+    {visibleDocuments.length?<div className="job-crm-document-list">{visibleDocuments.map(renderDocument)}</div>:<Empty icon={FileText} title={resumesOnly?"No résumés saved":"No documents attached"} body="Add local résumés, cover letters, or interview-preparation files."/>}
+  </div>;
 }
 function bytes(value:number){return value<1024?`${value} B`:value<1048576?`${Math.round(value/1024)} KB`:`${(value/1048576).toFixed(1)} MB`;}
 
