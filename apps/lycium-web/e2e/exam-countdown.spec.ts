@@ -1,18 +1,20 @@
 import { expect, test } from "@playwright/test";
 
 test("Exam Countdown persists multiple dates in standalone and Quick Tools", async ({ page }) => {
+  // Both dates must pass the time input’s future-date constraint on every CI run.
+  const inDays = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 16);
   await page.addInitScript(() => { if (!localStorage.getItem("lycium-theme-mode")) localStorage.setItem("lycium-theme-mode", "dark"); });
   await page.goto("/Lycium/utilities/exam-countdown");
   const utility = page.locator(".exam-countdown");
   await expect(page.getByRole("heading", { name: "Exam Countdown" })).toBeVisible();
   await expect(utility).toContainText("No exams added yet");
   await utility.getByLabel("Exam name").fill("Chemistry final");
-  await utility.getByLabel("Exam date and time").fill("2027-01-15T09:00");
+  await utility.getByLabel("Exam date and time").fill(inDays(28));
   await utility.getByRole("button", { name: "Add exam" }).click();
   await expect(utility).toContainText("Chemistry final");
   await expect(utility).toContainText("remaining");
   await utility.getByLabel("Exam name").fill("Physics midterm");
-  await utility.getByLabel("Exam date and time").fill("2026-12-20T13:30");
+  await utility.getByLabel("Exam date and time").fill(inDays(7));
   await utility.getByRole("button", { name: "Add exam" }).click();
   await expect(utility.locator(".exam-countdown-card").first()).toContainText("Physics midterm");
   await expect.poll(() => utility.evaluate(node => node.scrollWidth <= node.clientWidth + 1)).toBe(true);
@@ -38,4 +40,22 @@ test("Exam Countdown persists multiple dates in standalone and Quick Tools", asy
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await expect(page.locator(".exam-countdown")).toContainText("Chemistry final");
   await page.screenshot({ path: `test-results/exam-countdown-light-${page.viewportSize()?.width}.png`, fullPage: true });
+});
+
+test.describe("local exam times", () => {
+  test.use({ timezoneId: "America/Los_Angeles" });
+
+  test("accepts an exam one hour ahead in the user's time zone", async ({ page }) => {
+    await page.clock.setFixedTime(new Date("2026-12-21T16:00:00Z"));
+    await page.goto("/Lycium/utilities/exam-countdown");
+    const utility = page.locator(".exam-countdown");
+    await expect(utility).toHaveAttribute("aria-busy", "false");
+    await utility.getByLabel("Exam name").fill("Morning exam");
+    await utility.getByLabel("Exam date and time").fill("2026-12-21T09:00");
+    await utility.getByRole("button", { name: "Add exam" }).click();
+    await expect(utility.locator(".exam-countdown-card")).toContainText("Morning exam");
+    await expect.poll(() => page.evaluate(() =>
+      JSON.parse(localStorage.getItem("lycium-exam-countdowns-v1") ?? "{}").exams?.[0]?.startsAt
+    )).toBe("2026-12-21T17:00:00.000Z");
+  });
 });
