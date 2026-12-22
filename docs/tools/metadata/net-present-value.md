@@ -59,3 +59,9 @@ Inspect the actual desktop and mobile tool, light and dark themes, primary inter
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
 - [x] Introduce an editable cash-flow timeline that visually distinguishes inflows and outflows by period.
+
+## 2026-12-21 scoped reliability pass
+
+A semicolon/space-pasted sequence previously produced an inconsistent timeline; empty explicit periods silently shifted future cash flows. The editable timeline and calculation now use the same decimal parser, require explicit zero periods, and never treat an empty discount rate as zero.
+
+[Microsoft NPV](https://support.microsoft.com/en-gb/access/functions/npv-function) distinguishes the time-zero amount and equal-period values. [CalculatorSoup NPV](https://www.calculatorsoup.com/calculators/financial/net-present-value-calculator.php) is a workflow benchmark for an explicit starting investment and period-by-period amounts. Existing local models and UI primitives retained, no new dependencies or remote processing. This does not reassess maturity.

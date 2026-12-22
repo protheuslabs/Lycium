@@ -73,3 +73,9 @@ These user-supplied proposals are candidates, not verified gaps. Audit the curre
 The blank rate previously presented a valid 0% projection; the positive rate 1e-14% could drop all recurring contributions. The revised flow waits for required fields, accepts explicit zero, and projects $2,200.00 for $1,000 + 12 contributions of $100 at either rate to displayed precision. Keeps calculation and inputs local. Next: compare export and chart accessibility.
 
 - Quality dimensions: correctness and reliability; no score change.
+
+## 2026-12-21 scoped reliability pass
+
+A completely unfunded projection could produce an overflow error at long duration and high rate because zero was multiplied by an overflowing intermediate. With no initial balance or contributions the result is now zero throughout the projection.
+
+Existing investment and future-value references retained, including the distinct initial balance and contribution terms. Existing local models and UI primitives retained, no new dependencies or remote processing. This does not reassess maturity.
