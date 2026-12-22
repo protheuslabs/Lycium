@@ -37,6 +37,20 @@ export interface SandboxProject {
   compiledDocumentModules?: boolean;
 }
 
+/** Preserve the selected HTML page across project edits (including renames). */
+export function retainPreviewDocument(current: SandboxProject | null, next: SandboxProject): SandboxProject {
+  if (current?.id !== next.id || !current.previewDocument) return next;
+  const selectedId = current.files.find(file => file.name === current.previewDocument)?.id;
+  const page = next.files.find(file => file.id === selectedId && file.lang === "html");
+  return page ? { ...next, previewDocument: page.name } : next;
+}
+
+/** A pending auto-run must not overwrite a newer navigation or repeat an identical manual run. */
+export function updateAutoRunProject(current: SandboxProject | null, next: SandboxProject): SandboxProject {
+  const selected = retainPreviewDocument(current, next);
+  return current && JSON.stringify(current) === JSON.stringify(selected) ? current : selected;
+}
+
 export const PRESETS: Record<string, { label: string; description?: string; html: string; css: string; js: string; packages?: string[]; files?: IdeFile[]; entryFile?: string; playground?: Partial<PlaygroundConfig> }> = {
   scss: {
     label: "SCSS mixins", html: '<div class="tile">SCSS is working</div>',
