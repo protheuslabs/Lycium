@@ -39,3 +39,7 @@ Implemented and reviewed on 2026-12-07. Three deterministic model tests pass. Pl
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
 - [x] Add an upcoming-exams timeline with visual urgency indicators and countdown progress. 2026-12-08 — Added an urgency-aware timeline and computed urgency classes on exam cards. Deterministic `getExamUrgency` tests pass for soon/day-week/later/past/invalid cases; app TypeScript passes. Rendered-route 200 check passes on localhost, but visual inspection remains pending until browser access is stable.
+
+## 2026-12-21 local time entry
+
+The earliest permitted date now uses local wall-clock time rather than UTC, so an upcoming exam can be added in time zones west of UTC. The saved timestamp is still absolute. No dependency or persistence change. The browser regression saves a 9 a.m. exam in Los Angeles and verifies its UTC timestamp. The existing multi-date browser test now uses dates relative to execution so its order and persistence assertions do not expire. [HTML input specification](https://html.spec.whatwg.org/multipage/input.html#local-date-and-time-state-(type=datetime-local)) and the MDN reference above describe the native control semantics.

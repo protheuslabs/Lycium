@@ -15,7 +15,11 @@ export function simplifyFraction(numerator: bigint, denominator: bigint): Fracti
 }
 
 export function parseFraction(input: string): Fraction {
-  const value = input.trim().replace(/−/g, "-").replace(/[⁄∕]/g, "/");
+  const value = input.trim().replace(/−/g, "-").replace(/[⁄∕]/g, "/")
+    .replace(/^(?<sign>[+-]?)(?<whole>\d*)\s*(?<glyph>[¼½¾⅐⅑⅒⅓⅔⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞])$/, (raw, sign: string, whole: string, glyph: string) => {
+      const normalized = glyph.normalize("NFKC").replace("⁄", "/");
+      return normalized === glyph ? raw : sign + (whole ? whole + " " : "") + normalized;
+    });
   if (!value || value.length > 80) throw new Error("Enter an integer, finite decimal, fraction, or mixed number.");
   const mixed = value.match(/^([+-]?)\s*(\d+)\s+(\d+)\s*\/\s*(\d+)$/);
   const fraction = value.match(/^([+-]?\d+)\s*\/\s*([+-]?\d+)$/);
@@ -70,7 +74,8 @@ function finite(value: number, label: string) {
 
 export function percentageOf(value: number, percentage: number) {
   finite(value, "Value"); finite(percentage, "Percentage");
-  const result = value * percentage / 100;
+  const product = value * percentage;
+  const result = Number.isFinite(product) ? product / 100 : (value / 100) * percentage;
   finite(result, "Result");
   return result;
 }
@@ -88,7 +93,8 @@ export function reversePercentage(part: number, percentage: number) {
   if (percentage === 0) throw new Error(part === 0
     ? "Zero is 0% of any value; there is no unique original value."
     : "A zero percent rate cannot produce a nonzero part.");
-  const result = part * 100 / percentage;
+  const scaled = part * 100;
+  const result = Number.isFinite(scaled) ? scaled / percentage : (part / percentage) * 100;
   finite(result, "Original value");
   return result;
 }
@@ -220,7 +226,11 @@ export function significantFigureOperation(a: number, b: number, operation: "+" 
   const places = Math.min(decimalPlaces(aText), decimalPlaces(bText));
   if (places > 100 || places < -100) throw new Error("Input precision is outside the supported range.");
   const rounded = Number(raw.toFixed(Math.max(0, places)));
-  return places < 0 ? String(Math.round(raw / 10 ** -places) * 10 ** -places) : rounded.toFixed(places);
+  if (places >= 0) return rounded.toFixed(places);
+  const placeValue = 10 ** -places;
+  const result = Math.sign(raw) * Math.round(Math.abs(raw) / placeValue) * placeValue;
+  finite(result, "Rounded result");
+  return String(result);
 }
 
 function decimalPlaces(input: string) {
