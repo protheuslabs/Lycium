@@ -58,6 +58,27 @@ const checks: Record<string, { name: string; run: (tool: Locator) => Promise<voi
     await expect(tool.getByText("1 × 10¹", { exact: true })).toBeVisible();
     await expect(tool.getByText(/the exponent is 1/)).toBeVisible();
   } },
+  "percentage-calculator": { name: "Percentage Calculator", run: async tool => {
+    const base = tool.getByLabel("Base value", { exact: true });
+    await base.fill("");
+    await expect(tool.getByRole("alert")).toHaveText("Enter the base value.");
+    await base.fill("0");
+    await expect(tool.locator(".utility-chem-result output")).toHaveText("0");
+  } },
+  "quadratic-solver": { name: "Quadratic Equation Solver", run: async tool => {
+    await tool.getByLabel("a", { exact: true }).fill("2");
+    await tool.getByLabel("b", { exact: true }).fill("-6");
+    await tool.getByLabel("c", { exact: true }).fill("4");
+    await expect(tool.getByText("Two real roots separated by 1 along the x-axis.")).toBeVisible();
+    await tool.getByLabel("a", { exact: true }).fill("");
+    await expect(tool.getByRole("alert")).toHaveText("Enter coefficient a.");
+  } },
+  "significant-figures": { name: "Significant Figures Calculator", run: async tool => {
+    await tool.getByLabel("Operation").selectOption("+");
+    await tool.getByLabel("First value", { exact: true }).fill("1.2 ");
+    await tool.getByLabel("Second value", { exact: true }).fill("2.34");
+    await expect(tool.locator(".utility-chem-result output")).toHaveText("3.5");
+  } },
   "final-exam-grade-calculator": { name: "Final Exam Grade Calculator", run: async tool => {
     const target = tool.getByRole("textbox", { name: "Target course grade (%)", exact: true });
     await target.fill("");

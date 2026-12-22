@@ -87,6 +87,35 @@ describe("Job CRM operation service", () => {
     expect(restored.stageHistory.map(item => item.stageId)).toEqual(["interested", "interviewing", "archived", "interviewing"]);
   });
 
+  it("keeps two linked reminders intact on routine edits and changing one leaves the other untouched", async () => {
+    const { api } = setup();
+    const app = await api.create_application({ companyName: "Example", position: "Analyst", stageId: "applied" });
+    const contact = await api.create_contact({ name: "Example Recruiter", companyId: app.companyId, relationship: "recruiter", email: "", notes: "", position: "", phone: "", linkedInUrl: "" });
+    const first = await api.schedule_followup({ title: "First check-in", dueAt: "2026-02-04T15:00:00.000Z", applicationId: app.id });
+    const second = await api.schedule_followup({ title: "Second check-in", description: "Ask about the timeline.", dueAt: "2026-02-05T15:00:00.000Z", applicationId: app.id, contactId: contact.id });
+    const reminders = async () => (await api.list_activities()).filter(x => x.type === "follow-up");
+    await api.update_application(app.id, { notes: "Saved note", contactIds: [contact.id], followUpAt: second.dueAt });
+    expect(await reminders()).toEqual(expect.arrayContaining([first, second]));
+    expect(await reminders()).toHaveLength(2);
+    const nextDate = "2026-02-06T15:00:00.000Z";
+    await api.update_application(app.id, { followUpAt: nextDate });
+    expect(await reminders()).toEqual(expect.arrayContaining([first, { ...second, dueAt: nextDate }]));
+    expect(await reminders()).toHaveLength(2);
+    await api.update_application(app.id, { followUpAt: undefined });
+    expect(await reminders()).toEqual([first]);
+    expect((await api.get_application(app.id)).stageId).toBe("applied");
+  });
+
+  it("does not pick between reminders with the same due date", async () => {
+    const { api } = setup();
+    const app = await api.create_application({ companyName: "Example", position: "Analyst" });
+    const dueAt = "2026-02-04T15:00:00.000Z";
+    for (const title of ["First", "Second"]) await api.schedule_followup({ title, dueAt, applicationId: app.id });
+    await expect(api.update_application(app.id, { followUpAt: undefined })).rejects.toThrow("Several reminders share this date");
+    expect((await api.list_activities()).filter(x => x.type === "follow-up")).toHaveLength(2);
+    expect((await api.get_application(app.id)).followUpAt).toBe(dueAt);
+  });
+
   it("imports and exports quoted CSV and skips duplicate applications on repeat import", async () => {
     const { api } = setup();
     const csv = 'Company,Position,Status,Location,Notes\r\n"North, Star","Senior, Engineer",Applied,Remote,"Talked to recruiter, waiting"';

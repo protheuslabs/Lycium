@@ -1,3 +1,4 @@
+import React from "react";
 import { Bug, Command, FileCode2, Folder, FolderDown, History, Search, Square } from "lucide-react";
 
 export const CODE_STUDIO_ACTIVITY_ITEMS = [

@@ -1,0 +1,131 @@
+{
+  "id": "average-mass-assessment-review",
+  "artifact_type": "assessment",
+  "title": "Self-study check: Average atomic mass",
+  "description": "Review candidate aligned to the average atomic mass lecture. Self-study results are not independently verified grades.",
+  "visibility": "private",
+  "discoverable": false,
+  "revision": 1,
+  "document": {
+    "format": "lycium-assessment",
+    "version": 1,
+    "id": "average-mass-assessment-review",
+    "revision": 1,
+    "title": "Self-study check: Average atomic mass",
+    "description": "Review candidate aligned to the average atomic mass lecture. Self-study results are not independently verified grades.",
+    "grading": "graded",
+    "completionPolicy": "all_tasks",
+    "tasks": [
+      {
+        "id": "weighted-mean-questions",
+        "type": "quiz",
+        "title": "Apply the weighted mean",
+        "instructions": "Choose the best answer for each question. Use the isotope fractions and check the range of your result.",
+        "data": {
+          "questionsPerAttempt": 5,
+          "maxAttempts": 3,
+          "passPercentage": 80,
+          "showAnswers": false,
+          "questions": [
+            {
+              "id": "check-1",
+              "question": "Two hypothetical isotopes have masses 30 u and 34 u. The heavier fraction is 0.25. What is the mean?",
+              "options": [
+                "31 u",
+                "32 u",
+                "33 u"
+              ],
+              "answers": [
+                0
+              ],
+              "feedback": "30 × 0.75 + 34 × 0.25 = 31 u."
+            },
+            {
+              "id": "check-2",
+              "question": "A two-isotope sample has masses 40 u and 44 u and mean 43 u. What fraction has mass 44 u?",
+              "options": [
+                "0.25",
+                "0.75",
+                "0.50"
+              ],
+              "answers": [
+                1
+              ],
+              "feedback": "The fraction is (43 − 40) / (44 − 40) = 0.75."
+            },
+            {
+              "id": "check-3",
+              "question": "A student uses 75 and 25 as weights for 30 u and 34 u. What correction is needed?",
+              "options": [
+                "Divide the weights by 100 first.",
+                "Divide both masses by 100.",
+                "Use the midpoint instead."
+              ],
+              "answers": [
+                0
+              ],
+              "feedback": "Percentages must be converted to fractions before multiplying."
+            },
+            {
+              "id": "check-4",
+              "question": "A calculated weighted mean is 38 u for a mixture of 30 u and 34 u isotopes. What does this indicate?",
+              "options": [
+                "The result is impossible with valid fractions.",
+                "The heavier isotope must be more abundant.",
+                "The result is correct if the lighter isotope is rare."
+              ],
+              "answers": [
+                0
+              ],
+              "feedback": "A normalized nonnegative weighted mean lies within the mass interval."
+            },
+            {
+              "id": "check-5",
+              "question": "If the fraction of a heavier isotope increases while both masses stay fixed, what happens to the mean?",
+              "options": [
+                "It increases.",
+                "It decreases.",
+                "It stays fixed."
+              ],
+              "answers": [
+                0
+              ],
+              "feedback": "More weight shifts the mean toward the heavier mass."
+            }
+          ]
+        }
+      }
+    ],
+    "passingScore": 80
+  },
+  "source_references": [
+    {
+      "id": "library-source:publication:louis-general-chemistry-science-majors",
+      "type": "textbook",
+      "title": "General Chemistry, Section 2.3: Atomic Structure and Symbolism",
+      "url": "https://protheuslabs.github.io/Lycium/library/?book=louis-general-chemistry-science-majors&edition=louis-general-chemistry-2022-7522fe2bf68a59bc338c834f6cd27d5a5f68584e69e54d81673d9288cc222605-r4&section=louis-7522fe2bf68a59bc338c834f6cd27d5a5f68584e69e54d81673d9288cc222605-r4-section-2-3",
+      "publicationId": "louis-general-chemistry-science-majors",
+      "editionId": "louis-general-chemistry-2022-7522fe2bf68a59bc338c834f6cd27d5a5f68584e69e54d81673d9288cc222605-r4",
+      "sectionId": "louis-7522fe2bf68a59bc338c834f6cd27d5a5f68584e69e54d81673d9288cc222605-r4-section-2-3",
+      "publisher": "LOUIS: The Louisiana Library Network",
+      "publishedAt": "2022",
+      "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+      "sourceId": "library-source:publication:louis-general-chemistry-science-majors"
+    },
+    {
+      "id": "nist-isotopic-compositions-chlorine",
+      "type": "reference-data",
+      "title": "NIST, Atomic Weights and Isotopic Compositions for Chlorine",
+      "url": "https://physics.nist.gov/cgi-bin/Compositions/stand_alone.pl?ele=Cl",
+      "publisher": "National Institute of Standards and Technology",
+      "license": "NIST reference data; cite the source record and verify reuse terms before republishing data extracts.",
+      "sourceId": "nist-isotopic-compositions-chlorine",
+      "location": "Chlorine-35 and chlorine-37 rows; rounded masses and representative fractions"
+    }
+  ],
+  "metadata": {
+    "reviewStatus": "editorial-review-required",
+    "lectureRef": "chemistry-average-atomic-mass-v1",
+    "lectureRevision": 3
+  }
+}

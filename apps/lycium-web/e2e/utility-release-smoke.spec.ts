@@ -18,6 +18,22 @@ test("percentage-calculator calculates percentages and rejects a zero change bas
   await expect(page.locator(".utility-chemistry [role='alert']")).toContainText("undefined");
 });
 
+test("percentage-calculator distinguishes blanks and the two zero-rate cases", async ({ page }) => {
+  await openUtility(page, "/Lycium/utilities/percentage-calculator");
+  const result = page.locator(".utility-chem-result output");
+  const alert = page.locator(".utility-chemistry [role='alert']");
+  await page.getByLabel("Base value").fill("");
+  await expect(result).toHaveText("—");
+  await expect(alert).toHaveText("Enter the base value.");
+  await page.getByLabel("Base value").fill("0");
+  await expect(result).toHaveText("0");
+  await page.getByLabel("Part percentage (%)").fill("0");
+  await expect(alert).toContainText("cannot produce a nonzero part");
+  await page.getByLabel("Part value").fill("0");
+  await expect(alert).toContainText("no unique original value");
+  await expect(result).toHaveText("—");
+});
+
 test("scientific-notation loads a shared number and explains scientific notation", async ({ page }) => {
   await openUtility(page, "/Lycium/utilities/scientific-notation?q=12000");
   await expect(page.getByLabel("Number")).toHaveValue("12000");
@@ -42,6 +58,30 @@ test("quadratic-solver solves real and complex roots", async ({ page }) => {
   await page.getByLabel("b", { exact: true }).fill("0");
   await page.getByLabel("c", { exact: true }).fill("1");
   await expect(page.locator(".utility-chem-result output")).toHaveText("0.00000 + 1.00000i; 0.00000 − 1.00000i");
+});
+
+test("significant-figures ignores pasted whitespace when measuring decimal precision", async ({ page }) => {
+  await openUtility(page, "/Lycium/utilities/significant-figures");
+  await page.getByLabel("Operation").selectOption("+");
+  await page.getByLabel("First value", { exact: true }).fill(" 1.2 ");
+  await page.getByLabel("Second value", { exact: true }).fill("2.34");
+  await expect(page.locator(".utility-chem-result output")).toHaveText("3.5");
+});
+
+test("quadratic-solver separates actual roots and never treats a blank coefficient as zero", async ({ page }) => {
+  await openUtility(page, "/Lycium/utilities/quadratic-solver");
+  const result = page.locator(".utility-chem-result output");
+  await page.getByLabel("a", { exact: true }).fill("2");
+  await page.getByLabel("b", { exact: true }).fill("-6");
+  await page.getByLabel("c", { exact: true }).fill("4");
+  await expect(result).toHaveText("x = 1; x = 2");
+  await expect(page.getByText("Two real roots separated by 1 along the x-axis.")).toBeVisible();
+  await page.getByLabel("a", { exact: true }).fill("");
+  await expect(result).toHaveText("—");
+  await expect(page.locator(".utility-chemistry [role='alert']")).toHaveText("Enter coefficient a.");
+  await expect(page.getByText(/Two real roots separated/)).toHaveCount(0);
+  await page.getByLabel("a", { exact: true }).fill("0");
+  await expect(result).toHaveText("x = 0.6666666667");
 });
 
 test("gpa-calculator computes GPA under both grading scales", async ({ page }) => {

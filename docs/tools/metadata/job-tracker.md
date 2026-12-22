@@ -41,6 +41,16 @@ Existing CRM already provides companies, contacts, activity and pipeline views. 
 
 The overview previously showed scheduled reminders and recently edited records, but saved actions and application deadlines were scattered across application details. The dashboard now puts upcoming deadlines and next steps above the metrics, links each directly to its application, and keeps closed jobs and expired unsubmitted listings out of the queue. Scheduled follow-ups remain separate. [Teal’s dashboard](https://help.tealhq.com/en/articles/9524944-exploring-the-dashboard) surfaces deadlines in the job grid; [Huntr Activities](https://help.huntr.co/en/articles/10042702-activities) separates pending tasks from completed history. Both reviewed Dec 18. No new data model, dependency, network access, or rating change. Synthetic model and browser tests cover deadline ordering, closed jobs, and opening the correct record.
 
+## 2026-12-20 application triage
+
+- In Applications, the first Priority sort puts Urgent before High, Normal, and Low. Follow-up sorts actual dates earliest first by default and keeps unscheduled applications at the end in either direction. The sorted table header exposes its direction to assistive technology.
+- Direct workflow references: [Teal's job grid](https://help.tealhq.com/en/articles/9524944-exploring-the-dashboard) documents column sorting and editable follow-up dates; [Huntr Activities](https://help.huntr.co/en/articles/10042702-activities) documents due-date triage. Interaction reference: [Todoist priority](https://www.todoist.com/help/todoist/features/set-a-priority-in-todoist-Wy82Jp) documents sorting to surface urgent work. Accessibility reference: [W3C sortable table example](https://www.w3.org/WAI/ARIA/apg/patterns/table/examples/sortable-table/). Reviewed documentation, not signed-in competitor workflows.
+- Reused the existing application table, CRM fields and CSV intake. No dependency, upstream code, storage, rating, or maturity change. Regression coverage uses synthetic records only. Sorting preference is not persisted.
+
+## 2026-12-18 reminder integrity
+
+Saving an application without changing its follow-up date now leaves reminder IDs, dates, contacts and descriptions intact. An explicit change updates only the uniquely matched pending reminder; if several reminders share that date, it does not guess. Unit coverage checks both reminders, descriptions and contacts, rescheduling, clearing, and ambiguous matches. A synthetic browser test saves notes, reloads, and verifies both reminders are still open. No new data fields, dependency, network access, or rating change.
+
 ## 2026-12-20 résumé versions and agent handoff
 
 Documents supports named browser-local résumé versions from uploads or pasted text, an optional application link, and a résumé-only filter. The user downloads one selected file for an agent chat, not the complete CRM backup. No background access, upload to an agent, server storage, or application submission is implied. Existing documents and backups remain supported; the optional document kind and original filename preserve categorization and file type without requiring a migration. [Teal's job tracking guide](https://help.tealhq.com/en/articles/14435727-how-to-track-your-job-applications) is a workflow reference for linking the specific résumé version to a job.

@@ -30,7 +30,9 @@ describe("percentage calculator", () => {
   });
   it("rejects undefined percentage change and zero reverse rate", () => {
     expect(() => percentageChange(0, 4)).toThrow();
-    expect(() => reversePercentage(4, 0)).toThrow();
+    expect(() => reversePercentage(4, 0)).toThrow("cannot produce a nonzero part");
+    expect(() => reversePercentage(0, 0)).toThrow("no unique original value");
+    expect(reversePercentage(0, 12)).toBe(0);
   });
 });
 
@@ -91,4 +93,8 @@ describe("quadratic equation solver", () => {
   it("rejects non-finite inputs", () => {
     expect(() => solveQuadratic(Number.NaN, 0, 1)).toThrow();
   });
+});
+
+it("ignores surrounding whitespace in significant-figure addition", () => {
+  expect(significantFigureOperation(1.2, 2.34, "+", " 1.2 ", "2.34")).toBe("3.5");
 });

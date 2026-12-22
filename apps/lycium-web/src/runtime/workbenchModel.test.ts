@@ -26,12 +26,18 @@ describe("shared workbench contracts", () => {
     expect(isWorkbenchLayoutCompatible(null, supported)).toBe(false);
   });
 
-  it("defines unique defaults and keeps future panel types out of the model until implemented", () => {
+  it("defines unique registered panels and includes the implemented Local Git panel", () => {
     expect(CODE_STUDIO_WORKBENCH_PRESETS).toHaveLength(5);
+    const panelTypes = new Set(CODE_STUDIO_PANEL_DEFINITIONS.map((panel) => panel.id));
+    expect(panelTypes.size).toBe(CODE_STUDIO_PANEL_DEFINITIONS.length);
+    expect(new Set(CODE_STUDIO_WORKBENCH_PRESETS.map((preset) => preset.id)).size).toBe(CODE_STUDIO_WORKBENCH_PRESETS.length);
     for (const preset of CODE_STUDIO_WORKBENCH_PRESETS) {
-      expect(validateWorkbenchPreset(preset, new Set(CODE_STUDIO_PANEL_DEFINITIONS.map((panel) => panel.id)))).toEqual([]);
+      expect(validateWorkbenchPreset(preset, panelTypes)).toEqual([]);
     }
-    expect(CODE_STUDIO_PANEL_DEFINITIONS.some((panel) => panel.id === "git")).toBe(false);
+    expect(CODE_STUDIO_PANEL_DEFINITIONS.filter((panel) => panel.id === "git")).toMatchObject([{ id: "git", title: "Local Git" }]);
+    const gitLayout = { panels: { a: { component: "lycium-workbench-panel", params: { type: "git" } } }, grid: { root: { type: "leaf", data: { views: ["a"] } } } };
+    expect(isWorkbenchLayoutCompatible(gitLayout, panelTypes)).toBe(true);
+    expect(isWorkbenchLayoutCompatible(gitLayout, supported)).toBe(false);
     expect(makeWorkbenchPanelId("editor", 3)).toBe("editor-3");
   });
 });
