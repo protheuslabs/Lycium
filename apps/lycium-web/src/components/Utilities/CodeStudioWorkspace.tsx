@@ -77,6 +77,7 @@ import {
   PRESETS,
   type ConsoleEntry,
   type SandboxProject,
+  retainPreviewDocument, updateAutoRunProject,
 } from "./codePlaygroundHelpers";
 
 declare global {
@@ -692,7 +693,7 @@ export function CodeStudioWorkspace() {
             });
             if (cancelledStyleUpdate) return;
             if (accepted) lastPreviewProject.current = structuredClone(activeProject);
-            else setRunProject(activeProject);
+            else setRunProject(current => updateAutoRunProject(current, activeProject));
           } catch (error) { if (!cancelledStyleUpdate) setPreviewError(error instanceof Error ? error.message : "Hot build failed."); }
         })();
       } else if (cssOnly && iframeRef.current?.contentWindow) {
@@ -704,7 +705,7 @@ export function CodeStudioWorkspace() {
           lastPreviewProject.current = structuredClone(activeProject);
         }).catch(error => { if (!cancelledStyleUpdate) setPreviewError(error instanceof Error ? error.message : "Style update failed."); });
       } else {
-        setRunProject(activeProject);
+        setRunProject(current => updateAutoRunProject(current, activeProject));
         setPreviewStopped(false);
       }
     }, debounceMs);
@@ -814,10 +815,7 @@ export function CodeStudioWorkspace() {
 
   const triggerRun = () => {
     if (clearOnRun) setLogs([]);
-    const selectedPage = runProject?.id === activeProject.id ? runProject.previewDocument : undefined;
-    const selectedId = runProject?.files.find(file => file.name === selectedPage)?.id;
-    const currentPage = activeProject.files.find(file => file.id === selectedId && file.lang === "html");
-    setRunProject({ ...activeProject, previewDocument: currentPage?.name ?? activeProject.previewDocument });
+    setRunProject(current => retainPreviewDocument(current, activeProject));
     setPreviewStopped(false);
     setRunKey((k) => k + 1);
     setPreviewPath("/");
