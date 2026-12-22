@@ -129,8 +129,19 @@ test("Job Search CRM connects applications, relationships, follow-ups, documents
   expect(backup.attachments[0]?.base64).toBeTruthy();
 
   await createApplication("Temporary Company", "Temporary Role");
+  expect(backupDownload.suggestedFilename()).toMatch(/^lycium-job-crm-backup-r\d+-.*\.json$/);
+  await page.getByLabel("Review CRM JSON backup").setInputFiles(backupPath!);
+  const review = page.getByRole("region", { name: "Backup comparison" });
+  await expect(review.getByText("Device: Temporary Company · Temporary Role · Interested")).toBeVisible();
+  await expect(review.getByText("Nothing has been imported.", { exact: false })).toBeVisible();
+  expect(await review.evaluate(el => el.getBoundingClientRect().right <= window.innerWidth)).toBe(true);
+  await review.screenshot({ path: testInfo.outputPath(`job-crm-backup-review-${testInfo.project.name}.png`) });
+  await review.getByRole("button", { name: "Keep this device" }).click();
+  await page.getByRole("button", { name: "Applications", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Temporary Role", exact: true })).toBeVisible();
+  await page.getByLabel("Review CRM JSON backup").setInputFiles(backupPath!);
   page.once("dialog", dialog => dialog.accept());
-  await page.locator('input[aria-label="Restore CRM JSON backup"]').setInputFiles(backupPath!);
+  await review.getByRole("button", { name: "Replace with backup…" }).click();
   await expect(page.getByRole("status")).toContainText("Backup restored.");
   await page.getByRole("button", { name: "Applications", exact: true }).click();
   await expect(page.getByRole("button", { name: "Temporary Role", exact: true })).toHaveCount(0);

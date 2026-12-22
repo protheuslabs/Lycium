@@ -6,6 +6,8 @@ import { createJobApplicationCrm, type CreateContactInput } from "./jobApplicati
 import { JobCrmError, type JobCrmActivity, type JobCrmActivityType, type JobCrmApplication, type JobCrmApplicationDraft, type JobCrmCompany, type JobCrmContact, type JobCrmDocument, type JobCrmStage, type JobCrmStatistics, type JobCrmWorkspace } from "./jobApplicationCrmModel";
 import { compareJobCrmTriage, type JobCrmSortDirection } from "./jobCrmTriage";
 import { getJobCrmNextActions } from "./jobCrmNextActions";
+import { readJobCrmBackupReview, type JobCrmBackupReview } from "./jobCrmBackupReview";
+import { JobCrmBackupReviewPanel } from "./JobCrmBackupReviewPanel";
 import "./jobApplicationCrm.css";
 
 type SortKey = "updatedAt" | "company" | "position" | "stage" | "priority" | "followUpAt";
@@ -43,6 +45,7 @@ export function JobTrackerUtility({ initialInput = "" }: { initialInput?: string
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [backupReview, setBackupReview] = useState<{ file: File; review: JobCrmBackupReview } | null>(null);
   const [companyForm, setCompanyForm] = useState({ name: "", website: "", industry: "", location: "", size: "", researchNotes: "" });
   const [contactForm, setContactForm] = useState({ name: "", companyId: "", position: "", email: "", phone: "", linkedInUrl: "", relationship: "recruiter" as JobCrmContact["relationship"], notes: "" });
   const [activityForm, setActivityForm] = useState({ title: "", description: "", type: "email-sent" as JobCrmActivityType, applicationId: "", companyId: "", contactId: "", occurredAt: new Date().toISOString().slice(0, 16), dueAt: "" });
@@ -112,7 +115,7 @@ export function JobTrackerUtility({ initialInput = "" }: { initialInput?: string
   }
   async function downloadFile(name: string, blob: Blob) { const url = URL.createObjectURL(blob); const link = document.createElement("a"); link.href = url; link.download = name; link.click(); URL.revokeObjectURL(url); }
   async function exportCsv() { await perform(async () => downloadFile("lycium-job-applications.csv", new Blob([await api.export_applications_csv()], { type: "text/csv;charset=utf-8" })), "Application CSV exported."); }
-  async function exportBackup() { await perform(async () => downloadFile("lycium-job-crm-backup.json", new Blob([JSON.stringify(await api.export_json_backup(), null, 2)], { type: "application/json" })), "Full CRM backup downloaded."); }
+  async function exportBackup() { await perform(async () => { const backup = await api.export_json_backup(); const stamp = backup.exportedAt.replace(/[:.]/g, "-"); downloadFile(`lycium-job-crm-backup-r${backup.workspace.revision}-${stamp}.json`, new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" })); }, "Full CRM backup downloaded."); }
   async function importCsv(file?: File) {
     if (!file) return;
     setError(""); setNotice("");
@@ -124,7 +127,24 @@ export function JobTrackerUtility({ initialInput = "" }: { initialInput?: string
       else setNotice(summary);
     } catch (reason) { setError(reason instanceof Error ? reason.message : "CSV import failed."); }
   }
-  async function restoreBackup(file?: File) { if (!file || !window.confirm("Restore replaces the CRM currently stored on this device, including local attachments. Download a backup first if you may need the current data.")) return; await perform(async () => { const result = await api.restore_json_backup(await file.text()); setNotice(`Restored ${result.applications} applications, ${result.companies} companies, ${result.contacts} contacts, and ${result.documents} documents.`); }, "Backup restored."); }
+  async function reviewBackup(file?: File) {
+    if (!file) return;
+    setBackupReview(null); setError(""); setNotice(""); setBusy(true);
+    try { const review = readJobCrmBackupReview(await file.text()); await refresh(); setBackupReview({ file, review }); }
+    catch (reason) { setError(reason instanceof Error ? reason.message : "Could not read this backup."); }
+    finally { setBusy(false); }
+  }
+  async function restoreBackup() {
+    if (!backupReview || !workspace) return;
+    let latest: JobCrmWorkspace;
+    try { latest = await api.load_workspace(); } catch (reason) { setError(reason instanceof Error ? reason.message : "Could not check the local workspace."); return; }
+    if (latest.revision !== workspace.revision || latest.updatedAt !== workspace.updatedAt || latest.createdAt !== workspace.createdAt) {
+      await refresh(); setError("Local records changed. Review the updated comparison before replacing."); return;
+    }
+    if (!window.confirm("Restore replaces the CRM currently stored on this device, including local attachments. Download a backup first if you may need the current data.")) return;
+    const restored = await perform(async () => api.restore_json_backup(await backupReview.file.text()), "Backup restored.");
+    if (restored) setBackupReview(null);
+  }
 
   if (loading) return <div className="job-crm-loading" role="status">Loading your local job-search workspace…</div>;
   if (!workspace) return <div className="job-crm-error" role="alert">{error || "Could not open the local job-search workspace."}</div>;
@@ -136,10 +156,11 @@ export function JobTrackerUtility({ initialInput = "" }: { initialInput?: string
   return <section className="job-crm" aria-label="Job search CRM">
     <header className="job-crm-header"><div><span className="job-crm-kicker">PERSONAL WORKSPACE · STORED ON THIS DEVICE</span><h1>Job Search CRM</h1><p>Keep applications, people, conversations, and next steps connected.</p></div><div className="job-crm-header-actions">
       <label className="job-crm-file-action"><ArrowUpFromLine size={15}/> Import CSV<input aria-label="Import applications CSV" type="file" accept=".csv,text/csv" onChange={event=>{void importCsv(event.target.files?.[0]);event.currentTarget.value="";}}/></label>
-      <label className="job-crm-file-action"><ArrowDownToLine size={15}/> Restore backup<input aria-label="Restore CRM JSON backup" type="file" accept=".json,application/json" onChange={event=>{void restoreBackup(event.target.files?.[0]);event.currentTarget.value="";}}/></label>
+      <label className="job-crm-file-action"><ArrowDownToLine size={15}/> Review backup<input aria-label="Review CRM JSON backup" type="file" accept=".json,application/json" disabled={busy} onChange={event=>{void reviewBackup(event.target.files?.[0]);event.currentTarget.value="";}}/></label>
       <button className="job-crm-secondary" onClick={()=>void exportBackup()}><Download size={15}/> Backup</button><button className="job-crm-primary" onClick={newApplication}><Plus size={16}/> Add application</button>
     </div></header>
     {(error||notice)&&<div className={`job-crm-message ${error?"is-error":"is-success"}`} role={error?"alert":"status"}><span>{error||notice}</span><button aria-label="Dismiss message" onClick={()=>{setError("");setNotice("");}}><X size={15}/></button></div>}
+    {backupReview && <JobCrmBackupReviewPanel local={workspace} backup={backupReview.review} filename={backupReview.file.name} busy={busy} onCancel={()=>setBackupReview(null)} onRestore={()=>void restoreBackup()}/>}
     <nav className="job-crm-tabs" aria-label="Job CRM views">{TABS.map(({name,icon:Icon})=><button key={name} className={tab===name?"is-active":""} aria-current={tab===name?"page":undefined} onClick={()=>{setTab(name);setSelected([]);}}><Icon size={16}/><span>{name}</span>{name==="Activities"&&overdue.length>0&&<b>{overdue.length}</b>}</button>)}</nav>
     <div className="job-crm-toolbar"><label className="job-crm-search"><Search size={16}/><input aria-label="Search job records" placeholder="Search companies, roles, descriptions…" value={query} onChange={event=>setQuery(event.target.value)}/>{query&&<button aria-label="Clear search" onClick={()=>setQuery("")}><X size={14}/></button>}</label>
       {(tab==="Pipeline"||tab==="Applications")&&<><label className="job-crm-filter"><span>Stage</span><select aria-label="Filter by stage" value={stageFilter} onChange={event=>setStageFilter(event.target.value)}><option value="all">All stages</option>{workspace.stages.filter(item=>item.id!=="archived"&&item.active).map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select></label><label className="job-crm-filter"><span>Priority</span><select aria-label="Filter by priority" value={priorityFilter} onChange={event=>setPriorityFilter(event.target.value)}><option value="all">All priorities</option>{["urgent","high","normal","low"].map(value=><option key={value} value={value}>{value[0].toUpperCase()+value.slice(1)}</option>)}</select></label></>}
