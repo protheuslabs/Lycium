@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Dices } from "lucide-react";
-import { probabilityAtLeast, rollDice, summarizeRolls, SUPPORTED_DICE_SIDES } from "./diceSimulatorModel";
+import { formatDiceChance, probabilityAtLeast, rollDice, summarizeRolls, SUPPORTED_DICE_SIDES } from "./diceSimulatorModel";
 import "./studentUtilities.css";
 import "./dataTransformUtilities.css";
 import "./decisionDiceRefinements.css";
@@ -64,7 +64,7 @@ export function DiceSimulatorUtility() {
       {!validCount && <p id="dice-count-error" role="alert">Enter a whole number from 1 to 20.</p>}
       {!validModifier && <p role="alert">Modifier must be a whole number from −100 to 100.</p>}
       {!validTarget && <p role="alert">Target must be a whole number from 1 to 2,100.</p>}
-      {chance !== null && <div className="utility-verdict" role="status"><strong>{(chance * 100).toFixed(2)}%</strong> chance to meet or exceed {target} with the current roll settings.</div>}
+      {chance !== null && <div className="utility-verdict" role="status"><strong>{formatDiceChance(chance)}</strong> chance to meet or exceed {target} with the current roll settings.</div>}
       {lastRoll && summary && <section className="dice-result" role="status" aria-label="Latest dice roll">
         <header><div><small>Latest roll · {lastRoll.values.length}d{lastRoll.sides}{lastRoll.modifier ? ` ${lastRoll.modifier > 0 ? "+" : "−"} ${Math.abs(lastRoll.modifier)}` : ""}</small><span>Adjusted total</span></div><strong className="dice-total">{summary.total + lastRoll.modifier}</strong><button type="button" className="utility-chip" onClick={repeatRoll}>Repeat roll</button></header>
         <div className="dice-roll-values" aria-label="Individual dice values">{lastRoll.values.map((value, index) => <span key={index}>{value}</span>)}</div>

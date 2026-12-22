@@ -57,3 +57,9 @@ Inspect the actual desktop and mobile tool, light and dark themes, primary inter
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
 - [x] Add annualized ROI (CAGR) when an investment duration is supplied, labeled with its single-initial-investment/single-terminal-value assumption alongside simple ROI. Model checks and browser review verify 25% total ROI and 7.72% annualized over three years; desktop/mobile layouts have no horizontal overflow.
+
+
+## 2026-12-22 correctness pass (pending release)
+
+- [Calculator.net ROI](https://www.calculator.net/roi-calculator.html) (direct competitive reference) separates net gain, basic ROI, and annualized ROI; [Omni ROI](https://www.omnicalculator.com/finance/roi) (workflow reference) separates basic from annualized ROI. Public interface text reviewed 2026-12-22; no source copied. Both show why total return does not require elapsed time.
+- Clearing final value previously appeared as a total loss, and a missing duration suppressed a valid total ROI. Require explicit amounts, retain zero as a valid final value, make duration optional, and calculate CAGR only for a supplied duration; leave the existing model and scope (one initial and one final value) intact. Browser regression pending. No quality score change.

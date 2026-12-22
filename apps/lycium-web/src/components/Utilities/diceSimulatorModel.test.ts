@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { probabilityAtLeast, rollDice, summarizeRolls } from "./diceSimulatorModel";
+import { formatDiceChance, probabilityAtLeast, rollDice, summarizeRolls } from "./diceSimulatorModel";
 
 describe("dice simulator model", () => {
   it("rolls deterministic face values for supplied random samples", () => { expect(rollDice(4, 6, () => 0.5)).toEqual([4, 4, 4, 4]); });
@@ -16,4 +16,13 @@ describe("dice simulator model", () => {
     expect(probabilityAtLeast(1, 20, 1)).toBeCloseTo(1);
     expect(() => probabilityAtLeast(0, 6, 2)).toThrow();
   });
+});
+
+it("preserves rare attainable targets and distinguishes certainty from rounded probability", () => {
+  expect(probabilityAtLeast(20, 100, 2000)).toBeCloseTo(1e-40, 45);
+  expect(probabilityAtLeast(20, 100, 2001)).toBe(0);
+  expect(probabilityAtLeast(20, 100, 20)).toBe(1);
+  expect(formatDiceChance(probabilityAtLeast(20, 100, 2000))).toBe("<0.01%");
+  expect(formatDiceChance(probabilityAtLeast(20, 100, 21))).toBe(">99.99%");
+  expect(formatDiceChance(0)).toBe("0.00%");
 });

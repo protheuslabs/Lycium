@@ -57,3 +57,9 @@ Inspect the actual desktop and mobile tool, light and dark themes, primary inter
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
 - [x] Add future replacement cost, real value of a fixed nominal amount, and a two-series price/purchasing-power chart. Reuses existing inflation assumptions; browser review verified the $100, 3%, 10-year result and chart on desktop/mobile. Model and TypeScript checks pass.
+
+
+## 2026-12-22 correctness pass (pending release)
+
+- [Calculator.net inflation calculator](https://www.calculator.net/inflation-calculator.html) (workflow reference, 2026-12-22): separates historical CPI from theoretical forward/backward flat-rate calculations with explicit amount, rate and years. [Omni Inflation](https://www.omnicalculator.com/finance/inflation) (workflow reference, reviewed public page 2026-12-22) links purchasing power to equivalent salary across dates; this reinforces labeling the result as purchasing power, not a forecast. The historical data workflow is outside this small fixed-rate repair. Preserve hypothetical fixed-rate scope rather than implying historical CPI.
+- Blank rate, years and amount previously became zero and returned plausible but misleading estimates and charts. Require each field to be explicitly entered, preserving explicit zero; suppressed chart and result when input incomplete. Existing model reused, no new code dependency. Browser regression pending. No rating change.

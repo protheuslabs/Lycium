@@ -186,19 +186,31 @@ function checkedDistributionResult(result: DistributionResult): DistributionResu
 function positiveInteger(value: number, name: string, max = 10000) {
   if (!Number.isInteger(value) || value < 0 || value > max) throw new Error(`${name} must be an integer from 0 to ${max}.`);
 }
-function binomialMass(n: number, p: number, k: number) {
-  if (p === 0) return k === 0 ? 1 : 0;
-  if (p === 1) return k === n ? 1 : 0;
+function binomialLogMass(n: number, p: number, k: number) {
+  if (p === 0) return k === 0 ? 0 : -Infinity;
+  if (p === 1) return k === n ? 0 : -Infinity;
   let logCombination = 0;
   for (let index = 1; index <= Math.min(k, n - k); index++) logCombination += Math.log(n - Math.min(k, n - k) + index) - Math.log(index);
-  return Math.exp(logCombination + k * Math.log(p) + (n - k) * Math.log1p(-p));
+  return logCombination + k * Math.log(p) + (n - k) * Math.log1p(-p);
 }
-function poissonMass(rate: number, k: number) {
-  if (rate === 0) return k === 0 ? 1 : 0;
+const binomialMass = (n: number, p: number, k: number) => Math.exp(binomialLogMass(n, p, k));
+const binomialLogRatio = (n: number, p: number, index: number) => Math.log(n - index + 1) - Math.log(index) + Math.log(p) - Math.log1p(-p);
+/** Sum discrete masses using one log-space recurrence instead of rebuilding each factorial. */
+function discreteCumulative(k: number, firstLogMass: number, logRatio: (index: number) => number) {
+  let logMass = firstLogMass, total = Math.exp(logMass);
+  for (let index = 1; index <= k; index++) {
+    logMass += logRatio(index);
+    total += Math.exp(logMass);
+  }
+  return Math.min(1, total);
+}
+function poissonLogMass(rate: number, k: number) {
+  if (rate === 0) return k === 0 ? 0 : -Infinity;
   let logFactorial = 0;
   for (let index = 2; index <= k; index++) logFactorial += Math.log(index);
-  return Math.exp(-rate + k * Math.log(rate) - logFactorial);
+  return -rate + k * Math.log(rate) - logFactorial;
 }
+const poissonMass = (rate: number, k: number) => Math.exp(poissonLogMass(rate, k));
 function normalCdf(z: number) {
   const absolute = Math.abs(z), t = 1 / (1 + 0.2316419 * absolute);
   const density = Math.exp(-absolute * absolute / 2) / Math.sqrt(2 * Math.PI);
@@ -222,14 +234,14 @@ export function calculateDistribution(kind: DistributionKind, input: Distributio
     const n = requireFinite("n"), p = requireFinite("p"), k = requireFinite("k");
     positiveInteger(n, "Number of trials"); positiveInteger(k, "Successes");
     if (n < 1 || p < 0 || p > 1 || k > n) throw new Error("Use at least one trial, probability 0–1, and successes no greater than trials.");
-    const cumulative = Array.from({ length: k + 1 }, (_, index) => binomialMass(n, p, index)).reduce((sum, value) => sum + value, 0);
+    const cumulative = p === 0 || k === n ? 1 : p === 1 ? 0 : discreteCumulative(k, n * Math.log1p(-p), index => binomialLogRatio(n, p, index));
     return checkedDistributionResult({ mainLabel: "Probability P(X = k)", mainValue: binomialMass(n, p, k), secondaryLabel: "Cumulative P(X ≤ k)", secondaryValue: Math.min(1, cumulative), mean: n * p, variance: n * p * (1 - p) });
   }
   if (kind === "poisson") {
     const rate = requireFinite("rate"), k = requireFinite("k");
     positiveInteger(k, "Event count");
     if (rate < 0 || rate > 700) throw new Error("Rate must be between 0 and 700 for stable probability calculations.");
-    const cumulative = Array.from({ length: k + 1 }, (_, index) => poissonMass(rate, index)).reduce((sum, value) => sum + value, 0);
+    const cumulative = rate === 0 ? 1 : discreteCumulative(k, -rate, index => Math.log(rate) - Math.log(index));
     return checkedDistributionResult({ mainLabel: "Probability P(X = k)", mainValue: poissonMass(rate, k), secondaryLabel: "Cumulative P(X ≤ k)", secondaryValue: Math.min(1, cumulative), mean: rate, variance: rate });
   }
   if (kind === "exponential") {
@@ -295,8 +307,11 @@ export function buildDistributionChart(kind: DistributionKind, input: Distributi
     const lo = n <= 30 ? 0 : Math.max(0, Math.min(k, Math.floor(mean - 4 * sd)));
     const hi = n <= 30 ? n : Math.min(n, Math.max(k, Math.ceil(mean + 4 * sd)));
     const points: DistributionChartPoint[] = [];
+    let logMass = binomialLogMass(n, p, lo);
     for (let i = lo; i <= hi; i += 1) {
-      points.push({ x: i, y: binomialMass(n, p, i), shaded: i <= k, highlight: i === k });
+      if (i > lo && p > 0 && p < 1) logMass += binomialLogRatio(n, p, i);
+      const y = p === 0 || p === 1 ? binomialMass(n, p, i) : Math.exp(logMass);
+      points.push({ x: i, y, shaded: i <= k, highlight: i === k });
     }
     return { discrete: true, cutoff: k, xMin: lo - 0.5, xMax: hi + 0.5, yMax: Math.max(...points.map(pt => pt.y), 1e-9), points };
   }
@@ -305,8 +320,11 @@ export function buildDistributionChart(kind: DistributionKind, input: Distributi
   const lo = rate <= 15 ? 0 : Math.max(0, Math.min(k, Math.floor(rate - 4 * sd)));
   const hi = Math.max(k + 2, Math.ceil(rate + 4 * sd), 8);
   const points: DistributionChartPoint[] = [];
+  let logMass = poissonLogMass(rate, lo);
   for (let i = lo; i <= hi; i += 1) {
-    points.push({ x: i, y: poissonMass(rate, i), shaded: i <= k, highlight: i === k });
+    if (i > lo && rate > 0) logMass += Math.log(rate) - Math.log(i);
+    const y = rate === 0 ? poissonMass(rate, i) : Math.exp(logMass);
+    points.push({ x: i, y, shaded: i <= k, highlight: i === k });
   }
   return { discrete: true, cutoff: k, xMin: lo - 0.5, xMax: hi + 0.5, yMax: Math.max(...points.map(pt => pt.y), 1e-9), points };
 }

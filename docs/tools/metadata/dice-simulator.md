@@ -41,3 +41,8 @@ Functionality, accessibility, and usability. Rolls are generated in the current 
 Adds the exact probability of reaching the target for the selected dice and modifier, calculated from the discrete distribution.
 
 Verification covers targeted automated checks and TypeScript. Terminal filesystem operations and pricing zero-churn behavior were checked in the local browser. Other visual interactions remain unverified.
+
+
+## 2026-12-22 correctness pass (pending release)
+
+Existing AnyDice and RANDOM.ORG references remain relevant: discrete outcomes and explicit roll settings. Floating sliding sums lost rare-tail probability and the fixed two-decimal display conflated very rare outcomes with impossible ones. Use integer outcome counts and label nonzero rounded tails as <0.01% (or >99.99% short of certainty). No dependency, external service, or source reuse; existing local distribution logic corrected. Exact-main local model returned 5.37e-19 instead of 1e-40 for a 20d100 maximum target; candidate returns 1e-40. Unit tests cover 20d100 at the maximum, impossible and guaranteed targets. Browser checks pending; no maturity change.

@@ -58,3 +58,15 @@ Inspect the actual desktop and mobile tool, light and dark themes, primary inter
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
 - [x] Display the probability distribution graph and shade the requested probability region.
+
+
+## 2026-12-22 performance pass (pending release)
+
+- [SciPy binomial documentation](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.binom.html) and [Poisson documentation](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.poisson.html), technical/workflow references reviewed 2026-12-22. Both distinguish point mass and cumulative probability. Their stable calculation methods motivate avoiding repeated factorial evaluation; native Python/C++ stack is not adopted or copied.
+- Existing CDF and plot loops recalculated log-factorials/combinations from scratch at every point, O(n²) for extensive ranges. One-pass log-space recurrence preserves the existing probability formula and avoids underflow at the initial mass. Unit tests compare symmetric large binomial and representative graph points with independently evaluated point masses, including boundary probabilities. Browser and production verification pending. Dense plots on extreme tails remain a possible UI/performance improvement. No rating promotion.
+
+Local Node 24 same-machine comparison (one run; not a browser benchmark): calculate + generate plot data at n=10,000, p=.5, k=10,000 took 1,859 ms on exact main vs 11 ms candidate; Poisson λ=700, k=10,000 took 2,238 ms vs 15 ms. Point counts identical (5,201 and 9,409). Actual rendering still needs measurement.
+
+### Open-Source Implementations
+
+[SciPy v1.16.2](https://github.com/scipy/scipy/tree/v1.16.2), [repository license](https://github.com/scipy/scipy/blob/v1.16.2/LICENSE.txt) (BSD-3-Clause; preserve notices/conditions on redistribution), [discrete distribution module](https://github.com/scipy/scipy/blob/v1.16.2/scipy/stats/_discrete_distns.py) is a reference-only candidate. Its Python/native dependencies and Boost-backed binomial calculations would require a significantly different browser integration; no code or dependency imported, and transitive redistribution terms not evaluated for adoption. Existing standalone TypeScript model is corrected without introducing runtime or licensing changes.
