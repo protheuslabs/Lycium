@@ -98,3 +98,12 @@ describe("quadratic equation solver", () => {
 it("ignores surrounding whitespace in significant-figure addition", () => {
   expect(significantFigureOperation(1.2, 2.34, "+", " 1.2 ", "2.34")).toBe("3.5");
 });
+
+it("accepts pasted typographic fractions and handles percentage bounds and signed ties", () => {
+  expect(formatFraction(parseFraction("−1½"))).toBe("−1 1/2");
+  expect(fractionDecimal(fractionOperation("¼", "½", "+"))).toBe("0.75");
+  expect(() => parseFraction("1½2")).toThrow();
+  expect(percentageOf(1e307, 100)).toBe(1e307);
+  expect(reversePercentage(1e307, 100)).toBe(1e307);
+  expect(significantFigureOperation(-120, -5, "+", "-1.2e2", "-5")).toBe("-130");
+});
