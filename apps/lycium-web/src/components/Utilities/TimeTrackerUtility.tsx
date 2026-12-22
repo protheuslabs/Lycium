@@ -76,20 +76,30 @@ export function TimeTrackerUtility() {
   }, []);
 
   useEffect(() => {
-    if (!timer) return;
+    let id: number;
     const update = () => {
+      window.clearTimeout(id);
       const now = Date.now();
       const midnight = new Date(now);
       midnight.setHours(0, 0, 0, 0);
-      setElapsed(elapsedAt(timer.startedAt, now));
-      setTodayTimerSeconds(Math.max(0, Math.floor((now - Math.max(timer.startedAt, midnight.getTime())) / 1000)));
+      if (timer) {
+        setElapsed(elapsedAt(timer.startedAt, now));
+        setTodayTimerSeconds(Math.max(0, Math.floor((now - Math.max(timer.startedAt, midnight.getTime())) / 1000)));
+      }
       setTodayKey(localDay(new Date(now)));
+      // A stopped timer still needs to refresh the date. Schedule local
+      // midnight rather than polling all day or assuming every day is 24 hours.
+      const nextMidnight = new Date(midnight);
+      nextMidnight.setDate(nextMidnight.getDate() + 1);
+      id = window.setTimeout(update, timer ? 250 : Math.max(1, nextMidnight.getTime() - now));
     };
-    const id = window.setInterval(update, 250);
+    id = window.setTimeout(update, 0);
     document.addEventListener("visibilitychange", update);
+    window.addEventListener("focus", update);
     return () => {
-      window.clearInterval(id);
+      window.clearTimeout(id);
       document.removeEventListener("visibilitychange", update);
+      window.removeEventListener("focus", update);
     };
   }, [timer]);
 
