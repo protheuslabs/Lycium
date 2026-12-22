@@ -4,10 +4,15 @@ export function transformText(text: string, operation: TextTransform, ignoreCase
   if (operation === "upper") return text.toLocaleUpperCase();
   if (operation === "lower") return text.toLocaleLowerCase();
   const lines = text.split(/\r\n?|\n/);
-  if (operation === "reverse-lines") return lines.reverse().join("\n");
-  if (operation === "sort") {
-    const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: ignoreCase ? "base" : "variant" });
-    return [...lines].sort(collator.compare).join("\n");
+  if (operation === "reverse-lines" || operation === "sort") {
+    const terminated = /[\r\n]$/.test(text);
+    if (terminated) lines.pop();
+    if (operation === "reverse-lines") lines.reverse();
+    else {
+      const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: ignoreCase ? "accent" : "variant" });
+      lines.sort(collator.compare);
+    }
+    return lines.join("\n") + (terminated ? "\n" : "");
   }
   if (operation === "deduplicate") {
     const seen = new Set<string>();

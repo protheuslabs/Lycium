@@ -3,7 +3,9 @@ export function compoundBalance(principal: number, contributionPerPeriod: number
   if (![principal, contributionPerPeriod, annualRatePercent, years].every(Number.isFinite) || principal < 0 || contributionPerPeriod < 0 || annualRatePercent < 0 || annualRatePercent > 1000 || !Number.isInteger(years) || years < 0 || years > 100) throw new Error("Use nonnegative balances/rates and a whole duration from 0 to 100 years.");
   const periods = years * frequency, rate = annualRatePercent / 100 / frequency;
   const growth = periods * Math.log1p(rate);
-  const balance = principal * Math.exp(growth) + contributionPerPeriod * (rate === 0 ? periods : Math.expm1(growth) / rate);
+  const startingBalance = principal === 0 ? 0 : principal * Math.exp(growth);
+  const depositedBalance = contributionPerPeriod === 0 ? 0 : contributionPerPeriod * (rate === 0 ? periods : Math.expm1(growth) / rate);
+  const balance = startingBalance + depositedBalance;
   if (!Number.isFinite(balance)) throw new Error("The projected balance exceeds the supported numeric range.");
   return { balance, contributions: principal + contributionPerPeriod * periods, periods };
 }
@@ -47,7 +49,10 @@ export function calculateBreakEven(fixedCosts: number, variableCostPerUnit: numb
 export function calculateMarginAndMarkup(revenue: number, cost: number) {
   if (![revenue, cost].every(Number.isFinite) || revenue < 0 || cost < 0) throw new Error("Revenue and cost must be nonnegative finite amounts.");
   const profit = revenue - cost;
-  return { profit, marginPercent: revenue === 0 ? null : profit / revenue * 100, markupPercent: cost === 0 ? null : profit / cost * 100 };
+  const marginPercent = revenue === 0 ? null : profit / revenue * 100;
+  const markupPercent = cost === 0 ? null : profit / cost * 100;
+  if ([marginPercent, markupPercent].some(value => value !== null && !Number.isFinite(value))) throw new Error("Margin or markup is outside the supported numeric range.");
+  return { profit, marginPercent, markupPercent };
 }
 
 export function requiredSellingPrice(cost: number, targetMarginPercent: number) {
@@ -57,9 +62,19 @@ export function requiredSellingPrice(cost: number, targetMarginPercent: number) 
   return { price, profit: price - cost };
 }
 
-export function calculateNpv(cashFlowsInput: string, discountRatePercent: number) {
-  const cashFlows = cashFlowsInput.split(/[\s,;]+/).filter(Boolean).map(Number);
+export function parseNpvCashFlows(input: string) {
+  if (!input.trim()) throw new Error("Enter 1 to 1,000 finite cash flows, starting with the amount at time 0.");
+  const groups = input.trim().replaceAll("−", "-").split(/[,;]/);
+  if (groups.some(group => !group.trim())) throw new Error("Enter a cash flow for every period. Use 0 for a period with no cash flow.");
+  const tokens = groups.flatMap(group => group.trim().split(/\s+/));
+  if (tokens.some(token => !/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(token))) throw new Error("Use decimal amounts separated by spaces, commas, or semicolons.");
+  const cashFlows = tokens.map(Number);
   if (!cashFlows.length || cashFlows.length > 1000 || cashFlows.some(value => !Number.isFinite(value))) throw new Error("Enter 1 to 1,000 finite cash flows, starting with the amount at time 0.");
+  return cashFlows;
+}
+
+export function calculateNpv(cashFlowsInput: string, discountRatePercent: number) {
+  const cashFlows = parseNpvCashFlows(cashFlowsInput);
   if (!Number.isFinite(discountRatePercent) || discountRatePercent <= -100 || discountRatePercent > 10000) throw new Error("Discount rate must be greater than −100% and at most 10,000% per period.");
   const rate = discountRatePercent / 100;
   const value = cashFlows.reduce((sum, cashFlow, period) => sum + cashFlow / (1 + rate) ** period, 0);

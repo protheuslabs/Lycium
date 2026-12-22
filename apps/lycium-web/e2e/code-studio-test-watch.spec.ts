@@ -131,7 +131,7 @@ test("parameterized tests report and rerun individual cases", async ({ page }) =
   const panel = page.getByRole("region", { name: "Project tests" });
   await panel.getByRole("button", { name: "Run tests" }).click();
   await expect(panel.getByText("1 passed · 1 failed")).toBeVisible({ timeout: 30_000 });
-  await panel.getByText(/FAIL · double 2/).getByRole("button", { name: "Rerun test" }).click();
+  await panel.getByText(/^FAIL · cases\.test\.js › double 2 ·/).getByRole("button", { name: "Rerun test" }).click();
   await expect(panel.getByText("0 passed · 1 failed")).toBeVisible({ timeout: 30_000 });
 });
 

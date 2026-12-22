@@ -36,3 +36,9 @@ export function getExamUrgency(startsAt: string, now: number): ExamUrgency {
   if (remainingMs <= 7 * 24 * 60 * 60 * 1000) return "this-week";
   return "later";
 }
+
+/** Format the local wall-clock minute expected by a datetime-local input. */
+export function localExamInputValue(now: number) {
+  const date = new Date(now);
+  return new Date(now - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+}
