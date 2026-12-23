@@ -110,3 +110,15 @@ it("keeps discrete graph points consistent with large-count probability outputs"
   const poisson = buildDistributionChart("poisson", {rate: 700, k: 10000});
   expect(poisson.points.find(point => point.x === 700)?.y).toBeCloseTo(calculateDistribution("poisson", {rate:700,k:700}).mainValue, 10);
 });
+
+it("normalizes even very large and subnormal nonzero vectors", () => {
+  for (const value of [Number.MIN_VALUE, 1e308]) {
+    const unit = normalizeVector([value,value,0]);
+    expect(Math.hypot(...unit)).toBeCloseTo(1, 14);
+    expect(unit[0]).toBeCloseTo(Math.SQRT1_2, 14);
+  }
+});
+it("resolves near-parallel vectors without acos rounding to zero", () => {
+  expect(vectorAngleDegrees([1,0,0],[1,1e-9,0])).toBeCloseTo(Math.atan(1e-9)*180/Math.PI, 14);
+  expect(vectorAngleDegrees([1,0,0],[1,1e-9,0])).toBeGreaterThan(0);
+});

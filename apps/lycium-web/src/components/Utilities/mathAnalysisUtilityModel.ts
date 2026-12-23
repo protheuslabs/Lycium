@@ -130,9 +130,12 @@ export type Vector3 = [number, number, number];
 function validateVector(vector: Vector3) { if (vector.length !== 3 || vector.some(value => !Number.isFinite(value))) throw new Error("Vectors require three finite components."); }
 export function vectorMagnitude(vector: Vector3) { validateVector(vector); return Math.hypot(...vector); }
 export function normalizeVector(vector: Vector3): Vector3 {
-  const magnitude = vectorMagnitude(vector);
-  if (magnitude === 0) throw new Error("The zero vector cannot be normalized.");
-  return vector.map(value => value / magnitude) as Vector3;
+  validateVector(vector);
+  const scale = Math.max(...vector.map(Math.abs));
+  if (scale === 0) throw new Error("The zero vector cannot be normalized.");
+  const scaled = vector.map(value => value / scale);
+  const magnitude = Math.hypot(...scaled);
+  return scaled.map(value => value / magnitude) as Vector3;
 }
 export function dotProduct(a: Vector3, b: Vector3) { validateVector(a); validateVector(b); const result = a.reduce((sum, value, index) => sum + value * b[index]!, 0); if (!Number.isFinite(result)) throw new Error("The dot product is outside the supported numeric range."); return result; }
 export function crossProduct(a: Vector3, b: Vector3): Vector3 {
@@ -142,10 +145,8 @@ export function crossProduct(a: Vector3, b: Vector3): Vector3 {
   return result;
 }
 export function vectorAngleDegrees(a: Vector3, b: Vector3) {
-  const firstMagnitude = vectorMagnitude(a), secondMagnitude = vectorMagnitude(b);
-  if (firstMagnitude === 0 || secondMagnitude === 0) throw new Error("Angle is undefined for a zero vector.");
-  const cosine = Math.max(-1, Math.min(1, dotProduct(normalizeVector(a), normalizeVector(b))));
-  return Math.acos(cosine) * 180 / Math.PI;
+  const first = normalizeVector(a), second = normalizeVector(b);
+  return Math.atan2(Math.hypot(...crossProduct(first, second)), dotProduct(first, second)) * 180 / Math.PI;
 }
 
 export function parseNumberList(input: string, maxItems = 10000) {

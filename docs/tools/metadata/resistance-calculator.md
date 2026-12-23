@@ -58,3 +58,9 @@ Inspect the actual desktop and mobile tool, light and dark themes, primary inter
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
 - [x] Visualize the resistor configuration as a dynamically generated schematic with labeled resistance values.
+
+## 2026-12-23 scoped improvement
+
+[DigiKey current divider calculator](https://www.digikey.com/en/resources/conversion-calculators/conversion-calculator-circuit-current-divider) reviewed as workflow reference for multiple resistor inputs and explicit equivalent resistance. Accept pasted newline, semicolon and whitespace-separated values as well as comma lists; multiline input avoids manual retyping and rejects empty delimited cells. Existing series/parallel model and range checks retained. Next: individual SI prefixes.
+
+Verification: targeted deterministic and desktop/mobile regression tests added; actual results recorded after execution. No maturity or quality score change.
