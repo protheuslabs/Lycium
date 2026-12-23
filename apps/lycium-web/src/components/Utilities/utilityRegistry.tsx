@@ -101,7 +101,7 @@ import { LifeDashboardUtility } from "./LifeDashboardUtility";
 import { SchedulePollUtility } from "./SchedulePollUtility";
 import { PdfCompressorUtility } from "./PdfCompressorUtility";
 import { ImageToPdfUtility } from "./ImageToPdfUtility";
-import { FileConverterUtility } from "./FileConverterUtility";
+import { FileConverterUtility, HeicToJpgUtility } from "./FileConverterUtility";
 import { FaviconGeneratorUtility } from "./FaviconGeneratorUtility";
 import { DuplicateFileFinderUtility } from "./DuplicateFileFinderUtility";
 import { QrScannerUtility } from "./QrScannerUtility";
@@ -295,6 +295,7 @@ export const UTILITY_REGISTRY: UtilityEntry[] = [
   { id: "schedule-poll", name: "Schedule Poll", description: "Compare candidate time slots and vote on the best meeting time.", subject: "Study & Teaching", route: "/utilities/schedule-poll", icon: CalendarClock, component: SchedulePollUtility, recommendations: ["meeting-planner", "timezone-overlap"] },
   { id: "pdf-compressor", name: "PDF Compressor", description: "Optimize PDF structure locally in the browser to reduce file size.", subject: "General", route: "/utilities/pdf-compressor", icon: FileStack, component: PdfCompressorUtility, recommendations: ["pdf-merger", "pdf-extractor"] },
   { id: "image-to-pdf", name: "Image to PDF", description: "Combine PNG or JPEG images into a single downloadable PDF locally.", subject: "General", route: "/utilities/image-to-pdf", icon: Crop, component: ImageToPdfUtility, recommendations: ["pdf-merger", "image-cropper"] },
+  { id: "heic-to-jpg", name: "HEIC to JPG", description: "Convert HEIC and HEIF photos to JPEG locally in your browser.", subject: "General", route: "/utilities/heic-to-jpg", icon: ArrowLeftRight, component: HeicToJpgUtility, recommendations: ["file-converter"] },
   { id: "file-converter", name: "File Converter", description: "Convert HEIC and other images to JPEG, PNG, or WebP locally in your browser.", subject: "General", route: "/utilities/file-converter", icon: ArrowLeftRight, component: FileConverterUtility, recommendations: ["image-to-pdf", "batch-renamer"] },
   { id: "favicon-generator", name: "Favicon Generator", description: "Generate shape-customized PNG and scalable SVG favicons from text or emoji.", subject: "General", route: "/utilities/favicon-generator", icon: Sparkles, component: FaviconGeneratorUtility, recommendations: ["svg-optimizer"] },
   { id: "duplicate-file-finder", name: "Duplicate File Finder", description: "Detect exact duplicate files locally using SHA-256 hashing.", subject: "General", route: "/utilities/duplicate-file-finder", icon: FileCheck, component: DuplicateFileFinderUtility, recommendations: ["file-checksum", "batch-renamer"] },

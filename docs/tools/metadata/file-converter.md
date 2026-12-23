@@ -21,4 +21,6 @@ last_substantive_review: 2026-12-16
 
 Select a HEIC or HEIF photo to default to JPEG. The browser decodes the primary image locally using [heic2any](https://github.com/alexcorvi/heic2any) (MIT, including libheif components under LGPL terms), then exports it with the selected quality. Metadata such as EXIF is not preserved. The existing 32 megapixel limit applies after decoding.
 
-Reference: [FreeConvert HEIC to JPG](https://www.freeconvert.com/heic-to-jpg) documents the conversion workflow. Lycium processes files locally.
+## External references
+
+- [FreeConvert HEIC to JPG](https://www.freeconvert.com/heic-to-jpg) — competitor workflow reference, reviewed 2026-12-23. Lycium processes files locally.
