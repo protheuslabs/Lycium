@@ -89,6 +89,17 @@ test("dockable IDE panels stay usable from 200 to 900px and in short layouts", a
     const panelOverflow = await panel.evaluate((element) => element.scrollWidth - element.clientWidth);
     expect(panelOverflow, `${name} content should not force horizontal overflow in a short panel`).toBeLessThanOrEqual(1);
     if (name === "console") await expect(commandInput).toBeVisible();
+    if (name === "build") {
+      expect(await panel.getByRole("log", { name: "Build events" }).evaluate(element => element.clientHeight)).toBeGreaterThan(60);
+      await panel.locator('summary[aria-label="Build output settings and actions"]').click();
+      await panel.getByRole("button", { name: "Show build diagnostics" }).click();
+      await expect(panel.getByText("Inspect build dependency graph")).toBeVisible();
+      await expect(panel.getByText("Multiple entry builds")).toBeVisible();
+      await expect(panel.getByText(/Execution history/)).toBeVisible();
+      await panel.getByRole("button", { name: "Close build diagnostics" }).click();
+      await expect(panel.getByText("Inspect build dependency graph")).toBeHidden();
+      await expect(panel.getByRole("log", { name: "Build events" })).toBeVisible();
+    }
     await dockContainer.evaluate((element) => {
       const container = element as HTMLElement;
       const original = JSON.parse(container.dataset.e2eOriginalSize ?? "{}") as Record<string, string>;

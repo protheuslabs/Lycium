@@ -1509,8 +1509,7 @@ export function CodeStudioWorkspace() {
 
     if (type === "debug-console") return <CodeStudioDebugConsole entries={logs} clearOnRun={clearOnRun} onClearOnRunChange={setClearOnRun} onClear={() => setLogs([])} onOpenLocation={openConsoleLocation} onCommand={submitDebugCommand} />;
 
-    if (type === "build-output") return <section className="cp-build-workspace" aria-label="Build workspace"><CodeStudioBuildOutput entries={buildOutput} buildState={buildState} onClear={() => setBuildOutput([])} onOpenLocation={(entry) => openConsoleLocation({ ...entry, level: "error" })} />
-      <details className="cp-history-panel"><summary>Inspect build dependency graph</summary>
+    if (type === "build-output") return <section className="cp-build-workspace" aria-label="Build workspace"><CodeStudioBuildOutput entries={buildOutput} buildState={buildState} onClear={() => setBuildOutput([])} onOpenLocation={(entry) => openConsoleLocation({ ...entry, level: "error" })} diagnostics={<><details className="cp-history-panel"><summary>Inspect build dependency graph</summary>
         <button type="button" onClick={() => {
           setInspectedBuildGraph(null);
           void import("../../runtime/codeStudioBuild").then(({ buildStudioProject }) => buildStudioProject(activeProject))
@@ -1555,7 +1554,7 @@ export function CodeStudioWorkspace() {
           <p>{record.id} · {record.reason ?? record.environment}</p>{record.error && <p>{record.error}</p>}
           {record.output.map((entry, index) => <pre key={index}>{entry.level}: {entry.text}</pre>)}
         </details>)}
-      </details></section>;
+      </details></>} /></section>;
 
     if (type === "problems") return <CodeStudioProblemsPanel problems={problems} serviceError={languageServiceError} />;
 

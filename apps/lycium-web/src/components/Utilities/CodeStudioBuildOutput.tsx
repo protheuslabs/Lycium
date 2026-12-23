@@ -12,12 +12,14 @@ export interface BuildOutputEntry {
   line?: number;
 }
 
-export function CodeStudioBuildOutput({ entries, buildState, onClear, onOpenLocation }: {
+export function CodeStudioBuildOutput({ entries, buildState, onClear, onOpenLocation, diagnostics }: {
   entries: BuildOutputEntry[];
   buildState: "building" | "complete" | "failed" | "idle";
   onClear: () => void;
   onOpenLocation: (entry: BuildOutputEntry) => void;
+  diagnostics?: React.ReactNode;
 }) {
+  const [diagnosticsOpen, setDiagnosticsOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   const [autoScroll, setAutoScroll] = useState(true);
@@ -39,6 +41,7 @@ export function CodeStudioBuildOutput({ entries, buildState, onClear, onOpenLoca
       <PanelIconButton label="Copy build output" onClick={copy} disabled={!entries.length} className="cp-build-copy"><Copy size={14} /></PanelIconButton>
       <PanelIconButton label="Clear build output" onClick={onClear} disabled={!entries.length}><Trash2 size={14} /></PanelIconButton>
       <PanelOverflowMenu label="Build output settings and actions">
+        {diagnostics && <button type="button" className="cs-panel-overflow-item" onClick={event => { setDiagnosticsOpen(open => !open); event.currentTarget.closest("details")?.removeAttribute("open"); }}>{diagnosticsOpen ? "Hide build diagnostics" : "Show build diagnostics"}</button>}
         <label className="cs-panel-overflow-item"><input type="checkbox" checked={autoScroll} onChange={(event) => setAutoScroll(event.target.checked)} />Auto-scroll</label>
         <button type="button" className="cs-panel-overflow-item" onClick={copy} disabled={!entries.length}><Copy size={13} />Copy output</button>
         <button type="button" className="cs-panel-overflow-item" onClick={onClear} disabled={!entries.length}><Trash2 size={13} />Clear output</button>
@@ -52,6 +55,7 @@ export function CodeStudioBuildOutput({ entries, buildState, onClear, onOpenLoca
         {entry.fileName && <button type="button" className="cp-console-source" onClick={() => onOpenLocation(entry)}>{entry.fileName}{entry.line ? `:${entry.line}` : ""}</button>}
       </article>) : <div className="cp-console-empty">{query.trim() ? "No build events match this filter." : "Build events will appear here when the preview compiles."}</div>}
     </div>
+    {diagnostics && <div className="cp-build-diagnostics" hidden={!diagnosticsOpen}><button type="button" className="cp-btn" onClick={() => setDiagnosticsOpen(false)}>Close build diagnostics</button>{diagnostics}</div>}
     <PanelStatusStrip className="cp-build-status"><span>{entries.length} event{entries.length === 1 ? "" : "s"}</span><span>{warnings} warning{warnings === 1 ? "" : "s"}</span><span>{errors} error{errors === 1 ? "" : "s"}</span><span className="cp-console-autoscroll">{autoScroll ? "Auto-scroll" : "Paused"}</span></PanelStatusStrip>
   </section>;
 }

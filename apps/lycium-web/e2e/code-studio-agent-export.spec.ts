@@ -302,6 +302,8 @@ test("multiple entry builds can preview an alternate entry without changing the 
     await api.invoke("write", { path: "alternate.js", content: 'document.body.innerHTML = "Alternate entry running";' });
     return api.getProject()?.entryFile ?? null;
   });
+  await page.locator('summary[aria-label="Build output settings and actions"]').click();
+  await page.getByRole("button", { name: "Show build diagnostics" }).click();
   await page.getByText("Multiple entry builds", { exact: true }).click({ timeout: 15_000 });
   await page.getByLabel("alternate.js", { exact: true }).check();
   await page.getByRole("button", { name: "Build selected entries" }).click();
