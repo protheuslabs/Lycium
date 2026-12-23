@@ -42,6 +42,40 @@
       "createdAt": "2026-12-20",
       "updatedAt": "2026-12-20",
       "resolvedInCommit": "10b95b6e3b7f243f52a36c4ecfce9d87dab44f55"
+    },
+    {
+      "id": "independent-activity-drafts-2026-12-23",
+      "title": "Activity log and follow-up drafts shared titles, links and details.",
+      "severity": "medium",
+      "effort": "s",
+      "affectedDimensions": [
+        "functionality",
+        "reliability"
+      ],
+      "status": "open",
+      "evidence": [
+        "docs/tools/metadata/job-tracker.md#2026-12-23-independent-activity-and-follow-up-drafts",
+        "apps/lycium-web/e2e/job-crm-activity-drafts.spec.ts"
+      ],
+      "createdAt": "2026-12-23",
+      "updatedAt": "2026-12-23"
+    },
+    {
+      "id": "local-activity-times-2026-12-23",
+      "title": "UTC display in local date controls could shift saved activity and contact times.",
+      "severity": "medium",
+      "effort": "s",
+      "affectedDimensions": [
+        "functionality",
+        "reliability"
+      ],
+      "status": "open",
+      "evidence": [
+        "docs/tools/metadata/job-tracker.md#2026-12-23-independent-activity-and-follow-up-drafts",
+        "apps/lycium-web/e2e/job-crm-activity-drafts.spec.ts"
+      ],
+      "createdAt": "2026-12-23",
+      "updatedAt": "2026-12-23"
     }
   ],
   "history": []
