@@ -3,6 +3,10 @@
 import { useEffect, useState } from "react";
 import { Download, FileImage } from "lucide-react";
 
+function isHeic(file: File) {
+  return /\.(heic|heif)$/i.test(file.name) || /^image\/(heic|heif)(-sequence)?$/i.test(file.type);
+}
+
 type ImageFormat = "image/png" | "image/jpeg" | "image/webp";
 const extensions: Record<ImageFormat, string> = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp" };
 
@@ -20,7 +24,14 @@ export function FileConverterUtility() {
     setBusy(true); setError(""); setOutput(null);
     let bitmap: ImageBitmap | undefined;
     try {
-      bitmap = await createImageBitmap(file);
+      let source: Blob = file;
+      if (isHeic(file)) {
+        const { default: heic2any } = await import("heic2any");
+        const decoded = await heic2any({ blob: file, toType: "image/png" });
+        source = Array.isArray(decoded) ? decoded[0] : decoded;
+        if (!source) throw new Error("No image was found in this HEIC file.");
+      }
+      bitmap = await createImageBitmap(source);
       if (bitmap.width * bitmap.height > 32_000_000) throw new Error("Image exceeds the 32 megapixel conversion limit.");
       const canvas = document.createElement("canvas");
       canvas.width = bitmap.width; canvas.height = bitmap.height;
@@ -38,9 +49,9 @@ export function FileConverterUtility() {
 
   return <div className="grid gap-4">
     <label className="grid cursor-pointer gap-2 rounded-xl border border-dashed p-4">
-      <span className="flex items-center gap-2 font-medium"><FileImage size={18}/> Select an image</span>
-      <small>Local conversion · up to 32 megapixels</small>
-      <input type="file" accept="image/*" disabled={busy} onChange={(event) => { const next = event.target.files?.[0]; if (next) { setFile(next); setOutput(null); setError(""); } event.currentTarget.value = ""; }}/>
+      <span className="flex items-center gap-2 font-medium"><FileImage size={18}/> Select an image or HEIC photo</span>
+      <small>Local conversion · up to 32 megapixels · HEIC uses the primary image</small>
+      <input type="file" accept="image/*,.heic,.heif" disabled={busy} onChange={(event) => { const next = event.target.files?.[0]; if (next) { setFile(next); if (isHeic(next)) setFormat("image/jpeg"); setOutput(null); setError(""); } event.currentTarget.value = ""; }}/>
       {file && <span className="truncate text-sm">{file.name}</span>}
     </label>
     <div className="grid gap-3 sm:grid-cols-2">
