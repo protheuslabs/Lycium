@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { CalendarClock, Trash2 } from "lucide-react";
-import { createExamCountdown, DEFAULT_EXAM_COUNTDOWNS, getExamCountdownParts, getExamUrgency, removeExamCountdown } from "./examCountdownModel";
+import { createExamCountdown, DEFAULT_EXAM_COUNTDOWNS, getExamCountdownParts, getExamUrgency, localExamInputValue, removeExamCountdown } from "./examCountdownModel";
 import type { ExamCountdown as ExamCountdownEntry, ExamCountdownData } from "./examCountdownModel";
 
 const STORAGE_KEY = "lycium-exam-countdowns-v1";
@@ -40,7 +40,7 @@ export function ExamCountdownUtility() {
     <header><div><span><CalendarClock size={18}/> Exam countdowns</span><p>Keep upcoming exams in view and give yourself time to prepare.</p></div></header>
     <form className="exam-countdown-form" onSubmit={addExam}>
       <label><span>Exam name</span><input aria-label="Exam name" placeholder="e.g. Organic chemistry final" value={title} onChange={event => setTitle(event.target.value)} required maxLength={100}/></label>
-      <label><span>Date and time</span><input aria-label="Exam date and time" type="datetime-local" value={startsAt} onChange={event => setStartsAt(event.target.value)} required min={new Date().toISOString().slice(0, 16)}/></label>
+      <label><span>Date and time</span><input aria-label="Exam date and time" type="datetime-local" value={startsAt} onChange={event => setStartsAt(event.target.value)} required min={loaded ? localExamInputValue(now) : undefined}/></label>
       <button type="submit">Add exam</button>
     </form>
     {data.exams.length > 0 && <ol className="exam-timeline" aria-label="Upcoming exam timeline">{data.exams.slice(0, 5).map((exam, index) => {

@@ -13,3 +13,12 @@ describe("text transforms", () => {
 it("reverses lines without altering their contents", () => {
   expect(transformText("one\r\n two\nthree", "reverse-lines")).toBe("three\n two\none");
 });
+
+it("keeps a terminal delimiter in place when reordering lines", () => {
+  expect(transformText("b\r\na\r\n", "sort")).toBe("a\nb\n");
+  expect(transformText("a\nb\n", "reverse-lines")).toBe("b\na\n");
+  expect(transformText("b\n\na\n", "sort")).toBe("\na\nb\n");
+});
+it("sorts case-insensitively without collapsing accents", () => {
+  expect(transformText("éclair\nEclair", "sort", true)).toBe("Eclair\néclair");
+});

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { calculateBreakEven, calculateLoan, calculateMarginAndMarkup, calculateNpv, compoundBalance, requiredSellingPrice } from "./FinanceUtilityModel";
+import { calculateBreakEven, calculateLoan, calculateMarginAndMarkup, calculateNpv, compoundBalance, parseNpvCashFlows, requiredSellingPrice } from "./FinanceUtilityModel";
 import type { CompoundingFrequency } from "./FinanceUtilityModel";
 import { UtilityLineChart } from "./UtilityLineChart";
 
@@ -80,12 +80,14 @@ export function MarginMarkupUtility() {
 export function NpvUtility() {
   const [cashFlows, setCashFlows] = useState("-1000, 300, 400, 500"), [rate, setRate] = useState("8"); let result="—",error="", rows: Array<{ index: number; value: number }> = [];
   try {
+    if (!rate.trim()) throw new Error("Enter a discount rate. Use 0 for no discount.");
     result=money(calculateNpv(cashFlows,Number(rate)));
-    rows = cashFlows.split(",").map((raw, index) => ({ index, value: Number(raw.trim()) })).filter(row => Number.isFinite(row.value));
+    rows = parseNpvCashFlows(cashFlows).map((value, index) => ({ index, value }));
   }catch(cause){error=cause instanceof Error?cause.message:"Check rate and cash flows.";}
   const updateRow = (index: number, next: number) => {
-    const list = cashFlows.split(",").map(raw => raw.trim() === "" ? "0" : raw.trim());
-    list[index] = String(next);
+    if (!Number.isFinite(next)) return;
+    const list = parseNpvCashFlows(cashFlows);
+    list[index] = next;
     setCashFlows(list.join(", "));
   };
   return <div className="utility-chemistry"><Field label="Cash flows by period ($), starting at time 0" value={cashFlows} onChange={setCashFlows} type="text"/><Field label="Discount rate per period (%)" value={rate} onChange={setRate}/><Result>{`${result} NPV`}</Result><ErrorMessage>{error}</ErrorMessage>{rows.length>0&&!error&&<div className="utility-cashflow-timeline" aria-label="Cash-flow timeline"><div className="utility-cashflow-row"><span>Period</span><strong>Amount</strong></div>{rows.map(row => <div key={row.index} className="utility-cashflow-row" data-inflow={row.value >= 0}><span>{row.index === 0 ? "Now" : `Period ${row.index}`}</span><label>Amount<br/><input type="number" step="any" value={row.value} aria-label={`Cash flow for ${row.index === 0 ? "period 0" : `period ${row.index}`}`} data-inflow={row.value >= 0} onChange={event => updateRow(row.index, Number(event.target.value))}/></label></div>)}</div>}<small>Enter an initial cash flow followed by one value per equal-length period; the first value is not discounted.</small></div>;

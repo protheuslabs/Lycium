@@ -60,3 +60,9 @@ Check whether displaying cost and revenue as the respective markup and margin de
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
 - [x] Add reverse calculation mode for required selling price from cost and desired margin. Reuses finance input/output conventions; validates target margin below 100%. Browser review verified the $100 cost / 20% margin result and rejection at 100%; model and TypeScript checks pass.
+
+## 2026-12-21 scoped reliability pass
+
+Extremely unbalanced finite revenue and cost previously displayed an infinite margin or markup as a percent. Results outside numeric range now show a clear validation message while a zero denominator keeps its existing undefined meaning.
+
+Existing margin/markup references and formula retained. Existing local models and UI primitives retained, no new dependencies or remote processing. This does not reassess maturity.
