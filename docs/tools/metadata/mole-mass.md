@@ -64,4 +64,4 @@ These user-supplied proposals are candidates, not verified gaps. Audit the curre
 
 Reproduced empty amount giving zero result; now requires explicit amount, permits zero, and invalid prefilled formula no longer crashes initial render. Rejects unrepresentable mass/particle conversions rather than Infinity. Existing shared element data and NIST constants retained; [Thermo Fisher DailyCalcs](https://www.thermofisher.com/us/en/home/life-science/lab-data-management-analysis-software/lab-apps/dailycalcs-science-calculator-app.html) reference for clear formula-to-amount workflow. No new dependencies; no result copying for invalid value.
 
-Verification: targeted deterministic and desktop/mobile regression tests added; actual results recorded after execution. No maturity or quality score change.
+Verification: exact refreshed production build/typecheck succeeded, 68 targeted model tests and 30 desktop/mobile browser cases across this and the carried-over batch passed, including dark Quick Tools for selected flows. No maturity or quality score change. Hosted CI and production deployment/behavior verification remain pending.

@@ -63,4 +63,4 @@ These user-supplied proposals are candidates, not verified gaps. Audit the curre
 
 [Sigma-Aldrich solution dilution calculator](https://www.sigmaaldrich.com/MW/en/support/calculators-and-apps/solution-dilution-calculator) reviewed as workflow reference for stock/desired solution concentration and final volume. Whitespace-only cells are now unknown (like blank cells); reject zero final volume and nonfinite outcomes instead of rendering a misleading mixture. Retains explicit one-unknown workflow, existing formula and local diagram. Next: verify volume unit selectors.
 
-Verification: targeted deterministic and desktop/mobile regression tests added; actual results recorded after execution. No maturity or quality score change.
+Verification: exact refreshed production build/typecheck succeeded, 68 targeted model tests and 30 desktop/mobile browser cases across this and the carried-over batch passed, including dark Quick Tools for selected flows. No maturity or quality score change. Hosted CI and production deployment/behavior verification remain pending.

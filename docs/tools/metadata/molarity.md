@@ -64,4 +64,4 @@ These user-supplied proposals are candidates, not verified gaps. Audit the curre
 
 [Calculator.net molarity](https://www.calculator.net/molarity-calculator.html) and [DailyCalcs](https://www.thermofisher.com/us/en/home/life-science/lab-data-management-analysis-software/lab-apps/dailycalcs-science-calculator-app.html) reviewed Dec 23 as workflow/competitive references for separate mass/mole input and concentration. Empty solute fields no longer mean zero; zero remains valid. Reject overflowing concentration rather than showing Infinity; local shared chemistry calculation retained. Next: reciprocal solve modes.
 
-Verification: targeted deterministic and desktop/mobile regression tests added; actual results recorded after execution. No maturity or quality score change.
+Verification: exact refreshed production build/typecheck succeeded, 68 targeted model tests and 30 desktop/mobile browser cases across this and the carried-over batch passed, including dark Quick Tools for selected flows. No maturity or quality score change. Hosted CI and production deployment/behavior verification remain pending.
