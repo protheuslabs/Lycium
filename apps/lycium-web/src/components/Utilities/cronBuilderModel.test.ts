@@ -21,3 +21,13 @@ describe("cron builder model", () => {
     expect([run.getFullYear(), run.getMonth() + 1, run.getDate()]).toEqual([2028, 2, 29]);
   });
 });
+
+it("accepts case-insensitive month and weekday names, including ranges and lists", () => {
+  const cron = parseCronExpression("0 9 * jan,Mar MON-FRI");
+  expect([...cron.fields[3].values]).toEqual([1, 3]);
+  expect([...cron.fields[4].values]).toEqual([1, 2, 3, 4, 5]);
+  const next = nextCronOccurrences("0 9 * JAN MON", new Date(2027, 0, 1), 1)[0]!;
+  expect([next.getMonth(), next.getDay(), next.getHours()]).toEqual([0, 1, 9]);
+  expect(() => parseCronExpression("0 9 * JAM MON")).toThrow();
+  expect(() => parseCronExpression("MON 9 * JAN *")).toThrow();
+});
