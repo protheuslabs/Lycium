@@ -10,7 +10,7 @@ function isHeic(file: File) {
 type ImageFormat = "image/png" | "image/jpeg" | "image/webp";
 const extensions: Record<ImageFormat, string> = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp" };
 
-export function FileConverterUtility({ heicOnly = false }: { heicOnly?: boolean }) {
+function ImageConversion({ heicOnly = false }: { heicOnly?: boolean }) {
   const [file, setFile] = useState<File | null>(null);
   const [format, setFormat] = useState<ImageFormat>(heicOnly ? "image/jpeg" : "image/png");
   const [quality, setQuality] = useState(0.92);
@@ -72,6 +72,10 @@ export function FileConverterUtility({ heicOnly = false }: { heicOnly?: boolean 
   </div>;
 }
 
+export function FileConverterUtility() {
+  return <ImageConversion/>;
+}
+
 export function HeicToJpgUtility() {
-  return <FileConverterUtility heicOnly/>;
+  return <ImageConversion heicOnly/>;
 }
