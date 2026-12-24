@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { makeProject } from "./codePlaygroundHelpers";
-import { checkCodeStudioOutput, codeStudioArtifactSchema, createCodeStudioArtifact, learnerProject, restoreLearnerWork } from "./codeStudioArtifact";
+import { checkCodeStudioOutput, codeStudioArtifactSchema, createCodeStudioArtifact, learnerProject, learnerWorkKey, persistLearnerWork, restoreLearnerWork } from "./codeStudioArtifact";
 
 describe("instructional code artifacts", () => {
   it("restores known source contents without changing artifact configuration", () => {
@@ -24,6 +24,22 @@ describe("instructional code artifacts", () => {
     expect(checkCodeStudioOutput(artifact, ["answer 42"])).toEqual([
       { description: "Expected output", passed: true }, { description: "Greeting", passed: false },
     ]);
+  });
+  it("writes opt-in learner work immediately", () => {
+    const store = new Map<string, string>();
+    const previous = globalThis.window;
+    Object.defineProperty(globalThis, "window", { configurable: true, value: { localStorage: {
+      setItem: (key: string, value: string) => { store.set(key, value); },
+      getItem: (key: string) => store.get(key) ?? null,
+    } } });
+    const artifact = { ...createCodeStudioArtifact(makeProject("Lesson", "counter")), permissions: { edit: true, run: true, handoff: true }, persistence: { saveLearnerWork: true } };
+    const learner = learnerProject(artifact);
+    learner.files[0].content = "<!-- learner edit -->";
+    persistLearnerWork(artifact, learner);
+    expect(JSON.parse(store.get(learnerWorkKey(artifact)) ?? "[]")[0].content).toBe("<!-- learner edit -->");
+    persistLearnerWork({ ...artifact, persistence: { saveLearnerWork: false } }, learner);
+    expect(store.size).toBe(1);
+    Object.defineProperty(globalThis, "window", { configurable: true, value: previous });
   });
   it("keeps learner edits independent of the original artifact", () => {
     const artifact = createCodeStudioArtifact(makeProject("Lesson", "counter"));

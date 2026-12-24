@@ -6,7 +6,7 @@ import { buildSandboxedSrcDoc, type SandboxProject } from "./codePlaygroundHelpe
 import { compileSandboxProject } from "./codePlaygroundCompiler";
 import { browserPathForRoute } from "../../utils/courseRouting";
 import { preparePlaygroundProject } from "./playgroundPipeline";
-import { checkCodeStudioOutput, codeStudioArtifactSchema, learnerProject, learnerWorkKey, restoreLearnerWork, type CodeStudioArtifact } from "./codeStudioArtifact";
+import { checkCodeStudioOutput, codeStudioArtifactSchema, learnerProject, learnerWorkKey, persistLearnerWork, restoreLearnerWork, type CodeStudioArtifact } from "./codeStudioArtifact";
 import { MAX_PREVIEW_SESSION_MS } from "./codeStudioCapabilities";
 import { CodeStudioPlayground } from "./CodeStudioPlayground";
 import "./codePlayground.css";
@@ -39,6 +39,7 @@ export function CodeStudioEmbed() {
   const [error, setError] = useState("");
   const frame = useRef<HTMLIFrameElement>(null);
   const token = useRef("");
+  const projectRef = useRef<SandboxProject | null>(null);
   useEffect(() => {
     if (!running) return;
     const timer = window.setTimeout(() => {
@@ -79,7 +80,7 @@ export function CodeStudioEmbed() {
         setAllowRun(runnable); setAllowHandoff(artifact.permissions.handoff);
         setManual(!artifact.execution.autoRun || !runnable); setRunning(artifact.execution.autoRun && runnable);
         if (artifact.execution.autoRun && runnable && artifact.runtime === "pyodide") setPythonRun(1);
-        setProject(imported); setInitial(learnerProject(artifact)); setRunProject(imported);
+        projectRef.current = imported; setProject(imported); setInitial(learnerProject(artifact)); setRunProject(imported);
         return;
       }
       const data = decoded as { version?: number; project?: SandboxProject };
@@ -88,16 +89,20 @@ export function CodeStudioEmbed() {
         || !p.files.every(f => typeof f.name === "string" && typeof f.content === "string" && ["html", "css", "js"].includes(f.lang))) throw new Error("Invalid shared example.");
       const imported = { ...p, id: crypto.randomUUID(), files: p.files.map(f => ({ ...f, id: crypto.randomUUID() })) };
       setTab(imported.files[0].lang);
-      setProject(imported); setInitial(structuredClone(imported)); setRunProject(imported);
+      projectRef.current = imported; setProject(imported); setInitial(structuredClone(imported)); setRunProject(imported);
     } catch (e) { setError(e instanceof Error ? e.message : "Invalid shared example."); }
   }, []);
-  useEffect(() => {
-    if (!project || !artifact?.persistence?.saveLearnerWork || !artifact.permissions.edit) return;
-    try {
-      window.localStorage.setItem(learnerWorkKey(artifact),
-        JSON.stringify(project.files.filter(file => !file.content.startsWith("data:")).map(({ name, content }) => ({ name, content }))));
-    } catch { /* Storage quota or browser privacy settings may prevent persistence. */ }
-  }, [project, artifact]);
+  useEffect(() => { persistLearnerWork(artifact, project); }, [project, artifact]);
+  const commitProject = (next: SandboxProject | null) => {
+    projectRef.current = next;
+    persistLearnerWork(artifact, next);
+    setProject(next);
+  };
+  const updateProject = (updater: (project: SandboxProject) => SandboxProject) => {
+    const current = projectRef.current;
+    if (!current || readOnly) return;
+    commitProject(updater(current));
+  };
   useEffect(() => {
     if (!runProject || !running || artifact?.runtime === "pyodide") return;
     let cancelled = false;
@@ -146,7 +151,7 @@ export function CodeStudioEmbed() {
     {project && <div className="cs-embed-actions" aria-label="Example controls">
       {allowRun && control("run") && <button type="button" onClick={() => { setLogs([]); setChecks(null); setError(""); setRunProject(structuredClone(project)); setPythonRun(n => n + 1); setRunId(n => n + 1); setRunning(true); }}>Run</button>}
       {allowRun && control("stop") && <button type="button" onClick={() => { setRunning(false); setSrcDoc(""); }}>Stop</button>}
-      {!readOnly && control("reset") && <button type="button" onClick={() => { if (initial) { setProject(structuredClone(initial)); setRunProject(null); setRunning(false); setSrcDoc(""); setLogs([]); setChecks(null); } }}>Reset</button>}
+      {!readOnly && control("reset") && <button type="button" onClick={() => { if (initial) { commitProject(structuredClone(initial)); setRunProject(null); setRunning(false); setSrcDoc(""); setLogs([]); setChecks(null); } }}>Reset</button>}
       {allowRun && artifact && (artifact.expectedOutput || artifact.tests?.length) ? <button type="button" disabled={!running || (artifact.runtime !== "pyodide" && !srcDoc)} onClick={() => setChecks(checkCodeStudioOutput(artifact, logs))}>Check output</button> : null}
       {control("copySource") && <button type="button" onClick={() => { if (file) void navigator.clipboard.writeText(file.content).catch(() => setError("Clipboard unavailable.")); }}>Copy source</button>}
       {control("downloadSource") && <button type="button" disabled={!file} onClick={downloadSource}>Download source</button>}
@@ -154,14 +159,14 @@ export function CodeStudioEmbed() {
       {allowHandoff && control("handoff") && <button type="button" onClick={handoff}>Open in Code Studio</button>}
     </div>}
     {presentation === "playground" && project ? <CodeStudioPlayground project={project} locked={readOnly}
-      update={update => { if (!readOnly) setProject(p => p && update(p)); }} resourceStates={resourceStates}
-      onAddFile={lang => { if (!readOnly) setProject(p => p && ({ ...p, files: [...p.files, { id: crypto.randomUUID(), name: lang === "html" ? "index.html" : lang === "css" ? "styles.css" : "script.js", lang, content: "" }] })); }}
+      update={update => updateProject(update)} resourceStates={resourceStates}
+      onAddFile={lang => updateProject(p => ({ ...p, files: [...p.files, { id: crypto.randomUUID(), name: lang === "html" ? "index.html" : lang === "css" ? "styles.css" : "script.js", lang, content: "" }] }))}
       fullscreen={() => { void document.documentElement.requestFullscreen?.(); }} error={error} onDismissError={() => setError("")}
       preview={running && srcDoc ? <iframe key={runId} ref={frame} title="Example result" sandbox="allow-scripts" srcDoc={srcDoc} /> : <p>Run to preview</p>}
       consolePanel={<pre className="cs-embed-console" aria-label="Console output">{logs.join("\n")}</pre>}
       renderEditor={(file, id) => <CodeStudioEditor key={id} fileId={id} name={file.name} value={file.content} readOnly={readOnly}
         fontSize={13} wordWrap editorTheme="dark" formatRequest={0}
-        onChange={content => { if (!readOnly) setProject(p => p && ({ ...p, files: p.files.map(f => f.id === file.id ? { ...f, content } : f) })); }}
+        onChange={content => updateProject(p => ({ ...p, files: p.files.map(f => f.id === file.id ? { ...f, content } : f) }))}
         onCursor={() => undefined} onRun={() => { if (allowRun) { setRunProject(structuredClone(project)); setRunId(n => n + 1); setRunning(true); } }}
         onFormatRequest={() => undefined} onFormatStatus={() => undefined} onDiagnostics={() => undefined} onOpenFile={() => false}
         onOpenSymbol={() => undefined} onLanguageQuery={async () => ({})} onLanguageAction={() => undefined} />} /> :
@@ -169,7 +174,7 @@ export function CodeStudioEmbed() {
       <nav aria-label="Example files">{project.files.filter(f => !f.content.startsWith("data:")).map(f => <button key={f.id} type="button" aria-pressed={file?.id === f.id} onClick={() => { setSelectedFileId(f.id); setTab(f.lang); }}>{f.name}</button>)}</nav>
       {file && staticSource ? <Suspense fallback={<pre>{file.content}</pre>}><StaticSource name={file.name} source={file.content} /></Suspense> : file ? <CodeStudioEditor key={file.id} fileId={`embed:${project.id}:${file.id}`} name={file.name} value={file.content} readOnly={readOnly}
         fontSize={13} wordWrap editorTheme="dark" formatRequest={0}
-        onChange={content => { if (!readOnly) setProject(p => p && ({ ...p, files: p.files.map(f => f.id === file.id ? { ...f, content } : f) })); }}
+        onChange={content => updateProject(p => ({ ...p, files: p.files.map(f => f.id === file.id ? { ...f, content } : f) }))}
         onCursor={() => undefined} onRun={() => undefined} onFormatRequest={() => undefined} onFormatStatus={() => undefined}
         onDiagnostics={() => undefined} onOpenFile={() => false} onOpenSymbol={() => undefined}
         onLanguageQuery={async () => ({})} onLanguageAction={() => undefined} /> : <p>No source for this tab.</p>}

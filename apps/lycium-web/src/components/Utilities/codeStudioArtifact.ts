@@ -68,3 +68,12 @@ export function learnerWorkKey(artifact: CodeStudioArtifact): string {
   for (let i = 0; i < source.length; i++) hash = Math.imul(hash ^ source.charCodeAt(i), 16777619);
   return `lycium:code-studio:learner:${artifact.artifactId}:${artifact.version}:${(hash >>> 0).toString(16)}`;
 }
+
+/** Persist immediately so a reload cannot race the React commit that follows an editor keystroke. */
+export function persistLearnerWork(artifact: CodeStudioArtifact | null, project: SandboxProject | null): void {
+  if (!project || !artifact?.persistence?.saveLearnerWork || !artifact.permissions.edit) return;
+  try {
+    window.localStorage.setItem(learnerWorkKey(artifact),
+      JSON.stringify(project.files.filter(file => !file.content.startsWith("data:")).map(({ name, content }) => ({ name, content }))));
+  } catch { /* Storage quota or browser privacy settings may prevent persistence. */ }
+}

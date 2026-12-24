@@ -40,3 +40,15 @@ jobs:
         env:
           LYCIUM_E2E_PRODUCTION: "1"
         run: pnpm --filter @lycium/web exec playwright test e2e/code-studio-visual.spec.ts e2e/code-studio-lecture-demo.spec.ts --project=chromium --project=mobile-chrome
+
+      # Only synthetic workspace screenshots, not traces or user data.
+      - name: Save failing workspace screenshot comparison
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: code-studio-workspace-visual-diff
+          path: |
+            apps/lycium-web/test-results/code-studio-visual-Code-St-*/code-studio-workspace-actual.png
+            apps/lycium-web/test-results/code-studio-visual-Code-St-*/code-studio-workspace-diff.png
+          retention-days: 1
+          if-no-files-found: ignore
