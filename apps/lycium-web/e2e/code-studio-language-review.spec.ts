@@ -13,7 +13,8 @@ test("TypeScript fixes are reviewed before changing source", async ({ page }) =>
   await editor.click();
   await page.keyboard.press("End");
   for (let i = 0; i < 5; i++) await page.keyboard.press("ArrowLeft");
-  await page.keyboard.press("ControlOrMeta+Shift+a");
+  // Playwright does not infer the shifted letter from the modifier; a real Shift+A sends key "A".
+  await page.keyboard.press("ControlOrMeta+Shift+A");
   const review = page.locator(".cp-change-review-panel");
   await expect(review).toContainText("Review proposed changes", { timeout: 60_000 });
   expect(await page.evaluate(() => window.lyciumCodeStudio!.readFile("review.ts"))).toContain("maxx");
