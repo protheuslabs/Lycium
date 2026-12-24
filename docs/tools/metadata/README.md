@@ -162,6 +162,7 @@ For a substantial redesign, add a concise `Design reference review` to the exist
 | [Teleprompter](teleprompter.md) | utility | Study & Teaching | Standard | Space/arrow shortcuts, responsive stage and center reading guide; desktop/mobile browser checks passed |
 | [Barcode Generator](barcode-generator.md) | utility | General | Standard | Code 39 SVG/PNG export with responsive preview; browser review pending |
 | [Image to PDF](image-to-pdf.md) | utility | General | Standard | reorder and preview image pages |
+| [HEIC to JPG](heic-to-jpg.md) | utility | General | Standard | local HEIC conversion |
 | [File Converter](file-converter.md) | utility | General | Standard | explicit conversion and quality controls |
 | [OCR Scanner](ocr-scanner.md) | utility | General | Standard | editable text export and responsive preview |
 | [Batch File Renamer](batch-renamer.md) | utility | General | Standard | scoped refinement |

@@ -16,3 +16,11 @@ last_substantive_review: 2026-12-16
 - Convert explicitly after selecting a format, with JPEG/WebP quality controls, encoding support checks and a 32 megapixel bound.
 - Added a responsive settings and download surface with output size. Conversion remains local; object URLs and bitmaps are released.
 - TypeScript and targeted ESLint checked; browser encoding remains unverified.
+
+## HEIC to JPEG
+
+Select a HEIC or HEIF photo to default to JPEG. The browser decodes the primary image locally using [heic2any](https://github.com/alexcorvi/heic2any) (MIT, including libheif components under LGPL terms), then exports it with the selected quality. Metadata such as EXIF is not preserved. The existing 32 megapixel limit applies after decoding.
+
+## External references
+
+- [FreeConvert HEIC to JPG](https://www.freeconvert.com/heic-to-jpg) — competitor workflow reference, reviewed 2026-12-23. Lycium processes files locally.
