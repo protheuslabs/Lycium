@@ -274,6 +274,11 @@
     "reviewDate": "not-recorded",
     "priority": "standard"
   },
+  "heic-to-jpg": {
+    "maturity": "unassessed",
+    "reviewDate": null,
+    "priority": "standard"
+  },
   "home-maintenance": {
     "maturity": "unassessed",
     "reviewDate": "2026-12-15",

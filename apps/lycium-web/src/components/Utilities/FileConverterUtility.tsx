@@ -3,12 +3,16 @@
 import { useEffect, useState } from "react";
 import { Download, FileImage } from "lucide-react";
 
+function isHeic(file: File) {
+  return /\.(heic|heif)$/i.test(file.name) || /^image\/(heic|heif)(-sequence)?$/i.test(file.type);
+}
+
 type ImageFormat = "image/png" | "image/jpeg" | "image/webp";
 const extensions: Record<ImageFormat, string> = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp" };
 
-export function FileConverterUtility() {
+function ImageConversion({ heicOnly = false }: { heicOnly?: boolean }) {
   const [file, setFile] = useState<File | null>(null);
-  const [format, setFormat] = useState<ImageFormat>("image/png");
+  const [format, setFormat] = useState<ImageFormat>(heicOnly ? "image/jpeg" : "image/png");
   const [quality, setQuality] = useState(0.92);
   const [output, setOutput] = useState<{ url: string; name: string; size: number } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -20,7 +24,14 @@ export function FileConverterUtility() {
     setBusy(true); setError(""); setOutput(null);
     let bitmap: ImageBitmap | undefined;
     try {
-      bitmap = await createImageBitmap(file);
+      let source: Blob = file;
+      if (isHeic(file)) {
+        const { default: heic2any } = await import("heic2any");
+        const decoded = await heic2any({ blob: file, toType: "image/png" });
+        source = Array.isArray(decoded) ? decoded[0] : decoded;
+        if (!source) throw new Error("No image was found in this HEIC file.");
+      }
+      bitmap = await createImageBitmap(source);
       if (bitmap.width * bitmap.height > 32_000_000) throw new Error("Image exceeds the 32 megapixel conversion limit.");
       const canvas = document.createElement("canvas");
       canvas.width = bitmap.width; canvas.height = bitmap.height;
@@ -38,17 +49,17 @@ export function FileConverterUtility() {
 
   return <div className="grid gap-4">
     <label className="grid cursor-pointer gap-2 rounded-xl border border-dashed p-4">
-      <span className="flex items-center gap-2 font-medium"><FileImage size={18}/> Select an image</span>
-      <small>Local conversion · up to 32 megapixels</small>
-      <input type="file" accept="image/*" disabled={busy} onChange={(event) => { const next = event.target.files?.[0]; if (next) { setFile(next); setOutput(null); setError(""); } event.currentTarget.value = ""; }}/>
+      <span className="flex items-center gap-2 font-medium"><FileImage size={18}/> {heicOnly ? "Select a HEIC or HEIF photo" : "Select an image or HEIC photo"}</span>
+      <small>Local conversion · up to 32 megapixels · HEIC uses the primary image</small>
+      <input type="file" accept={heicOnly ? ".heic,.heif,image/heic,image/heif" : "image/*,.heic,.heif"} disabled={busy} onChange={(event) => { const next = event.target.files?.[0]; if (next && heicOnly && !isHeic(next)) { setError("Select a HEIC or HEIF photo."); setFile(null); setOutput(null); } else if (next) { setFile(next); if (isHeic(next)) setFormat("image/jpeg"); setOutput(null); setError(""); } event.currentTarget.value = ""; }}/>
       {file && <span className="truncate text-sm">{file.name}</span>}
     </label>
     <div className="grid gap-3 sm:grid-cols-2">
-      <label className="grid gap-1 text-sm">Output format
+      {!heicOnly && <label className="grid gap-1 text-sm">Output format
         <select value={format} disabled={busy} onChange={(event) => { setFormat(event.target.value as ImageFormat); setOutput(null); }} className="rounded-lg border bg-transparent p-2">
           <option value="image/png">PNG</option><option value="image/jpeg">JPEG</option><option value="image/webp">WebP</option>
         </select>
-      </label>
+      </label>}
       {format !== "image/png" && <label className="grid gap-1 text-sm">Quality: {Math.round(quality * 100)}%
         <input type="range" min=".1" max="1" step=".05" value={quality} disabled={busy} onChange={(event) => { setQuality(Number(event.target.value)); setOutput(null); }}/>
       </label>}
@@ -59,4 +70,12 @@ export function FileConverterUtility() {
     </div>
     {error && <p role="alert" className="text-sm text-rose-500">{error}</p>}
   </div>;
+}
+
+export function FileConverterUtility() {
+  return <ImageConversion/>;
+}
+
+export function HeicToJpgUtility() {
+  return <ImageConversion heicOnly/>;
 }
