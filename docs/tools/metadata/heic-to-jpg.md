@@ -11,7 +11,7 @@ review_status: cataloged-implementation-review-pending
 
 # HEIC to JPG
 
-Convert the primary image in a HEIC or HEIF photo to JPEG in the browser. Quality is adjustable. The conversion does not preserve EXIF metadata. The existing image conversion limit applies after decoding.
+Convert iPhone photos from HEIC or HEIF to JPG in your browser. The primary image is decoded locally, with adjustable JPEG quality. Quality is adjustable. The conversion does not preserve EXIF metadata. The existing image conversion limit applies after decoding.
 
 ## External references
 
