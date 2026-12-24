@@ -6,6 +6,8 @@ const NAMES = ["Minute", "Hour", "Day of month", "Month", "Day of week"] as cons
 function parseField(source: string, index: number): CronField {
   const [min, max] = LIMITS[index]!;
   const values = new Set<number>();
+  const names = index === 3 ? ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"] : index === 4 ? ["sun", "mon", "tue", "wed", "thu", "fri", "sat"] : [];
+  const parseValue = (token: string) => /^\d+$/.test(token) ? Number(token) : names.includes(token.toLowerCase()) ? names.indexOf(token.toLowerCase()) + (index === 3 ? 1 : 0) : NaN;
   const parts = source.split(",");
   if (!source || parts.some(part => !part)) throw new Error(`${NAMES[index]} field is empty or contains an empty list item.`);
   for (const part of parts) {
@@ -18,11 +20,11 @@ function parseField(source: string, index: number): CronField {
     if (base === "*") { start = min; end = max; }
     else if (base.includes("-")) {
       const range = base.split("-");
-      if (range.length !== 2 || !/^\d+$/.test(range[0]!) || !/^\d+$/.test(range[1]!)) throw new Error(`${NAMES[index]} range must use numbers, such as 1-5.`);
-      start = Number(range[0]); end = Number(range[1]);
+      if (range.length !== 2 || !Number.isFinite(parseValue(range[0]!)) || !Number.isFinite(parseValue(range[1]!))) throw new Error(`${NAMES[index]} range must use numbers, such as 1-5.`);
+      start = parseValue(range[0]!); end = parseValue(range[1]!);
     } else {
-      if (!/^\d+$/.test(base)) throw new Error(`${NAMES[index]} accepts numbers, *, lists, ranges, and steps.`);
-      start = Number(base); end = segments[1] === undefined ? start : max;
+      if (!Number.isFinite(parseValue(base))) throw new Error(`${NAMES[index]} accepts numbers, *, lists, ranges, and steps.`);
+      start = parseValue(base); end = segments[1] === undefined ? start : max;
     }
     if (start < min || end > max || start > end) throw new Error(`${NAMES[index]} values must be from ${min} to ${max}, with a valid ascending range.`);
     for (let value = start; value <= end; value += step) values.add(index === 4 && value === 7 ? 0 : value);

@@ -58,3 +58,9 @@ Inspect the actual desktop and mobile tool, light and dark themes, primary inter
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
 - [x] Add a simple visual comparison of initial solution, added solvent and final solution volume. The calculated volume case visualizes the solved initial/final mixture volumes and derives the added-solvent remainder; the comparison is omitted when volumes cannot be represented as nonnegative solvent addition. Verified on desktop/mobile.
+
+## 2026-12-23 scoped improvement
+
+[Sigma-Aldrich solution dilution calculator](https://www.sigmaaldrich.com/MW/en/support/calculators-and-apps/solution-dilution-calculator) reviewed as workflow reference for stock/desired solution concentration and final volume. Whitespace-only cells are now unknown (like blank cells); reject zero final volume and nonfinite outcomes instead of rendering a misleading mixture. Retains explicit one-unknown workflow, existing formula and local diagram. Next: verify volume unit selectors.
+
+Verification: exact refreshed production build/typecheck succeeded, 68 targeted model tests and 30 desktop/mobile browser cases across this and the carried-over batch passed, including dark Quick Tools for selected flows. No maturity or quality score change. Hosted CI and production deployment/behavior verification remain pending.

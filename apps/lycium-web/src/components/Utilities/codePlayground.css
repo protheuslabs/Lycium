@@ -499,6 +499,8 @@
 
 .cp-status-toast { position: absolute; z-index: 35; top: 58px; right: 16px; display: flex; align-items: center; gap: 12px; max-width: min(520px, calc(100vw - 32px)); padding: 10px 12px; border: 1px solid #3b82f6; border-radius: 8px; background: #14223a; color: #e2e8f0; font-size: 12px; box-shadow: 0 8px 28px #0008; }
 .cp-status-toast button { border: 0; background: transparent; color: inherit; font-size: 18px; cursor: pointer; }
+.cp-status-toast.cp-simple-file-notice { position: static; flex: 0 0 auto; max-width: none; border-radius: 0; padding: 5px 10px; box-shadow: none; font-size: 11px; }
+.cp-simple-file-notice button { flex: 0 0 auto; font-size: 12px; text-decoration: underline; }
 
 .cp-dock-panel { width: 100%; height: 100%; min-width: 0; min-height: 0; overflow: hidden; }
 .cp-editor-pane { border: 0; }
@@ -553,7 +555,8 @@
 .cp-dependencies,.cp-history-panel,.cp-settings-panel,.cp-change-review-panel { gap: 8px; padding: 8px; font-size: 11px; }
 .cp-build-workspace { position: relative; display: flex; flex-direction: column; width: 100%; height: 100%; min-height: 0; overflow: hidden; }
 .cp-build-workspace > .cp-build-output { flex: 1 1 0; height: 100%; min-height: 0; overflow: hidden; }
-.cp-build-workspace > .cp-history-panel { position: static; flex: 0 0 auto; width: 100%; height: auto; max-height: 35%; overflow: auto; background: #17191e; }
+.cp-build-diagnostics { position: absolute; inset: 30px 0 0; z-index: 2; overflow: auto; background: #17191e; padding: 6px; }
+.cp-build-diagnostics > .cp-history-panel { position: static; width: 100%; height: auto; overflow: visible; background: #17191e; }
 .cp-dependencies > p,.cp-history-panel > p,.cp-settings-panel > small,.cp-inspection-result > p { color: #9299a5; font-size: 10px; line-height: 1.45; }
 .cp-dependencies > div,.cp-history-panel > article { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 6px; border: 1px solid #2e323a; border-radius: 4px; }
 .cp-settings-panel > label { display: flex; min-height: 28px; align-items: center; gap: 7px; color: #c0c5ce; }
