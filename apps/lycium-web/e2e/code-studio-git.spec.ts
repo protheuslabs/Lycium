@@ -115,8 +115,12 @@ test("local Git commits, branches and fast-forward merges restore editor files",
   await expect(panel.getByRole("status")).toContainText("Checked out feature");
   expect(await page.evaluate(() => window.lyciumCodeStudio!.invoke("write", { path: "feature.js", content: "export const feature = true;" }))).toMatchObject({ ok: true });
   await panel.getByRole("button", { name: "Refresh working tree" }).click();
+  // Wait for refresh to actually expose the new file, not a stale existing row.
+  await expect(panel.getByRole("checkbox", { name: "feature.js · changed" })).toBeVisible();
   await stage();
+  await expect(panel.getByRole("checkbox", { name: "feature.js · staged" })).toBeVisible();
   await commit("Feature");
+  await expect(panel.getByRole("checkbox", { name: "feature.js · clean" })).toBeVisible();
   await panel.getByLabel("Checkout branch").selectOption("main");
   page.once("dialog", dialog => dialog.accept());
   await panel.getByRole("button", { name: "Checkout branch" }).click();

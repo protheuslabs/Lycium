@@ -55,7 +55,7 @@ export function CodeStudioBuildOutput({ entries, buildState, onClear, onOpenLoca
         {entry.fileName && <button type="button" className="cp-console-source" onClick={() => onOpenLocation(entry)}>{entry.fileName}{entry.line ? `:${entry.line}` : ""}</button>}
       </article>) : <div className="cp-console-empty">{query.trim() ? "No build events match this filter." : "Build events will appear here when the preview compiles."}</div>}
     </div>
-    {diagnostics && <div className="cp-build-diagnostics" hidden={!diagnosticsOpen}><button type="button" className="cp-btn" onClick={() => setDiagnosticsOpen(false)}>Close build diagnostics</button>{diagnostics}</div>}
+    {diagnostics && diagnosticsOpen && <div className="cp-build-diagnostics"><button type="button" className="cp-btn" onClick={() => setDiagnosticsOpen(false)}>Close build diagnostics</button>{diagnostics}</div>}
     <PanelStatusStrip className="cp-build-status"><span>{entries.length} event{entries.length === 1 ? "" : "s"}</span><span>{warnings} warning{warnings === 1 ? "" : "s"}</span><span>{errors} error{errors === 1 ? "" : "s"}</span><span className="cp-console-autoscroll">{autoScroll ? "Auto-scroll" : "Paused"}</span></PanelStatusStrip>
   </section>;
 }

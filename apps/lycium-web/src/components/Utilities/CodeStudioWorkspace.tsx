@@ -1752,7 +1752,7 @@ export function CodeStudioWorkspace() {
       {showCompiledSource && <CodeStudioCompiledSource project={activeProject} onClose={() => setShowCompiledSource(false)} />}
       {lectureDemoStatus && <div className="cp-status-toast" role="status"><span>{lectureDemoStatus}</span><button type="button" onClick={() => setLectureDemoStatus("")} aria-label="Dismiss status">×</button></div>}
 
-      {playgroundMode && (["html", "css", "js"] as const).some(lang => activeProject.files.filter(file => file.lang === lang && !file.content.startsWith("data:")).length > 1) && <div className="cp-status-toast" role="status"><span>Simple mode shows one file per language. Switch to Advanced to edit the full project; all files are preserved.</span><button type="button" onClick={() => setPlaygroundMode(false)}>Open Advanced</button></div>}
+      {playgroundMode && (["html", "css", "js"] as const).some(lang => activeProject.files.filter(file => file.lang === lang && !file.content.startsWith("data:")).length > 1) && <div className="cp-status-toast cp-simple-file-notice" role="status"><span>Choose one file per language in Simple mode. Advanced shows the full project; all files are preserved.</span><button type="button" onClick={() => setPlaygroundMode(false)}>Open Advanced</button></div>}
       {playgroundMode ? <CodeStudioPlayground resourceStates={resourceStates} project={activeProject} update={updateProject} renderEditor={renderEditor}
         error={previewError} onDismissError={() => setPreviewError("")}
         preview={renderWorkbenchPanel({ type: "preview", instanceId: "playground-preview", visible: true, onClose: () => undefined })}
