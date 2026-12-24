@@ -22,6 +22,24 @@
       "createdAt": "2026-12-16",
       "updatedAt": "2026-12-16",
       "resolvedInCommit": null
+    },
+    {
+      "id": "decimal-settlement-validation",
+      "title": "Decimal-cent settlement and invalid tax/tip handling",
+      "severity": "high",
+      "effort": "s",
+      "affectedDimensions": [
+        "functionality",
+        "reliability"
+      ],
+      "status": "resolved",
+      "evidence": [
+        "docs/tools/metadata/expense-splitter.md#2026-12-24-correctness-pass",
+        "apps/lycium-web/e2e/dec24-utility-correctness.spec.ts"
+      ],
+      "createdAt": "2026-12-24",
+      "updatedAt": "2026-12-24",
+      "resolvedInCommit": null
     }
   ],
   "history": []

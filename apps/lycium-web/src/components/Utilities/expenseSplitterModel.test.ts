@@ -20,3 +20,17 @@ describe("expense splitter model", () => {
     expect(totalSettled).toBe(4200);
   });
 });
+
+it("rounds decimal half-cents once and rejects unsafe ledger amounts", () => {
+  const people = [{ id: "a", name: "A" }, { id: "b", name: "B" }];
+  const expense = { id: "1", title: "Fee", payerId: "a", amount: 1, taxTipPercent: 0.5, splitAmongIds: ["a", "b"] };
+  const result = calculateExpenseSettlement(people, [expense]);
+  expect(result.totalCents).toBe(101);
+  expect(result.balances.map(person => person.owedCents)).toEqual([51, 50]);
+  expect(result.transfers[0]?.amountCents).toBe(50);
+  expect(calculateExpenseSettlement(people, [{ ...expense, amount: 1.005, taxTipPercent: 0 }]).totalCents).toBe(101);
+  for (const patch of [{ amount: 1e308 }, { amount: .001, taxTipPercent: 0 }, { taxTipPercent: -3 }, { taxTipPercent: Infinity }]) {
+    expect(() => calculateExpenseSettlement(people, [{ ...expense, ...patch }])).toThrow();
+  }
+  expect(() => calculateExpenseSettlement(people, [{ ...expense, amount: 6e9 }, { ...expense, amount: 6e9 }])).toThrow(/Group spending/);
+});
