@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { calculateResistance, decodeResistorBands, siPrefixDisplay, solveElectricalPowerWithPrefixes, solveOhmsLaw, solveVoltageDivider } from "./engineeringUtilityModel";
+import { calculateResistance, parseResistanceList, decodeResistorBands, siPrefixDisplay, solveElectricalPowerWithPrefixes, solveOhmsLaw, solveVoltageDivider } from "./engineeringUtilityModel";
 import type { DividerVariable, OhmVariable, PowerVariable, ResistorBandCount, ResistorColor, SiPrefix } from "./engineeringUtilityModel";
 
 function Field({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) { return <label className="utility-chem-field"><span>{label}</span><input inputMode="decimal" value={value} onChange={event => onChange(event.target.value)}/></label>; }
@@ -47,7 +47,7 @@ export function ResistanceUtility() {
   const [mode, setMode] = useState<"series" | "parallel">("series"), [input, setInput] = useState("10, 20");
   let result = "—", error = "", resistors: number[] = [], totalOhms: number | null = null;
   try {
-    resistors = input.split(",").map(value => value.trim() === "" ? Number.NaN : Number(value));
+    resistors = parseResistanceList(input);
     totalOhms = calculateResistance(resistors, mode);
     result = format(totalOhms, "Ω");
   } catch (cause) { error = cause instanceof Error ? cause.message : "Check resistance values."; }
@@ -57,7 +57,7 @@ export function ResistanceUtility() {
 
   return <div className="utility-chemistry">
     <label className="utility-chem-field"><span>Configuration</span><select value={mode} onChange={event => setMode(event.target.value as typeof mode)}><option value="series">Series</option><option value="parallel">Parallel</option></select></label>
-    <Field label="Resistances (Ω), comma-separated" value={input} onChange={setInput}/>
+    <label className="utility-chem-field"><span>Resistances (Ω), comma or newline-separated</span><textarea rows={3} value={input} onChange={event => setInput(event.target.value)} /></label>
     <Result>{result}</Result>
     <ErrorMessage>{error}</ErrorMessage>
     {totalOhms !== null && <figure className="utility-circuit-visual">

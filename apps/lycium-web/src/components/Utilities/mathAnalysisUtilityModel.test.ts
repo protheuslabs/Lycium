@@ -92,3 +92,33 @@ describe("probability distributions", () => {
     expect(binomial.points.find(pt => pt.highlight)?.x).toBe(3);
   });
 });
+
+it("sums large binomial and Poisson distributions without underflowing the initial mass", () => {
+  const binomial = calculateDistribution("binomial", { n: 10000, p: 0.5, k: 5000 });
+  expect(binomial.secondaryValue).toBeCloseTo((1 + binomial.mainValue) / 2, 9);
+  expect(calculateDistribution("binomial", { n: 10000, p: 1, k: 9999 }).secondaryValue).toBe(0);
+  expect(calculateDistribution("binomial", { n: 10000, p: 1, k: 10000 }).secondaryValue).toBe(1);
+  expect(calculateDistribution("poisson", { rate: 700, k: 10000 }).secondaryValue).toBeCloseTo(1, 10);
+  expect(calculateDistribution("poisson", { rate: 0, k: 5 }).secondaryValue).toBe(1);
+});
+
+it("keeps discrete graph points consistent with large-count probability outputs", () => {
+  const input = { n: 10000, p: 0.5, k: 10000 };
+  const graph = buildDistributionChart("binomial", input);
+  expect(graph.points.find(point => point.x === 5000)?.y).toBeCloseTo(calculateDistribution("binomial", {...input,k:5000}).mainValue, 10);
+  expect(graph.points.at(-1)?.y).toBe(0);
+  const poisson = buildDistributionChart("poisson", {rate: 700, k: 10000});
+  expect(poisson.points.find(point => point.x === 700)?.y).toBeCloseTo(calculateDistribution("poisson", {rate:700,k:700}).mainValue, 10);
+});
+
+it("normalizes even very large and subnormal nonzero vectors", () => {
+  for (const value of [Number.MIN_VALUE, 1e308]) {
+    const unit = normalizeVector([value,value,0]);
+    expect(Math.hypot(...unit)).toBeCloseTo(1, 14);
+    expect(unit[0]).toBeCloseTo(Math.SQRT1_2, 14);
+  }
+});
+it("resolves near-parallel vectors without acos rounding to zero", () => {
+  expect(vectorAngleDegrees([1,0,0],[1,1e-9,0])).toBeCloseTo(Math.atan(1e-9)*180/Math.PI, 14);
+  expect(vectorAngleDegrees([1,0,0],[1,1e-9,0])).toBeGreaterThan(0);
+});

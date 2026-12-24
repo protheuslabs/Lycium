@@ -36,6 +36,10 @@ export function decodeResistorBands(colors: ResistorColor[]) {
   return { resistanceOhms: number, tolerancePercent: toleranceValue, temperatureCoefficientPpmPerC: coefficient };
 }
 
+export function parseResistanceList(input: string) {
+  return input.trim().split(/[,;]|\r?\n/).flatMap(part => part.trim() ? part.trim().split(/\s+/).map(Number) : [NaN]);
+}
+
 export function calculateResistance(values: number[], mode: "series" | "parallel") {
   if (!values.length || values.length > 100 || values.some(value => !Number.isFinite(value) || value <= 0)) throw new Error("Enter between 1 and 100 finite, positive resistances.");
   const result = mode === "series" ? values.reduce((sum, value) => sum + value, 0) : 1 / values.reduce((sum, value) => sum + 1 / value, 0);
@@ -50,11 +54,16 @@ export function solveVoltageDivider(unknown: DividerVariable, values: Record<Div
   const known = values as Record<DividerVariable, number | null>;
   for (const key of keys.filter(key => key !== unknown)) if (!Number.isFinite(known[key]) || known[key]! <= 0) throw new Error("Known voltages and resistances must be finite and greater than zero.");
   if (unknown === "outputVoltage") {
-    const value = known.inputVoltage! * known.r2! / (known.r1! + known.r2!);
+    const scale = Math.max(known.r1!, known.r2!);
+    const value = known.inputVoltage! * ((known.r2! / scale) / (known.r1! / scale + known.r2! / scale));
     if (!Number.isFinite(value) || value <= 0 || value >= known.inputVoltage!) throw new Error("The divider output must be between zero and the input voltage.");
     return value;
   }
-  if (unknown === "inputVoltage") return known.outputVoltage! * (known.r1! + known.r2!) / known.r2!;
+  if (unknown === "inputVoltage") {
+    const result = known.outputVoltage! + known.outputVoltage! * (known.r1! / known.r2!);
+    if (!Number.isFinite(result) || result <= known.outputVoltage!) throw new Error("The result is outside the supported numeric range.");
+    return result;
+  }
   if (known.outputVoltage! >= known.inputVoltage!) throw new Error("Output voltage must be less than input voltage for a passive divider.");
   const value = unknown === "r1" ? known.r2! * (known.inputVoltage! / known.outputVoltage! - 1)
     : known.r1! * known.outputVoltage! / (known.inputVoltage! - known.outputVoltage!);
@@ -78,7 +87,7 @@ export function solveElectricalPower(unknown: PowerVariable, values: Record<Powe
   else if (a === "current" && b === "power" || a === "power" && b === "current") { current = values.current!; power = values.power!; voltage = power / current; resistance = voltage / current; }
   else { resistance = values.resistance!; power = values.power!; current = Math.sqrt(power / resistance); voltage = current * resistance; }
   const derived: Record<PowerVariable, number> = { power, voltage, current, resistance };
-  for (const key of known.slice(2)) if (Math.abs(values[key]! - derived[key]) > 1e-8 * Math.max(1, Math.abs(derived[key]))) throw new Error("The supplied values are inconsistent with P = VI and Ohm’s law.");
+  for (const key of known.slice(2)) if ((!Number.isFinite(derived[key]) || Math.abs(values[key]! - derived[key]) > 1e-8 * Math.max(Math.abs(values[key]!), Math.abs(derived[key])))) throw new Error("The supplied values are inconsistent with P = VI and Ohm’s law.");
   const result = derived[unknown];
   if (!Number.isFinite(result) || result <= 0) throw new Error(`The result is outside the supported numeric range (${a}=${x}, ${b}=${y}).`);
   return result;

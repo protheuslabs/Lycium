@@ -58,3 +58,9 @@ Inspect the actual desktop and mobile tool, light and dark themes, primary inter
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
 - [x] Visualize input vectors and relevant resulting vectors on a simple coordinate diagram.
+
+## 2026-12-23 scoped improvement
+
+[GeoGebra calculator suite](https://www.geogebra.org/calculator) and [MathWorks Support angle discussion](https://www.mathworks.com/matlabcentral/answers/101590-how-can-i-determine-the-angle-between-two-vectors-in-matlab) reviewed as workflow and numerical reference. Normalization now scales components before hypot to maintain a unit vector for very large or subnormal finite components. Angle uses the cross magnitude and dot with atan2 to resolve near-collinear angles lost by acos rounding. Existing vector model reused, no copied code/dependency. Next: improve projection readability for unequal magnitudes.
+
+Verification: exact refreshed production build/typecheck succeeded, 68 targeted model tests and 30 desktop/mobile browser cases across this and the carried-over batch passed, including dark Quick Tools for selected flows. No maturity or quality score change. Hosted CI and production deployment/behavior verification remain pending.

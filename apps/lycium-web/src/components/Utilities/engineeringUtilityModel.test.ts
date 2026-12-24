@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calculateResistance, decodeResistorBands, solveElectricalPower, solveElectricalPowerWithPrefixes, solveOhmsLaw, solveVoltageDivider } from "./engineeringUtilityModel";
+import { calculateResistance, parseResistanceList, decodeResistorBands, solveElectricalPower, solveElectricalPowerWithPrefixes, solveOhmsLaw, solveVoltageDivider } from "./engineeringUtilityModel";
 
 describe("Ohm’s law", () => {
   it("solves each variable from the other two", () => {
@@ -80,4 +80,17 @@ describe("electrical power calculator", () => {
     expect(() => solveElectricalPower("power", { power: null, voltage: 12, current: null, resistance: null })).toThrow("at least two");
     expect(() => solveElectricalPower("power", { power: null, voltage: 12, current: 2, resistance: 7 })).toThrow("inconsistent");
   });
+});
+
+it("accepts a pasted resistance column and rejects missing list cells", () => {
+  expect(calculateResistance(parseResistanceList("10\n20;30"), "series")).toBe(60);
+  expect(() => calculateResistance(parseResistanceList("10,,20"), "series")).toThrow();
+});
+it("avoids overflowing the divider intermediate sum and rejects nonfinite input voltage", () => {
+  expect(solveVoltageDivider("outputVoltage",{inputVoltage:12,r1:1e308,r2:1e308,outputVoltage:null})).toBe(6);
+  expect(() => solveVoltageDivider("inputVoltage",{inputVoltage:null,r1:1e308,r2:1,outputVoltage:10})).toThrow(/supported numeric range/);
+});
+it("rejects inconsistent micro-scale circuit quantities", () => {
+  expect(() => solveElectricalPower("resistance",{resistance:null,voltage:0.001,current:0.000001,power:0.000000009})).toThrow(/inconsistent/);
+  expect(solveElectricalPower("resistance",{resistance:null,voltage:0.001,current:0.000001,power:0.000000001})).toBeCloseTo(1000);
 });

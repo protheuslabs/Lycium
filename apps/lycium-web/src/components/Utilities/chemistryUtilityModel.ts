@@ -6,11 +6,15 @@ export function moleMass(formula: string, value: number, mode: "mass" | "moles" 
   if (!Number.isFinite(value) || value < 0) throw new Error("Enter a finite, non-negative value.");
   const mass = molarMass(formula);
   const moles = mode === "mass" ? value / mass : mode === "particles" ? value / 6.02214076e23 : value;
-  return { mass: moles * mass, moles, particles: moles * 6.02214076e23, molarMass: mass };
+  const result = { mass: moles * mass, moles, particles: moles * 6.02214076e23, molarMass: mass };
+  if (Object.values(result).some(value => !Number.isFinite(value))) throw new Error("The result is outside the supported numeric range.");
+  return result;
 }
 export function calculateMolarity(moles: number, liters: number) {
   if (!Number.isFinite(moles) || moles < 0 || !Number.isFinite(liters) || liters <= 0) throw new Error("Moles must be non-negative and volume must be greater than zero.");
-  return moles / liters;
+  const result = moles / liters;
+  if (!Number.isFinite(result)) throw new Error("The result is outside the supported numeric range.");
+  return result;
 }
 export function calculateMassMolarity(formula: string, massGrams: number, liters: number) {
   if (!Number.isFinite(massGrams) || massGrams < 0) throw new Error("Solute mass must be a finite, non-negative amount.");
@@ -20,11 +24,14 @@ export function calculateMassMolarity(formula: string, massGrams: number, liters
 export function solveDilution(values: [number | null, number | null, number | null, number | null]) {
   if (values.filter(value => value !== null).length !== 3 || values.some(value => value !== null && (!Number.isFinite(value) || value < 0))) throw new Error("Enter exactly three non-negative values; leave one unknown.");
   const [c1, v1, c2, v2] = values;
-  if (c1 === null && v1! > 0) return c2! * v2! / v1!;
-  if (v1 === null && c1! > 0) return c2! * v2! / c1!;
-  if (c2 === null && v2! > 0) return c1! * v1! / v2!;
-  if (v2 === null && c2! > 0) return c1! * v1! / c2!;
-  throw new Error("The unknown cannot be solved from these values.");
+  const result = c1 === null && v1! > 0 ? c2! * v2! / v1!
+    : v1 === null && c1! > 0 ? c2! * v2! / c1!
+    : c2 === null && v2! > 0 ? c1! * v1! / v2!
+    : v2 === null && c2! > 0 ? c1! * v1! / c2!
+    : NaN;
+  if (!Number.isFinite(result)) throw new Error("The unknown cannot be solved within the supported numeric range.");
+  if ((v2 ?? result) <= 0) throw new Error("Final solution volume must be greater than zero.");
+  return result;
 }
 export function balanceEquation(equation: string) {
   try {

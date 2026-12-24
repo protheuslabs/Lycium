@@ -59,3 +59,9 @@ Inspect the actual desktop and mobile tool, light and dark themes, primary inter
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
 - [x] Provide selectable SI prefixes for voltage, current, resistance and power, avoiding manual milli/kilo conversions.
+
+## 2026-12-23 scoped improvement
+
+[DigiKey Ohm's Law calculator](https://www.digikey.com/en/resources/conversion-calculators/conversion-calculator-ohms) reviewed as workflow reference for two inputs solving four related quantities. Fixed extra-input consistency threshold so low-power, microamp/millivolt circuits cannot accept substantially contradictory quantities just because they're smaller than one SI unit. Retains positive ideal resistive circuit constraints and existing selectable SI prefixes.
+
+Verification: exact refreshed production build/typecheck succeeded, 68 targeted model tests and 30 desktop/mobile browser cases across this and the carried-over batch passed, including dark Quick Tools for selected flows. No maturity or quality score change. Hosted CI and production deployment/behavior verification remain pending.
