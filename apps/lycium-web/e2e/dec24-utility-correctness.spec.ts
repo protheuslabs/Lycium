@@ -26,7 +26,8 @@ test("expense settlement validates the tax rate and rounds half-cent totals cons
 
 test("grade tracker handles blank-looking course and semester names without losing data", async ({ page }) => {
   await page.goto("/Lycium/utilities/grade-tracker");
-  const tracker = page.getByRole("region", { name: "Grade Tracker" });
+  const tracker = page.locator(".utility-page-workspace").getByRole("region", { name: "Grade Tracker", exact: true });
+  await expect(tracker).toHaveCount(1);
   await expect(tracker).toHaveAttribute("aria-busy", "false");
   await tracker.getByLabel("Course name").fill("   ");
   await tracker.getByRole("button", { name: "Add course" }).click();
