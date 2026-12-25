@@ -14,6 +14,16 @@ export function createExamCountdown(data: ExamCountdownData, exam: ExamCountdown
   return { exams: [...data.exams, { ...exam, title: exam.title.trim() }].sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt)) };
 }
 
+/** Keep the existing identity and creation timestamp when a date changes. */
+export function updateExamCountdown(data: ExamCountdownData, id: string, title: string, startsAt: string): ExamCountdownData {
+  if (!title.trim() || !Number.isFinite(Date.parse(startsAt)) || !data.exams.some(exam => exam.id === id)) return data;
+  return { exams: data.exams.map(exam => exam.id === id ? { ...exam, title: title.trim(), startsAt } : exam).sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt)) };
+}
+
+export function upcomingExamCountdowns(exams: ExamCountdown[], now: number, limit = 5) {
+  return exams.filter(exam => Date.parse(exam.startsAt) > now).sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt)).slice(0, limit);
+}
+
 export function removeExamCountdown(data: ExamCountdownData, id: string): ExamCountdownData {
   return { exams: data.exams.filter(exam => exam.id !== id) };
 }

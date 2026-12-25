@@ -72,3 +72,10 @@ These user-supplied proposals are candidates, not verified gaps. Audit the curre
 ## 2026-12-17 portfolio consolidation
 
 Existing timer supports configurable intervals, sounds, session history, Flowmodoro and stopwatch modes. The shared timer tests cover count-up behavior.
+
+## 2026-12-25 reference-backed task credit
+
+- [Pomofocus's first-party workflow](https://pomofocus.io/) documents selecting a task and estimated Pomodoros per task. Existing Flow/Flocus references remain in scope for focus phase and appearance; documentation was reviewed for task selection, not direct interaction in a signed-in product.
+- **Gap:** the visible selected task was component-only state, reset after reload, and the shared completion function credited the first pending task rather than the selected task. Persisted selection in the existing timer store now drives the visible current task and completed session/progress attribution, falling back to the first pending task only when the selection no longer exists or is complete. Count-up history uses the same selector.
+- **Acceptance:** deterministic task selection and completion model regression, plus production-minified component browser tests on Desktop Chrome and Pixel 7 pick the second task, reload, finish a timed session, and confirm the recorded title and credit. Route test `e2e/dec25-study-parity.spec.ts`; hosted CI and live replay pending.
+- Retains existing timer, store, audio and storage primitives; no external code or dependencies adopted and no score changed. Task selection and attribution during mid-session task changes is still a user's explicit active selection, not a frozen-at-start log.

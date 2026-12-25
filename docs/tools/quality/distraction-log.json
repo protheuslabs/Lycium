@@ -22,6 +22,24 @@
       "createdAt": "2026-12-16",
       "updatedAt": "2026-12-16",
       "resolvedInCommit": null
+    },
+    {
+      "id": "study-reference-parity-20261225",
+      "title": "Retrospective interruption timestamps and filtered CSV make period reports actionable.",
+      "severity": "medium",
+      "effort": "s",
+      "affectedDimensions": [
+        "functionality",
+        "usability"
+      ],
+      "status": "resolved",
+      "evidence": [
+        "docs/tools/metadata/distraction-log.md#2026-12-25-reference-backed-reporting-and-retrospective-logging",
+        "apps/lycium-web/e2e/dec25-study-parity.spec.ts"
+      ],
+      "createdAt": "2026-12-25",
+      "updatedAt": "2026-12-25",
+      "resolvedInCommit": null
     }
   ],
   "history": []

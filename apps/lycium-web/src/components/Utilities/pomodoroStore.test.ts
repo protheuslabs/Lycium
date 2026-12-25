@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { completePomodoroState, DEFAULT_FOCUS_STATE, focusRemaining, todayFocusSeconds } from "./pomodoroStore";
+import { completePomodoroState, DEFAULT_FOCUS_STATE, focusRemaining, getFocusTask, todayFocusSeconds } from "./pomodoroStore";
 
 describe("shared focus timer calculations", () => {
   it("counts down from the selected Pomodoro phase using its persisted anchor", () => {
@@ -85,4 +85,17 @@ describe("shared focus timer calculations", () => {
       sessions: [{ id: "session-3", phase: "short", seconds: 300 }],
     });
   });
+});
+
+it("credits the explicitly selected task, not the first pending task", () => {
+  const tasks = [
+    { id:"first", title:"Read", done:false, estimate:1, completed:0 },
+    { id:"second", title:"Review", done:false, estimate:2, completed:0 },
+  ];
+  const state = { ...DEFAULT_FOCUS_STATE, activeTaskId:"second", tasks, running:true, anchor:0 };
+  const completed = completePomodoroState(state, 1500_000, "s");
+  expect(getFocusTask(state)?.id).toBe("second");
+  expect(completed?.sessions[0].task).toBe("Review");
+  expect(completed?.tasks.map(task=>task.completed)).toEqual([0,1]);
+  expect(getFocusTask({ ...state, tasks: [tasks[0], {...tasks[1], done:true}] })?.id).toBe("first");
 });

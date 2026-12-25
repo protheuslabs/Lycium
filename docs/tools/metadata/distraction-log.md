@@ -28,3 +28,10 @@ Added inline note and category corrections with compact controls. Category summa
 [ActivityWatch](https://github.com/ActivityWatch/activitywatch/tree/9e4ec6e0c28d21b333c6b3066fbfb644f75458f2) provides categorized activity summaries (MPL-2.0). Reference only. No upstream code was copied.
 
 Verification: targeted desktop/mobile browser checks cover the updated workflow.
+
+## 2026-12-25 reference-backed reporting and retrospective logging
+
+- **Product references (documentation reviewed):** [ActivityWatch categorization](https://docs.activitywatch.net/en/latest/features/categorization.html) provides grouped activity evidence; [RescueTime Timesheets reports](https://help.rescuetime.com/article/414-rescuetime-timesheets-reports) documents date/category filtering and filtered export, and [RescueTime offline activities](https://help.rescuetime.com/article/427-getting-started-with-rescuetime-timesheets) documents adding missed activities retrospectively. These are narrower workflow analogues for the manual distraction logger, not claims of automatic tracking or hands-on comparison.
+- **Two gaps closed in the candidate:** record or correct the actual local occurrence date/time rather than requiring an immediate log; each row shows its timestamp and the existing seven-day aggregate uses the corrected date. Keep the original full backup CSV, but offer a clearly separate filtered CSV reflecting the selected period/category. Both exports retain existing formula-safe quoting.
+- **Acceptance:** production-minified component browser checks in desktop and Pixel 7 log a previous distraction, revise the date outside the rolling window, verify the new summary, check the displayed timestamp, download a real filtered CSV excluding the other category, and reload. Route regression: `e2e/dec25-study-parity.spec.ts`. Hosted CI and actual Pages replay pending.
+- Reused native date inputs, existing local storage/category summary and CSV model rather than a general time-tracking integration. No dependency/source adoption or maturity promotion. Next gap: richer period comparisons.

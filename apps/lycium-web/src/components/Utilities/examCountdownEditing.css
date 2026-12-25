@@ -1,0 +1,4 @@
+.exam-countdown .exam-card-actions { display: grid; gap: 4px; }
+.exam-card-actions button { display:grid; place-items:center; width:28px; height:30px; border:0; border-radius:6px; background:var(--lycium-color-surface); color:var(--lycium-color-text-muted); cursor:pointer; }
+.exam-card-actions button:hover { color:var(--lycium-color-accent); }
+.exam-countdown .exam-edit-form { grid-column:1/-1; }

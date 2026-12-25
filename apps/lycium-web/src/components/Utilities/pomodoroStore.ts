@@ -5,13 +5,13 @@ export type FocusSession = { id: string; mode: FocusMode; phase: FocusPhase; sta
 export type PomodoroState = {
   mode: FocusMode; phase: FocusPhase; running: boolean; anchor: number; elapsed: number; durations: Record<FocusPhase, number>;
   cycleLength: number; completedInCycle: number; autoStartBreaks: boolean; autoStartFocus: boolean; theme: "Oxford" | "Forest" | "Plum";
-  tasks: FocusTask[]; sessions: FocusSession[]; dailyGoal: number; countdownMinutes: number; sound: boolean; notifications: boolean;
+  tasks: FocusTask[]; activeTaskId?: string | null; sessions: FocusSession[]; dailyGoal: number; countdownMinutes: number; sound: boolean; notifications: boolean;
 };
 export const POMODORO_KEY = "lycium-focus-state-v2";
 export const DEFAULT_FOCUS_STATE: PomodoroState = {
   mode: "pomodoro", phase: "focus", running: false, anchor: 0, elapsed: 0, durations: { focus: 25, short: 5, long: 15 },
   cycleLength: 4, completedInCycle: 0, autoStartBreaks: false, autoStartFocus: false, theme: "Oxford",
-  tasks: [], sessions: [], dailyGoal: 120, countdownMinutes: 25, sound: true, notifications: false,
+  tasks: [], activeTaskId: null, sessions: [], dailyGoal: 120, countdownMinutes: 25, sound: true, notifications: false,
 };
 export function focusRemaining(state: PomodoroState, now: number) {
   if (state.mode === "flow" || state.mode === "stopwatch") return Math.max(0, state.elapsed + (state.running ? Math.floor((now - state.anchor) / 1000) : 0));
@@ -22,10 +22,15 @@ export function todayFocusSeconds(sessions: FocusSession[], now: number) {
   const day = new Date(now).toLocaleDateString("en-CA");
   return sessions.filter(session => session.phase === "focus" && new Date(session.endedAt).toLocaleDateString("en-CA") === day).reduce((sum, session) => sum + session.seconds, 0);
 }
+/** The same selected task drives the visible timer and the session record. */
+export function getFocusTask(state: PomodoroState) {
+  return state.tasks.find(item => item.id === state.activeTaskId && !item.done) ?? state.tasks.find(item => !item.done);
+}
+
 export function completePomodoroState(current: PomodoroState, now: number, sessionId: string): PomodoroState | null {
   if (!current.running || current.mode === "flow" || current.mode === "stopwatch" || focusRemaining(current, now) > 0) return null;
   const duration = current.mode === "countdown" ? current.countdownMinutes * 60 : current.mode === "pomodoro" ? current.durations[current.phase] * 60 : current.elapsed + Math.floor((now - current.anchor) / 1000);
-  const task = current.tasks.find(item => !item.done);
+  const task = getFocusTask(current);
   const session: FocusSession = { id: sessionId, mode: current.mode, phase: current.phase, startedAt: now - duration * 1000, endedAt: now, seconds: Math.max(0, duration), task: task?.title ?? "" };
   let next = { ...current, running: false, anchor: 0, elapsed: 0, sessions: [session, ...current.sessions].slice(0, 500), tasks: current.phase === "focus" && task ? current.tasks.map(item => item.id === task.id ? { ...item, completed: item.completed + 1 } : item) : current.tasks };
   if (current.mode === "pomodoro" && current.phase === "focus") {

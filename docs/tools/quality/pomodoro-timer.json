@@ -22,6 +22,24 @@
       ],
       "createdAt": "2026-12-17",
       "updatedAt": "2026-12-17"
+    },
+    {
+      "id": "study-reference-parity-20261225",
+      "title": "The selected task persists and receives timer completion credit.",
+      "severity": "medium",
+      "effort": "s",
+      "affectedDimensions": [
+        "functionality",
+        "usability"
+      ],
+      "status": "resolved",
+      "evidence": [
+        "docs/tools/metadata/pomodoro-timer.md#2026-12-25-reference-backed-task-credit",
+        "apps/lycium-web/e2e/dec25-study-parity.spec.ts"
+      ],
+      "createdAt": "2026-12-25",
+      "updatedAt": "2026-12-25",
+      "resolvedInCommit": null
     }
   ],
   "history": []

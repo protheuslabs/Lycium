@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createExamCountdown, DEFAULT_EXAM_COUNTDOWNS, getExamCountdownParts, removeExamCountdown } from "./examCountdownModel";
+import { createExamCountdown, DEFAULT_EXAM_COUNTDOWNS, getExamCountdownParts, removeExamCountdown, upcomingExamCountdowns, updateExamCountdown } from "./examCountdownModel";
 
 describe("exam countdown model", () => {
   it("adds valid exams in chronological order and rejects invalid values", () => {
@@ -22,4 +22,22 @@ describe("exam countdown model", () => {
     expect(removeExamCountdown(data, "one")).toEqual(DEFAULT_EXAM_COUNTDOWNS);
     expect(data.exams).toHaveLength(1);
   });
+});
+
+it("reschedules an existing exam in chronological order without changing its identity", () => {
+  const later = { id: "b", title: "Later", startsAt: "2027-02-01T09:00:00Z", createdAt: 2 };
+  const earlier = { id: "a", title: "Earlier", startsAt: "2027-01-01T09:00:00Z", createdAt: 1 };
+  const data = { exams: [earlier, later] };
+  const revised = updateExamCountdown(data, "b", " New date ", "2026-12-30T09:00:00Z");
+  expect(revised.exams[0]).toEqual({ ...later, title: "New date", startsAt: "2026-12-30T09:00:00Z" });
+  expect(revised.exams).toHaveLength(2);
+  expect(updateExamCountdown(revised, "b", " ", later.startsAt)).toBe(revised);
+  expect(updateExamCountdown(revised, "b", "Title", "invalid")).toBe(revised);
+});
+
+it("excludes passed and invalid entries before taking the five nearest exams", () => {
+  const now = Date.parse("2026-12-25T09:00:00Z");
+  const exams = Array.from({length: 7}, (_, i) => ({id:String(i), title:String(i), createdAt:i, startsAt:new Date(now + (i-5)*60_000).toISOString()}));
+  expect(upcomingExamCountdowns(exams, now).map(exam => exam.id)).toEqual(["6"]);
+  expect(upcomingExamCountdowns([{ ...exams[0], startsAt: "invalid" }, ...exams], now).map(exam=>exam.id)).toEqual(["6"]);
 });
