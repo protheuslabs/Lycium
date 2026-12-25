@@ -5,6 +5,25 @@
   "referenceDoc": "docs/tools/metadata/grade-tracker.md",
   "status": "unevaluated",
   "current": null,
-  "findings": [],
+  "findings": [
+    {
+      "id": "blank-draft-validation",
+      "title": "Keep gradebook and drafts intact when names are invalid",
+      "severity": "high",
+      "effort": "s",
+      "affectedDimensions": [
+        "functionality",
+        "reliability"
+      ],
+      "status": "resolved",
+      "evidence": [
+        "docs/tools/metadata/grade-tracker.md#2026-12-24-correctness-pass",
+        "apps/lycium-web/e2e/dec24-utility-correctness.spec.ts"
+      ],
+      "createdAt": "2026-12-24",
+      "updatedAt": "2026-12-24",
+      "resolvedInCommit": null
+    }
+  ],
   "history": []
 }

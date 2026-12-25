@@ -52,3 +52,9 @@ Verification: targeted ESLint exited 0 with the existing local-storage hydration
 Compact selection controls select or clear all participants for an expense.
 
 Verification: targeted desktop/mobile browser workflow and TypeScript checks.
+
+## 2026-12-24 correctness pass
+
+Verified $1 with a 0.5% tax/tip previously totaled $1.00 instead of $1.01; malformed percentage was silently treated as zero. Existing settlement and CSV now share one decimal-ratio total, rounded once; finite and positive range checks reject unrepresentable or oversized ledger totals and invalid rates. An invalid saved ledger remains editable and does not display misleading settlement results. No payments or dependencies added. Next: unequal splits and independent full-route review.
+
+Verification: three new scoped production-mode component workflows failed on exact main a3c1c7c and passed on the candidate in Chromium desktop and Pixel 7 (6/6); 10 targeted model tests and scoped strict TypeScript passed. Full application build and standalone/Quick Tools hosted checks pending; no maturity promotion.

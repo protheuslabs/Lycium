@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Download, UserPlus } from "lucide-react";
-import { calculateExpenseSettlement, formatCurrencyCents, type SplitExpense, type SplitParticipant } from "./expenseSplitterModel";
+import { calculateExpenseSettlement, expenseTotalCents, formatCurrencyCents, type SplitExpense, type SplitParticipant } from "./expenseSplitterModel";
 import "./studentUtilities.css";
 import "./expenseSplitterRefinements.css";
 
@@ -55,7 +55,10 @@ export function ExpenseSplitterUtility() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ participants, expenses })); } catch { /* Ignore */ }
   }, [participants, expenses, hydrated]);
 
-  const summary = useMemo(() => calculateExpenseSettlement(participants, expenses), [participants, expenses]);
+  const { summary, ledgerError } = useMemo(() => {
+    try { return { summary: calculateExpenseSettlement(participants, expenses), ledgerError: "" }; }
+    catch (cause) { return { summary: null, ledgerError: cause instanceof Error ? cause.message : "Check the saved ledger." }; }
+  }, [participants, expenses]);
 
   const addPerson = () => {
     const name = newPerson.trim();
@@ -76,18 +79,23 @@ export function ExpenseSplitterUtility() {
     }
     const validSplit = splitAmongIds.filter(id => participants.some(p => p.id === id));
     if (!validSplit.length) { setExpenseError("Select at least one person to split this expense."); return; }
-    setExpenseError("");
+    const taxRate = taxTip.trim() === "" ? 0 : Number(taxTip);
+    if (!Number.isFinite(taxRate) || taxRate < 0) {
+      setExpenseError("Enter a nonnegative, finite tax or tip percentage."); return;
+    }
     const nextExpense: SplitExpense = {
       id: editingId ?? `e${Date.now()}`,
       title: title.trim(),
       payerId: participants.some(p => p.id === payerId) ? payerId : participants[0]!.id,
       amount: val,
-      taxTipPercent: Number(taxTip) || 0,
+      taxTipPercent: taxRate,
       splitAmongIds: validSplit,
     };
-    setExpenses(curr =>
-      editingId ? curr.map(item => (item.id === editingId ? nextExpense : item)) : [...curr, nextExpense],
-    );
+    const nextExpenses = editingId ? expenses.map(item => item.id === editingId ? nextExpense : item) : [...expenses, nextExpense];
+    try { calculateExpenseSettlement(participants, nextExpenses); }
+    catch (cause) { setExpenseError(cause instanceof Error ? cause.message : "Check the expense details."); return; }
+    setExpenseError("");
+    setExpenses(nextExpenses);
     setEditingId(null);
     setTitle("");
     setAmount("");
@@ -106,6 +114,7 @@ export function ExpenseSplitterUtility() {
   };
 
   const copySummary = async () => {
+    if (!summary) return;
     const lines = summary.transfers.length
       ? summary.transfers.map(t => `${t.fromName} pays ${t.toName} ${formatCurrencyCents(t.amountCents)}`)
       : ["Everyone is settled up!"];
@@ -116,10 +125,11 @@ export function ExpenseSplitterUtility() {
   };
 
   const exportLedger = () => {
+    if (!summary) return;
     const rows = [
       ["Expense", "Paid by", "Base amount", "Tax / tip percent", "Total amount", "Split among"],
       ...expenses.map((expense) => {
-        const totalCents = Math.round(expense.amount * (1 + Math.max(0, Number.isFinite(expense.taxTipPercent) ? expense.taxTipPercent : 0) / 100) * 100);
+        const totalCents = expenseTotalCents(expense.amount, expense.taxTipPercent);
         const payer = participants.find((person) => person.id === expense.payerId)?.name ?? "Unknown";
         const splitNames = participants.filter((person) => expense.splitAmongIds.includes(person.id)).map((person) => person.name).join("; ");
         return [expense.title, payer, expense.amount.toFixed(2), String(expense.taxTipPercent ?? 0), (totalCents / 100).toFixed(2), splitNames];
@@ -173,7 +183,7 @@ export function ExpenseSplitterUtility() {
 
       {expenses.length > 0 && (
         <section className="expense-ledger">
-          <header><h3>Expense ledger <span>{expenses.length}</span></h3><button type="button" className="expense-export" onClick={exportLedger}><Download size={14} /> Export CSV</button></header>
+          <header><h3>Expense ledger <span>{expenses.length}</span></h3><button type="button" className="expense-export" disabled={!summary} onClick={exportLedger}><Download size={14} /> Export CSV</button></header>
           <button type="button" className="utility-chip" aria-pressed={reverseLedger} onClick={() => setReverseLedger(v => !v)}>Reverse order</button>
           {(reverseLedger ? [...expenses].reverse() : expenses).map(exp => {
             const payer = participants.find(p => p.id === exp.payerId)?.name ?? "Unknown";
@@ -191,6 +201,8 @@ export function ExpenseSplitterUtility() {
         </section>
       )}
 
+      {ledgerError && <p role="alert">{ledgerError} Edit or remove the invalid expense to resume settlement.</p>}
+      {summary && <>
       <div className="expense-balance-summary">
         <div className="expense-total-card"><span>Total group spending</span><strong><output aria-live="polite">{formatCurrencyCents(summary.totalCents)}</output></strong></div>
         {summary.balances.map(b => (
@@ -215,6 +227,7 @@ export function ExpenseSplitterUtility() {
           <p style={{ margin: "6px 0 0" }}>Everyone is balanced ($0.00 owed).</p>
         )}
       </section>
+      </>}
       {copied && <p role="status">{copied}</p>}
     </div>
   );
