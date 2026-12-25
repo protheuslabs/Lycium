@@ -23,6 +23,24 @@
       "createdAt": "2026-12-16",
       "updatedAt": "2026-12-16",
       "resolvedInCommit": "cb0cf6ea"
+    },
+    {
+      "id": "parity-20261225-print-layout",
+      "title": "Configure printable PDF page size, orientation and margins",
+      "severity": "medium",
+      "effort": "s",
+      "affectedDimensions": [
+        "functionality",
+        "usability"
+      ],
+      "status": "resolved",
+      "evidence": [
+        "docs/tools/metadata/image-to-pdf.md#2026-12-25-reference-backed-improvement",
+        "apps/lycium-web/e2e/dec25-media-parity.spec.ts"
+      ],
+      "createdAt": "2026-12-25",
+      "updatedAt": "2026-12-25",
+      "resolvedInCommit": null
     }
   ],
   "history": []

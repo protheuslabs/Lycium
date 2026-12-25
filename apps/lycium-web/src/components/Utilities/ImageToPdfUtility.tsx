@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { ArrowDown, ArrowUp, FileDown, X } from "lucide-react";
 import { PDFDocument } from "pdf-lib";
+import { imagePdfLayout, type PdfPageFormat, type PdfOrientation } from "./imageToPdfModel";
 
 type ImageEntry = { id: string; file: File };
 
@@ -19,6 +20,9 @@ function ImagePreview({ file }: { file: File }) {
 export function ImageToPdfUtility() {
   const [images, setImages] = useState<ImageEntry[]>([]);
   const [downloadUrl, setDownloadUrl] = useState<string | null>(null);
+  const [format, setFormat] = useState<PdfPageFormat>("fit");
+  const [orientation, setOrientation] = useState<PdfOrientation>("portrait");
+  const [margin, setMargin] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   useEffect(() => () => { if (downloadUrl) URL.revokeObjectURL(downloadUrl); }, [downloadUrl]);
@@ -51,8 +55,9 @@ export function ImageToPdfUtility() {
       for (const { file } of images) {
         const bytes = await file.arrayBuffer();
         const image = file.type === "image/png" ? await doc.embedPng(bytes) : await doc.embedJpg(bytes);
-        const page = doc.addPage([image.width, image.height]);
-        page.drawImage(image, { x: 0, y: 0, width: image.width, height: image.height });
+        const layout = imagePdfLayout(image.width, image.height, format, orientation, margin);
+        const page = doc.addPage([layout.pageWidth, layout.pageHeight]);
+        page.drawImage(image, { x: layout.x, y: layout.y, width: layout.width, height: layout.height });
       }
       const bytes = await doc.save();
       setDownloadUrl(URL.createObjectURL(new Blob([new Uint8Array(bytes)], { type: "application/pdf" })));
@@ -77,6 +82,15 @@ export function ImageToPdfUtility() {
         </div>
       </article>)}
     </div>
+    {images.length > 0 && <fieldset className="grid gap-3 rounded-lg border p-3">
+      <legend className="px-1 text-sm font-medium">PDF page layout</legend>
+      <div className="utility-subgrid">
+        <label className="utility-chem-field"><span>Page size</span><select disabled={busy} value={format} onChange={(event) => { setFormat(event.target.value as PdfPageFormat); setDownloadUrl(null); }}><option value="fit">Fit to image</option><option value="a4">A4</option><option value="letter">US Letter</option></select></label>
+        <label className="utility-chem-field"><span>Page orientation</span><select disabled={busy || format === "fit"} value={orientation} onChange={(event) => { setOrientation(event.target.value as PdfOrientation); setDownloadUrl(null); }}><option value="portrait">Portrait</option><option value="landscape">Landscape</option><option value="auto">Match each image</option></select></label>
+        <label className="utility-chem-field"><span>Page margin</span><select disabled={busy} value={margin} onChange={(event) => { setMargin(Number(event.target.value)); setDownloadUrl(null); }}><option value={0}>None</option><option value={18}>0.25 inch</option><option value={36}>0.5 inch</option><option value={72}>1 inch</option></select></label>
+      </div>
+      <small>Images keep their proportions and are centered on the page. Fit to image keeps the original image dimensions and adds the chosen margin.</small>
+    </fieldset>}
     {images.length > 0 && <div className="flex flex-wrap items-center gap-3">
       <button type="button" disabled={busy} onClick={() => void buildPdf()} className="rounded-lg bg-indigo-600 px-4 py-2 text-sm text-white disabled:opacity-50">{busy ? "Creating PDF…" : "Create PDF"}</button>
       {downloadUrl && <a href={downloadUrl} download="images-combined.pdf" className="inline-flex items-center gap-1 text-sm"><FileDown size={16}/> Download PDF</a>}

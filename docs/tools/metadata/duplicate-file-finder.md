@@ -16,3 +16,10 @@ last_substantive_review: 2026-12-16
 - Skipped hashing files with unique sizes and bounded in-memory hashing of matching candidates.
 - Added progress, error feedback and responsive grouped digest results.
 - TypeScript and targeted ESLint checked. Large matching files above 256 MiB require another tool.
+
+## 2026-12-25 reference-backed improvement
+
+- [dupeGuru folder selection](https://dupeguru.voltaicideas.net/help/en/folders.html) (workflow competitor) supports choosing folders and traversing subfolders. The prior Lycium file picker could not select a directory or distinguish identically named nested files. Folder selection now uses the native browser directory picker, retaining relative paths in the result. Regular multi-file selection is unchanged.
+- [Czkawka FAQ](https://github.com/qarmin/czkawka/blob/master/instructions/FAQ.md#q-can-i-export-results-as-json-for-use-in-my-own-scripts) (workflow competitor) documents portable JSON reports with paths, sizes and hashes. Duplicate groups now include an exportable local JSON report with exact hashes, relative paths, sizes, and the extra copy count and byte total assuming one copy per group is retained. No deletion or modification is performed.
+- Reused the existing browser File and Web Crypto SHA-256 APIs and shared byte formatting, rather than introducing a native scanner or a new dependency. Directory selection requires browser support for webkitdirectory; the separate file picker remains available. Matching-size file bounds remain unchanged.
+- Evidence: first-party documentation was reviewed; competitor software was not installed or directly exercised. Scoped production-mode Chromium desktop and Pixel 7 cases in `e2e/dec25-media-parity.spec.ts` passed with a synthetic nested folder, same-size different content exclusion, exact exported JSON and 4 B redundant bytes. Full app/hosted browser and production checks remain pending.
