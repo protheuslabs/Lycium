@@ -40,3 +40,22 @@ Capture a task, classify it into one of four urgency/importance quadrants, move 
 - Added completed-task filtering and reversible clearing of completed tasks.
 - Grouped compact filter and recovery controls with the task summary.
 - Targeted ESLint checked; full TypeScript check was stopped under resource contention. Browser interaction remains unverified.
+
+
+## External references
+
+- [Todoist Eisenhower matrix](https://www.todoist.com/productivity-methods/eisenhower-matrix) (competitive workflow): edit priority and use filtered tasks; [Todoist task editing](https://www.todoist.com/help/todoist/features/introduction-to-tasks-080OAXric) (workflow). Local-only scope retained.
+
+
+## 2026-12-25 bounded development pass
+
+- Reference review: 2026-12-25, official documentation/source; no hands-on competitor parity claim.
+- Scope/evidence: Users could only delete/recreate tasks to correct their names; add inline rename retaining completion and quadrant. Consecutive Clear completed actions previously replaced the undo list; preserve all pending cleared tasks until undo.
+- Privacy: existing browser-only processing and persistence policy unchanged. No catalog expansion, quality score or maturity promotion.
+- Verification: production-mode build and TypeScript passed, 24/24 new Chromium desktop/Pixel 7 browser cases passed, including dark Quick Tools checklist workflow. Relevant deterministic model suites passed; UI captures reviewed for QR preview, checklist and edit forms. Production evidence pending.
+- Quality dimensions addressed: functionality, reliability and usability; responsive behavior verified for the edited forms. Scores, maturity and official independent assessment remain unchanged.
+- Next: check deployed desktop/mobile workflow and reassess independently; no claimed competitive parity.
+
+## Open-Source Implementations
+
+Routine local list mutations using existing React state and controls. No source code copied or new dependency; richer task management is out of scope.

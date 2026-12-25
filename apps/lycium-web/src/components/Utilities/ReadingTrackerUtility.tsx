@@ -29,6 +29,9 @@ export function ReadingTrackerUtility() {
   const [totalPages, setTotalPages] = useState("250");
   const [targetDate, setTargetDate] = useState("");
   const [editing, setEditing] = useState<string | null>(null);
+  const [editDraft, setEditDraft] = useState({ title: "", totalPages: "", targetDate: "" });
+  const [error, setError] = useState("");
+  const validPages = (value: string) => value.trim() !== "" && Number.isSafeInteger(Number(value)) && Number(value) > 0;
 
   useEffect(() => {
     try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) setBooks(JSON.parse(raw) as BookProgress[]); } catch { /* Optional */ }
@@ -42,8 +45,9 @@ export function ReadingTrackerUtility() {
 
   const addBook = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!title.trim()) return;
-    setBooks((curr) => [{ id: `bk-${Date.now()}`, title: title.trim(), currentPage: 0, totalPages: Math.max(1, Number(totalPages) || 100), ...(targetDate ? { targetDate } : {}) }, ...curr]);
+    if (!title.trim() || !validPages(totalPages)) { setError("Enter a title and a positive whole page count."); return; }
+    setError("");
+    setBooks((curr) => [{ id: crypto.randomUUID(), title: title.trim(), currentPage: 0, totalPages: Number(totalPages), ...(targetDate ? { targetDate } : {}) }, ...curr]);
     setTitle("");
     setTargetDate("");
   };
@@ -54,9 +58,10 @@ export function ReadingTrackerUtility() {
         <label>Book title<input aria-label="Book title" placeholder="Add a book to your list…" value={title} onChange={(e) => setTitle(e.target.value)} /></label>
         <label>Total pages<input type="number" min={1} aria-label="Total pages" value={totalPages} onChange={(e) => setTotalPages(e.target.value)} /></label>
         <label>Target finish date <span>(optional)</span><input type="date" aria-label="Target finish date" value={targetDate} onChange={(e) => setTargetDate(e.target.value)} /></label>
-        <button type="submit" className="utility-primary-button"><Plus size={14} /> Add book</button>
+        <button type="submit" className="utility-primary-button" disabled={!loaded}><Plus size={14} /> Add book</button>
       </form>
 
+      {error && <p role="alert">{error}</p>}
       {books.length > 0 && (
         <div className="reading-tracker-list" aria-label="Reading list">
           <UtilityListSearch value={listQuery} onChange={setListQuery} count={books.filter(item => matchesUtilitySearch(listQuery, item.title)).length} label="Books search"/>
@@ -85,17 +90,24 @@ export function ReadingTrackerUtility() {
                     </span>
                   </label>
                   {b.targetDate && <p className="reading-tracker-pace">{b.currentPage >= b.totalPages ? "Finished" : pace === null ? `Target date passed · ${b.totalPages - b.currentPage} pages left` : `${pace} pages/day to finish by ${finishDate}`}</p>}
-                  <button type="button" className="utility-chip" aria-label={`Edit ${b.title}`} aria-expanded={editing === b.id} onClick={() => setEditing(editing === b.id ? null : b.id)}><Pencil size={12}/></button>
+                  <button type="button" className="utility-chip" aria-label={`Edit ${b.title}`} aria-expanded={editing === b.id} onClick={() => { setError(""); setEditing(b.id); setEditDraft({ title: b.title, totalPages: String(b.totalPages), targetDate: b.targetDate ?? "" }); }}><Pencil size={12}/></button>
                   <button type="button" className="utility-chip" aria-label={`Remove ${b.title}`} onClick={() => setBooks((curr) => curr.filter((i) => i.id !== b.id))}>
                     <Trash2 size={12} />
                   </button>
                 </div>
-                {editing === b.id && <div className="reading-tracker-form">
-                  <label>Title<input value={b.title} onChange={e => { const title = e.target.value; setBooks(items => items.map(item => item.id === b.id ? { ...item, title } : item)); }}/></label>
-                  <label>Total pages<input type="number" min={1} value={b.totalPages} onChange={e => { const totalPages = Math.max(1, Math.floor(Number(e.target.value) || 1)); setBooks(items => items.map(item => item.id === b.id ? { ...item, totalPages, currentPage: Math.min(item.currentPage, totalPages) } : item)); }}/></label>
-                  <label>Target date<input type="date" value={b.targetDate ?? ""} onChange={e => { const targetDate = e.target.value; setBooks(items => items.map(item => item.id === b.id ? { ...item, targetDate } : item)); }}/></label>
-                  <button type="button" className="utility-chip" onClick={() => setEditing(null)}>Done</button>
-                </div>}
+                {editing === b.id && <form className="reading-tracker-form" style={{ gridTemplateColumns: "repeat(2, minmax(0, 1fr))" }} onSubmit={event => {
+                  event.preventDefault();
+                  if (!editDraft.title.trim() || !validPages(editDraft.totalPages)) { setError("Enter a title and a positive whole page count."); return; }
+                  const totalPages = Number(editDraft.totalPages);
+                  setBooks(items => items.map(item => item.id === b.id ? { ...item, title: editDraft.title.trim(), totalPages, targetDate: editDraft.targetDate, currentPage: Math.min(item.currentPage, totalPages) } : item));
+                  setEditing(null); setError("");
+                }}>
+                  <label style={{ gridColumn: "1 / -1" }}>Title<input aria-label="Edit book title" value={editDraft.title} onChange={e => setEditDraft(d => ({ ...d, title: e.target.value }))}/></label>
+                  <label>Total pages<input aria-label="Edit total pages" type="number" min={1} value={editDraft.totalPages} onChange={e => setEditDraft(d => ({ ...d, totalPages: e.target.value }))}/></label>
+                  <label>Target date<input aria-label="Edit target date" type="date" value={editDraft.targetDate} onChange={e => setEditDraft(d => ({ ...d, targetDate: e.target.value }))}/></label>
+                  <button type="submit" className="utility-chip">Save book</button>
+                  <button type="button" className="utility-chip" onClick={() => { setEditing(null); setError(""); }}>Cancel edit</button>
+                </form>}
               </article>
             );
           })}

@@ -40,3 +40,22 @@ Keep a browser-local list of books, update the current page, and review completi
 - Added inline editing of book titles, page counts and target dates.
 - Placed editing controls within each responsive book card.
 - Targeted ESLint checked; full TypeScript check was stopped under resource contention. Browser interaction remains unverified.
+
+
+## External references
+
+- [Bookly developer listing](https://apps.apple.com/us/app/bookly-book-tracker/id1085047737) (direct benchmark): page number, finish goals and progress. [BookLore EPUB reader docs](https://github.com/booklore-app/booklore-docs/blob/master/docs/readers/epub-reader.md) (workflow reference): progress stays attached to a book. Lycium remains manual and local; no reader import or tracking integration.
+
+
+## 2026-12-25 bounded development pass
+
+- Reference review: 2026-12-25, official documentation/source; no hands-on competitor parity claim.
+- Scope/evidence: Blank totals silently became 100 pages. Validate a positive whole page count; keep book edits as an explicit draft with Save/Cancel instead of clamping persisted progress while users clear and replace page totals. Preserve book IDs and existing record shape.
+- Privacy: existing browser-only processing and persistence policy unchanged. No catalog expansion, quality score or maturity promotion.
+- Verification: production-mode build and TypeScript passed, 24/24 new Chromium desktop/Pixel 7 browser cases passed, including dark Quick Tools checklist workflow. Relevant deterministic model suites passed; UI captures reviewed for QR preview, checklist and edit forms. Production evidence pending.
+- Quality dimensions addressed: functionality, reliability and usability; responsive behavior verified for the edited forms. Scores, maturity and official independent assessment remain unchanged.
+- Next: check deployed desktop/mobile workflow and reassess independently; no claimed competitive parity.
+
+## Open-Source Implementations
+
+Reference-only workflow research; BookLore is a much larger reader/server system, not an appropriate dependency for a form-state repair. No adoption or rights claim; reuse current local tracker model.

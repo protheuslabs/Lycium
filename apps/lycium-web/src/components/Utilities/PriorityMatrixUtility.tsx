@@ -23,6 +23,8 @@ export function PriorityMatrixUtility() {
   const [quadrant, setQuadrant] = useState<QuadrantId>("do");
   const [showCompleted, setShowCompleted] = useState(true);
   const [removed, setRemoved] = useState<MatrixTask[]>([]);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editName, setEditName] = useState("");
   const completedCount = tasks.filter((task) => task.done).length;
 
   useEffect(() => {
@@ -43,7 +45,7 @@ export function PriorityMatrixUtility() {
   const addTask = (e: React.FormEvent) => {
     e.preventDefault();
     if (!draft.trim()) return;
-    setTasks((curr) => [...curr, { id: `pm-${Date.now()}`, title: draft.trim(), quadrant, done: false }]);
+    setTasks((curr) => [...curr, { id: crypto.randomUUID(), title: draft.trim(), quadrant, done: false }]);
     setDraft("");
   };
 
@@ -68,7 +70,7 @@ export function PriorityMatrixUtility() {
         <span><strong>{completedCount}</strong> completed</span>
         {QUADRANTS.map(q => <span key={q.id}>{q.title} · {tasks.filter(t => t.quadrant === q.id && !t.done).length} open</span>)}
         <label className="utility-inline-check"><input type="checkbox" checked={showCompleted} onChange={event => setShowCompleted(event.target.checked)}/> Show completed</label>
-        <button type="button" className="utility-chip" disabled={!completedCount} onClick={() => { setRemoved(tasks.filter(task => task.done)); setTasks(current => current.filter(task => !task.done)); }}>Clear completed</button>
+        <button type="button" className="utility-chip" disabled={!completedCount} onClick={() => { setRemoved(previous => [...previous, ...tasks.filter(task => task.done && !previous.some(item => item.id === task.id))]); setTasks(current => current.filter(task => !task.done)); }}>Clear completed</button>
         {removed.length > 0 && <button type="button" className="utility-chip" onClick={() => { setTasks(current => [...current, ...removed.filter(task => !current.some(item => item.id === task.id))]); setRemoved([]); }}>Undo clear</button>}
       </div>
 
@@ -97,7 +99,7 @@ export function PriorityMatrixUtility() {
                     >
                       <Check size={12} />
                     </button>
-                    <span className="priority-matrix-task-title">{t.title}</span>
+                    <span className="priority-matrix-task-title">{t.title} {editingId !== t.id && <button type="button" className="utility-chip" aria-label={`Rename ${t.title}`} onClick={() => { setEditingId(t.id); setEditName(t.title); }}>Edit</button>}</span>
                     <label className="priority-matrix-move">
                       <span className="sr-only">Move {t.title} to quadrant</span>
                       <select aria-label={`Move ${t.title} to quadrant`} value={t.quadrant} onChange={(event) => setTasks((curr) => curr.map((item) => item.id === t.id ? { ...item, quadrant: event.target.value as QuadrantId } : item))}>
@@ -112,6 +114,11 @@ export function PriorityMatrixUtility() {
                     >
                       <Trash2 size={12} />
                     </button>
+                    {editingId === t.id && <form className="utility-row-actions" style={{ gridColumn: "1 / -1", minWidth: 0 }} onSubmit={event => { event.preventDefault(); if (!editName.trim()) return; setTasks(curr => curr.map(item => item.id === t.id ? { ...item, title: editName.trim() } : item)); setEditingId(null); }}>
+                      <input style={{ minWidth: 0, flex: "1 1 100%" }} aria-label="Edit priority task" autoFocus value={editName} onChange={event => setEditName(event.target.value)} onKeyDown={event => { if (event.key === "Escape") setEditingId(null); }}/>
+                      <button type="submit" className="utility-chip" disabled={!editName.trim()}>Save</button>
+                      <button type="button" className="utility-chip" onClick={() => setEditingId(null)}>Cancel</button>
+                    </form>}
                   </div>
                 ))
               )}
