@@ -17,6 +17,8 @@ Helps students and young earners track recurring subscriptions across billing ca
 
 ## External references
 
+- [Investor.gov Compound Interest Calculator](https://www.investor.gov/financial-tools-calculators/calculators/compound-interest-calculator) (technical benchmark): focus on correct local estimates, not investment advice.
+
 - [Rocket Money recurring-bills guide](https://help.rocketmoney.com/en/articles/2185531-managing-your-bills-and-subscriptions) (competitive benchmark): support correcting manually entered bills instead of deleting and recreating them.
 - [YNAB scheduled transaction editing](https://support.ynab.com/en_us/editing-and-deleting-scheduled-transactions-a-guide-Skru9yNJo) (workflow reference): separate editing an existing recurring item from adding one.
 
@@ -52,3 +54,17 @@ Verification: targeted ESLint exits 0 with the existing local-storage hydration 
 Persisted the impulse-cost input alongside the audit and handled missing or invalid return and work-hour inputs.
 
 TypeScript and targeted tests checked. Picker grouping and checklist filtering were verified in the local browser; other browser interactions remain pending.
+
+
+## 2026-12-25 bounded development pass
+
+- Reference review: 2026-12-25, official documentation/source; no hands-on competitor parity claim.
+- Scope/evidence: Explicit zero-cost plans were rejected despite a valid nonnegative recurring cost; distinguish blank from zero. Tiny positive rates rounded to zero in the annuity formula; use log1p/expm1 for stable compounding, show out-of-range projections rather than Infinity.
+- Privacy: existing browser-only processing and persistence policy unchanged. No catalog expansion, quality score or maturity promotion.
+- Verification: production-mode build and TypeScript passed, 24/24 new Chromium desktop/Pixel 7 browser cases passed, including dark Quick Tools checklist workflow. Relevant deterministic model suites passed; UI captures reviewed for QR preview, checklist and edit forms. Production evidence pending.
+- Quality dimensions addressed: functionality, reliability and usability; responsive behavior verified for the edited forms. Scores, maturity and official independent assessment remain unchanged.
+- Next: check deployed desktop/mobile workflow and reassess independently; no claimed competitive parity.
+
+## Open-Source Implementations
+
+Native Math.log1p/expm1 on existing calculation model; no source or library added.

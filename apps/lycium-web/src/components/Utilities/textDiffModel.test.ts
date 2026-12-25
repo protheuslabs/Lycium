@@ -16,9 +16,17 @@ describe("line diff", () => {
   });
   it("does not allocate an unbounded comparison table", () => {
     const many = "line\n".repeat(1200);
-    expect(() => compareTextLines(many, many)).toThrow(/too large/);
+    expect(() => compareTextLines(many, "other\n".repeat(1200))).toThrow(/too large/);
   });
   it("formats added and removed rows with line references for copying", () => {
     expect(formatDiffReport(compareTextLines("old", "new"))).toContain("−    1 │ old\n+    1 │ new");
+  });
+  it("aligns a small change in mostly-identical 1200-line documents", () => {
+    const original = Array.from({length:1200}, (_,i)=>String(i));
+    const modified = [...original]; modified[600] = "changed";
+    const rows = compareTextLines(original.join("\n"), modified.join("\n"));
+    expect(rows.filter(row=>row.kind!=="unchanged")).toEqual([{kind:"removed",text:"600",oldLine:601},{kind:"added",text:"changed",newLine:601}]);
+    expect(rows.at(-1)).toEqual({kind:"unchanged",text:"1199",oldLine:1200,newLine:1200});
+    expect(compareTextLines(original.join("\n"), original.join("\n"))).toHaveLength(1200);
   });
 });

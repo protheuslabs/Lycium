@@ -31,7 +31,7 @@ export function WritingClarityUtility() {
 
   const report = useMemo(() => analyzeWritingClarity(text), [text]);
   const annotatedSpans = useMemo(() => withOffsets(report.spans), [report]);
-  const meetsTarget = report.fleschKincaidGrade <= targetGrade;
+  const meetsTarget = report.wordCount > 0 && report.fleschKincaidGrade <= targetGrade;
 
   const copyText = async () => {
     try {
@@ -91,12 +91,12 @@ export function WritingClarityUtility() {
         <div><span>Reading time · 200 wpm</span><strong>{Math.ceil((text.match(/\S+/g) ?? []).length / 200)} min</strong></div>
         <div>
           <span>Reading ease</span>
-          <strong>{report.fleschReadingEase.toFixed(1)}</strong>
+          <strong>{report.wordCount ? report.fleschReadingEase.toFixed(1) : "—"}</strong>
         </div>
         <div>
           <span>Grade level</span>
           <strong style={{ color: meetsTarget ? "#16a34a" : "#d97706" }}>
-            {report.fleschKincaidGrade.toFixed(1)} {meetsTarget ? "✓" : `(target ≤ ${targetGrade})`}
+            {report.wordCount ? `${report.fleschKincaidGrade.toFixed(1)} ${meetsTarget ? "✓" : `(target ≤ ${targetGrade})`}` : "—"}
           </strong>
         </div>
         <div>
@@ -134,7 +134,9 @@ export function WritingClarityUtility() {
                 aria-label={`Remove filler phrase: ${span.text}`}
                 onClick={() => setText((curr) => {
                   const normalized = curr.replace(/\r\n?/g, "\n");
-                  return `${normalized.slice(0, span.start)}${normalized.slice(span.end)}`.replace(/[ \t]{2,}/g, " ");
+                  const before = normalized.slice(0, span.start);
+                  const after = normalized.slice(span.end);
+                  return before + (/[ \t]$/.test(before) ? after.replace(/^[ \t]+/, "") : after);
                 })}
               >{span.text}</button>
             ) : span.kind ? (

@@ -17,6 +17,8 @@ Gives students local feedback on essays and lab reports—Flesch Reading Ease, F
 
 ## External references
 
+- [Hemingway Editor readability](https://hemingwayapp.com/help/docs/readability) and [Quick Start](https://hemingwayapp.com/help/docs/quick-start-guide) (competitive/workflow): readability targets and targeted highlights. Keep local heuristic feedback; do not imply full grammar/AI parity.
+
 - [PlainLanguage.gov: Clear Writing Guidelines](https://www.plainlanguage.gov/guidelines/) — Reference principles for active voice and concise academic/technical prose.
 
 ## Verified baseline
@@ -32,3 +34,17 @@ Gives students local feedback on essays and lab reports—Flesch Reading Ease, F
 ## Next review
 
 Inspect light/dark contrast on `<mark>` spans across desktop and mobile viewports.
+
+
+## 2026-12-25 bounded development pass
+
+- Reference review: 2026-12-25, official documentation/source; no hands-on competitor parity claim.
+- Scope/evidence: An empty draft reported a grade-level checkmark; show unavailable values instead. Clicking one filler phrase collapsed unrelated indentation and spacing across the draft; localize whitespace cleanup to the removed phrase only.
+- Privacy: existing browser-only processing and persistence policy unchanged. No catalog expansion, quality score or maturity promotion.
+- Verification: production-mode build and TypeScript passed, 24/24 new Chromium desktop/Pixel 7 browser cases passed, including dark Quick Tools checklist workflow. Relevant deterministic model suites passed; UI captures reviewed for QR preview, checklist and edit forms. Production evidence pending.
+- Quality dimensions addressed: functionality, reliability and usability; responsive behavior verified for the edited forms. Scores, maturity and official independent assessment remain unchanged.
+- Next: check deployed desktop/mobile workflow and reassess independently; no claimed competitive parity.
+
+## Open-Source Implementations
+
+Routine correction to existing local report/annotation; no additional library or downloaded text is required. Existing model data is reused; no code copied.

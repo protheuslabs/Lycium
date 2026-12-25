@@ -28,7 +28,7 @@ export function validateJsonSchemaSubset(schemaSource: string, dataSource: strin
   try { schema = JSON.parse(schemaSource); } catch (cause) { return { ok: false, errors: [{ path: "Schema", message: cause instanceof Error ? cause.message : "Invalid JSON." }], warnings: [] }; }
   try { data = JSON.parse(dataSource); } catch (cause) { return { ok: false, errors: [{ path: "Data", message: cause instanceof Error ? cause.message : "Invalid JSON." }], warnings: [] }; }
   const errors: SchemaIssue[] = [], warnings: SchemaIssue[] = [];
-  const issue = (list: SchemaIssue[], path: string, message: string) => { if (errors.length + warnings.length < MAX_ERRORS) list.push({ path, message }); };
+  const issue = (list: SchemaIssue[], path: string, message: string) => { if (list.length < MAX_ERRORS) list.push({ path, message }); };
   const visit = (current: unknown, spec: unknown, path: string, depth: number) => {
     if (depth > MAX_DEPTH) { issue(errors, path, `Schema nesting exceeds ${MAX_DEPTH} levels.`); return; }
     if (spec === true) return;
@@ -36,10 +36,23 @@ export function validateJsonSchemaSubset(schemaSource: string, dataSource: strin
     if (!isRecord(spec)) { issue(errors, path, "Schema must be an object or boolean."); return; }
     for (const key of Object.keys(spec)) if (!SUPPORTED_KEYWORDS.has(key) && !ANNOTATION_KEYWORDS.has(key)) issue(warnings, path, `Keyword "${key}" is not evaluated by this lightweight validator.`);
 
+    for (const key of ["minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum"] as const) {
+      if (Object.hasOwn(spec, key) && (typeof spec[key] !== "number" || !Number.isFinite(spec[key]))) issue(errors, path, `Schema keyword "${key}" must be a finite number.`);
+    }
+    for (const key of ["minLength", "maxLength", "minItems", "maxItems", "minProperties", "maxProperties"] as const) {
+      if (Object.hasOwn(spec, key) && (!Number.isInteger(spec[key]) || Number(spec[key]) < 0)) issue(errors, path, `Schema keyword "${key}" must be a nonnegative integer.`);
+    }
+    if (Object.hasOwn(spec, "required") && (!Array.isArray(spec.required) || !spec.required.every(key => typeof key === "string") || new Set(spec.required).size !== spec.required.length)) issue(errors, path, 'Schema keyword "required" must be an array of unique strings.');
+    if (Object.hasOwn(spec, "enum") && !Array.isArray(spec.enum)) issue(errors, path, 'Schema keyword "enum" must be an array.');
+    if (Object.hasOwn(spec, "properties") && !isRecord(spec.properties)) issue(errors, path, 'Schema keyword "properties" must be an object.');
+    for (const key of ["items", "additionalProperties"] as const) {
+      if (Object.hasOwn(spec, key) && !isRecord(spec[key]) && typeof spec[key] !== "boolean") issue(errors, path, `Schema keyword "${key}" must be a schema object or boolean.`);
+    }
+
     const allowed = spec.type;
     if (allowed !== undefined) {
       const types = Array.isArray(allowed) ? allowed : [allowed];
-      if (!types.every(type => typeof type === "string" && SUPPORTED_TYPES.has(type))) issue(errors, path, "Schema contains an unsupported type declaration.");
+      if (!types.length || new Set(types).size !== types.length || !types.every(type => typeof type === "string" && SUPPORTED_TYPES.has(type))) issue(errors, path, "Schema contains an unsupported type declaration.");
       else if (!types.some(type => matchesType(current, type as string))) { issue(errors, path, `Expected ${types.join(" or ")}.`); return; }
     }
     if (Array.isArray(spec.enum) && !spec.enum.some(option => stableJson(option) === stableJson(current))) issue(errors, path, "Value is not one of the allowed enum values.");
