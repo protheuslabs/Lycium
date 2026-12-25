@@ -26,3 +26,14 @@ Verification: targeted ESLint exited 0 without diagnostics; `git diff --check` p
 A recorded-entry selector jumps directly to a saved date.
 
 Verification: targeted desktop/mobile browser workflow and TypeScript checks.
+
+## 2026-12-25 reference-backed workflow refinement
+
+Software references (first-party documentation reviewed 2026-12-25; no signed-in reference session or code/assets copied):
+
+- [Day One JSON import](https://dayoneapp.com/guides/import-export/importing-data-from-json-files/) — Help describes restoring journal-native JSON archives.
+- [Joplin import/export](https://joplinapp.org/help/apps/import_export/) — Help describes portable backup formats designed for re-import.
+
+**Restore local journal backup with existing dates protected.** Previously export had no recovery path. Import the existing Lycium date-to-text JSON format, validate every date and text before offering a preview, and add only missing dates after user confirmation. All existing entries, even blank records, remain unchanged; malformed input is rejected atomically. Uses existing local storage/export format; browser-local only, max 2 MB, not compatible with other apps’ file formats.
+
+Verification: scoped minified React production-mode component workflows on Desktop Chromium and Pixel 7; route regression added in `apps/lycium-web/e2e/dec25-planning-parity.spec.ts`. Focused model tests and strict scoped TypeScript pass. Full app CI, standalone/Quick Tools integration and production deployment checks remain pending; maturity unchanged. Next: verify actual deployed workflow on both profiles.

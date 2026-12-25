@@ -26,3 +26,14 @@ Verification: targeted ESLint exited 0 with the existing storage-hydration `setS
 Added inline title and cadence editing with compact save/cancel controls. Edits retain completion status.
 
 Verification includes deterministic edit validation and desktop/mobile browser persistence checks.
+
+## 2026-12-25 reference-backed workflow refinement
+
+Software references (first-party documentation reviewed 2026-12-25; no signed-in reference session or code/assets copied):
+
+- [Todoist bulk edits](https://www.todoist.com/help/todoist/features/add-or-manage-multiple-tasks-in-todoist-PcPoskdUp) — Help documents uncompleting selected completed tasks in bulk.
+- [ClickUp Bulk Action Toolbar](https://help.clickup.com/hc/en-us/articles/6309768265495-Manage-tasks-with-the-Bulk-Action-Toolbar) — Help documents status changes limited to selected tasks.
+
+**Reset only the visible cadence/search group.** Previously a user looking at daily chores could click Reset completed and inadvertently clear weekly/monthly records. Reset now is explicitly limited to the currently visible frequency and search results, disabled if none are complete. With no filters the existing all-completed reset remains available.
+
+Verification: scoped minified React production-mode component workflows on Desktop Chromium and Pixel 7; route regression added in `apps/lycium-web/e2e/dec25-planning-parity.spec.ts`. Focused model tests and strict scoped TypeScript pass. Full app CI, standalone/Quick Tools integration and production deployment checks remain pending; maturity unchanged. Next: verify actual deployed workflow on both profiles.
