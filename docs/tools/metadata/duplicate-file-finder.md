@@ -17,7 +17,7 @@ last_substantive_review: 2026-12-16
 - Added progress, error feedback and responsive grouped digest results.
 - TypeScript and targeted ESLint checked. Large matching files above 256 MiB require another tool.
 
-## 2026-12-25 reference-backed improvement
+## External references
 
 - [dupeGuru folder selection](https://dupeguru.voltaicideas.net/help/en/folders.html) (workflow competitor) supports choosing folders and traversing subfolders. The prior Lycium file picker could not select a directory or distinguish identically named nested files. Folder selection now uses the native browser directory picker, retaining relative paths in the result. Regular multi-file selection is unchanged.
 - [Czkawka FAQ](https://github.com/qarmin/czkawka/blob/master/instructions/FAQ.md#q-can-i-export-results-as-json-for-use-in-my-own-scripts) (workflow competitor) documents portable JSON reports with paths, sizes and hashes. Duplicate groups now include an exportable local JSON report with exact hashes, relative paths, sizes, and the extra copy count and byte total assuming one copy per group is retained. No deletion or modification is performed.

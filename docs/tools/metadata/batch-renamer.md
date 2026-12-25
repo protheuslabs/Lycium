@@ -25,9 +25,13 @@ Open-Source Implementations (reference-only): [PowerToys 10bd9ff](https://github
 
 Verification: exact refreshed production build/typecheck succeeded, 68 targeted model tests and 30 desktop/mobile browser cases across this and the carried-over batch passed, including dark Quick Tools for selected flows. No maturity or quality score change. Hosted CI and production deployment/behavior verification remain pending.
 
+## External references
+
+- [Microsoft PowerRename's documented rename workflow](https://learn.microsoft.com/windows/powertoys/powerrename) (competitive reference; first-party instructions observed, Windows UI not executed). It separates case matching from first-versus-all occurrences.
+- [Bulk Rename Utility manual](https://www.bulkrenameutility.co.uk/Downloads/BRU_Manual.pdf) remains a secondary competitive reference for rule composition and numbering.
+
 ## 2026-12-25 reference parity: literal search controls
 
-- Rechecked [Microsoft PowerRename's documented rename workflow](https://learn.microsoft.com/windows/powertoys/powerrename) (competitive reference; first-party instructions observed, Windows UI not executed). It separates case matching from first-versus-all occurrences. Existing [Bulk Rename Utility manual](https://www.bulkrenameutility.co.uk/Downloads/BRU_Manual.pdf) remains a secondary competitive reference for rule composition and numbering.
 - Before: every replacement was case-sensitive and applied to all instances; users could not replace only the first literal match or match inconsistent capitalization. Now both options are independently selectable while existing defaults stay unchanged. A genuine literal (including punctuation) is never interpreted as user-supplied regex or replacement variables; original extension and collision validation stay intact.
 - Acceptance: prefix and enumeration off, `Alpha-alpha-alpha.txt`, find `alpha`, replace `X`: exact/all yields `Alpha-X-X.txt`, exact/first `Alpha-X-alpha.txt`, ignore-case/first `X-alpha-alpha.txt`, ignore-case/all `X-X-X.txt`. Preview, actual individual download and ZIP entry use the same plan. Tests cover literal symbols, Unicode case matching and collisions.
 - Verification: seven model tests, scoped strict TypeScript, two production-minified component browser cases (Desktop Chrome and Pixel 7) passed including actual file and ZIP contents. Full standalone route and hosted integration/production verification pending; no rating or maturity movement.

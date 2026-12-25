@@ -27,12 +27,14 @@ A recorded-entry selector jumps directly to a saved date.
 
 Verification: targeted desktop/mobile browser workflow and TypeScript checks.
 
-## 2026-12-25 reference-backed workflow refinement
-
-Software references (first-party documentation reviewed 2026-12-25; no signed-in reference session or code/assets copied):
+## External references
 
 - [Day One JSON import](https://dayoneapp.com/guides/import-export/importing-data-from-json-files/) — Help describes restoring journal-native JSON archives.
 - [Joplin import/export](https://joplinapp.org/help/apps/import_export/) — Help describes portable backup formats designed for re-import.
+
+First-party documentation reviewed 2026-12-25; no signed-in reference session or code/assets copied.
+
+## 2026-12-25 reference-backed workflow refinement
 
 **Restore local journal backup with existing dates protected.** Previously export had no recovery path. Import the existing Lycium date-to-text JSON format, validate every date and text before offering a preview, and add only missing dates after user confirmation. All existing entries, even blank records, remain unchanged; malformed input is rejected atomically. Uses existing local storage/export format; browser-local only, max 2 MB, not compatible with other apps’ file formats.
 

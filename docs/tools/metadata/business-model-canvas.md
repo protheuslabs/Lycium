@@ -6,7 +6,7 @@ subject: "Business & Finance"
 route: /utilities/business-model-canvas
 priority: standard
 review_status: implementation-audited-partial-browser-review-pending
-last_substantive_review: 2026-12-16
+last_substantive_review: 2026-12-25
 ---
 
 # Business Model Canvas
@@ -20,3 +20,17 @@ last_substantive_review: 2026-12-16
 Adds JSON import/export and a responsive block grid. Local persistence waits for hydration.
 
 Verification covers targeted automated checks and TypeScript. Terminal filesystem operations and pricing zero-churn behavior were checked in the local browser. Other visual interactions remain unverified.
+
+## External product references (reviewed 2026-12-25)
+
+- [Strategyzer Business Model Canvas](https://www.strategyzer.com/library/the-business-model-canvas) (method/workflow reference): nine blocks form a one-page picture rather than independent generic form entries.
+- [Miro Business Model Canvas template](https://miro.com/templates/business-model-canvas/) and [Miro developer workflow guide](https://developers.miro.com/docs/miro-mcp-get-started) (external software reference): group partners/activities/resources, central offer, channels/relationships/customer segments and bottom financing.
+- Documentation only; no authenticated template operated, no graphics or code reproduced.
+
+## Open-source implementations
+
+- Reference only: [flyingwebie canvas grid](https://github.com/flyingwebie/business-model-canvas/blob/782f3fcd1116013b62571e24d9c41a155153a7a9/components/canvas-grid.tsx), revision 782f3fc reviewed 2026-12-25. Existing React Markdown/Next.js grid and tabs are useful context but would introduce new UI/data structures while Lycium already has editable nine-section data and exports. [README](https://github.com/flyingwebie/business-model-canvas/blob/782f3fcd1116013b62571e24d9c41a155153a7a9/README.md) claims MIT; no standalone license file found in the reviewed tree, so redistribution terms UNVERIFIED. No reuse/fork/dependencies; security and test coverage not audited. Scoped CSS container layout uses existing Lycium tokens and unchanged underlying fields.
+
+## 2026-12-25 scoped acceptance
+
+Wide canvas arranges the existing nine sections by their conceptual relationships; constrained containers render readable one/two-column form layout. Retains the existing keys, local edits and both exports. Desktop/Pixel 7 scoped production-mode component browser layout and reload checks passed. Rendered fixture inspection exposed the existing 500px standalone workspace cap; a scoped width override now makes the relational layout reachable (1,158px measured at 1,280px viewport, and 354px at 412px viewport; no document overflow). Native route/Quick Tools, deployment and hosted visual evidence remain pending. Next: review rendered native compact and wide layout and consider a dedicated shareable overview only after that review.

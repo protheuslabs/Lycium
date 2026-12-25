@@ -61,7 +61,7 @@
   },
   "business-model-canvas": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-16",
+    "reviewDate": "2026-12-25",
     "priority": "standard"
   },
   "checklist-builder": {
@@ -346,7 +346,7 @@
   },
   "kpi-dashboard": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-16",
+    "reviewDate": "2026-12-25",
     "priority": "standard"
   },
   "latex-equation-editor": {
@@ -366,7 +366,7 @@
   },
   "markdown-editor": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-16",
+    "reviewDate": "2026-12-25",
     "priority": "standard"
   },
   "markdown-table": {
@@ -391,7 +391,7 @@
   },
   "meeting-planner": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-16",
+    "reviewDate": "2026-12-25",
     "priority": "standard"
   },
   "memory-palace": {

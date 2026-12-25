@@ -29,12 +29,14 @@ Added inline schedule editing for task names, intervals and completion dates. Th
 
 Verification: targeted desktop/mobile browser checks cover the updated workflow.
 
-## 2026-12-25 reference-backed workflow refinement
-
-Software references (first-party documentation reviewed 2026-12-25; no signed-in reference session or code/assets copied):
+## External references
 
 - [Todoist filters](https://www.todoist.com/help/todoist/features/introduction-to-filters-V98wIH) — Help documents relative-date and overdue task views.
 - [Microsoft To Do](https://support.microsoft.com/en-us/todo/sort-and-search-in-lists) — Help documents sorting lists by due date.
+
+First-party documentation reviewed 2026-12-25; no signed-in reference session or code/assets copied.
+
+## 2026-12-25 reference-backed workflow refinement
 
 **Urgency-first maintenance schedule.** The schedule showed insertion order with no urgent-only view. Add Due now (overdue and today) and Upcoming views combined with existing search, sort earliest due first, and remove completed tasks from the urgent view when their next date advances. The full CSV still exports all tasks. Existing date arithmetic and list search reused.
 

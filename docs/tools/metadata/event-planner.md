@@ -27,12 +27,14 @@ Added inline task and guest editing with compact controls. Edits preserve task c
 
 Verification includes deterministic edit validation and desktop/mobile browser persistence checks.
 
-## 2026-12-25 reference-backed workflow refinement
-
-Software references (first-party documentation reviewed 2026-12-25; no signed-in reference session or code/assets copied):
+## External references
 
 - [Google Calendar](https://support.google.com/calendar/answer/37135) — Help documents Yes, No and Maybe invitation replies.
 - [Outlook](https://support.microsoft.com/en-us/outlook/attendees-can-see-others-responses-to-a-meeting-invitation) — Help documents organizers seeing accepted, tentative and declined responses.
+
+First-party documentation reviewed 2026-12-25; no signed-in reference session or code/assets copied.
+
+## 2026-12-25 reference-backed workflow refinement
 
 **Tentative event attendance.** The existing RSVP filter offered Maybe, but the editor could not set it. Add a genuine distinct tentative status, count it separately from confirmed attendance and maintain it in the existing guest filter, storage and Markdown export. Local tracking only, no invitations are sent.
 

@@ -27,12 +27,14 @@ Added inline title and cadence editing with compact save/cancel controls. Edits 
 
 Verification includes deterministic edit validation and desktop/mobile browser persistence checks.
 
-## 2026-12-25 reference-backed workflow refinement
-
-Software references (first-party documentation reviewed 2026-12-25; no signed-in reference session or code/assets copied):
+## External references
 
 - [Todoist bulk edits](https://www.todoist.com/help/todoist/features/add-or-manage-multiple-tasks-in-todoist-PcPoskdUp) — Help documents uncompleting selected completed tasks in bulk.
 - [ClickUp Bulk Action Toolbar](https://help.clickup.com/hc/en-us/articles/6309768265495-Manage-tasks-with-the-Bulk-Action-Toolbar) — Help documents status changes limited to selected tasks.
+
+First-party documentation reviewed 2026-12-25; no signed-in reference session or code/assets copied.
+
+## 2026-12-25 reference-backed workflow refinement
 
 **Reset only the visible cadence/search group.** Previously a user looking at daily chores could click Reset completed and inadvertently clear weekly/monthly records. Reset now is explicitly limited to the currently visible frequency and search results, disabled if none are complete. With no filters the existing all-completed reset remains available.
 

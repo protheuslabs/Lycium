@@ -17,7 +17,7 @@ last_substantive_review: 2026-12-16
 - Replaced the bare file input with responsive page cards and explicit actions. Object URLs are released when no longer used.
 - TypeScript and targeted ESLint checked; browser PDF export remains unverified.
 
-## 2026-12-25 reference-backed improvement
+## External references
 
 - [iLovePDF JPG to PDF](https://www.ilovepdf.com/jpg_to_pdf) (direct benchmark) displays independent paper size, orientation and margin options. [Smallpdf JPG2PDF](https://smallpdf.com/blog/jpg2pdf) (workflow reference) documents A4/US Letter, orientation and margins. Prior Lycium pages were always sized to their source pixels; the output could not be prepared for standard printing.
 - A single printable-page workflow now supports A4, US Letter or the existing fit-to-image format; portrait, landscape or source-aspect orientation on standard paper; and selected margins in points. Images are centered and proportionally fitted with no crop. Changing settings invalidates the old download. Fit-to-image preserves the previous default size at zero margin.
