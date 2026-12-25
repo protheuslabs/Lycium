@@ -19,6 +19,10 @@ Estimate bedtimes from a target wake time or wake times from a bedtime, accounti
 
 The assumed cycle length is user-configurable from 70 to 110 minutes; each estimate updates from that assumption. Results are explicitly labeled estimates, and the previous “Optimal” claim is replaced with “Common duration.” Reworked controls and responsive result cards use Lycium theme tokens.
 
+## 2026-12-25 scoped workflow pass
+
+Each estimate now shows hours asleep and hours in bed, including the fall-asleep buffer. Mode, times, cycle length, and duration filter persist locally. Estimates remain labeled as estimates.
+
 Verification: targeted ESLint passed without diagnostics; `git diff --check` passed. Typecheck and rendered review remain pending; no tests were run.
 
 ## 2026-12-16 planner follow-up

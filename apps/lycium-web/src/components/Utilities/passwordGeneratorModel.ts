@@ -8,6 +8,7 @@ export type PasswordOptions = {
   numbers: boolean;
   symbols: boolean;
   excludeAmbiguous: boolean;
+  excludeCharacters: string;
   requireEachSet: boolean;
   separator: "-" | "_" | "." | " ";
   capitalize: boolean;
@@ -21,6 +22,7 @@ export const DEFAULT_PASSWORD_OPTIONS: PasswordOptions = {
   numbers: true,
   symbols: true,
   excludeAmbiguous: false,
+  excludeCharacters: "",
   requireEachSet: true,
   separator: "-",
   capitalize: true,
@@ -64,16 +66,24 @@ export function secureRandomInt(max: number): number {
   }
 }
 
+function excludedCharacters(opts: PasswordOptions) {
+  const excluded = new Set(opts.excludeAmbiguous ? AMBIGUOUS : []);
+  for (const char of opts.excludeCharacters ?? "") excluded.add(char);
+  return excluded;
+}
+
+function filterPool(pool: string, opts: PasswordOptions) {
+  const excluded = excludedCharacters(opts);
+  return excluded.size ? [...pool].filter(char => !excluded.has(char)).join("") : pool;
+}
+
 export function buildCharacterPool(opts: PasswordOptions): string {
   let pool = "";
   if (opts.uppercase) pool += UPPER;
   if (opts.lowercase) pool += LOWER;
   if (opts.numbers) pool += DIGITS;
   if (opts.symbols) pool += SYMBOLS;
-  if (opts.excludeAmbiguous) {
-    pool = [...pool].filter((ch) => !AMBIGUOUS.has(ch)).join("");
-  }
-  return pool;
+  return filterPool(pool, opts);
 }
 
 export function generateSecret(opts: PasswordOptions): string {
@@ -102,7 +112,7 @@ export function generateSecret(opts: PasswordOptions): string {
     opts.lowercase ? LOWER : "",
     opts.numbers ? DIGITS : "",
     opts.symbols ? SYMBOLS : "",
-  ].map(group => opts.excludeAmbiguous ? [...group].filter(char => !AMBIGUOUS.has(char)).join("") : group).filter(Boolean);
+  ].map(group => filterPool(group, opts)).filter(Boolean);
   if (len < groups.length) throw new Error("Password length must be at least the number of selected character sets.");
   for (;;) {
     const generated = Array.from({ length: len }, () => pool[secureRandomInt(pool.length)]!).join("");
@@ -134,7 +144,7 @@ export function estimateEntropyBits(opts: PasswordOptions): number {
     opts.lowercase ? LOWER : "",
     opts.numbers ? DIGITS : "",
     opts.symbols ? SYMBOLS : "",
-  ].map(group => opts.excludeAmbiguous ? [...group].filter(char => !AMBIGUOUS.has(char)).join("") : group).filter(Boolean);
+  ].map(group => filterPool(group, opts)).filter(Boolean);
   const validProbability = Array.from({ length: 1 << groups.length }, (_, mask) => {
     let avoidedCharacters = 0;
     let subsetSize = 0;

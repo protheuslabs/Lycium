@@ -26,3 +26,7 @@ Verification at that checkpoint: targeted ESLint and `git diff --check` passed. 
 - Structure search now traverses the entire parsed document and limits returned matches to 300, so values beyond the initial preview remain discoverable. The root pointer is the empty JSON Pointer, distinct from an empty property name (`/`).
 - Reworked inspector rows to show key, type, value preview, and path on separate readable lines. Editor and search controls wait for hydration before accepting input.
 - Verification: model tests (3), TypeScript, targeted ESLint, and desktop/mobile Chromium E2E (4) passed, including a match beyond 300 entries and escaped pointer search.
+
+## 2026-12-25 scoped workflow pass
+
+Added recursive key sorting and parse errors that include line and column when the engine reports a character position. Existing local parser and inspector retained; no new dependency.
