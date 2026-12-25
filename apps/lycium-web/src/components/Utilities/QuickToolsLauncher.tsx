@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createPortal } from "react-dom";
@@ -28,7 +28,6 @@ export default function QuickToolsLauncher({ recommendations = [], initialUtilit
   const [query, setQuery] = useState("");
   const [subject, setSubject] = useState("All");
   const [preferences, setPreferences] = useState<QuickToolsPreferences>(DEFAULT_QUICK_TOOLS_PREFERENCES);
-  const [panelPosition, setPanelPosition] = useState({ top: 52, right: 12 });
 
   useEffect(() => {
     const refresh = () => setPreferences(readQuickToolsPreferences(utilityIds));
@@ -40,16 +39,19 @@ export default function QuickToolsLauncher({ recommendations = [], initialUtilit
 
   const placePanel = useCallback(() => {
     const rect = triggerRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    const panelHeight = panelRef.current?.offsetHeight ?? 420;
-    const panelWidth = panelRef.current?.offsetWidth ?? 390;
-    const maxRight = Math.max(8, window.innerWidth - panelWidth - 8);
-    setPanelPosition({ top: Math.max(8, Math.min(rect.bottom + 8, window.innerHeight - panelHeight - 8)), right: Math.max(8, Math.min(maxRight, window.innerWidth - rect.right)) });
+    const panel = panelRef.current;
+    if (!rect || !panel) return;
+    // Use the rendered border-box (including fractional pixels). The position
+    // is measured layout, not application state, and must adjust before paint
+    // when a hydrated or edited utility grows.
+    const bounds = panel.getBoundingClientRect();
+    const maxRight = Math.max(8, window.innerWidth - Math.ceil(bounds.width) - 8);
+    panel.style.top = `${Math.max(8, Math.min(rect.bottom + 8, window.innerHeight - Math.ceil(bounds.height) - 8))}px`;
+    panel.style.right = `${Math.max(8, Math.min(maxRight, window.innerWidth - rect.right))}px`;
   }, []);
 
   useEffect(() => {
     if (!open) return;
-    requestAnimationFrame(placePanel);
     const dismiss = (event: PointerEvent) => {
       if (panelRef.current?.contains(event.target as Node) || triggerRef.current?.contains(event.target as Node)) return;
       setOpen(false); setActiveUtilityId(null); setCustomizing(false); setQuery("");
@@ -74,8 +76,12 @@ export default function QuickToolsLauncher({ recommendations = [], initialUtilit
     };
   }, [activeUtilityId, customizing, open, placePanel]);
 
-  useEffect(() => {
-    if (open) requestAnimationFrame(placePanel);
+  useLayoutEffect(() => {
+    if (!open || !panelRef.current) return;
+    placePanel();
+    const observer = new ResizeObserver(placePanel);
+    observer.observe(panelRef.current, { box: "border-box" });
+    return () => observer.disconnect();
   }, [activeUtilityId, customizing, open, placePanel]);
 
   const updatePreferences = (next: QuickToolsPreferences) => setPreferences(writeQuickToolsPreferences(next, utilityIds));
@@ -95,9 +101,9 @@ export default function QuickToolsLauncher({ recommendations = [], initialUtilit
   const remaining = matching.filter(item => !contextualOrder.includes(item.id));
 
   return <>
-    {DISCOVERABLE_UTILITY_REGISTRY.length > 0 && <button ref={triggerRef} className={`quick-tools-trigger ${className}`.trim()} type="button" aria-label="Quick Tools" title="Quick Tools" aria-haspopup="dialog" aria-expanded={open} onClick={() => { if (open) close(); else { setOpen(true); placePanel(); } }}><Grip size={19} aria-hidden="true"/></button>}
+    {DISCOVERABLE_UTILITY_REGISTRY.length > 0 && <button ref={triggerRef} className={`quick-tools-trigger ${className}`.trim()} type="button" aria-label="Quick Tools" title="Quick Tools" aria-haspopup="dialog" aria-expanded={open} onClick={() => { if (open) close(); else setOpen(true); }}><Grip size={19} aria-hidden="true"/></button>}
     {open && typeof document !== "undefined" && createPortal(<div className="quick-tools-overlay" onPointerDown={event => { if (event.target === event.currentTarget) close(); }}>
-      <div ref={panelRef} className={`quick-tools-popover${activeUtility ? " has-utility" : ""}`} role="dialog" aria-label={activeUtility ? activeUtility.name : customizing ? "Customize Quick Tools" : "Quick Tools"} style={{ top: panelPosition.top, right: panelPosition.right }}>
+      <div ref={panelRef} className={`quick-tools-popover${activeUtility ? " has-utility" : ""}`} role="dialog" aria-label={activeUtility ? activeUtility.name : customizing ? "Customize Quick Tools" : "Quick Tools"}>
         {activeUtility ? <>
           <header className="quick-tools-popover-header"><button type="button" className="quick-tools-back" aria-label="Back to Quick Tools" onClick={() => setActiveUtilityId(null)}><ArrowLeft size={17}/></button><activeUtility.icon size={18}/><h2>{activeUtility.name}</h2><ToolOpenInNewTab href={activeUtility.route} name={activeUtility.name} className="quick-tools-open-tab" onClick={close}/><button type="button" aria-label="Close utility" title="Close" onClick={close}><X size={17}/></button></header>
           <div className="quick-tools-utility-body"><activeUtility.component initialInput={initialInput} initialCategory={initialCategory} onResult={onResult}/></div>

@@ -101,7 +101,7 @@ test("journal imports missing backup dates, preserving edited dates and rejectin
   await page.getByLabel("Recorded entries").selectOption("2026-12-23");
   await expect(entry).toHaveValue("Restored entry");
   await input.setInputFiles({name:"bad.json",mimeType:"application/json",buffer:Buffer.from('{"2026-02-30":"Bad"}')});
-  await expect(page.getByRole("alert")).toContainText("invalid date");
+  await expect(page.locator(".daily-journal-workspace").getByRole("alert")).toContainText("invalid date");
   await page.reload();
   await page.getByLabel("Recorded entries").selectOption("2026-12-23");
   await expect(entry).toHaveValue("Restored entry");
