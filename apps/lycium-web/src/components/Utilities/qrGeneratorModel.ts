@@ -21,7 +21,7 @@ function escapeWifiField(value: string): string {
 
 export function buildQrPayload(input: QrInput): string {
   if (input.mode === "wifi") {
-    const ssid = (input.ssid ?? "").trim();
+    const ssid = input.ssid ?? "";
     if (!ssid) throw new Error("Enter a Wi-Fi network name (SSID).");
     const sec = input.wifiSecurity ?? "WPA";
     const pass = sec === "nopass" ? "" : input.password ?? "";
@@ -45,7 +45,7 @@ export function generateQrArtifacts(
   const ecc = options.ecc ?? "M";
   const blackColor = options.fgColor ?? "#0f172a";
   const whiteColor = options.bgColor ?? "#ffffff";
-  const border = options.border ?? 2;
+  const border = options.border ?? 4;
   const encoded = encode(payload, { ecc, border });
   const svg = renderSVG(payload, { ecc, border, pixelSize: 10, blackColor, whiteColor });
   return { payload, size: encoded.size, version: encoded.version, svg, matrix: encoded.data };

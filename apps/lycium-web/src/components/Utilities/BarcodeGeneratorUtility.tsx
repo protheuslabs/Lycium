@@ -10,15 +10,15 @@ export function BarcodeGeneratorUtility() {
   const [value, setValue] = useState("LYCIUM-2026");
   const [checksum, setChecksum] = useState(false);
   const [wideRatio, setWideRatio] = useState(2.5);
-  const [quietZone, setQuietZone] = useState(12);
+  const [quietZone, setQuietZone] = useState(20);
   const [exportError, setExportError] = useState("");
   const svgRef = useRef<SVGSVGElement>(null);
-  const normalized = value.trim().toUpperCase();
-  const check = checksum && /^[0-9A-Z. $/+%-]+$/.test(normalized) ? code39Checksum(normalized) : "";
+  const normalized = value.toUpperCase();
+  const check = checksum && /^[A-Za-z0-9. $/+%-]+$/.test(value) ? code39Checksum(value) : "";
   const encoded = normalized + check;
   let bars: Array<{ x: number; width: number; bar: boolean }> = [];
   let error = "";
-  try { bars = encodeCode39(normalized, 2, Math.round(wideRatio * 2), 2, checksum); } catch (cause) { error = cause instanceof Error ? cause.message : "Cannot encode this value."; }
+  try { bars = encodeCode39(value, 2, Math.round(wideRatio * 2), 2, checksum); } catch (cause) { error = cause instanceof Error ? cause.message : "Cannot encode this value."; }
   const width = Math.max(120, (bars.at(-1)?.x ?? 0) + (bars.at(-1)?.width ?? 0) + quietZone * 2);
 
   const downloadSvg = () => {
@@ -63,7 +63,7 @@ export function BarcodeGeneratorUtility() {
         <label className="utility-chem-field"><span>Barcode value</span><input value={value} maxLength={40} onChange={(e) => setValue(e.target.value)} aria-describedby="barcode-format-help" /></label>
         <label className="utility-chem-field"><span>Wide-to-narrow ratio <output>{wideRatio.toFixed(1)}×</output></span><input type="range" min="2" max="3.5" step="0.5" value={wideRatio} onChange={event => setWideRatio(Number(event.target.value))}/></label>
       </div>
-      <label className="utility-chem-field"><span>Quiet zone <output>{quietZone}px</output></span><input type="range" min={12} max={48} value={quietZone} onChange={e => setQuietZone(Number(e.target.value))}/></label>
+      <label className="utility-chem-field"><span>Quiet zone <output>{quietZone}px</output></span><input type="range" min={20} max={48} value={quietZone} onChange={e => setQuietZone(Number(e.target.value))}/></label>
       <label className="utility-chip"><input type="checkbox" checked={checksum} onChange={e => setChecksum(e.target.checked)}/> Include modulo-43 checksum</label>
       {check && !error && <small role="status">Check character · {check}</small>}
       <small id="barcode-format-help">Code 39 · A–Z, 0–9, spaces, and - . $ / + % · Max 40 characters</small>
