@@ -5,6 +5,25 @@
   "referenceDoc": "docs/tools/metadata/color-contrast-studio.md",
   "status": "unevaluated",
   "current": null,
-  "findings": [],
+  "findings": [
+    {
+      "id": "parity-20261225-nontext-threshold",
+      "title": "Show separate WCAG AA non-text contrast and comprehensive report",
+      "severity": "medium",
+      "effort": "s",
+      "affectedDimensions": [
+        "functionality",
+        "usability"
+      ],
+      "status": "resolved",
+      "evidence": [
+        "docs/tools/metadata/color-contrast-studio.md#2026-12-25-reference-backed-improvement",
+        "apps/lycium-web/e2e/dec25-media-parity.spec.ts"
+      ],
+      "createdAt": "2026-12-25",
+      "updatedAt": "2026-12-25",
+      "resolvedInCommit": null
+    }
+  ],
   "history": []
 }

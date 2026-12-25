@@ -45,3 +45,15 @@ These user-supplied proposals are candidates, not verified gaps. Audit the curre
 - Added habit renaming while retaining historical check-ins.
 - Habit names now open an inline editor with save and cancel actions.
 - Verification — focused model tests, web typecheck, and desktop/mobile browser edit and reload tests passed.
+
+## 2026-12-25 reference-backed workflow refinement
+
+Software references (first-party documentation reviewed 2026-12-25; no signed-in reference session or code/assets copied):
+
+- [Loop Habit Tracker FAQ](https://github.com/iSoron/uhabits/discussions/689) — Maintainer FAQ describes editing past-day calendar checkmarks.
+- [Streak](https://github.com/InlitX/streak/blob/main/README.md) — README documents filling past days and swiping the week strip back in time.
+- [Streaks](https://streaksapp.com/) — Product documentation describes daily check-ins, streaks and statistics.
+
+**Historical daily check-in editing and visible-range totals.** Previously only the last seven days were editable, and the visible rolling week did not match the calendar-week count. Navigate prior seven-day windows, return to today, and show the completion count for the displayed dates while retaining current streak semantics. Existing date-key model and storage reused. No future windows.
+
+Verification: scoped minified React production-mode component workflows on Desktop Chromium and Pixel 7; route regression added in `apps/lycium-web/e2e/dec25-planning-parity.spec.ts`. Focused model tests and strict scoped TypeScript pass. Full app CI, standalone/Quick Tools integration and production deployment checks remain pending; maturity unchanged. Next: verify actual deployed workflow on both profiles.

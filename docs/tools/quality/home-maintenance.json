@@ -22,6 +22,24 @@
       "createdAt": "2026-12-16",
       "updatedAt": "2026-12-16",
       "resolvedInCommit": null
+    },
+    {
+      "id": "home-maintenance-parity-20261225",
+      "title": "Urgency-first maintenance schedule",
+      "severity": "medium",
+      "effort": "s",
+      "affectedDimensions": [
+        "functionality",
+        "usability"
+      ],
+      "status": "resolved",
+      "evidence": [
+        "docs/tools/metadata/home-maintenance.md#2026-12-25-reference-backed-workflow-refinement",
+        "apps/lycium-web/e2e/dec25-planning-parity.spec.ts"
+      ],
+      "createdAt": "2026-12-25",
+      "updatedAt": "2026-12-25",
+      "resolvedInCommit": null
     }
   ],
   "history": []

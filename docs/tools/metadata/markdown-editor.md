@@ -7,7 +7,7 @@ route: /utilities/markdown-editor
 priority: standard
 review_status: reviewed
 maturity: unassessed
-last_substantive_review: 2026-12-16
+last_substantive_review: 2026-12-25
 ---
 
 # Markdown Editor
@@ -42,3 +42,17 @@ Review keyboard navigation and formatting-toolbar behavior with assistive techno
 - Added bounded local Markdown import and preserve the source name on export.
 - Placed import alongside the existing editor actions.
 - TypeScript and targeted ESLint checked. Browser import remains unverified.
+
+## External product references (reviewed 2026-12-25)
+
+- [Zettlr Markdown keyboard shortcuts](https://docs.zettlr.com/en/reference/keyboard-shortcuts.html) (primary workflow): Ctrl/Cmd+B, I and K format selections without taking hands off the keyboard.
+- [Typora shortcut keys](https://support.typora.io/Shortcut-Keys/) (secondary workflow): uses keyboard shortcuts to insert or modify formatting styles.
+- Reviewed documentation, not installed applications. Existing sanitized preview and toolbar were retained.
+
+## Open-source implementations
+
+- Reference only: [Zettlr CodeMirror shortcuts](https://github.com/Zettlr/Zettlr/blob/20f54980b04e61cc6a36571a9615f16d171c697a/source/common/modules/markdown-editor/keymaps/shortcuts.ts), revision 20f5498 reviewed 2026-12-25, [GPL-3.0](https://github.com/Zettlr/Zettlr/blob/20f54980b04e61cc6a36571a9615f16d171c697a/LICENSE). Editor-specific CodeMirror command helpers do not fit the existing lightweight textarea; reusing Lycium's selection-aware insertion is a smaller direct implementation. No new dependencies, source copied, or fork; upstream security/tests/dependency licensing not audited because reuse rejected.
+
+## 2026-12-25 scoped acceptance
+
+On a focused editor, Control/Command+B, I and K reuse the existing selection-preserving toolbar commands (without handling modified/IME keystrokes). Keyboard shortcut labels added. Desktop and Pixel 7 production-mode component fixtures verified selection retention and rendered bold/italic across preview and mobile pane switching. Full native route, Quick Tools and deployment gates remain. Next: native keyboard and assistive-technology review, including link insertion and editor undo.

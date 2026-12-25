@@ -59,3 +59,25 @@ test.describe("local exam times", () => {
     )).toBe("2026-12-21T17:00:00.000Z");
   });
 });
+
+test("Quick Tools remains within the viewport when stored exams grow after opening", async ({ page }) => {
+  await page.goto("/Lycium/tools/molecule");
+  await page.getByRole("button", { name: "Quick Tools", exact: true }).click();
+  await page.getByRole("button", { name: "Open Exam Countdown" }).click();
+  const popup = page.getByRole("dialog", { name: "Exam Countdown" });
+  await expect(popup).toContainText("No exams added yet");
+  await page.evaluate(() => {
+    const exams = Array.from({ length: 8 }, (_, i) => ({
+      id: String(i), title: "Future exam " + i,
+      startsAt: new Date(Date.now() + (i + 2) * 86400000).toISOString(), createdAt: Date.now(),
+    }));
+    const key = "lycium-exam-countdowns-v1";
+    localStorage.setItem(key, JSON.stringify({ exams }));
+    window.dispatchEvent(new StorageEvent("storage", { key }));
+  });
+  await expect(popup.locator(".exam-countdown-card")).toHaveCount(8);
+  await expect.poll(async () => {
+    const box = await popup.boundingBox();
+    return box ? box.y + box.height : Infinity;
+  }).toBeLessThanOrEqual(await page.evaluate(() => innerHeight));
+});

@@ -34,7 +34,8 @@ export function ChorePlannerUtility() {
   }, [chores, hydrated]);
 
   const doneCount = chores.filter((chore) => chore.done).length;
-  const visibleChores = filter === "All" ? chores : chores.filter((chore) => chore.frequency === filter);
+  const visibleChores = chores.filter(chore => (filter === "All" || chore.frequency === filter) && matchesUtilitySearch(listQuery, chore.title, chore.frequency));
+  const resetIds = new Set(visibleChores.filter(chore => chore.done).map(chore => chore.id));
 
   return (
     <div className="utility-chemistry" inert={!hydrated} aria-busy={!hydrated}>
@@ -58,11 +59,11 @@ export function ChorePlannerUtility() {
       </form>
 
       <section className="chore-list">
-        <header><div><h3>Chore checklist</h3><span>{doneCount} of {chores.length} complete</span></div><button type="button" className="utility-chip" onClick={() => setChores((curr) => curr.map((chore) => ({ ...chore, done: false })))} disabled={!doneCount}>Reset completed</button></header>
+        <header><div><h3>Chore checklist</h3><span>{doneCount} of {chores.length} complete</span></div><button type="button" className="utility-chip" onClick={() => setChores((curr) => curr.map((chore) => resetIds.has(chore.id) ? { ...chore, done: false } : chore))} disabled={!resetIds.size}>Reset {filter === "All" && !listQuery.trim() ? "completed" : "visible completed"}</button></header>
         <div className="chore-progress" role="progressbar" aria-label="Chores completed" aria-valuemin={0} aria-valuemax={chores.length || 1} aria-valuenow={doneCount}><span style={{ width: `${chores.length ? (doneCount / chores.length) * 100 : 0}%` }} /></div>
         <div className="utility-chip-row" role="group" aria-label="Filter chores by frequency">{(["All", "Daily", "Weekly", "Monthly"] as const).map((value) => <button key={value} type="button" className="utility-chip" aria-pressed={filter === value} onClick={() => setFilter(value)}>{value}{value === "All" ? ` · ${chores.length}` : ` · ${chores.filter((chore) => chore.frequency === value).length}`}</button>)}</div>
-        <UtilityListSearch value={listQuery} onChange={setListQuery} count={visibleChores.filter(item => matchesUtilitySearch(listQuery, item.title, item.frequency)).length} label="Chores search"/>
-          {visibleChores.filter(item => matchesUtilitySearch(listQuery, item.title, item.frequency)).map((c) => (
+        <UtilityListSearch value={listQuery} onChange={setListQuery} count={visibleChores.length} label="Chores search"/>
+          {visibleChores.map((c) => (
           <div key={c.id} className={`utility-list-row chore-row${c.done ? " is-done" : ""}`}>
             <button type="button" className="chore-toggle" aria-label={`Mark ${c.title} ${c.done ? "incomplete" : "complete"}`} aria-pressed={c.done} onClick={() => setChores((curr) => curr.map((i) => (i.id === c.id ? { ...i, done: !i.done } : i)))}>
               <Check size={12} />

@@ -36,6 +36,7 @@ function GoalEditor({ goal, save, cancel }: { goal: StudyGoal; save: (fields: Pi
 export function GoalTrackerUtility() {
   const [data, setData] = useState<StudyGoalData>(DEFAULT_STUDY_GOALS);
   const [loaded, setLoaded] = useState(false);
+  const [filter, setFilter] = useState<"All" | "Active" | "Complete">("All");
   const [editing, setEditing] = useState<string | null>(null);
   const [title, setTitle] = useState(""); const [target, setTarget] = useState("10"); const [unit, setUnit] = useState("sessions"); const [dueDate, setDueDate] = useState("");
   useEffect(() => { setData(readGoals()); setLoaded(true); }, []);
@@ -48,6 +49,7 @@ export function GoalTrackerUtility() {
     if (next !== data) { setData(next); setTitle(""); setDueDate(""); }
   };
 
+  const visibleGoals = data.goals.filter(goal => filter === "All" || (filter === "Complete" ? isStudyGoalComplete(goal) : !isStudyGoalComplete(goal)));
   return <section className="goal-tracker" aria-label="Goal Tracker" aria-busy={!loaded}>
     <header><div><span><Flag size={18}/> Measurable goals</span><p>Set an outcome, track your progress, and keep the next step clear.</p></div></header>
     <form className="goal-create" onSubmit={submit}>
@@ -57,7 +59,8 @@ export function GoalTrackerUtility() {
       <label><span>Due date (optional)</span><input aria-label="Goal due date" type="date" value={dueDate} onChange={event => setDueDate(event.target.value)}/></label>
       <button type="submit">Add goal</button>
     </form>
-    {!loaded ? <p role="status">Loading your goals…</p> : data.goals.length === 0 ? <div className="goal-empty"><Flag size={20}/><p>No goals yet. Add a clear outcome you want to reach.</p></div> : <div className="goal-list" aria-live="polite">{data.goals.map(goal => {
+    {loaded && data.goals.length > 0 && <div className="utility-chip-row" role="group" aria-label="Filter goals by status">{(["All", "Active", "Complete"] as const).map(value => <button type="button" key={value} className="utility-chip" aria-pressed={filter === value} onClick={() => { setFilter(value); setEditing(null); }}>{value}</button>)}</div>}
+    {!loaded ? <p role="status">Loading your goals…</p> : data.goals.length === 0 ? <div className="goal-empty"><Flag size={20}/><p>No goals yet. Add a clear outcome you want to reach.</p></div> : <div className="goal-list" aria-live="polite">{visibleGoals.length === 0 && <p className="goal-empty">No {filter.toLowerCase()} goals.</p>}{visibleGoals.map(goal => {
       const complete = isStudyGoalComplete(goal); const progress = studyGoalProgress(goal); const overdue = !!goal.dueDate && goal.dueDate < todayKey() && !complete;
       return <article key={goal.id} className={`goal-card${complete ? " is-complete" : ""}`}><div className="goal-card-heading"><div><h3>{goal.title}</h3>{goal.dueDate && <p className={overdue ? "is-overdue" : ""}>{overdue ? "Past due · " : "Due "}{new Date(`${goal.dueDate}T12:00:00`).toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" })}</p>}</div>{complete && <span className="goal-complete-label"><CheckCircle2 size={15}/> Complete</span>}<button type="button" aria-label={`Edit ${goal.title}`} onClick={() => setEditing(goal.id)}><Pencil size={15}/></button><button type="button" aria-label={`Delete ${goal.title}`} onClick={() => setData(current => removeStudyGoal(current, goal.id))}><Trash2 size={15}/></button></div>
       {editing === goal.id && <GoalEditor key={goal.id} goal={goal} cancel={() => setEditing(null)} save={fields => { setData(current => editStudyGoal(current, goal.id, fields)); setEditing(null); }}/>}

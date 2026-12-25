@@ -181,6 +181,7 @@ For a substantial redesign, add a concise `Design reference review` to the exist
 | [File Checksum Calculator](file-checksum.md) | utility | General | Standard | local JSON/sidecar verification, drag/drop file selection, and responsive hash comparison; desktop/mobile browser checks passed |
 | [Image Metadata Viewer & Stripper](image-metadata.md) | utility | General | Standard | local drag/drop import, clear file details, and safe animated-GIF rejection; desktop/mobile browser checks passed |
 | [JSON Studio](json-studio.md) | utility | General | Standard | full-document structure search and readable pointer rows; desktop/mobile browser checks passed |
+| [Meeting Planner](meeting-planner.md) | utility | Study & Teaching | Standard | local agenda timing and action tracking; scoped browser checks passed |
 | [Markdown Editor](markdown-editor.md) | utility | Study & Teaching | Standard | sanitized rendered preview and mobile pane switch; desktop/mobile browser checks passed |
 | [Job Application Tracker](job-tracker.md) | utility | Business & Finance | Standard | Follow-up dates, stage filters, and CSV export; browser review pending |
 | [Text Expander](text-expander.md) | utility | Study & Teaching | Standard | Collision-safe shortcuts and JSON snippet export; browser review pending |

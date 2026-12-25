@@ -45,3 +45,15 @@ These user-supplied proposals are candidates, not verified gaps. Audit the curre
 - Added goal editing for title, target, unit and due date while preserving milestones and clamping progress. Fixed milestone ID collisions after deletion.
 - Goal editing now opens a compact inline form with save and cancel actions.
 - Verification — focused model tests, web typecheck, and desktop/mobile browser edit and reload tests passed.
+
+## 2026-12-25 reference-backed workflow refinement
+
+Software references (first-party documentation reviewed 2026-12-25; no signed-in reference session or code/assets copied):
+
+- [Asana Goals](https://help.asana.com/s/article/get-started-with-asana-goals) — Help describes filtering all, open and closed goals.
+- [ClickUp Goals](https://help.clickup.com/hc/en-us/articles/6325733579671-Create-a-Goal) — Help describes measurable targets and progress tracking.
+- [Todoist Productivity](https://www.todoist.com/help/todoist/features/use-the-productivity-view-in-todoist-6S63uAa9) — Help describes goal progress and completed work views.
+
+**Active and achieved goal views.** Previously every goal crowded one list. Add All / Active / Complete filters using the existing exact completion model; re-opening a completed goal immediately moves it into the active view without removing milestones or past data. Default remains All.
+
+Verification: scoped minified React production-mode component workflows on Desktop Chromium and Pixel 7; route regression added in `apps/lycium-web/e2e/dec25-planning-parity.spec.ts`. Focused model tests and strict scoped TypeScript pass. Full app CI, standalone/Quick Tools integration and production deployment checks remain pending; maturity unchanged. Next: verify actual deployed workflow on both profiles.

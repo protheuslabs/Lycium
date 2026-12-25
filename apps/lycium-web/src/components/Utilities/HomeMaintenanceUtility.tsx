@@ -31,6 +31,7 @@ function addDays(isoDate: string, days: number): string {
 
 export function HomeMaintenanceUtility() {
   const [listQuery, setListQuery] = useState("");
+  const [dueFilter, setDueFilter] = useState<"All" | "Due now" | "Upcoming">("All");
   const [tasks, setTasks] = useState<MaintenanceTask[]>([
     { id: "1", name: "Replace HVAC / Air Filter", intervalDays: 90, lastDone: todayIso() },
     { id: "2", name: "Test Smoke & CO Detectors", intervalDays: 180, lastDone: todayIso() },
@@ -75,6 +76,10 @@ export function HomeMaintenanceUtility() {
   };
 
   const today = todayIso();
+  const visibleTasks = tasks.filter(task => {
+    const due = addDays(task.lastDone, task.intervalDays);
+    return (dueFilter === "All" || (dueFilter === "Due now" ? due <= today : due > today)) && matchesUtilitySearch(listQuery, task.name);
+  }).sort((a,b) => addDays(a.lastDone, a.intervalDays).localeCompare(addDays(b.lastDone, b.intervalDays)));
   const exportSchedule = () => {
     const quote = (value: string) => `"${(/^\s*[=+\-@]/.test(value) ? `'${value}` : value).replace(/"/g, '""')}"`;
     const rows = [["Maintenance task", "Interval days", "Last completed", "Next due", "Status"], ...tasks.map((task) => {
@@ -119,8 +124,10 @@ export function HomeMaintenanceUtility() {
 
         <section className="maintenance-ledger">
           <header><div><h3><Wrench size={15} /> Maintenance schedule</h3><span>{tasks.length} recurring task{tasks.length === 1 ? "" : "s"}</span></div><button type="button" className="utility-chip" onClick={exportSchedule} disabled={!tasks.length}><Download size={14} /> Export CSV</button></header>
-          <UtilityListSearch value={listQuery} onChange={setListQuery} count={tasks.filter(item => matchesUtilitySearch(listQuery, item.name)).length} label="Maintenance tasks search"/>
-          {tasks.filter(item => matchesUtilitySearch(listQuery, item.name)).map((t) => {
+          <div className="utility-chip-row" role="group" aria-label="Filter maintenance by due date">{(["All", "Due now", "Upcoming"] as const).map(value => <button type="button" className="utility-chip" key={value} aria-pressed={dueFilter === value} onClick={() => setDueFilter(value)}>{value}</button>)}</div>
+          <UtilityListSearch value={listQuery} onChange={setListQuery} count={visibleTasks.length} label="Maintenance tasks search"/>
+          {!visibleTasks.length && <p role="status">No matching maintenance tasks.</p>}
+          {visibleTasks.map((t) => {
             const nextDue = addDays(t.lastDone, t.intervalDays);
             const overdue = nextDue < today;
             return (

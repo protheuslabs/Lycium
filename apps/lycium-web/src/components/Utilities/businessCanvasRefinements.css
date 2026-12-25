@@ -1,0 +1,27 @@
+.utility-page-workspace:has(.business-canvas-shell) { width: min(100%, 74rem); max-width: none; min-width: 0; }
+.business-canvas-shell { container-type: inline-size; }
+.business-canvas-blocks { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); }
+.business-canvas-blocks .utility-chem-field { min-width: 0; grid-template-rows: auto minmax(0,1fr); padding: 8px; border: 1px solid var(--lycium-color-border); border-radius: 8px; background: var(--lycium-color-surface); }
+.business-canvas-blocks textarea { width: 100%; min-height: 100px; min-width: 0; resize: vertical; font-weight: 500; }
+@container (min-width: 440px) {
+  .business-canvas-blocks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .business-canvas-blocks :is([data-block="partners"], [data-block="value"], [data-block="segments"]) { grid-column: span 2; }
+}
+@container (min-width: 760px) {
+  .business-canvas-blocks {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    grid-template-areas:
+      "partners partners activities activities value value relationships relationships segments segments"
+      "partners partners resources resources value value channels channels segments segments"
+      "costs costs costs costs costs revenue revenue revenue revenue revenue";
+  }
+  .business-canvas-blocks [data-block="partners"] { grid-area: partners; }
+  .business-canvas-blocks [data-block="activities"] { grid-area: activities; }
+  .business-canvas-blocks [data-block="resources"] { grid-area: resources; }
+  .business-canvas-blocks [data-block="value"] { grid-area: value; }
+  .business-canvas-blocks [data-block="relationships"] { grid-area: relationships; }
+  .business-canvas-blocks [data-block="channels"] { grid-area: channels; }
+  .business-canvas-blocks [data-block="segments"] { grid-area: segments; }
+  .business-canvas-blocks [data-block="costs"] { grid-area: costs; }
+  .business-canvas-blocks [data-block="revenue"] { grid-area: revenue; }
+}

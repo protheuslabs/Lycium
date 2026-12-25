@@ -15,6 +15,9 @@ function dimension(value: string) {
 export function DesignHelpersUtility() {
   const [width, setWidth] = useState(1920);
   const [height, setHeight] = useState(1080);
+  const [lockedRatio, setLockedRatio] = useState<number | null>(null);
+  const [horizontal, setHorizontal] = useState(0);
+  const [inset, setInset] = useState(false);
   const [blur, setBlur] = useState(24);
   const [spread, setSpread] = useState(0);
   const [offset, setOffset] = useState(10);
@@ -26,29 +29,49 @@ export function DesignHelpersUtility() {
   const h = Math.max(1, Math.round(height));
   const div = gcd(w, h);
   const rgb = [1, 3, 5].map(index => parseInt(shadowColor.slice(index, index + 2), 16)).join(", ");
-  const shadowCss = `box-shadow: 0 ${offset}px ${blur}px ${spread}px rgba(${rgb}, ${opacity});`;
+  const shadowValue = `${inset ? "inset " : ""}${horizontal}px ${offset}px ${blur}px ${spread}px rgba(${rgb}, ${opacity})`;
+  const shadowCss = `box-shadow: ${shadowValue};`;
+
+  const changeDimension = (axis: "width" | "height", value: string) => {
+    const amount = dimension(value);
+    if (lockedRatio === null) {
+      if (axis === "width") setWidth(amount); else setHeight(amount);
+      return;
+    }
+    const ratio = lockedRatio;
+    if (axis === "width") {
+      const nextWidth = Math.min(amount, Math.max(1, Math.floor(100000 * ratio)));
+      setWidth(nextWidth); setHeight(dimension(String(Math.round(nextWidth / ratio))));
+    } else {
+      const nextHeight = Math.min(amount, Math.max(1, Math.floor(100000 / ratio)));
+      setHeight(nextHeight); setWidth(dimension(String(Math.round(nextHeight * ratio))));
+    }
+  };
 
   return (
     <div className="utility-chemistry">
       <div className="utility-subgrid">
-        <label className="utility-chem-field"><span>Width (px)</span><input type="number" min={1} max={100000} value={width} onChange={(e) => setWidth(dimension(e.target.value))} /></label>
-        <label className="utility-chem-field"><span>Height (px)</span><input type="number" min={1} max={100000} value={height} onChange={(e) => setHeight(dimension(e.target.value))} /></label>
+        <label className="utility-chem-field"><span>Width (px)</span><input type="number" min={1} max={100000} value={width} onChange={(e) => changeDimension("width", e.target.value)} /></label>
+        <label className="utility-chem-field"><span>Height (px)</span><input type="number" min={1} max={100000} value={height} onChange={(e) => changeDimension("height", e.target.value)} /></label>
       </div>
+      <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={lockedRatio !== null} onChange={(e) => setLockedRatio(e.target.checked ? w / h : null)}/> Lock aspect ratio</label>
       <div className="utility-verdict is-pass">Aspect ratio: <strong>{w / div}:{h / div}</strong> ({(w / h).toFixed(3)})</div>
       <div className="utility-chip-row" aria-label="Aspect ratio presets">
-        {[[16, 9], [4, 3], [1, 1], [9, 16]].map(([x, y]) => <button key={`${x}:${y}`} type="button" className="utility-chip" onClick={() => { setWidth(x! * 100); setHeight(y! * 100); }}>{x}:{y}</button>)}
+        {[[16, 9], [4, 3], [1, 1], [9, 16]].map(([x, y]) => <button key={`${x}:${y}`} type="button" className="utility-chip" onClick={() => { setWidth(x! * 100); setHeight(y! * 100); if (lockedRatio !== null) setLockedRatio(x! / y!); }}>{x}:{y}</button>)}
       </div>
 
       <div className="utility-subgrid">
         <label className="utility-chem-field"><span>Shadow blur ({blur}px)</span><input type="range" min={0} max={64} value={blur} onChange={(e) => setBlur(Number(e.target.value))} /></label>
         <label className="utility-chem-field"><span>Opacity ({opacity})</span><input type="range" min={0.02} max={0.6} step={0.02} value={opacity} onChange={(e) => setOpacity(Number(e.target.value))} /></label>
+        <label className="utility-chem-field"><span>Horizontal offset ({horizontal}px)</span><input aria-label="Horizontal shadow offset" type="range" min={-64} max={64} value={horizontal} onChange={e => setHorizontal(Number(e.target.value))}/></label>
         <label className="utility-chem-field"><span>Vertical offset ({offset}px)</span><input type="range" min={-32} max={64} value={offset} onChange={e => setOffset(Number(e.target.value))}/></label>
         <label className="utility-chem-field"><span>Spread ({spread}px)</span><input type="range" min={-32} max={64} value={spread} onChange={e => setSpread(Number(e.target.value))}/></label>
         <label className="utility-chem-field"><span>Shadow color</span><input type="color" value={shadowColor} onChange={e => setShadowColor(e.target.value)}/></label>
       </div>
 
+      <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={inset} onChange={(e) => setInset(e.target.checked)}/> Inset shadow</label>
       <div style={{ padding: "1.5rem", display: "grid", placeItems: "center", background: "var(--lycium-color-surface)", borderRadius: 10 }}>
-        <div style={{ width: 140, height: 80, borderRadius: 10, background: "var(--lycium-color-surface-raised)", boxShadow: `0 ${offset}px ${blur}px ${spread}px rgba(${rgb}, ${opacity})`, display: "grid", placeItems: "center", fontSize: "0.78rem" }}>
+        <div style={{ width: 140, height: 80, borderRadius: 10, background: "var(--lycium-color-surface-raised)", boxShadow: shadowValue, display: "grid", placeItems: "center", fontSize: "0.78rem" }}>
           Preview
         </div>
       </div>

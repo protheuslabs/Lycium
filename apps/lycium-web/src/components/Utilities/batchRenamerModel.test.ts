@@ -24,3 +24,16 @@ it("supports renaming without enumeration while detecting collisions and empty s
   expect(() => buildRenamePlan(["A.txt","a.txt"], "", "", "", "lower", 1, 1, false)).toThrow(/duplicate/);
   expect(() => buildRenamePlan(["a.txt"], "", "a", "", "original", 1, 1, false)).toThrow(/nonempty/);
 });
+
+it("lets users independently control matching case and occurrence scope", () => {
+  const run = (caseSensitive: boolean, allOccurrences: boolean) => buildRenamePlan(["Alpha-alpha-alpha.txt"], "", "alpha", "X", "original", 1, 1, false, {caseSensitive, allOccurrences})[0]?.nextName;
+  expect(run(true, true)).toBe("Alpha-X-X.txt");
+  expect(run(true, false)).toBe("Alpha-X-alpha.txt");
+  expect(run(false, false)).toBe("X-alpha-alpha.txt");
+  expect(run(false, true)).toBe("X-X-X.txt");
+});
+it("uses literal search and replacement even when case is ignored, and keeps collisions safe", () => {
+  expect(buildRenamePlan(["a.B+a.b+.TXT"], "", "b+", "$&", "original", 1, 1, false, {caseSensitive:false})[0]?.nextName).toBe("a.$&a.$&.TXT");
+  expect(buildRenamePlan(["Ä-ä.txt"], "", "ä", "x", "original", 1, 1, false, {caseSensitive:false, allOccurrences:false})[0]?.nextName).toBe("x-ä.txt");
+  expect(() => buildRenamePlan(["aB.txt","ab.txt"], "", "b", "x", "original", 1, 1, false, {caseSensitive:false})).toThrow(/duplicate/);
+});

@@ -1,7 +1,7 @@
 export type Chore = { id: string; title: string; frequency: "Daily" | "Weekly" | "Monthly"; done: boolean };
 export type GiftItem = { id: string; recipient: string; idea: string; budget: number; bought: boolean };
 export type EventTask = { id: string; title: string; done: boolean };
-export type Guest = { id: string; name: string; rsvp: "Invited" | "Going" | "Declined" };
+export type Guest = { id: string; name: string; rsvp: "Invited" | "Going" | "Maybe" | "Declined" };
 
 export function editChore(items: Chore[], id: string, title: string, frequency: Chore["frequency"]) {
   const name = title.trim();

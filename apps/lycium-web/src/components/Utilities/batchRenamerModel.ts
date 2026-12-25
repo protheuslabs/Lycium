@@ -1,4 +1,5 @@
 export type RenameEntry = { originalName: string; nextName: string };
+export type RenameMatchOptions = { caseSensitive?: boolean; allOccurrences?: boolean };
 
 function safeFilenamePart(value: string): string {
   return Array.from(value, char => {
@@ -7,18 +8,22 @@ function safeFilenamePart(value: string): string {
   }).join("").replace(/^\.+$/, "").slice(0, 120);
 }
 
-export function buildRenamePlan(names: readonly string[], prefix: string, find: string, replacement: string, casing: "original" | "lower" | "upper" = "original", start = 1, padding = 1, enumerate = true): RenameEntry[] {
+export function buildRenamePlan(names: readonly string[], prefix: string, find: string, replacement: string, casing: "original" | "lower" | "upper" = "original", start = 1, padding = 1, enumerate = true, matchOptions: RenameMatchOptions = {}): RenameEntry[] {
   if (!Number.isInteger(padding) || padding < 1 || padding > 12) throw new Error("Sequence digits must be from 1 to 12.");
   if (enumerate && (!Number.isSafeInteger(start) || start < 0 || !Number.isSafeInteger(start + names.length))) throw new Error("Enter a nonnegative safe starting number.");
   if (names.length > 500) throw new Error("Rename up to 500 files at once.");
   const safePrefix = safeFilenamePart(prefix);
   const safeReplacement = safeFilenamePart(replacement);
+  // Match a literal, not a user-supplied regex. A callback preserves $ and other
+  // replacement text without JavaScript replacement-token expansion.
+  const needle = find.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const matcher = find ? new RegExp(needle, (matchOptions.allOccurrences === false ? "" : "g") + (matchOptions.caseSensitive === false ? "iu" : "u")) : null;
   const plan = names.map((originalName, index) => {
     const dot = originalName.lastIndexOf(".");
     const hasExtension = dot > 0;
     const base = hasExtension ? originalName.slice(0, dot) : originalName;
     const extension = hasExtension ? originalName.slice(dot) : "";
-    const renamed = find ? base.split(find).join(safeReplacement) : base;
+    const renamed = matcher ? base.replace(matcher, () => safeReplacement) : base;
     const adjusted = casing === "lower" ? renamed.toLowerCase() : casing === "upper" ? renamed.toUpperCase() : renamed;
     const stem = `${safePrefix}${safeFilenamePart(adjusted)}${enumerate ? "-" + String(index + start).padStart(padding, "0") : ""}`;
     if (!stem || /^\.+$/.test(stem)) throw new Error("Rename rules must leave a nonempty filename.");

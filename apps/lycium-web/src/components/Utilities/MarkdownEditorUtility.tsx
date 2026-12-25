@@ -89,7 +89,7 @@ export function MarkdownEditorUtility() {
       <div className="markdown-editor-workspace">
         <div className={`markdown-editor-source${activePane === "edit" ? " is-active" : ""}`}>
         <div className="markdown-editor-tools" role="toolbar" aria-label="Insert Markdown formatting">
-          <button type="button" onClick={() => insertMarkdown("**", "**")}>Bold</button><button type="button" onClick={() => insertMarkdown("*", "*")}>Italic</button><button type="button" onClick={() => insertMarkdown("`", "`", "code")}>Code</button><button type="button" onClick={() => insertMarkdown("[", "](https://)", "link text")}>Link</button><button type="button" onClick={() => insertMarkdown("- ", "", "List item")}>List</button>
+          <button type="button" aria-keyshortcuts="Control+B Meta+B" title="Ctrl/⌘ + B" onClick={() => insertMarkdown("**", "**")}>Bold</button><button type="button" aria-keyshortcuts="Control+I Meta+I" title="Ctrl/⌘ + I" onClick={() => insertMarkdown("*", "*")}>Italic</button><button type="button" onClick={() => insertMarkdown("`", "`", "code")}>Code</button><button type="button" aria-keyshortcuts="Control+K Meta+K" title="Ctrl/⌘ + K" onClick={() => insertMarkdown("[", "](https://)", "link text")}>Link</button><button type="button" onClick={() => insertMarkdown("- ", "", "List item")}>List</button>
         </div>
         <textarea
           ref={editorRef}
@@ -97,6 +97,15 @@ export function MarkdownEditorUtility() {
           rows={12}
           value={md}
           onChange={(e) => setMd(e.target.value)}
+          onKeyDown={e => {
+            if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || e.nativeEvent.isComposing) return;
+            const key = e.key.toLowerCase();
+            if (key !== "b" && key !== "i" && key !== "k") return;
+            e.preventDefault();
+            if (key === "b") insertMarkdown("**", "**");
+            else if (key === "i") insertMarkdown("*", "*");
+            else insertMarkdown("[", "](https://)", "link text");
+          }}
           className="markdown-editor-textarea"
         />
         </div>

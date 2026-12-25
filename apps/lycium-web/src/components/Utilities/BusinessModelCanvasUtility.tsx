@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Download, Upload } from "lucide-react";
 import "./studentUtilities.css";
+import "./businessCanvasRefinements.css";
 
 const SECTIONS = [
   { id: "partners", label: "Key Partners" },
@@ -67,7 +68,7 @@ export function BusinessModelCanvasUtility() {
   };
 
   return (
-    <div className="utility-chemistry">
+    <div className="utility-chemistry business-canvas-shell" inert={!loaded}>
       <div className="utility-row-actions" style={{ justifyContent: "flex-end", flexWrap: "wrap" }}>
         <label className="utility-chip"><Upload size={13}/> Import JSON<input hidden type="file" accept=".json,application/json" onChange={event => { void importCanvas(event.target.files?.[0]); event.currentTarget.value = ""; }}/></label>
         <button type="button" className="utility-chip" onClick={exportJson}><Download size={13}/> Export JSON</button>
@@ -76,9 +77,9 @@ export function BusinessModelCanvasUtility() {
         </button>
       </div>
       {error && <p role="alert">{error}</p>}
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="business-canvas-blocks" aria-label="Business model blocks">
         {SECTIONS.map((s) => (
-          <label key={s.id} className="utility-chem-field">
+          <label key={s.id} data-block={s.id} className="utility-chem-field">
             <span>{s.label}</span>
             <textarea
               rows={3}

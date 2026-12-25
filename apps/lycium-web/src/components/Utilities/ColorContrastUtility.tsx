@@ -39,7 +39,7 @@ export function ColorContrastUtility() {
   const recommended = blackContrast >= whiteContrast ? "#000000" : "#ffffff";
   const copyContrastReport = async () => {
     if (!report || !safeFg || !safeBg) return;
-    const text = [`Foreground ${safeFg} on background ${safeBg}: ${report.ratio.toFixed(2)}:1`, `WCAG AA normal: ${report.aaNormal ? "Pass" : "Fail"}`, `WCAG AA large: ${report.aaLarge ? "Pass" : "Fail"}`, `WCAG AAA normal: ${report.aaaNormal ? "Pass" : "Fail"}`].join("\n");
+    const text = [`Foreground ${safeFg} on background ${safeBg}: ${report.ratio.toFixed(2)}:1`, `WCAG AA normal: ${report.aaNormal ? "Pass" : "Fail"}`, `WCAG AA large: ${report.aaLarge ? "Pass" : "Fail"}`, `WCAG AAA normal: ${report.aaaNormal ? "Pass" : "Fail"}`, `WCAG AAA large: ${report.aaaLarge ? "Pass" : "Fail"}`, `WCAG AA non-text contrast (3:1): ${report.ratio >= 3 ? "Pass" : "Fail"}`].join("\n");
     try { await navigator.clipboard.writeText(text); setCopied("Copied contrast report."); } catch { setCopied("Clipboard unavailable."); }
   };
 
@@ -70,7 +70,9 @@ export function ColorContrastUtility() {
           <div className={`contrast-result${report.aaLarge ? " is-pass" : " is-fail"}`}><span>AA · large text</span><strong>{report.aaLarge ? "Pass" : "Fail"}<small>3:1 required</small></strong></div>
           <div className={`contrast-result${report.aaaNormal ? " is-pass" : " is-fail"}`}><span>AAA · normal text</span><strong>{report.aaaNormal ? "Pass" : "Fail"}<small>7:1 required</small></strong></div>
           <div className={`contrast-result${report.aaaLarge ? " is-pass" : " is-fail"}`}><span>AAA · large text</span><strong>{report.aaaLarge ? "Pass" : "Fail"}<small>4.5:1 required</small></strong></div>
+          <div className={`contrast-result${report.ratio >= 3 ? " is-pass" : " is-fail"}`}><span>AA · non-text objects &amp; controls</span><strong>{report.ratio >= 3 ? "Pass" : "Fail"}<small>3:1 required</small></strong></div>
         </section>
+        <small>Non-text contrast evaluates only this selected color pair; check all adjacent colors and required control states in your actual design.</small>
       </>}
 
       <div className="utility-chip-row" role="group" aria-label="Palette harmony">

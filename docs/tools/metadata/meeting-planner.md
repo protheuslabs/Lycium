@@ -6,7 +6,7 @@ subject: "Study & Teaching"
 route: /utilities/meeting-planner
 priority: standard
 review_status: implementation-audited-partial-browser-review-pending
-last_substantive_review: 2026-12-16
+last_substantive_review: 2026-12-25
 ---
 
 # Meeting Planner
@@ -16,3 +16,18 @@ last_substantive_review: 2026-12-16
 Inline agenda editing updates topic and duration. Persistence waits for initial load.
 
 Verification: targeted desktop/mobile browser workflow and TypeScript checks.
+
+## External references
+
+- [SessionLab time calculation](https://help.sessionlab.com/en/articles/4473024-time-calculation-locking-blocks-and-resolving-timing-issues-in-your-session) (workflow reference): agenda timing changes propagate through the schedule. Lycium now optionally anchors the agenda to a start clock and calculates interval endpoints, including a day offset after midnight.
+- [MeetingKing meeting minutes](https://meetingking.com/writing-meeting-minutes/) (workflow reference): follow-up actions specify their task, responsible person and due date. Lycium now has a local editable completion checklist with these fields and includes it in the existing Markdown export.
+- [OpenProject meeting agenda](https://www.openproject.org/docs/user-guide/meetings/meeting-features/meeting-agenda/) (secondary open-source product): agenda durations and follow-up work packages are documented.
+- Documentation reviewed only, not authenticated product interaction. No meeting invites, cross-device sync or shared work-package infrastructure added.
+
+## Open-source implementations
+
+- Reference only: [OpenProject agenda model](https://github.com/opf/openproject/blob/ba46bbfdb957c33b592a2d25c89e7f7069e0d058/modules/meeting/app/models/meeting_agenda_item.rb) at ba46bbf (2026-12-25 review, [GPL-3.0](https://github.com/opf/openproject/blob/ba46bbfdb957c33b592a2d25c89e7f7069e0d058/LICENSE)). It uses a server-side Rails meeting database with user assignment and work-package relations; incompatible with the local, static-export planner without infrastructure. Kept the existing agenda data and added a bounded local model. No upstream source/dependencies adopted; upstream security, test and dependency licensing not audited because reuse rejected.
+
+## 2026-12-25 scoped acceptance
+
+Clock interval calculation and a complete local follow-up lifecycle (add, edit, complete, reload, export) are separate workflows. Existing notes and reorder behavior preserved. The five new model cases across Meeting Planner and KPI Dashboard passed; the two meeting workflows passed in both clean desktop and Pixel 7 Chromium production-mode component fixtures using actual UI, persistence and download. Native Next.js route, Quick Tools and deployment remain to be verified by normal gates. Next: compare Quick Tools compact layout and keyboard action editing against native routes before considering a broader meeting workspace.

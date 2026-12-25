@@ -11,3 +11,5 @@
 .distraction-ledger>h3{display:flex;justify-content:space-between;align-items:center}
 .distraction-ledger .utility-list-row>span{min-width:0;overflow-wrap:anywhere}
 @media(max-width:520px){.distraction-summary{padding:10px}.distraction-category-bars>div{grid-template-columns:76px minmax(32px,1fr) 24px}.distraction-summary>header .utility-chip-row{width:100%}.distraction-summary>header .utility-chip{flex:1}}
+
+.distraction-entry-time{display:block;color:var(--lycium-color-text-muted);font-size:.72rem;margin-top:3px}

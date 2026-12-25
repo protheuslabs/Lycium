@@ -66,6 +66,7 @@ export function EventPlannerUtility() {
   };
 
   const goingCount = guests.filter((g) => g.rsvp === "Going").length;
+  const maybeCount = guests.filter((g) => g.rsvp === "Maybe").length;
   const exportEvent = () => {
     const lines = [
       `# ${eventName.trim() || "Event plan"}`,
@@ -106,7 +107,7 @@ export function EventPlannerUtility() {
         <button type="button" className="utility-chip event-export" onClick={exportEvent}><Download size={14} /> Export event plan</button>
       </div>
 
-      <div className="event-snapshot"><span>{tasks.filter((task) => task.done).length}/{tasks.length} tasks complete</span><span>{goingCount} going · {guests.length} invited</span></div>
+      <div className="event-snapshot"><span>{tasks.filter((task) => task.done).length}/{tasks.length} tasks complete</span><span>{goingCount} going · {maybeCount} maybe · {guests.length} total</span></div>
 
       <div className="event-panels">
         <section className="event-panel">
@@ -153,7 +154,7 @@ export function EventPlannerUtility() {
         </section>
 
         <section className="event-panel">
-          <header><h3>Guests</h3><span>{goingCount} going / {guests.length} total</span></header>
+          <header><h3>Guests</h3><span>{goingCount} going · {maybeCount} maybe / {guests.length} total</span></header>
           <form onSubmit={addGuest} className="event-inline-form">
             <input
               type="text"
@@ -184,6 +185,7 @@ export function EventPlannerUtility() {
                   >
                     <option value="Invited">Invited</option>
                     <option value="Going">Going</option>
+                    <option value="Maybe">Maybe</option>
                     <option value="Declined">Declined</option>
                   </select>
                   <button type="button" className="event-remove" aria-label={`Edit guest ${g.name}`} onClick={() => setEditing({ kind: "guest", id: g.id, value: g.name })}><Pencil size={14}/></button>
