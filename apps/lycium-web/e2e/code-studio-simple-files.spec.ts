@@ -11,6 +11,11 @@ test("simple panels can select additional source files without changing the proj
     await window.lyciumCodeStudio!.invoke("write", { path: "extra.js", content: "export const extra = 42;" });
   });
   await page.getByRole("button", { name: "Simple", exact: true }).click();
+  const mobileTabs = page.getByRole("group", { name: "Editor tabs" });
+  if (await mobileTabs.isVisible()) {
+    await mobileTabs.getByRole("button", { name: "JavaScript", exact: true }).click();
+    await expect(mobileTabs.getByRole("button", { name: "JavaScript", exact: true })).toHaveAttribute("aria-pressed", "true");
+  }
   const picker = page.getByLabel("Select js file");
   await expect(picker).toBeVisible();
   await picker.selectOption({ label: "extra.js" });

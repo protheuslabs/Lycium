@@ -55,7 +55,7 @@ export function isValidTimeZone(tz: string): boolean {
   }
 }
 
-function formatInZone(date: Date, timeZone: string): { hour: number; label: string; weekday: string } {
+function formatInZone(date: Date, timeZone: string): { hour: number; minute: number; label: string; weekday: string } {
   const parts = new Intl.DateTimeFormat("en-US", {
     timeZone,
     hour12: false,
@@ -70,14 +70,17 @@ function formatInZone(date: Date, timeZone: string): { hour: number; label: stri
   const suffix = rawHour < 12 ? "AM" : "PM";
   return {
     hour: rawHour,
+    minute: Number(minute),
     label: `${ampmHour}:${minute} ${suffix}`,
     weekday: map.weekday ?? "",
   };
 }
 
-function isHourInWindow(hour: number, startHour: number, endHour: number): boolean {
-  if (startHour <= endHour) return hour >= startHour && hour <= endHour;
-  return hour >= startHour || hour <= endHour;
+function isHourInWindow(hour: number, minute: number, startHour: number, endHour: number): boolean {
+  const localMinutes = hour * 60 + minute;
+  const start = startHour * 60, end = endHour * 60;
+  if (start <= end) return localMinutes >= start && localMinutes <= end;
+  return localMinutes >= start || localMinutes <= end;
 }
 
 export function computeTimezoneOverlap(
@@ -94,7 +97,7 @@ export function computeTimezoneOverlap(
     const instant = new Date(date.getTime() + utcHour * 3_600_000);
     const cells: TimezoneSlotCell[] = participants.map(person => {
       const info = formatInZone(instant, person.timeZone);
-      const available = isHourInWindow(info.hour, person.startHour, person.endHour);
+      const available = isHourInWindow(info.hour, info.minute, person.startHour, person.endHour);
       return {
         participantId: person.id,
         localHour: info.hour,

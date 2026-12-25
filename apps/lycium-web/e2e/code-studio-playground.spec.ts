@@ -427,13 +427,20 @@ test("Browser CSS processing and CoffeeScript execute in preview", async ({ page
   const css = await cssEditor(page);
   await css.fill(".card { user-select: none; color: rgb(12, 34, 56); }");
   await expect(page.frameLocator('iframe[title="Code Studio Preview"]').locator(".card")).toHaveCSS("color", "rgb(12, 34, 56)", { timeout: 60_000 });
-  await page.getByLabel("JavaScript preprocessor").selectOption("coffee");
   const tabs = page.getByRole("group", { name: "Editor tabs" });
-  if (await tabs.isVisible()) await tabs.getByRole("button", { name: "JavaScript" }).click();
+  if (await tabs.isVisible()) {
+    await tabs.getByRole("button", { name: "JavaScript", exact: true }).click();
+    await expect(tabs.getByRole("button", { name: "JavaScript", exact: true })).toHaveAttribute("aria-pressed", "true");
+  }
   const editor = await tabs.isVisible()
     ? page.locator(".cs-playground-editor[data-mobile-active=true] .cm-content")
     : page.locator(".cs-playground-editor").filter({ has: page.getByRole("button", { name: "JavaScript", exact: true }) }).locator(".cm-content");
-  await editor.fill('document.querySelector(".card").textContent = "Coffee works"');
+  await editor.click();
+  await page.keyboard.press("ControlOrMeta+A");
+  await page.keyboard.insertText('document.querySelector(".card").textContent = "Coffee works"');
+  await expect(editor).toHaveText('document.querySelector(".card").textContent = "Coffee works"', { useInnerText: true });
+  await page.getByLabel("JavaScript preprocessor").selectOption("coffee");
+  await expect(page.getByLabel("JavaScript preprocessor")).toHaveValue("coffee");
   await expect(page.frameLocator('iframe[title="Code Studio Preview"]').getByText("Coffee works")).toBeVisible({ timeout: 60_000 });
 });
 

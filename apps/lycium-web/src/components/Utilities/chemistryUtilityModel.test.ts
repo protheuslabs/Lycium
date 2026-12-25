@@ -71,3 +71,12 @@ describe("mole and mass utility", () => {
     expect(() => moleMass("H2O", Number.NaN, "moles")).toThrow();
   });
 });
+
+it("rejects unrepresentable conversions instead of showing infinite mass or concentration", () => {
+  expect(() => moleMass("H2O", 1e300, "moles")).toThrow(/supported numeric range/);
+  expect(() => calculateMolarity(1e308, 0.01)).toThrow(/supported numeric range/);
+});
+it("rejects a zero final solution volume and nonfinite dilution outputs", () => {
+  expect(() => solveDilution([1, 0, 1, null])).toThrow(/Final solution volume/);
+  expect(() => solveDilution([null, 0.01, 1e308, 10])).toThrow(/supported numeric range/);
+});

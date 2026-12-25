@@ -59,3 +59,9 @@ Inspect the actual desktop and mobile tool, light and dark themes, primary inter
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
 - [x] Display a live voltage-divider diagram labeling input, output and both resistors. Browser review verified the 12 V, 1 kΩ, 2 kΩ → 8 V result and diagram labels on desktop and 375px mobile; no horizontal overflow.
+
+## 2026-12-23 scoped improvement
+
+[DigiKey voltage divider calculator](https://www.digikey.com/en/resources/conversion-calculators/conversion-calculator-voltage-divider) reviewed as competitive reference for input/output fractions. Scaled output calculation avoids overflow in the resistor sum; reverse input calculation checks the actual finite result. Remains ideal unloaded model; no new dependency.
+
+Verification: exact refreshed production build/typecheck succeeded, 68 targeted model tests and 30 desktop/mobile browser cases across this and the carried-over batch passed, including dark Quick Tools for selected flows. No maturity or quality score change. Hosted CI and production deployment/behavior verification remain pending.

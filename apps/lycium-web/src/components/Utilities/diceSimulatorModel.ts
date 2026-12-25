@@ -20,15 +20,28 @@ export function summarizeRolls(values: readonly number[]) {
 export function probabilityAtLeast(count: number, sides: number, target: number, modifier = 0): number {
   if (!Number.isInteger(count) || count < 1 || count > 20 || !(SUPPORTED_DICE_SIDES as readonly number[]).includes(sides) ||
       !Number.isInteger(target) || !Number.isInteger(modifier)) throw new Error("Invalid dice probability inputs.");
-  let probabilities = [1];
+  // Integer counts avoid cancellation in the rare tails of large dice pools.
+  if (target <= count + modifier) return 1;
+  if (target > count * sides + modifier) return 0;
+  let outcomes = [BigInt(1)];
   for (let die = 0; die < count; die++) {
-    const next = Array<number>(probabilities.length + sides).fill(0);
-    let window = 0;
+    const next = Array<bigint>(outcomes.length + sides).fill(BigInt(0));
+    let window = BigInt(0);
     for (let total = 1; total < next.length; total++) {
-      window += (probabilities[total - 1] ?? 0) - (probabilities[total - sides - 1] ?? 0);
-      next[total] = Math.max(0, window / sides);
+      window += (outcomes[total - 1] ?? BigInt(0)) - (outcomes[total - sides - 1] ?? BigInt(0));
+      next[total] = window;
     }
-    probabilities = next;
+    outcomes = next;
   }
-  return Math.min(1, probabilities.reduce((sum, probability, total) => sum + (total + modifier >= target ? probability : 0), 0));
+  const favorable = outcomes.reduce((sum, ways, total) => sum + (total + modifier >= target ? ways : BigInt(0)), BigInt(0));
+  const chance = Number(favorable) / Number(BigInt(sides) ** BigInt(count));
+  return Math.min(1 - Number.EPSILON / 2, chance);
+}
+
+export function formatDiceChance(chance: number) {
+  if (chance === 0 || chance === 1) return (chance * 100).toFixed(2) + "%";
+  const percentage = chance * 100;
+  if (percentage < 0.005) return "<0.01%";
+  if (percentage >= 99.995) return ">99.99%";
+  return percentage.toFixed(2) + "%";
 }

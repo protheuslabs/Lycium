@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Check, Copy } from "lucide-react";
-import { nextCronOccurrences } from "./cronBuilderModel";
+import { nextCronOccurrences, parseCronExpression } from "./cronBuilderModel";
 import "./studentUtilities.css";
 import "./dataTransformUtilities.css";
 
@@ -15,6 +15,8 @@ const PRESETS = [
 
 export function CronBuilderUtility() {
   const [fields, setFields] = useState(["0", "9", "*", "*", "1-5"]);
+  const [importText, setImportText] = useState("");
+  const [importError, setImportError] = useState("");
   const [copied, setCopied] = useState(false);
   const [copiedRun, setCopiedRun] = useState<number | null>(null);
   const [count, setCount] = useState(3);
@@ -44,6 +46,17 @@ export function CronBuilderUtility() {
         ))}
       </div>
 
+      <form className="utility-row-actions" onSubmit={event => {
+        event.preventDefault();
+        try {
+          parseCronExpression(importText);
+          setFields(importText.trim().split(/\s+/)); setImportText(""); setImportError("");
+        } catch (cause) { setImportError(cause instanceof Error ? cause.message : "Invalid expression."); }
+      }}>
+        <label className="utility-chem-field"><span>Load cron expression</span><input value={importText} onChange={event => { setImportText(event.target.value); setImportError(""); }} placeholder="0 9 * * MON-FRI" /></label>
+        <button type="submit" className="utility-chip" disabled={!importText.trim()}>Load expression</button>
+      </form>
+      {importError && <p role="alert">{importError}</p>}
       <div className="utility-subgrid cron-fields">
         {(["Minute (0–59)", "Hour (0–23)", "Day of month (1–31)", "Month (1–12)", "Day of week (0–7; 0/7 = Sunday)"] as const).map((label, index) => <label key={label} className="utility-chem-field"><span>{label}</span><input aria-label={label} value={fields[index]} onChange={event => updateField(index, event.target.value)} /></label>)}
       </div>
@@ -70,7 +83,7 @@ export function CronBuilderUtility() {
         {schedule.times.length ? <ol>{schedule.times.map((time, index) => <li key={index}><time dateTime={time.toISOString()}>{utc ? time.toISOString().replace("T", " ").slice(0, 19) + " UTC" : time.toLocaleString()}</time> <button type="button" className="utility-chip" aria-label={`Copy run ${index + 1} as ISO`} onClick={() => void navigator.clipboard.writeText(time.toISOString()).then(() => { setCopiedRun(index); window.setTimeout(() => setCopiedRun(null), 1400); }).catch(() => setCopiedRun(null))}>{copiedRun === index ? "Copied" : "Copy ISO"}</button></li>)}</ol> : <p>No matching run time found in the next five years.</p>}
         <small>Timezone: {Intl.DateTimeFormat().resolvedOptions().timeZone}. Daylight-saving transitions follow local calendar behavior. Standard cron day-of-month and day-of-week rules match either field when both are restricted.</small>
       </section>}
-      <small>Supports numeric values, comma lists, ascending ranges, *, and /step across the standard five fields. Month and weekday names, macros, and seconds are not supported.</small>
+      <small>Supports numeric values, comma lists, ascending ranges, *, and /step across the standard five fields. Month and weekday three-letter names are supported; macros and seconds are not supported.</small>
     </div>
   );
 }

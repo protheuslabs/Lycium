@@ -10,6 +10,8 @@ import "./dataTransformUtilities.css";
 export function BatchRenamerUtility() {
   const [files, setFiles] = useState<File[]>([]);
   const [prefix, setPrefix] = useState("study-");
+  const [enumerate, setEnumerate] = useState(true);
+  const [padding, setPadding] = useState("1");
   const [start, setStart] = useState("1");
   const [find, setFind] = useState(" ");
   const [replaceWith, setReplaceWith] = useState("-");
@@ -19,7 +21,7 @@ export function BatchRenamerUtility() {
 
   let renamed: ReturnType<typeof buildRenamePlan> = [];
   let planError = "";
-  try { renamed = buildRenamePlan(files.map(file => file.name), prefix, find, replaceWith, casing, start.trim() ? Number(start) : NaN); } catch (cause) { planError = cause instanceof Error ? cause.message : "Check rename rules."; }
+  try { renamed = buildRenamePlan(files.map(file => file.name), prefix, find, replaceWith, casing, start.trim() ? Number(start) : NaN, enumerate ? Number(padding) : 1, enumerate); } catch (cause) { planError = cause instanceof Error ? cause.message : "Check rename rules."; }
   const visibleError = error || planError;
 
   const downloadZip = async () => {
@@ -28,7 +30,7 @@ export function BatchRenamerUtility() {
       const totalBytes = files.reduce((sum, file) => sum + file.size, 0);
       if (totalBytes > 64 * 1024 * 1024) throw new Error("Keep the combined file size under 64 MiB for browser ZIP export.");
       if (planError) throw new Error(planError);
-      const entries: Record<string, Uint8Array> = {};
+      const entries: Record<string, Uint8Array> = Object.create(null);
       for (let index = 0; index < files.length; index += 1) entries[renamed[index]!.nextName] = new Uint8Array(await files[index]!.arrayBuffer());
       const blob = new Blob([zipSync(entries)], { type: "application/zip" });
       const url = URL.createObjectURL(blob); const anchor = document.createElement("a"); anchor.href = url; anchor.download = "renamed-files.zip"; anchor.click(); window.setTimeout(() => URL.revokeObjectURL(url), 1000);
@@ -51,7 +53,9 @@ export function BatchRenamerUtility() {
       </label>
 
       <div className="utility-subgrid">
-        <label className="utility-chem-field"><span>Start number</span><input type="number" min={0} step={1} value={start} onChange={e => setStart(e.target.value)}/></label>
+        <label className="utility-row-actions"><input type="checkbox" checked={enumerate} onChange={e => setEnumerate(e.target.checked)} />Add sequence numbers</label>
+        {enumerate && <><label className="utility-chem-field"><span>Start number</span><input type="number" min={0} step={1} value={start} onChange={e => setStart(e.target.value)}/></label>
+        <label className="utility-chem-field"><span>Sequence digits</span><input type="number" min={1} max={12} step={1} value={padding} onChange={e => setPadding(e.target.value)}/></label></>}
         <label className="utility-chem-field"><span>Prefix</span><input value={prefix} onChange={(e) => { setPrefix(e.target.value); setError(""); }} /></label>
         <label className="utility-chem-field"><span>Find</span><input value={find} onChange={(e) => { setFind(e.target.value); setError(""); }} /></label>
         <label className="utility-chem-field"><span>Replace with</span><input value={replaceWith} onChange={(e) => { setReplaceWith(e.target.value); setError(""); }} /></label>

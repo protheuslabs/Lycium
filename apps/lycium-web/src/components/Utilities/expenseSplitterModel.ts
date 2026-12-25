@@ -36,7 +36,34 @@ export function formatCurrencyCents(cents: number): string {
   return `${sign}$${(Math.abs(cents) / 100).toFixed(2)}`;
 }
 
-/** Computes exact-to-the-cent balances and minimum-transfer settlements using greedy matching. */
+// Bound the ledger well inside the safe integer range so cent arithmetic and display agree.
+const MAX_LEDGER_CENTS = 1_000_000_000_000;
+
+function decimalRatio(value: number): [bigint, bigint] {
+  const [coefficient, exponent = "0"] = value.toString().split("e");
+  const [whole, fraction = ""] = coefficient!.split(".");
+  const digits = BigInt(whole + fraction);
+  const scale = fraction.length - Number(exponent);
+  return scale >= 0 ? [digits, 10n ** BigInt(scale)] : [digits * 10n ** BigInt(-scale), 1n];
+}
+
+/** Round the decimal amount including tax/tip once, at half-cent boundaries. */
+export function expenseTotalCents(amount: number, taxTipPercent: number): number {
+  if (!Number.isFinite(amount) || amount <= 0 || !Number.isFinite(taxTipPercent) || taxTipPercent < 0) {
+    throw new Error("Enter a positive finite amount and a nonnegative finite tax/tip percentage.");
+  }
+  const [amountNumerator, amountDenominator] = decimalRatio(amount);
+  const [rateNumerator, rateDenominator] = decimalRatio(taxTipPercent);
+  const numerator = amountNumerator * (100n * rateDenominator + rateNumerator);
+  const denominator = amountDenominator * rateDenominator;
+  const cents = (2n * numerator + denominator) / (2n * denominator);
+  if (cents < 1n || cents > BigInt(MAX_LEDGER_CENTS)) {
+    throw new Error("Expense total must be between $0.01 and $10 billion.");
+  }
+  return Number(cents);
+}
+
+/** Computes exact-to-the-cent balances and simplified settlements using greedy matching. */
 export function calculateExpenseSettlement(
   participants: readonly SplitParticipant[],
   expenses: readonly SplitExpense[],
@@ -52,14 +79,13 @@ export function calculateExpenseSettlement(
 
   let totalCents = 0;
   for (const exp of expenses) {
-    if (!Number.isFinite(exp.amount) || exp.amount <= 0 || !byId.has(exp.payerId)) continue;
-    const multiplier = 1 + Math.max(0, Number.isFinite(exp.taxTipPercent) ? exp.taxTipPercent : 0) / 100;
-    const cents = Math.round(exp.amount * multiplier * 100);
-    if (cents <= 0) continue;
+    const cents = expenseTotalCents(exp.amount, exp.taxTipPercent);
+    if (!byId.has(exp.payerId)) continue;
     const members = exp.splitAmongIds.filter(id => byId.has(id));
     const splitTargets = members.length ? members : validParticipants.map(p => p.id);
     if (!splitTargets.length) continue;
 
+    if (totalCents + cents > MAX_LEDGER_CENTS) throw new Error("Group spending cannot exceed $10 billion.");
     totalCents += cents;
     paidMap.set(exp.payerId, (paidMap.get(exp.payerId) ?? 0) + cents);
 
