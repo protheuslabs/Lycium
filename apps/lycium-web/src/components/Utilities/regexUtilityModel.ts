@@ -183,3 +183,12 @@ export function evaluateRegex(pattern: string, flags: readonly RegexFlag[], text
 
   return { valid: true, matches, segments, tokens, truncated };
 }
+
+export function replaceRegex(pattern: string, flags: RegexFlag[], text: string, replacement: string): { ok: true; text: string } | { ok: false; error: string } {
+  try {
+    const regex = new RegExp(pattern, flags.join(""));
+    return { ok: true, text: text.replace(regex, replacement) };
+  } catch (error) {
+    return { ok: false, error: error instanceof Error ? error.message : "Invalid regular expression." };
+  }
+}

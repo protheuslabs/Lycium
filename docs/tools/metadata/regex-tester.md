@@ -38,3 +38,7 @@ Verify responsive desktop/mobile rendering and live browser interaction.
 - Run regular expression evaluation in a cancellable worker with input bounds and a timeout.
 - Show evaluation status and actionable timeout feedback.
 - TypeScript and targeted ESLint checked. Browser worker execution remains unverified.
+
+## 2026-12-25 scoped workflow pass
+
+Added a replacement preview that runs in the same timed worker, including `$1` and named-group references, and local persistence of the pattern, flags, sample text, and replacement. Evaluation bounds and timeout are unchanged.

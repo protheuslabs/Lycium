@@ -36,3 +36,7 @@ Functionality, reliability, and usability. Matrix entries remain transient compo
 Added CSV export of criteria, weighted scores and rankings, with spreadsheet formula escaping.
 
 TypeScript and targeted tests checked. Picker grouping and checklist filtering were verified in the local browser; other browser interactions remain pending.
+
+## 2026-12-25 scoped workflow pass
+
+The criteria, weights, options, and scores now persist locally so a comparison survives a reload. Scoring and CSV export are unchanged.
