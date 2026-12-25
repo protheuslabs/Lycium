@@ -48,6 +48,7 @@ Coverage mapping is provisional. A matching path is not proof of complete behavi
 
 ## Improvement history
 
+- **2026-12-24 — Show every unit and reject temperatures below absolute zero.** Converting a value now lists the equivalent in every unit for the selected measurement, and temperatures below absolute zero show an explicit error. Verified 1000 m conversion list and −500 °C rejection on desktop and mobile.
 - **2026-12-10 — Recover recent conversions with obsolete storage.** Validate both saved unit IDs against the current category and drop unsupported records while retaining working pairs and the six-pair limit. Standalone and Quick Tools use the same parser; model tests cover mismatched and retired IDs. No units or formulas changed. Next review: audit displayed conversion assumptions for affine units.
 
 ## Next review

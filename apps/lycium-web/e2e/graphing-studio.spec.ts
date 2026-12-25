@@ -18,6 +18,8 @@ test("scientific graphs label axes, fit independent scales, and export annotatio
   await page.getByRole("button", { name: "Fit data in view" }).click();
   await openDisclosure(page, ".graph-settings");
   await openDisclosure(page, ".graph-axis-settings");
+  await expect(page.getByLabel("X minimum")).not.toHaveValue("");
+  await expect(page.getByLabel("X maximum")).not.toHaveValue("");
   const xMin = Number(await page.getByLabel("X minimum").inputValue()), xMax = Number(await page.getByLabel("X maximum").inputValue());
   const yMin = Number(await page.getByLabel("Y minimum").inputValue()), yMax = Number(await page.getByLabel("Y maximum").inputValue());
   expect(xMax - xMin).toBeGreaterThan(20); expect(yMax - yMin).toBeLessThan(2);

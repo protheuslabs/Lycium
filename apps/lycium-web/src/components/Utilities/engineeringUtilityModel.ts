@@ -40,6 +40,30 @@ export function parseResistanceList(input: string) {
   return input.trim().split(/[,;]|\r?\n/).flatMap(part => part.trim() ? part.trim().split(/\s+/).map(Number) : [NaN]);
 }
 
+const digitColors: ResistorColor[] = ["black", "brown", "red", "orange", "yellow", "green", "blue", "violet", "gray", "white"];
+export function encodeResistorOhms(ohms: number, bandCount: ResistorBandCount = 4): ResistorColor[] {
+  if (!Number.isFinite(ohms) || ohms <= 0) throw new Error("Enter a positive resistance in ohms.");
+  const significantCount = bandCount === 4 ? 2 : 3;
+  const scale = 10 ** (significantCount - 1);
+  let multiplierPower = Math.floor(Math.log10(ohms) - (significantCount - 1));
+  let digitsValue = Math.round(ohms / 10 ** multiplierPower);
+  if (digitsValue >= 10 ** significantCount) {
+    digitsValue = Math.round(digitsValue / 10);
+    multiplierPower += 1;
+  }
+  if (digitsValue < scale) {
+    digitsValue *= 10;
+    multiplierPower -= 1;
+  }
+  if (multiplierPower < -2 || multiplierPower > 9) throw new Error("This resistance is outside the supported color-code range.");
+  const digitText = String(digitsValue).padStart(significantCount, "0");
+  const significant = [...digitText].map(digit => digitColors[Number(digit)]!);
+  const multiplierColor: ResistorColor = multiplierPower === -1 ? "gold" : multiplierPower === -2 ? "silver" : digitColors[multiplierPower]!;
+  const bands: ResistorColor[] = [...significant, multiplierColor, "gold"];
+  if (bandCount === 6) bands.push("brown");
+  return bands;
+}
+
 export function calculateResistance(values: number[], mode: "series" | "parallel") {
   if (!values.length || values.length > 100 || values.some(value => !Number.isFinite(value) || value <= 0)) throw new Error("Enter between 1 and 100 finite, positive resistances.");
   const result = mode === "series" ? values.reduce((sum, value) => sum + value, 0) : 1 / values.reduce((sum, value) => sum + 1 / value, 0);
