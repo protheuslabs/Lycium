@@ -24,6 +24,7 @@ import "../styles/mainPageControls.css";
 import "../components/Tools/tools.css";
 import "../components/Utilities/quickTools.css";
 import "katex/dist/katex.min.css";
+import ThemeModeSync from "../components/ThemeModeSync";
 import { ProductivityAudioHost } from "../components/Utilities/FocusProductivityUtilities";
 
 export const metadata: Metadata = {
@@ -68,6 +69,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         </Script>
       </head>
       <body data-build-sha={buildSha}>
+        <ThemeModeSync />
         {children}
         <ProductivityAudioHost />
       </body>
