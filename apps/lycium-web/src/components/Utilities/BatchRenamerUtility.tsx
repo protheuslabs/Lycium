@@ -15,13 +15,15 @@ export function BatchRenamerUtility() {
   const [start, setStart] = useState("1");
   const [find, setFind] = useState(" ");
   const [replaceWith, setReplaceWith] = useState("-");
+  const [caseSensitive, setCaseSensitive] = useState(true);
+  const [allOccurrences, setAllOccurrences] = useState(true);
   const [casing, setCasing] = useState<"original" | "lower" | "upper">("original");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
   let renamed: ReturnType<typeof buildRenamePlan> = [];
   let planError = "";
-  try { renamed = buildRenamePlan(files.map(file => file.name), prefix, find, replaceWith, casing, start.trim() ? Number(start) : NaN, enumerate ? Number(padding) : 1, enumerate); } catch (cause) { planError = cause instanceof Error ? cause.message : "Check rename rules."; }
+  try { renamed = buildRenamePlan(files.map(file => file.name), prefix, find, replaceWith, casing, start.trim() ? Number(start) : NaN, enumerate ? Number(padding) : 1, enumerate, { caseSensitive, allOccurrences }); } catch (cause) { planError = cause instanceof Error ? cause.message : "Check rename rules."; }
   const visibleError = error || planError;
 
   const downloadZip = async () => {
@@ -59,6 +61,8 @@ export function BatchRenamerUtility() {
         <label className="utility-chem-field"><span>Prefix</span><input value={prefix} onChange={(e) => { setPrefix(e.target.value); setError(""); }} /></label>
         <label className="utility-chem-field"><span>Find</span><input value={find} onChange={(e) => { setFind(e.target.value); setError(""); }} /></label>
         <label className="utility-chem-field"><span>Replace with</span><input value={replaceWith} onChange={(e) => { setReplaceWith(e.target.value); setError(""); }} /></label>
+        <label className="utility-row-actions"><input type="checkbox" checked={caseSensitive} onChange={e => { setCaseSensitive(e.target.checked); setError(""); }} />Match case</label>
+        <label className="utility-row-actions"><input type="checkbox" checked={allOccurrences} onChange={e => { setAllOccurrences(e.target.checked); setError(""); }} />Replace all occurrences</label>
         <label className="utility-chem-field"><span>Filename case</span><select value={casing} onChange={e => setCasing(e.target.value as typeof casing)}><option value="original">Preserve</option><option value="lower">lowercase</option><option value="upper">UPPERCASE</option></select></label>
       </div>
 
