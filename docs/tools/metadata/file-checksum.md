@@ -17,6 +17,8 @@ Compute local SHA-256, SHA-512, and legacy SHA-1 digests and compare a supplied 
 
 ## External references
 
+- [GNU Coreutils SHA-2 digest manual](https://gnu.org/software/coreutils/manual/coreutils.pdf#page=58) (workflow/technical reference): standard checksums are associated with a particular input file. Existing MDN WebCrypto reference above remains relevant.
+
 - [MDN: SubtleCrypto.digest()](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/digest) — native browser digest API used for local checksums. It accepts the file bytes as a whole buffer, which informs the current 64 MiB cap; this utility does not claim streaming hashes.
 
 ## 2026-12-15 scoped refinement
@@ -33,3 +35,17 @@ Verification: targeted ESLint and `git diff --check` passed. No tests or rendere
 ## Next review
 
 Evaluate a streaming hash path for files larger than the existing 64 MiB bound only if a maintained browser-compatible implementation can be integrated without duplicating cryptographic primitives. Keep SHA-1 labeled legacy-only.
+
+
+## 2026-12-25 bounded development pass
+
+- Reference review: 2026-12-25, official documentation/source; no hands-on competitor parity claim.
+- Scope/evidence: A slow manifest read could overwrite a newer pasted expected digest or a new file, and there was no manifest size limit. Invalidate stale requests and clear prior selection status, limit manifest reads to 1 MiB before reading; 64 MiB hash input cap unchanged.
+- Privacy: existing browser-only processing and persistence policy unchanged. No catalog expansion, quality score or maturity promotion.
+- Verification: production-mode build and TypeScript passed, 24/24 new Chromium desktop/Pixel 7 browser cases passed, including dark Quick Tools checklist workflow. Relevant deterministic model suites passed; UI captures reviewed for QR preview, checklist and edit forms. Production evidence pending.
+- Quality dimensions addressed: functionality, reliability and usability; responsive behavior verified for the edited forms. Scores, maturity and official independent assessment remain unchanged.
+- Next: check deployed desktop/mobile workflow and reassess independently; no claimed competitive parity.
+
+## Open-Source Implementations
+
+Routine correctness fix to browser-local native File.text and SubtleCrypto APIs, no external code or dependency. Preserve single-file manifest semantics.

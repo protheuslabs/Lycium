@@ -78,8 +78,8 @@ export function SubscriptionBudgetUtility() {
 
   const addItem = (e: React.FormEvent) => {
     e.preventDefault();
-    const cost = Number(newCost);
-    if (!newName.trim() || !Number.isFinite(cost) || cost <= 0) return;
+    const cost = numberOrNull(newCost);
+    if (!newName.trim() || cost === null || !Number.isFinite(annualizedSubscriptionCost(cost, newCadence))) return;
     const change = { name: newName.trim(), cost, cadence: newCadence };
     const id = editingId ?? crypto.randomUUID();
     setItems(curr => editingId ? curr.map(item => item.id === id ? { ...item, ...change } : item) : [...curr, { id, ...change, keep: true }]);
@@ -109,7 +109,7 @@ export function SubscriptionBudgetUtility() {
           </label>
           <label className="utility-chem-field"><span>Annual return for 5-yr comp (%)</span><input inputMode="decimal" value={returnPct} onChange={e => setReturnPct(e.target.value)} /></label>
         </div>
-        <div className="utility-row-actions"><button type="submit" className="utility-primary-button" disabled={!newName.trim() || !Number.isFinite(Number(newCost)) || Number(newCost) <= 0}>{editingId ? "Save subscription" : "Add subscription"}</button>{editingId && <button type="button" className="utility-chip" onClick={clearDraft}>Cancel edit</button>}</div>
+        <div className="utility-row-actions"><button type="submit" className="utility-primary-button" disabled={!newName.trim() || numberOrNull(newCost) === null || !Number.isFinite(annualizedSubscriptionCost(Number(newCost), newCadence))}>{editingId ? "Save subscription" : "Add subscription"}</button>{editingId && <button type="button" className="utility-chip" onClick={clearDraft}>Cancel edit</button>}</div>
       </form>
 
       <section className="subscription-ledger">
@@ -137,7 +137,7 @@ export function SubscriptionBudgetUtility() {
       <div className="subscription-summary">
         <div><span>All subscriptions (monthly / annual)</span><strong><output aria-live="polite">${audit.totalMonthly.toFixed(2)}/mo · ${audit.totalAnnual.toFixed(2)}/yr</output></strong></div>
         <div><span>Yearly savings from Cut items</span><strong>${audit.cutAnnualSavings.toFixed(2)}/yr (${audit.cutMonthlySavings.toFixed(2)}/mo)</strong></div>
-        <div><span>5-yr compounded value if Cut saved ({returnPct}%/yr)</span><strong>{validReturn === null ? "Enter a valid return" : `$${audit.fiveYearInvestedCutSavings.toFixed(2)}`}</strong></div>
+        <div><span>5-yr compounded value if Cut saved ({returnPct}%/yr)</span><strong>{validReturn === null ? "Enter a valid return" : !Number.isFinite(audit.fiveYearInvestedCutSavings) ? "Projection out of range" : `$${audit.fiveYearInvestedCutSavings.toFixed(2)}`}</strong></div>
         {audit.workHoursPerYearTotal !== null && (
           <div><span>Hours of work to pay all subscriptions</span><strong>{audit.workHoursPerYearTotal.toFixed(1)} hrs/yr</strong></div>
         )}

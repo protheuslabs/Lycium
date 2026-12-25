@@ -34,4 +34,16 @@ describe("bounded JSON Schema validation", () => {
     expect(validateJsonSchemaSubset("{", "null").errors[0]?.path).toBe("Schema");
     expect(validateJsonSchemaSubset(" ".repeat(200_001), "null").errors[0]?.path).toBe("Input");
   });
+  it("cannot hide a real error behind a full warning list", () => {
+    const schema = { ...Object.fromEntries(Array.from({ length: 50 }, (_, i) => ["unknown" + i, true])), type: "integer" };
+    const result = validateJsonSchemaSubset(JSON.stringify(schema), '"wrong"');
+    expect(result.warnings).toHaveLength(50);
+    expect(result.ok).toBe(false);
+    expect(result.errors[0]?.message).toContain("Expected integer");
+  });
+  it("rejects malformed declarations and negative limits instead of ignoring them", () => {
+    const result = validateJsonSchemaSubset('{"minItems":-1,"required":"foo","minimum":"4","type":[]}', "{}");
+    expect(result.ok).toBe(false);
+    expect(result.errors).toHaveLength(4);
+  });
 });

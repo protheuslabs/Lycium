@@ -5,12 +5,14 @@ import { Download } from "lucide-react";
 import { computeContrast, normalizeHex } from "./colorContrastModel";
 import { buildQrPayload, generateQrArtifacts, type QrEccLevel, type QrMode, type WifiSecurity } from "./qrGeneratorModel";
 import "./studentUtilities.css";
+import "./qrGeneratorRefinements.css";
 
 export function QrGeneratorUtility() {
   const [mode, setMode] = useState<QrMode>("url");
   const [text, setText] = useState("https://lycium.org");
   const [ssid, setSsid] = useState("Campus-Study");
   const [password, setPassword] = useState("");
+  const [hiddenWifi, setHiddenWifi] = useState(false);
   const [wifiSecurity, setWifiSecurity] = useState<WifiSecurity>("WPA");
   const [emailAddress, setEmailAddress] = useState("club@campus.edu");
   const [emailSubject, setEmailSubject] = useState("Club Sign-Up");
@@ -26,7 +28,7 @@ export function QrGeneratorUtility() {
   let qr: ReturnType<typeof generateQrArtifacts> | null = null;
   let error = "";
   try {
-    const payload = buildQrPayload({ mode, text, ssid, password, wifiSecurity, emailAddress, emailSubject });
+    const payload = buildQrPayload({ mode, text, ssid, password, wifiSecurity, hiddenWifi, emailAddress, emailSubject });
     qr = generateQrArtifacts(payload, { ecc, fgColor: safeFg, bgColor: safeBg });
   } catch (err) {
     error = err instanceof Error ? err.message : "Could not encode QR data.";
@@ -89,7 +91,8 @@ export function QrGeneratorUtility() {
           <div className="utility-subgrid">
             <label className="utility-chem-field"><span>Network SSID</span><input value={ssid} onChange={e => setSsid(e.target.value)} /></label>
             <label className="utility-chem-field"><span>Security</span><select value={wifiSecurity} onChange={e => setWifiSecurity(e.target.value as WifiSecurity)}><option value="WPA">WPA / WPA2</option><option value="WEP">WEP</option><option value="nopass">Open (no password)</option></select></label>
-            {wifiSecurity !== "nopass" && <label className="utility-chem-field"><span>Password</span><input value={password} onChange={e => setPassword(e.target.value)} /></label>}
+            {wifiSecurity !== "nopass" && <label className="utility-chem-field"><span>Password</span><input type="password" value={password} onChange={e => setPassword(e.target.value)} /></label>}
+            <label className="utility-inline-check"><input type="checkbox" checked={hiddenWifi} onChange={e => setHiddenWifi(e.target.checked)}/> Hidden network</label>
           </div>
         )}
 
@@ -126,7 +129,7 @@ export function QrGeneratorUtility() {
         {qr && (
           <>
             <div className="utility-qr-card">
-              <div style={{ width: "min(220px, 100%)" }} dangerouslySetInnerHTML={{ __html: qr.svg }} />
+              <div role="img" aria-label="Generated QR code" dangerouslySetInnerHTML={{ __html: qr.svg }} />
             </div>
             <small style={{ color: "var(--lycium-color-text-muted)", textAlign: "center" }}>
               Version {qr.version} · {qr.size}×{qr.size} modules · Local processing

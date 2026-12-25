@@ -17,6 +17,8 @@ Creates clean offline SVG and PNG QR codes for URLs, campus club links, Wi-Fi ca
 
 ## External references
 
+- [ZXing barcode contents](https://github.com/zxing/zxing/wiki/Barcode-Contents) (technical workflow): literal escaped SSID and hidden-network flag. [DENSO auto-ID guide](https://www.denso-wave.com/fsys/en/adcd/download/category/catalog/autoid_products/2022_05.pdf#page=45) (technical standard reference): four-cell QR margin.
+
 - [uqr](https://github.com/unjs/uqr) — Zero-dependency universal MIT QR encoder generating boolean module matrices and SVG output.
 
 ## Verified baseline
@@ -31,3 +33,17 @@ Creates clean offline SVG and PNG QR codes for URLs, campus club links, Wi-Fi ca
 ## Next review
 
 Verify PNG download, SVG scaling, and mobile QR readability in live Chromium.
+
+
+## 2026-12-25 bounded development pass
+
+- Reference review: 2026-12-25, official documentation/source; no hands-on competitor parity claim.
+- Scope/evidence: Wi-Fi SSID was trimmed and the model's hidden flag had no UI; preserve the exact network name and expose hidden selection, conceal password while typing. Use four clear modules for QR SVG and PNG, rather than two. Browser acceptance also exposed a zero-width QR SVG in the shrink-to-fit card; explicitly size the square preview and give it a semantic image label without changing exported SVG.
+- Privacy: existing browser-only processing and persistence policy unchanged. No catalog expansion, quality score or maturity promotion.
+- Verification: production-mode build and TypeScript passed, 24/24 new Chromium desktop/Pixel 7 browser cases passed, including dark Quick Tools checklist workflow. Relevant deterministic model suites passed; UI captures reviewed for QR preview, checklist and edit forms. Production evidence pending.
+- Quality dimensions addressed: functionality, reliability and usability; responsive behavior verified for the edited forms. Scores, maturity and official independent assessment remain unchanged.
+- Next: check deployed desktop/mobile workflow and reassess independently; no claimed competitive parity.
+
+## Open-Source Implementations
+
+Retain existing direct dependency uqr 0.1.3 from lockfile; installed MIT license checked (Project Nayuki and Anthony Fu), no dependencies in lockfile; use existing encode/renderSVG API, no copied code or new package. Device scanning is not yet independently verified.

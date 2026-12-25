@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Check, Copy, Download, Upload } from "lucide-react";
 import { compareSha256, formatByteSize, MAX_CHECKSUM_FILE_BYTES, parseExpectedSha256Manifest } from "./fileChecksumModel";
 import "./studentUtilities.css";
@@ -24,11 +24,12 @@ export function FileChecksumUtility() {
   const [fileInfo, setFileInfo] = useState<{ name: string; size: number } | null>(null);
   const [draggingFile, setDraggingFile] = useState(false);
   const [manifestStatus, setManifestStatus] = useState("");
+  const manifestRequest = useRef(0);
 
   const comparison = useMemo(() => hashes ? compareSha256(expected, hashes.sha256) : "invalid", [expected, hashes]);
   const handleFile = async (file: File | undefined) => {
     if (!file) return;
-    setError(""); setHashes(null); setExpected(""); setFileName(`${file.name} (${formatByteSize(file.size)})`); setFileInfo({ name: file.name, size: file.size });
+    manifestRequest.current++; setManifestStatus(""); setCopied(""); setError(""); setHashes(null); setExpected(""); setFileName(`${file.name} (${formatByteSize(file.size)})`); setFileInfo({ name: file.name, size: file.size });
     if (file.size > MAX_CHECKSUM_FILE_BYTES) { setError("Choose a file no larger than 64 MiB so it can be hashed safely in browser memory."); return; }
     setBusy(true);
     try {
@@ -63,7 +64,7 @@ export function FileChecksumUtility() {
         <input type="file" hidden disabled={busy} aria-label="Select file to hash" onChange={(e) => { void handleFile(e.target.files?.[0]); e.currentTarget.value = ""; }} />
       </label>
 
-      {fileName && <div className="checksum-file-summary"><strong>{fileName}</strong>{busy && <span role="status">Hashing locally…</span>}<button type="button" className="utility-chip" disabled={busy} onClick={() => { setFileName(""); setHashes(null); setExpected(""); setFileInfo(null); setError(""); setManifestStatus(""); setCopied(""); }}>Clear file</button></div>}
+      {fileName && <div className="checksum-file-summary"><strong>{fileName}</strong>{busy && <span role="status">Hashing locally…</span>}<button type="button" className="utility-chip" disabled={busy} onClick={() => { manifestRequest.current++; setFileName(""); setHashes(null); setExpected(""); setFileInfo(null); setError(""); setManifestStatus(""); setCopied(""); }}>Clear file</button></div>}
       {error && <p role="alert">{error}</p>}
 
       {hashes && (
@@ -73,7 +74,7 @@ export function FileChecksumUtility() {
           <button type="button" className="utility-chip checksum-manifest" onClick={downloadManifest}><Download size={14}/> Download checksum manifest</button>
         </div>
       )}
-      {hashes && <div className="utility-chem-field"><label htmlFor="expected-sha256">Compare expected SHA-256</label><input id="expected-sha256" aria-label="Expected SHA-256" value={expected} onChange={event => { setExpected(event.target.value); setManifestStatus(""); }} placeholder="Paste a 64-character SHA-256 digest"/><label className="utility-chip checksum-manifest-input"><Upload size={14}/> Load JSON manifest or .sha256 file<input type="file" hidden accept=".json,.sha256,.sha256sum,.txt,application/json,text/plain" aria-label="Load checksum manifest" onChange={event => { const file = event.target.files?.[0]; event.currentTarget.value = ""; if (!file) return; void file.text().then(contents => { const digest = parseExpectedSha256Manifest(contents); setExpected(digest); setManifestStatus(`Loaded SHA-256 from ${file.name}.`); }).catch(cause => setError(cause instanceof Error ? cause.message : "Could not read checksum file.")); }}/></label>{manifestStatus && <small role="status">{manifestStatus}</small>}<span role="status" className={comparison === "match" ? "checksum-match" : comparison === "mismatch" ? "checksum-mismatch" : ""}>{comparison === "match" ? "Digest matches" : comparison === "mismatch" ? "Digest does not match" : expected ? "Enter a valid 64-character hexadecimal digest" : ""}</span></div>}
+      {hashes && <div className="utility-chem-field"><label htmlFor="expected-sha256">Compare expected SHA-256</label><input id="expected-sha256" aria-label="Expected SHA-256" value={expected} onChange={event => { manifestRequest.current++; setExpected(event.target.value); setManifestStatus(""); }} placeholder="Paste a 64-character SHA-256 digest"/><label className="utility-chip checksum-manifest-input"><Upload size={14}/> Load JSON manifest or .sha256 file<input type="file" hidden accept=".json,.sha256,.sha256sum,.txt,application/json,text/plain" aria-label="Load checksum manifest" onChange={event => { const file = event.target.files?.[0]; event.currentTarget.value = ""; if (!file) return; const request = ++manifestRequest.current; setManifestStatus(""); setError(""); if (file.size > 1024 * 1024) { setError("Choose a checksum manifest no larger than 1 MiB."); return; } void file.text().then(contents => { if (request !== manifestRequest.current) return; const digest = parseExpectedSha256Manifest(contents); setExpected(digest); setManifestStatus(`Loaded SHA-256 from ${file.name}.`); }).catch(cause => { if (request === manifestRequest.current) setError(cause instanceof Error ? cause.message : "Could not read checksum file."); }); }}/></label>{manifestStatus && <small role="status">{manifestStatus}</small>}<span role="status" className={comparison === "match" ? "checksum-match" : comparison === "mismatch" ? "checksum-mismatch" : ""}>{comparison === "match" ? "Digest matches" : comparison === "mismatch" ? "Digest does not match" : expected ? "Enter a valid 64-character hexadecimal digest" : ""}</span></div>}
       <small>SHA-256 and SHA-512 are recommended for verification. SHA-1 is included for legacy comparison only. Files are processed locally and are never uploaded; the in-memory limit is 64 MiB.</small>
     </div>
   );

@@ -16,3 +16,22 @@ last_substantive_review: 2026-12-16
 - Added UTF-8 Base64 and URL decoding, explicit timestamp units and invalid-date handling.
 - Grouped modes and input/output controls into a compact workspace.
 - TypeScript and targeted ESLint checked. Browser interaction remains unverified.
+
+
+## External references
+
+- [RFC 4648 section 5](https://www.rfc-editor.org/rfc/rfc4648.html#section-5) (technical standard) and [CyberChef Base64 recipe](https://gchq.github.io/CyberChef/?op=From+Base64) (competitive workflow) distinguishes alphabets; [Epoch Converter](https://www.epochconverter.com/) (competitive reference for timestamp conversions).
+
+
+## 2026-12-25 bounded development pass
+
+- Reference review: 2026-12-25, official documentation/source; no hands-on competitor parity claim.
+- Scope/evidence: Standard Base64 output cannot safely be pasted into URL/path contexts. Add explicit unpadded base64url mode for UTF-8 encode/decode (standard mode unchanged).
+- Privacy: existing browser-only processing and persistence policy unchanged. No catalog expansion, quality score or maturity promotion.
+- Verification: production-mode build and TypeScript passed, 24/24 new Chromium desktop/Pixel 7 browser cases passed, including dark Quick Tools checklist workflow. Relevant deterministic model suites passed; UI captures reviewed for QR preview, checklist and edit forms. Production evidence pending.
+- Quality dimensions addressed: functionality, reliability and usability; responsive behavior verified for the edited forms. Scores, maturity and official independent assessment remain unchanged.
+- Next: check deployed desktop/mobile workflow and reassess independently; no claimed competitive parity.
+
+## Open-Source Implementations
+
+CyberChef reviewed [f35acd5](https://github.com/gchq/CyberChef/tree/f35acd51000e21f23c1381c4063173f241045a01), [Apache-2.0 license](https://github.com/gchq/CyberChef/blob/f35acd51000e21f23c1381c4063173f241045a01/LICENSE), [ToBase64 operation](https://github.com/gchq/CyberChef/blob/f35acd51000e21f23c1381c4063173f241045a01/src/core/operations/ToBase64.mjs). Reference only; native atob/btoa and TextEncoder/Decoder already cover bounded UTF-8 workflow. Full app/dependency licenses not evaluated for adoption; no copied code.

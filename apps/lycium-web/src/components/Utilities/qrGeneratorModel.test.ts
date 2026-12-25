@@ -18,4 +18,13 @@ describe("qr generator model", () => {
     expect(res.matrix.length).toBe(res.size);
     expect(res.matrix[0]?.length).toBe(res.size);
   });
+  it("keeps significant SSID spaces and hidden network metadata", () => {
+    expect(buildQrPayload({ mode: "wifi", text: "", ssid: " Lab ", hiddenWifi: true, wifiSecurity: "nopass" })).toBe("WIFI:T:nopass;S: Lab ;P:;H:true;;");
+  });
+  it("defaults to four clear modules around the entire symbol", () => {
+    const qr = generateQrArtifacts("test");
+    expect(qr.size).toBe(generateQrArtifacts("test", { border: 2 }).size + 4);
+    expect(qr.matrix.slice(0, 4).every(row => row.every(cell => !cell))).toBe(true);
+    expect(qr.matrix.every(row => row.slice(0, 4).every(cell => !cell) && row.slice(-4).every(cell => !cell))).toBe(true);
+  });
 });

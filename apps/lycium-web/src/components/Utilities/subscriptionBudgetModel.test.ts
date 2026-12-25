@@ -19,4 +19,8 @@ describe("subscription budget model", () => {
     expect(res.workHoursPerYearTotal).toBeCloseTo(18, 4);
     expect(res.impulseHoursOfWork).toBeCloseTo(5, 4);
   });
+  it("keeps the five-year value accurate for tiny nonzero monthly returns", () => {
+    const res = auditSubscriptions([{id:"1",name:"Cut",cost:20,cadence:"monthly",keep:false}], {annualReturnPercent:1e-15});
+    expect(res.fiveYearInvestedCutSavings).toBeCloseTo(1200, 8);
+  });
 });

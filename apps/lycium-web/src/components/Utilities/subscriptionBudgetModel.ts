@@ -51,7 +51,7 @@ export function auditSubscriptions(
   const n = 60; // 5 years monthly compounding
   const fiveYearInvestedCutSavings =
     r > 0
-      ? cutMonthlySavings * ((Math.pow(1 + r, n) - 1) / r)
+      ? cutMonthlySavings * (Math.expm1(n * Math.log1p(r)) / r)
       : cutMonthlySavings * n;
 
   const wage = options.hourlyWage;

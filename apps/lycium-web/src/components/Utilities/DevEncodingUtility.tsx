@@ -10,6 +10,7 @@ export function DevEncodingUtility() {
   const [mode, setMode] = useState<DevMode>("uuid");
   const [input, setInput] = useState("Hello Lycium!");
   const [decode, setDecode] = useState(false);
+  const [base64Url, setBase64Url] = useState(false);
   const [uuid, setUuid] = useState("");
   const [timestamp, setTimestamp] = useState("");
   const [unit, setUnit] = useState<"seconds" | "milliseconds">("seconds");
@@ -21,8 +22,9 @@ export function DevEncodingUtility() {
     if (mode === "uuid") output = uuid;
     if (mode === "base64") {
       output = decode
-        ? new TextDecoder("utf-8", { fatal: true }).decode(Uint8Array.from(atob(input), c => c.charCodeAt(0)))
+        ? new TextDecoder("utf-8", { fatal: true }).decode(Uint8Array.from(atob(base64Url ? input.replace(/-/g, "+").replace(/_/g, "/") : input), c => c.charCodeAt(0)))
         : btoa(Array.from(new TextEncoder().encode(input), byte => String.fromCharCode(byte)).join(""));
+      if (!decode && base64Url) output = output.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
     }
     if (mode === "url") output = decode ? decodeURIComponent(input) : encodeURIComponent(input);
     if (mode === "timestamp" && timestamp.trim()) {
@@ -49,6 +51,7 @@ export function DevEncodingUtility() {
         <button type="button" className="utility-chip" onClick={() => setTimestamp(String(unit === "seconds" ? Math.floor(Date.now() / 1000) : Date.now()))}>Use current time</button>
       </div> : <>
         <div className="utility-chip-row"><button type="button" className="utility-chip" aria-pressed={!decode} onClick={() => setDecode(false)}>Encode</button><button type="button" className="utility-chip" aria-pressed={decode} onClick={() => setDecode(true)}>Decode</button></div>
+        {mode === "base64" && <label className="utility-inline-check"><input type="checkbox" checked={base64Url} onChange={e => setBase64Url(e.target.checked)}/> URL-safe Base64 (no padding)</label>}
         <label className="utility-chem-field"><span>Input</span><textarea rows={4} value={input} onChange={e => setInput(e.target.value)}/></label>
       </>}
     <div className="utility-chem-field"><span>Output</span><textarea rows={3} readOnly aria-label="Encoded output" value={output} style={{ fontFamily: "var(--lycium-font-mono, monospace)" }}/></div>

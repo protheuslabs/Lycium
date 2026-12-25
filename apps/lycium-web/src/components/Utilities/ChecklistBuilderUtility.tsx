@@ -21,6 +21,8 @@ export function ChecklistBuilderUtility() {
   const [listQuery, setListQuery] = useState("");
   const [items, setItems] = useState<CheckItem[]>([]);
   const [draft, setDraft] = useState("");
+  const [bulkDraft, setBulkDraft] = useState("");
+  const [bulkMode, setBulkMode] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editDraft, setEditDraft] = useState("");
   const [loaded, setLoaded] = useState(false);
@@ -47,9 +49,12 @@ export function ChecklistBuilderUtility() {
 
   const doneCount = items.filter((i) => i.done).length;
   const completion = items.length ? Math.round(doneCount / items.length * 100) : 0;
+  const isVisible = (item: CheckItem) => (filter === "all" || (filter === "done" ? item.done : !item.done)) && matchesUtilitySearch(listQuery, item.text);
+  const visibleItems = items.filter(isVisible);
   const move = (id: string, delta: number) => setItems(current => {
-    const from = current.findIndex(item => item.id === id), to = from + delta;
-    if (from < 0 || to < 0 || to >= current.length) return current;
+    const visible = current.filter(isVisible), index = visible.findIndex(item => item.id === id);
+    if (index < 0 || index + delta < 0 || index + delta >= visible.length) return current;
+    const from = current.findIndex(item => item.id === id), to = current.findIndex(item => item.id === visible[index + delta]!.id);
     const next = [...current]; [next[from], next[to]] = [next[to]!, next[from]!]; return next;
   });
 
@@ -85,6 +90,14 @@ export function ChecklistBuilderUtility() {
         <button type="submit" className="utility-primary-button"><Plus size={14} /> Add</button>
       </form>
 
+      <button type="button" className="utility-chip" aria-expanded={bulkMode} onClick={() => setBulkMode(v => !v)}>Paste list</button>
+      {bulkMode && <form className="utility-chem-field" onSubmit={event => {
+        event.preventDefault();
+        const lines = bulkDraft.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+        if (!lines.length || lines.length > 200) return;
+        setItems(current => [...current, ...lines.map(text => ({ id: crypto.randomUUID(), text, done: false }))]); setBulkDraft(""); setBulkMode(false);
+      }}><label>One item per line<textarea aria-label="Bulk checklist items" rows={4} maxLength={20000} value={bulkDraft} onChange={event => setBulkDraft(event.target.value)}/></label>
+        <small>Up to 200 nonempty lines; existing items stay intact.</small><button type="submit" className="utility-primary-button" disabled={!bulkDraft.trim() || bulkDraft.split(/\r?\n/).filter(line => line.trim()).length > 200}>Add pasted items</button></form>}
       {items.length > 0 && (
         <>
           <section className="checklist-progress" aria-label="Checklist progress">
@@ -121,8 +134,8 @@ export function ChecklistBuilderUtility() {
                 ) : (
                   <>
                     <span className="checklist-item-text">{item.text}</span>
-                    <button type="button" className="checklist-row-action" aria-label={`Move ${item.text} up`} disabled={items[0]?.id === item.id} onClick={() => move(item.id, -1)}><ArrowUp size={14}/></button>
-                    <button type="button" className="checklist-row-action" aria-label={`Move ${item.text} down`} disabled={items.at(-1)?.id === item.id} onClick={() => move(item.id, 1)}><ArrowDown size={14}/></button>
+                    <button type="button" className="checklist-row-action" aria-label={`Move ${item.text} up`} disabled={visibleItems[0]?.id === item.id} onClick={() => move(item.id, -1)}><ArrowUp size={14}/></button>
+                    <button type="button" className="checklist-row-action" aria-label={`Move ${item.text} down`} disabled={visibleItems.at(-1)?.id === item.id} onClick={() => move(item.id, 1)}><ArrowDown size={14}/></button>
                     <button type="button" className="checklist-row-action" aria-label={`Edit ${item.text}`} onClick={() => { setEditingId(item.id); setEditDraft(item.text); }}><Pencil size={14} /></button>
                   </>
                 )}
@@ -132,7 +145,7 @@ export function ChecklistBuilderUtility() {
               </div>
             ))}
           </div>
-          {items.filter(item => filter === "all" || (filter === "done" ? item.done : !item.done)).length === 0 && <p role="status">No items match this filter.</p>}
+          {visibleItems.length === 0 && <p role="status">No items match this filter.</p>}
         </>
       )}
       {removed && <button type="button" className="utility-chip justify-self-start" onClick={() => { setItems(current => { const next = [...current]; next.splice(removed.index, 0, removed.item); return next; }); setRemoved(null); }}><RotateCcw size={14}/> Undo removal</button>}

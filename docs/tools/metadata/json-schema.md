@@ -26,3 +26,22 @@ Verification: targeted ESLint and `git diff --check` passed. No tests or rendere
 - Added a downloadable JSON validation report for the supported schema subset.
 - Grouped export and restore actions for compact layouts.
 - TypeScript and targeted ESLint checked. Full JSON Schema draft support is outside this validator.
+
+
+## External references
+
+- [JSON Schema validation draft 7](https://json-schema.org/draft-07/json-schema-validation) (standard) and [JSON Schema type documentation](https://json-schema.org/understanding-json-schema/reference/type) (workflow). [Ajv](https://github.com/ajv-validator/ajv) (competitive implementation): schema validation and all-errors mode.
+
+
+## 2026-12-25 bounded development pass
+
+- Reference review: 2026-12-25, official documentation/source; no hands-on competitor parity claim.
+- Scope/evidence: A cap shared by warnings and errors could report invalid data as valid; bound each independently. Reject malformed supported keyword declarations rather than silently ignoring invalid numeric, count, required, properties, enum and nested-schema forms. Unsupported draft keywords remain warned, not implemented.
+- Privacy: existing browser-only processing and persistence policy unchanged. No catalog expansion, quality score or maturity promotion.
+- Verification: production-mode build and TypeScript passed, 24/24 new Chromium desktop/Pixel 7 browser cases passed, including dark Quick Tools checklist workflow. Relevant deterministic model suites passed; UI captures reviewed for QR preview, checklist and edit forms. Production evidence pending.
+- Quality dimensions addressed: functionality, reliability and usability; responsive behavior verified for the edited forms. Scores, maturity and official independent assessment remain unchanged.
+- Next: check deployed desktop/mobile workflow and reassess independently; no claimed competitive parity.
+
+## Open-Source Implementations
+
+Ajv pinned [7631d52](https://github.com/ajv-validator/ajv/tree/7631d52e32ab0819186e2423c1acd4fd48cc84c0), [MIT license](https://github.com/ajv-validator/ajv/blob/7631d52e32ab0819186e2423c1acd4fd48cc84c0/LICENSE), [schema compile validation](https://github.com/ajv-validator/ajv/blob/7631d52e32ab0819186e2423c1acd4fd48cc84c0/lib/compile/validate/index.ts). Reference only; full draft compiler and code-generation/CSP/bundle review deferred, dependency licenses not assessed for adoption. Reuse existing bounded subset; no code copied or new dependency.
