@@ -56,6 +56,8 @@ Coverage mapping is provisional. A matching path is not proof of complete behavi
 
 ## Improvement history
 
+2026-12-24 — Added extra monthly payments, payoff month count, yearly summary, remaining-balance chart, and a years field that converts to months. Verified default payment $386.66 and that a $50 extra payment shortens payoff below 60 months.
+
 2026-12-08 — Added a CSV download button to the existing amortization schedule table. Verified in Chromium on the route; the schedule table and download button render and are clickable.
 
 

@@ -10,6 +10,12 @@ function Field({ label, value, onChange, inputMode = "decimal" }: { label: strin
 function Result({ children }: { children: React.ReactNode }) { return <div className="utility-chem-result"><output aria-live="polite">{children}</output></div>; }
 function ErrorMessage({ children }: { children: string }) { return children ? <p role="alert">{children}</p> : null; }
 function numericValues<T extends string>(values: Record<T, string>) { return Object.fromEntries((Object.entries(values) as [T, string][]).map(([key, value]) => [key, value.trim() === "" ? null : Number(value)])) as Record<T, number | null>; }
+function groupBaseDigits(value: string, size: number) {
+  if (!value || value === "invalid input") return value;
+  const sign = value.startsWith("-") ? "-" : "";
+  const digits = sign ? value.slice(1) : value;
+  return sign + digits.replace(new RegExp(`\\B(?=(\\w{${size}})+(?!\\w))`, "g"), " ");
+}
 const kinematicLabels: Record<KinematicsUnknown, string> = { initialVelocity: "Initial velocity u (m/s)", finalVelocity: "Final velocity v (m/s)", acceleration: "Acceleration a (m/s²)", time: "Time t (s)", displacement: "Displacement s (m)" };
 
 export function KinematicsUtility() {
@@ -162,7 +168,7 @@ export function NumberBaseUtility() {
     <Field label="Whole number" value={input} onChange={setInput} inputMode="text"/>
     <Result>{result}</Result>
     <ErrorMessage>{error}</ErrorMessage>
-    <div className="utility-data-results" aria-label="All base equivalents"><div><span>Binary (base 2)</span><strong>{allResults[0]!.value}</strong></div><div><span>Octal (base 8)</span><strong>{allResults[1]!.value}</strong></div><div><span>Decimal (base 10)</span><strong>{allResults[2]!.value}</strong></div><div><span>Hexadecimal (base 16)</span><strong>{allResults[3]!.value}</strong></div></div>
+    <div className="utility-data-results" aria-label="All base equivalents"><div><span>Binary (base 2)</span><strong>{groupBaseDigits(allResults[0]!.value, 4)}</strong></div><div><span>Octal (base 8)</span><strong>{groupBaseDigits(allResults[1]!.value, 3)}</strong></div><div><span>Decimal (base 10)</span><strong>{allResults[2]!.value}</strong></div><div><span>Hexadecimal (base 16)</span><strong>{groupBaseDigits(allResults[3]!.value, 4)}</strong></div></div>
     <small>Converts signed integers using exact arbitrary-precision arithmetic. Optional input prefixes: 0b for binary, 0o for octal, 0x for hexadecimal. Decimal fractions are not supported.</small>
   </div>;
 }

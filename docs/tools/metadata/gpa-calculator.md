@@ -48,6 +48,8 @@ Coverage mapping is provisional. A matching path is not proof of complete behavi
 
 ## Improvement history
 
+2026-12-24 — Added course rows with add/remove, local persistence, a target-GPA planner, and specific unrecognized-grade errors while keeping the comma-separated paste fields used by existing tests. Verified default GPA 3.63, adding a fourth course, and reload persistence on desktop and mobile.
+
 No per-tool history was reconstructed before this metadata baseline. Record only meaningful, verified improvements here; include date, problem, evidence/reference, verification, remaining limit, and next candidate.
 
 ## Next review

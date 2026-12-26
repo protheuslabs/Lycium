@@ -50,6 +50,8 @@ Coverage mapping is provisional. A matching path is not proof of complete behavi
 
 ## Improvement history
 
+2026-12-24 — Fixed multi-digit and signed exponents, percent, `abs()`, inverse trig aliases, factorial, GRAD mode, memory keys, persisted history/angle mode, scientific notation for extreme results, and copy feedback. Verified `2^10 = 1024`, `50% = 0.5`, `asin(0.5) = 30` in DEG, `5! = 120`, and GRAD `sin(50) ≈ 0.707` on desktop and mobile.
+
 2026-12-08 — Added a collapsible calculation history (last 10 shown, capped at 50) above the keypad, with click-to-reload expressions and Clear history. Verified 7 × 8 = 78 then History (1) in Chromium with clickable entry.
 
 

@@ -49,6 +49,24 @@
 .utility-reynolds-track span.is-transitional{background:#d97706}
 .utility-reynolds-track span.is-turbulent{border-radius:0 999px 999px 0;background:#dc2626}
 
+.utility-course-table{display:grid;gap:8px}
+.utility-course-row{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.8fr) auto;gap:8px;align-items:end}
+.utility-course-row.is-weighted{grid-template-columns:minmax(0,1.2fr) minmax(0,.7fr) minmax(0,.7fr) auto}
+.utility-course-row label{display:grid;gap:4px;color:var(--lycium-color-text-muted);font-size:.72rem;font-weight:700}
+.utility-course-row input{min-height:36px;padding:6px 8px;border:1px solid var(--lycium-color-border);border-radius:7px;background:var(--lycium-color-surface);color:var(--lycium-color-text);font:inherit}
+.utility-citation-preview{display:grid;gap:8px;padding:10px 12px;border:1px solid var(--lycium-color-border);border-radius:8px;background:var(--lycium-color-surface)}
+.utility-citation-hanging{margin:0;padding-left:1.5rem;text-indent:-1.5rem;line-height:1.45}
+.utility-row-actions{display:flex;flex-wrap:wrap;gap:8px}
+.utility-histogram{margin:0;display:grid;gap:8px}
+.utility-histogram figcaption{font-size:.76rem;font-weight:700;color:var(--lycium-color-text-muted)}
+.utility-histogram-bars{display:flex;align-items:end;gap:6px;min-height:120px;padding:8px;border:1px solid var(--lycium-color-border);border-radius:8px;background:var(--lycium-color-surface)}
+.utility-histogram-bars>div{flex:1;display:grid;justify-items:center;align-items:end;gap:4px;min-width:0;height:104px}
+.utility-histogram-bars i{display:block;width:100%;border-radius:4px 4px 0 0;background:color-mix(in srgb,var(--lycium-color-accent) 70%,transparent)}
+.utility-histogram-bars span{font-size:.68rem;color:var(--lycium-color-text-muted);font-variant-numeric:tabular-nums}
+.utility-chem-table-wrap{overflow:auto}
+.utility-chem-table-wrap table{width:100%;border-collapse:collapse;font-size:.78rem}
+.utility-chem-table-wrap th,.utility-chem-table-wrap td{padding:6px 8px;border-top:1px solid var(--lycium-color-border);text-align:right}
+@media(max-width:560px){.utility-course-row,.utility-course-row.is-weighted{grid-template-columns:1fr}}
 .utility-inline-check{display:flex;align-items:center;gap:6px;font-size:.78rem;color:var(--lycium-color-text);font-weight:600;cursor:pointer}
 .utility-inline-check input{width:auto;min-height:auto;margin:0;accent-color:var(--lycium-color-accent)}
 .utility-picker-options,.utility-picker-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { requiredFinalExamScore } from "./AcademicUtilityModel";
-import { calculateLoan, compoundBalance } from "./FinanceUtilityModel";
+import { requiredFinalExamScore, requiredFutureGpa } from "./AcademicUtilityModel";
+import { calculateIrr, calculateLoan, compoundBalance, unitsForTargetProfit } from "./FinanceUtilityModel";
+import { convertUnits } from "./utilityModel";
+import { decodeResistorBands, encodeResistorOhms } from "./engineeringUtilityModel";
 import { convertScientificNotation, formatFraction, fractionOperation, parseFraction } from "./mathUtilityModel";
 
 describe("calculator input and precision regressions", () => {
@@ -19,6 +21,35 @@ describe("calculator input and precision regressions", () => {
     expect(term.totalPaid).toBeCloseTo(1200, 9);
     expect(term.schedule.every(row => row.balance >= 0 && Number.isFinite(row.payment))).toBe(true);
     expect(term.schedule.at(-1)?.balance).toBe(0);
+  });
+
+  it("shortens a loan when extra monthly payments are applied", () => {
+    const base = calculateLoan(20000, 6, 60);
+    const extra = calculateLoan(20000, 6, 60, 50);
+    expect(base.payoffMonths).toBe(60);
+    expect(extra.payoffMonths).toBeLessThan(60);
+    expect(extra.totalInterest).toBeLessThan(base.totalInterest);
+  });
+
+  it("computes IRR for a simple investment cash-flow series", () => {
+    expect(calculateIrr("-1000, 1100")).toBeCloseTo(10, 6);
+  });
+
+  it("raises break-even sales to cover a target profit", () => {
+    expect(unitsForTargetProfit(10000, 12, 20, 4000).wholeUnits).toBe(1750);
+  });
+
+  it("encodes a round resistance into matching color bands", () => {
+    const bands = encodeResistorOhms(1000, 4);
+    expect(decodeResistorBands(bands).resistanceOhms).toBe(1000);
+  });
+
+  it("rejects temperatures below absolute zero", () => {
+    expect(() => convertUnits(-500, "temperature", "°C", "K")).toThrow("absolute zero");
+  });
+
+  it("computes the future GPA needed to reach a target", () => {
+    expect(requiredFutureGpa(3, 30, 3.5, 15, 4)).toBeCloseTo(4.5);
   });
 
   it("round-trips negative displayed fractions and pasted fraction slashes", () => {

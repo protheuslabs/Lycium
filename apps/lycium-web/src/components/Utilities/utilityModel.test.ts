@@ -11,12 +11,24 @@ describe("scientific calculator", () => {
     expect(evaluateScientificExpression("sqrt(9 + sqrt(16))", "deg")).toBeCloseTo(Math.sqrt(13));
     expect(evaluateScientificExpression("log(1000) + ln(e)")).toBeCloseTo(4);
     expect(evaluateScientificExpression("2^3 × 4")).toBe(32);
+    expect(evaluateScientificExpression("2^10")).toBe(1024);
+    expect(evaluateScientificExpression("2^(10)")).toBe(1024);
+    expect(evaluateScientificExpression("2^-1")).toBe(0.5);
+    expect(evaluateScientificExpression("50%")).toBe(0.5);
+    expect(evaluateScientificExpression("asin(0.5)", "deg")).toBeCloseTo(30);
+    expect(evaluateScientificExpression("abs(-3)")).toBe(3);
+    expect(evaluateScientificExpression("sin(50)", "grad")).toBeCloseTo(Math.sin(Math.PI / 4));
+    expect(evaluateScientificExpression("sin(20+30)", "grad")).toBeCloseTo(Math.sin(Math.PI / 4));
+    expect(evaluateScientificExpression("5!")).toBe(120);
+    expect(evaluateScientificExpression("(2+3)!")).toBe(120);
+    expect(evaluateScientificExpression("2^10")).toBe(1024);
   });
 
   it("rejects empty, malformed, non-real, and non-finite expressions", () => {
     for (const expression of ["", "2 +", "sqrt(-1)", "1 / 0", "x + 2", "1".repeat(241)]) {
       expect(() => evaluateScientificExpression(expression)).toThrow();
     }
+    expect(() => evaluateScientificExpression("")).toThrow("Enter an expression.");
   });
 });
 
