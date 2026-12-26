@@ -22,3 +22,16 @@ it("keeps a terminal delimiter in place when reordering lines", () => {
 it("sorts case-insensitively without collapsing accents", () => {
   expect(transformText("éclair\nEclair", "sort", true)).toBe("Eclair\néclair");
 });
+
+it("supports title case, sentence case, descending sort, and numbered lines", () => {
+  expect(transformText("hello WORLD", "title")).toBe("Hello World");
+  expect(transformText("hello. world! again", "sentence")).toBe("Hello. World! Again");
+  expect(transformText("item 2\nitem 10\nitem 1", "sort-desc", true)).toBe("item 10\nitem 2\nitem 1");
+  expect(transformText("alpha\nbeta\n", "number-lines")).toBe("1. alpha\n2. beta\n");
+});
+
+it("shuffles lines without dropping or rewriting them", () => {
+  const input = "one\ntwo\nthree\nfour";
+  const shuffled = transformText(input, "shuffle-lines").split("\n").sort();
+  expect(shuffled).toEqual(["four", "one", "three", "two"]);
+});
