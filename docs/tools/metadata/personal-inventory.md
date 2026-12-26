@@ -6,7 +6,7 @@ subject: "General"
 route: /utilities/personal-inventory
 priority: standard
 review_status: implementation-audited-partial-browser-review-pending
-last_substantive_review: 2026-12-15
+last_substantive_review: 2026-12-26
 ---
 
 # Personal Inventory
@@ -28,3 +28,18 @@ Inline item editing updates value and warranty information. New items use unique
 [Homebox](https://github.com/sysadminsmedia/homebox/tree/caa9de03af9f8d4de3b0f8de982dd279395678bc) (AGPL-3.0) is a reference for editable inventory records. Reference only, with no upstream code copied.
 
 Verification: targeted desktop/mobile browser workflow and TypeScript checks.
+
+## 2026-12-26 reference-guided pass
+
+Require real nonnegative cent-precision values when adding/editing (rather than silently converting a blank to zero), permit explicit zero, and filter expired, expiring, later or missing warranties.
+
+Reference workflow evidence (first-party documentation, reviewed Dec 26): [Sortly alerts](https://www.sortly.com/features/alerts/) documents tracking warranty dates and approaching expiry. Homebox reference above informs editable inventory records. Lycium filters actionable warranty records locally rather than promising alerts.
+
+Open-source implementation decision: Homebox reference remains pinned above; no code imported. Existing local React components and storage formats retained; no new dependencies or licensing obligations.
+
+Acceptance: all 10 desktop/mobile cases in `e2e/dec26-household.spec.ts` passed using minified React component fixtures (not native routes). Combined build, hosted CI, actual route and production verification pending. No maturity promotion.
+
+## External references
+
+- [Homebox](https://github.com/sysadminsmedia/homebox/tree/caa9de03af9f8d4de3b0f8de982dd279395678bc)
+- [Sortly alerts](https://www.sortly.com/features/alerts/)

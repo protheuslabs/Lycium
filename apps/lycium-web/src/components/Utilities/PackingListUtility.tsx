@@ -17,6 +17,8 @@ const STORAGE_KEY = "lycium-packing-list-v1";
 
 export function PackingListUtility() {
   const [listQuery, setListQuery] = useState("");
+  const [status, setStatus] = useState("All");
+  const [resetIds, setResetIds] = useState<string[]>([]);
   const [items, setItems] = useState<PackItem[]>([]);
   const [draft, setDraft] = useState("");
   const [hydrated, setHydrated] = useState(false);
@@ -40,6 +42,7 @@ export function PackingListUtility() {
   };
 
   const packedCount = items.filter((item) => item.packed).length;
+  const visible = items.filter(item => matchesUtilitySearch(listQuery, item.name) && (status === "All" || (status === "Packed" ? item.packed : !item.packed)));
 
   return (
     <div className="utility-chemistry" inert={!hydrated}>
@@ -67,15 +70,18 @@ export function PackingListUtility() {
       {items.length > 0 && (
         <section className="packing-checklist">
           <header className="packing-progress-header"><div><strong>Packing progress</strong><span>{packedCount} of {items.length} packed</span></div>
-            <button type="button" className="utility-chip" onClick={() => setItems((curr) => curr.map((i) => ({ ...i, packed: false })))}>
+            <button type="button" className="utility-chip" onClick={() => { setResetIds(current => [...new Set([...current, ...items.filter(item => item.packed).map(item => item.id)])]); setItems(curr => curr.map(i => ({ ...i, packed: false }))); }} disabled={!packedCount}>
               <RotateCcw size={12} /> Unpack all
             </button>
           </header>
           <div className="packing-progress-track" role="progressbar" aria-label="Packing progress" aria-valuemin={0} aria-valuemax={items.length} aria-valuenow={packedCount}><span style={{ width: `${items.length ? (packedCount / items.length) * 100 : 0}%` }} /></div>
-          <UtilityListSearch value={listQuery} onChange={setListQuery} count={items.filter(item => matchesUtilitySearch(listQuery, item.name)).length} label="Packing items search"/>
-          {items.filter(item => matchesUtilitySearch(listQuery, item.name)).map((item) => (
+          {resetIds.length > 0 && <button type="button" className="utility-chip" onClick={() => { setItems(current => current.map(item => resetIds.includes(item.id) ? { ...item, packed: true } : item)); setResetIds([]); }}>Undo unpack all</button>}
+          <label className="utility-chem-field"><span>Show items</span><select aria-label="Packing status filter" value={status} onChange={e => setStatus(e.target.value)}>{["All","Unpacked","Packed"].map(option => <option key={option}>{option}</option>)}</select></label>
+          <UtilityListSearch value={listQuery} onChange={setListQuery} count={visible.length} label="Packing items search"/>
+          {!visible.length && <p>No matching packing items.</p>}
+          {visible.map((item) => (
             <div key={item.id} className={`packing-item${item.packed ? " is-packed" : ""}`}>
-              <button type="button" className="packing-toggle" aria-label={`Mark ${item.name} ${item.packed ? "not packed" : "packed"}`} aria-pressed={item.packed} onClick={() => setItems((curr) => curr.map((i) => (i.id === item.id ? { ...i, packed: !i.packed } : i)))}>
+              <button type="button" className="packing-toggle" aria-label={`Mark ${item.name} ${item.packed ? "not packed" : "packed"}`} aria-pressed={item.packed} onClick={() => { setResetIds(current => current.filter(id => id !== item.id)); setItems(curr => curr.map(i => i.id === item.id ? { ...i, packed: !i.packed } : i)); }}>
                 <Check size={14} />
               </button>
               <span>{item.name}</span>

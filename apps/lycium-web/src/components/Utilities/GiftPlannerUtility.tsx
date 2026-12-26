@@ -13,6 +13,8 @@ const STORAGE_KEY = "lycium-gift-planner-v1";
 
 export function GiftPlannerUtility() {
   const [listQuery, setListQuery] = useState("");
+  const [status, setStatus] = useState("All");
+  const [recipientFilter, setRecipientFilter] = useState("");
   const [gifts, setGifts] = useState<GiftItem[]>([]);
   const [hydrated, setHydrated] = useState(false);
   const [editing, setEditing] = useState<GiftItem | null>(null);
@@ -28,8 +30,11 @@ export function GiftPlannerUtility() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(gifts)); } catch { /* Optional */ }
   }, [gifts, hydrated]);
 
-  const totalBudget = gifts.reduce((s, g) => s + g.budget, 0);
-  const boughtBudget = gifts.filter((gift) => gift.bought).reduce((sum, gift) => sum + gift.budget, 0);
+  const recipients = [...new Set(gifts.map(gift => gift.recipient))].sort((a,b) => a.localeCompare(b));
+  const scoped = recipientFilter && recipients.includes(recipientFilter) ? gifts.filter(gift => gift.recipient === recipientFilter) : gifts;
+  const visible = scoped.filter(item => matchesUtilitySearch(listQuery, item.recipient, item.idea) && (status === "All" || (status === "Purchased" ? item.bought : !item.bought)));
+  const totalBudget = scoped.reduce((s, g) => s + g.budget, 0);
+  const boughtBudget = scoped.filter((gift) => gift.bought).reduce((sum, gift) => sum + gift.budget, 0);
   const exportGifts = () => {
     const quote = (value: string) => `"${(/^\s*[=+\-@]/.test(value) ? `'${value}` : value).replace(/"/g, '""')}"`;
     const rows = [["Recipient", "Gift idea", "Budget", "Purchased"], ...gifts.map((gift) => [gift.recipient, gift.idea, gift.budget.toFixed(2), gift.bought ? "Yes" : "No"])];
@@ -65,13 +70,18 @@ export function GiftPlannerUtility() {
         <button disabled={!hydrated} type="submit" className="utility-primary-button"><Plus size={14} /> Add</button>
       </form>
 
-      <section className="gift-budget-summary"><div><span>Planned budget</span><strong>${totalBudget.toFixed(2)}</strong></div><div><span>Purchased</span><strong>${boughtBudget.toFixed(2)}</strong></div><div><span>Still planned</span><strong>${(totalBudget - boughtBudget).toFixed(2)}</strong></div><button type="button" className="utility-chip" onClick={exportGifts} disabled={!gifts.length}><Download size={14} /> Export CSV</button></section>
+      <div className="utility-subgrid">
+        <label className="utility-chem-field"><span>Budget for</span><select aria-label="Gift recipient filter" value={recipients.includes(recipientFilter) ? recipientFilter : ""} onChange={e => setRecipientFilter(e.target.value)}><option value="">All recipients</option>{recipients.map(recipient => <option key={recipient}>{recipient}</option>)}</select></label>
+        <label className="utility-chem-field"><span>Purchase status</span><select aria-label="Gift status filter" value={status} onChange={e => setStatus(e.target.value)}>{["All","To buy","Purchased"].map(option => <option key={option}>{option}</option>)}</select></label>
+      </div>
+      <section className="gift-budget-summary" aria-label={scoped === gifts ? "All recipients budget" : `${recipientFilter} budget`}><div><span>Planned budget</span><strong>${totalBudget.toFixed(2)}</strong></div><div><span>Purchased</span><strong>${boughtBudget.toFixed(2)}</strong></div><div><span>Still planned</span><strong>${(totalBudget - boughtBudget).toFixed(2)}</strong></div><button type="button" className="utility-chip" onClick={exportGifts} disabled={!gifts.length}><Download size={14} /> Export CSV</button></section>
 
       {gifts.length > 0 && (
         <section className="gift-ledger">
           <h3>Gift ideas <span>{gifts.length}</span></h3>
-          <UtilityListSearch value={listQuery} onChange={setListQuery} count={gifts.filter(item => matchesUtilitySearch(listQuery, item.recipient, item.idea)).length} label="Gift ideas search"/>
-          {gifts.filter(item => matchesUtilitySearch(listQuery, item.recipient, item.idea)).map((g) => (
+          <UtilityListSearch value={listQuery} onChange={setListQuery} count={visible.length} label="Gift ideas search"/>
+          {!visible.length && <p>No matching gifts.</p>}
+          {visible.map((g) => (
             <div key={g.id} className={`utility-list-row gift-row${g.bought ? " is-bought" : ""}`}>
               <button type="button" className="utility-chip" aria-label={`Mark ${g.idea} ${g.bought ? "not purchased" : "purchased"}`} aria-pressed={g.bought} onClick={() => setGifts((curr) => curr.map((i) => (i.id === g.id ? { ...i, bought: !i.bought } : i)))}>
                 <Check size={12} />
