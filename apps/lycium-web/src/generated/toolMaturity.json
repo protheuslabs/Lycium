@@ -6,7 +6,7 @@
   },
   "academic-planner": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-07",
+    "reviewDate": "2026-12-26",
     "priority": "medium"
   },
   "ambient-sound-mixer": {
@@ -106,7 +106,7 @@
   },
   "csv-json-converter": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-16",
+    "reviewDate": "2026-12-26",
     "priority": "standard"
   },
   "daily-journal": {
@@ -151,7 +151,7 @@
   },
   "digital-declutter": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-15",
+    "reviewDate": "2026-12-26",
     "priority": "standard"
   },
   "dilution": {
@@ -206,7 +206,7 @@
   },
   "family-organizer": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-16",
+    "reviewDate": "2026-12-26",
     "priority": "standard"
   },
   "file-checksum": {
@@ -251,7 +251,7 @@
   },
   "gift-planner": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-15",
+    "reviewDate": "2026-12-26",
     "priority": "standard"
   },
   "goal-tracker": {
@@ -291,7 +291,7 @@
   },
   "idea-incubator": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-15",
+    "reviewDate": "2026-12-26",
     "priority": "standard"
   },
   "ideal-gas-law": {
@@ -301,12 +301,12 @@
   },
   "image-metadata": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-16",
+    "reviewDate": "2026-12-26",
     "priority": "standard"
   },
   "image-redactor": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-09",
+    "reviewDate": "2026-12-26",
     "priority": "standard"
   },
   "image-to-pdf": {
@@ -386,7 +386,7 @@
   },
   "meal-planner": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-15",
+    "reviewDate": "2026-12-26",
     "priority": "standard"
   },
   "meeting-planner": {
@@ -396,7 +396,7 @@
   },
   "memory-palace": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-15",
+    "reviewDate": "2026-12-26",
     "priority": "standard"
   },
   "molar-mass": {
@@ -451,7 +451,7 @@
   },
   "packing-list": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-15",
+    "reviewDate": "2026-12-26",
     "priority": "standard"
   },
   "particle": {
@@ -466,22 +466,22 @@
   },
   "pdf-compressor": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-16",
+    "reviewDate": "2026-12-26",
     "priority": "standard"
   },
   "pdf-extractor": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-16",
+    "reviewDate": "2026-12-26",
     "priority": "standard"
   },
   "pdf-organizer": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-16",
+    "reviewDate": "2026-12-26",
     "priority": "standard"
   },
   "pdf-to-image": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-16",
+    "reviewDate": "2026-12-26",
     "priority": "standard"
   },
   "percentage-calculator": {
@@ -496,12 +496,12 @@
   },
   "personal-inventory": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-15",
+    "reviewDate": "2026-12-26",
     "priority": "standard"
   },
   "personal-wiki": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-15",
+    "reviewDate": "2026-12-26",
     "priority": "standard"
   },
   "ph-calculator": {
@@ -556,7 +556,7 @@
   },
   "qr-scanner": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-16",
+    "reviewDate": "2026-12-26",
     "priority": "standard"
   },
   "quadratic-solver": {
@@ -591,7 +591,7 @@
   },
   "reference-manager": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-08",
+    "reviewDate": "2026-12-26",
     "priority": "flagship-candidate"
   },
   "regex-tester": {
@@ -631,7 +631,7 @@
   },
   "routine-builder": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-15",
+    "reviewDate": "2026-12-26",
     "priority": "standard"
   },
   "scenario-planner": {
@@ -656,7 +656,7 @@
   },
   "screen-recorder": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-16",
+    "reviewDate": "2026-12-26",
     "priority": "standard"
   },
   "screen-time-journal": {
@@ -671,7 +671,7 @@
   },
   "signature-maker": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-16",
+    "reviewDate": "2026-12-26",
     "priority": "standard"
   },
   "significant-figures": {
@@ -701,7 +701,7 @@
   },
   "speech-reader": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-08",
+    "reviewDate": "2026-12-26",
     "priority": "standard"
   },
   "spreadsheet-studio": {
@@ -721,7 +721,7 @@
   },
   "study-radio": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-07",
+    "reviewDate": "2026-12-26",
     "priority": "flagship-candidate"
   },
   "subscription-budget": {
@@ -736,7 +736,7 @@
   },
   "svg-optimizer": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-16",
+    "reviewDate": "2026-12-26",
     "priority": "standard"
   },
   "syllabus-extractor": {
@@ -746,12 +746,12 @@
   },
   "task-manager": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-07",
+    "reviewDate": "2026-12-26",
     "priority": "flagship-candidate"
   },
   "teleprompter": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-16",
+    "reviewDate": "2026-12-26",
     "priority": "standard"
   },
   "terminal-trainer": {
@@ -766,12 +766,12 @@
   },
   "text-expander": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-15",
+    "reviewDate": "2026-12-26",
     "priority": "standard"
   },
   "text-to-speech-reader": {
     "maturity": "M2",
-    "reviewDate": "2026-12-08",
+    "reviewDate": "2026-12-26",
     "priority": "flagship-candidate"
   },
   "text-tools": {
@@ -786,7 +786,7 @@
   },
   "timeboxing-planner": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-08",
+    "reviewDate": "2026-12-26",
     "priority": "high"
   },
   "timezone-overlap": {
@@ -806,7 +806,7 @@
   },
   "travel-planner": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-15",
+    "reviewDate": "2026-12-26",
     "priority": "standard"
   },
   "ui-designer": {
@@ -856,7 +856,7 @@
   },
   "workload-planner": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-15",
+    "reviewDate": "2026-12-26",
     "priority": "standard"
   },
   "writing-clarity": {

@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, Download, Plus, RotateCcw, Trash2 } from "lucide-react";
+import { Check, Download, Pencil, Plus, RotateCcw, Trash2 } from "lucide-react";
 import "./studentUtilities.css";
 import "./mealPlannerRefinements.css";
+import "./plannerEditing.css";
 
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
 type GroceryItem = { id: string; name: string; done: boolean };
@@ -17,6 +18,7 @@ export function MealPlannerUtility() {
   const [exportStatus, setExportStatus] = useState("");
   const [cleared, setCleared] = useState<GroceryItem[]>([]);
   const [alphabetical, setAlphabetical] = useState(false);
+  const [editing, setEditing] = useState<{ id: string; name: string } | null>(null);
 
   useEffect(() => {
     try {
@@ -76,7 +78,7 @@ export function MealPlannerUtility() {
 
       {groceries.length > 0 && (
         <section className="meal-grocery-list">
-          <header><div><h3>Grocery checklist</h3><span>{purchasedCount} of {groceries.length} gathered</span></div><button type="button" className="utility-chip" onClick={() => { setCleared(groceries.filter(item => item.done)); setGroceries(current => current.filter(item => !item.done)); }} disabled={!purchasedCount}>Clear gathered</button></header>
+          <header><div><h3>Grocery checklist</h3><span>{purchasedCount} of {groceries.length} gathered</span></div><button type="button" className="utility-chip" onClick={() => { setCleared(current => [...current, ...groceries.filter(item => item.done && !current.some(old => old.id === item.id))]); if (editing && groceries.some(item => item.id === editing.id && item.done)) setEditing(null); setGroceries(current => current.filter(item => !item.done)); }} disabled={!purchasedCount}>Clear gathered</button></header>
           <div className="meal-grocery-progress" role="progressbar" aria-label="Grocery items gathered" aria-valuemin={0} aria-valuemax={groceries.length} aria-valuenow={purchasedCount}><span style={{ width: `${(purchasedCount / groceries.length) * 100}%` }} /></div>
           <button type="button" className="utility-chip" aria-pressed={alphabetical} onClick={() => setAlphabetical(value => !value)}>Alphabetical order</button>
           {(alphabetical ? [...groceries].sort((a, b) => a.name.localeCompare(b.name)) : groceries).map((g) => (
@@ -85,9 +87,14 @@ export function MealPlannerUtility() {
                 <Check size={12} />
               </button>
               <span>{g.name}</span>
+              <button type="button" className="meal-grocery-remove" aria-label={`Edit ${g.name}`} onClick={() => setEditing({ id: g.id, name: g.name })}><Pencil size={12}/></button>
               <button type="button" className="meal-grocery-remove" aria-label={`Remove ${g.name}`} onClick={() => setGroceries((curr) => curr.filter((i) => i.id !== g.id))}>
                 <Trash2 size={12} />
               </button>
+              {editing?.id === g.id && <form className="planner-inline-edit" onSubmit={event => { event.preventDefault(); if (!editing.name.trim()) return; setGroceries(current => current.map(item => item.id === g.id ? { ...item, name: editing.name.trim() } : item)); setEditing(null); }}>
+                <label>Grocery name<input required maxLength={150} value={editing.name} onChange={event => setEditing({ ...editing, name: event.target.value })}/></label>
+                <button type="submit">Save grocery</button><button type="button" onClick={() => setEditing(null)}>Cancel</button>
+              </form>}
             </div>
           ))}
         </section>

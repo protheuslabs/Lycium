@@ -6,7 +6,7 @@ subject: "Data & Analysis"
 route: /utilities/csv-json-converter
 priority: standard
 review_status: reviewed
-last_substantive_review: 2026-12-16
+last_substantive_review: 2026-12-26
 ---
 
 # CSV and JSON Converter
@@ -67,3 +67,7 @@ These user-supplied proposals are candidates, not verified gaps. Audit the curre
 - File import detects CSV or JSON and checks the 1 MB limit before reading. Reversing direction uses the current converted result as the new input when valid.
 - Added responsive input/output panels, a clear drop target, and a live table preview derived from the current data. CSV cells convert to strings; nested JSON values are serialized into CSV cells.
 - TypeScript and targeted ESLint passed with one pre-existing `DataUtilities` hook warning. The local layout was inspected; no automated tests were run for this checkpoint.
+
+## 2026-12-26 reliability pass
+
+Retained the two existing software references. Reviewed the Papa Parse import/export workflow and Miller's file conversion workflow as documented above; this pass does not change the parser or encoding. A slow asynchronous import previously overwrote newer manual edits, direction changes, or more recent files. Use a request revision counter so the latest action wins. Imported file downloads now retain the source basename and change only the format extension, helping distinguish multiple converted datasets. Tests exercise a deliberately delayed file read and real JSON download. No code or dependency reused; no maturity change.

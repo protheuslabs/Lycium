@@ -20,6 +20,7 @@ export function MemoryPalaceUtility() {
   const [location, setLocation] = useState("");
   const [cue, setCue] = useState("");
   const [fact, setFact] = useState("");
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [quizMode, setQuizMode] = useState(false);
   const [revealedIds, setRevealedIds] = useState<string[]>([]);
   const [ratings, setRatings] = useState<Record<string, "remembered" | "review">>({});
@@ -50,11 +51,22 @@ export function MemoryPalaceUtility() {
   const addLocus = (e: React.FormEvent) => {
     e.preventDefault();
     if (!location.trim() || !fact.trim()) return;
-    setLoci((prev) => [...prev, { id: crypto.randomUUID(), location: location.trim(), cue: cue.trim(), fact: fact.trim() }]);
+    const details = { location: location.trim(), cue: cue.trim(), fact: fact.trim() };
+    setLoci((prev) => editingId ? prev.map((item) => item.id === editingId ? { ...item, ...details } : item) : [...prev, { id: crypto.randomUUID(), ...details }]);
+    setEditingId(null);
     setLocation("");
     setCue("");
     setFact("");
   };
+
+  const editLocus = (locus: Locus) => { setEditingId(locus.id); setLocation(locus.location); setCue(locus.cue); setFact(locus.fact); };
+  const cancelEdit = () => { setEditingId(null); setLocation(""); setCue(""); setFact(""); };
+  const moveLocus = (id: string, offset: number) => setLoci((previous) => {
+    const index = previous.findIndex((item) => item.id === id);
+    const target = index + offset;
+    if (index < 0 || target < 0 || target >= previous.length) return previous;
+    const next = [...previous]; [next[index], next[target]] = [next[target], next[index]]; return next;
+  });
 
   return (
     <div className="memory-palace">
@@ -62,25 +74,31 @@ export function MemoryPalaceUtility() {
         <span>{loci.length} memory stations{quizMode ? ` · ${Object.keys(ratings).length} reviewed` : ""}</span>
         <button
           type="button"
-          onClick={() => { setQuizMode((q) => !q); setRevealedIds([]); setRatings({}); }}
+          onClick={() => { cancelEdit(); setQuizMode((q) => !q); setRevealedIds([]); setRatings({}); }}
         >
           {quizMode ? "Show Facts" : "Recall Quiz Mode"}
         </button>
       </div>
 
-      <form onSubmit={addLocus} className="memory-palace-form">
+      {!quizMode && <form onSubmit={addLocus} className="memory-palace-form">
         <input aria-label="Memory location" type="text" placeholder="Location (e.g. Sofa)" value={location} onChange={(e) => setLocation(e.target.value)} />
         <input aria-label="Visual cue" type="text" placeholder="Visual cue..." value={cue} onChange={(e) => setCue(e.target.value)} />
         <input aria-label="Fact to remember" type="text" placeholder="Fact to remember..." value={fact} onChange={(e) => setFact(e.target.value)} />
-        <button type="submit" disabled={!location.trim() || !fact.trim()}>Add station</button>
-      </form>
+        <button type="submit" disabled={!location.trim() || !fact.trim()}>{editingId ? "Save station" : "Add station"}</button>
+        {editingId && <button type="button" onClick={cancelEdit}>Cancel edit</button>}
+      </form>}
 
       <div className="memory-palace-grid">
         {loci.map((l, idx) => (
           <article key={l.id} className="memory-palace-card">
             <div className="memory-palace-card-heading">
               <span>Station {idx + 1} · {l.location}</span>
-              <button type="button" onClick={() => { setLoci((prev) => prev.filter((x) => x.id !== l.id)); setRevealedIds((prev) => prev.filter((id) => id !== l.id)); setRatings((prev) => { const next = { ...prev }; delete next[l.id]; return next; }); }} aria-label={`Remove ${l.location}`}>×</button>
+              {!quizMode && <div className="memory-palace-actions">
+                <button type="button" aria-label={`Edit ${l.location}`} onClick={() => editLocus(l)}>Edit</button>
+                <button type="button" aria-label={`Move ${l.location} earlier`} disabled={idx === 0} onClick={() => moveLocus(l.id, -1)}>↑</button>
+                <button type="button" aria-label={`Move ${l.location} later`} disabled={idx === loci.length - 1} onClick={() => moveLocus(l.id, 1)}>↓</button>
+              </div>}
+              <button type="button" onClick={() => { if (editingId === l.id) cancelEdit(); setLoci((prev) => prev.filter((x) => x.id !== l.id)); setRevealedIds((prev) => prev.filter((id) => id !== l.id)); setRatings((prev) => { const next = { ...prev }; delete next[l.id]; return next; }); }} aria-label={`Remove ${l.location}`}>×</button>
             </div>
             {l.cue && <div className="memory-palace-cue">Visual cue · {l.cue}</div>}
             {quizMode && !revealedIds.includes(l.id) ? <button type="button" className="memory-palace-reveal" onClick={() => setRevealedIds((prev) => [...prev, l.id])}>Recall the fact · Reveal</button> : <p className="memory-palace-fact">{l.fact}</p>}

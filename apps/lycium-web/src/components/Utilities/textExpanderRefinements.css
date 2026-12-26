@@ -1,8 +1,10 @@
 .text-expander{display:grid;gap:10px}
-.text-expander-search{display:flex;align-items:center;gap:7px;padding:8px 10px;border:1px solid var(--lycium-color-border);border-radius:9px;background:var(--lycium-color-surface)}
+.text-expander-search{display:flex;flex-wrap:wrap;align-items:center;gap:7px;padding:8px 10px;border:1px solid var(--lycium-color-border);border-radius:9px;background:var(--lycium-color-surface)}
 .text-expander-search input{flex:1;min-width:0;min-height:34px;padding:6px 8px;border:0;outline:0;background:transparent;color:var(--lycium-color-text);font:inherit;font-size:.78rem}
 .text-expander-search button{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:5px 8px;border:1px solid var(--lycium-color-border);border-radius:7px;background:var(--lycium-color-surface);color:var(--lycium-color-text);font-size:.7rem;white-space:nowrap;cursor:pointer}
 .text-expander-search button:disabled{opacity:.5;cursor:not-allowed}
+.text-expander-status{margin:0;font-size:.78rem;color:var(--lycium-color-text-muted)}
+.text-expander-status:empty{display:none}
 .text-expander-form{display:grid;gap:8px;padding:11px;border:1px solid var(--lycium-color-border);border-radius:10px;background:var(--lycium-color-surface)}
 .text-expander-form .utility-subgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
 .text-expander-form input,.text-expander-form textarea{min-width:0;width:100%;min-height:36px;padding:7px 9px;border:1px solid var(--lycium-color-border);border-radius:7px;background:var(--lycium-color-surface);color:var(--lycium-color-text);font:inherit;font-size:.76rem}
@@ -13,6 +15,6 @@
 .text-expander-card>div:first-child{min-width:0;flex:1}
 .text-expander-card code{margin-left:5px;padding:2px 5px;border-radius:5px;background:var(--lycium-color-surface-raised);color:var(--lycium-color-accent);font-size:.68rem}
 .text-expander-card p{margin:5px 0 0;overflow-wrap:anywhere;white-space:pre-wrap;font-size:.78rem;line-height:1.5}
-.text-expander-card .utility-row-actions{flex-shrink:0}
+.text-expander-card .utility-row-actions{flex-shrink:0;flex-wrap:wrap;max-width:100%}
 .text-expander-empty{margin:0;padding:16px;border:1px dashed var(--lycium-color-border);border-radius:9px;color:var(--lycium-color-text-muted);text-align:center;font-size:.78rem}
 @media(max-width:560px){.text-expander-search{flex-wrap:wrap}.text-expander-search input{flex-basis:calc(100% - 32px)}.text-expander-search button{margin-left:auto}.text-expander-form .utility-subgrid{grid-template-columns:1fr}.text-expander-card{flex-direction:column}.text-expander-card .utility-row-actions{width:100%}}

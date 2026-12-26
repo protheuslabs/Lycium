@@ -177,3 +177,6 @@
     justify-self: start;
   }
 }
+
+.travel-stop-actions { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
+.travel-stop-actions button:disabled { opacity: .35; cursor: not-allowed; }

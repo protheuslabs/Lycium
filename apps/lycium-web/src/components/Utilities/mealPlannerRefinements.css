@@ -149,3 +149,6 @@
     padding: 0.65rem;
   }
 }
+
+.meal-grocery-row:has(.planner-inline-edit) { flex-wrap: wrap; }
+.meal-grocery-row > .planner-inline-edit { flex: 1 1 100%; min-width: 0; }

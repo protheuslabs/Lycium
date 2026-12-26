@@ -6,7 +6,7 @@ subject: "Study & Teaching"
 route: /utilities/study-radio
 priority: flagship-candidate
 review_status: reviewed
-last_substantive_review: 2026-12-07
+last_substantive_review: 2026-12-26
 ---
 
 # Study Radio
@@ -68,3 +68,10 @@ Assess perceived audio quality if hardware listening is available; keep DataMind
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
 - [x] Upgrade the existing persistent radio dock with clearer playback and volume controls, plus actual track metadata where the provider supplies it. 2026-12-08 — Increased dock padding and made the current provider track the visual primary line, including an explicit unavailable state when metadata is missing. Existing message/state model is unchanged; direct route returns 200, but rendered dock review is pending until browser access is stable.
+
+## 2026-12-26 scoped improvements
+
+- Rechecked the first-party [DataMind embed documentation](https://datamind.fm/embed/): provider state and current track are authoritative, with playback and volume commands through the player. Route previously toggled local pretend playback, favorite and volume without controlling the real iframe; local ambient sliders similarly did not drive sound.
+- Removed these faux controls: route plainly opens the real persistent radio dock (which is still the sole authoritative playback/volume/mute UI). Ambient section links to the existing working Ambient Sound Mixer using client navigation rather than presenting simulated knobs. Candidate browser test intercepts a synthetic provider iframe, checks one volume control and dock persistence when navigating to mixer. No audio fetched during this review.
+
+Verification pending combined desktop/mobile browser and production release checks. No new dependency or copied source; existing browser primitives reused.

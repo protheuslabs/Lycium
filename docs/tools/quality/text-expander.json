@@ -1,0 +1,10 @@
+{
+  "schemaVersion": "1.0.0",
+  "toolId": "text-expander",
+  "tier": "advanced-utility",
+  "referenceDoc": "docs/tools/metadata/text-expander.md",
+  "status": "unevaluated",
+  "current": null,
+  "findings": [],
+  "history": []
+}

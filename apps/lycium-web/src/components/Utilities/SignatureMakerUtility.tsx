@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Download, RotateCcw, Undo2 } from "lucide-react";
+import { Download, RotateCcw, Undo2, Redo2 } from "lucide-react";
 
 type Point = { x: number; y: number };
 type Stroke = { color: string; width: number; points: Point[] };
@@ -10,6 +10,9 @@ export function SignatureMakerUtility() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const active = useRef<{ pointer: number; stroke: Stroke } | null>(null);
   const strokes = useRef<Stroke[]>([]);
+  const redoStrokes = useRef<Stroke[]>([]);
+  const [redoCount, setRedoCount] = useState(0);
+  const [crop, setCrop] = useState(false);
   const [color, setColor] = useState("#0f172a");
   const [width, setWidth] = useState(3);
   const [count, setCount] = useState(0);
@@ -34,10 +37,24 @@ export function SignatureMakerUtility() {
   };
   const finish = (event: React.PointerEvent<HTMLCanvasElement>) => {
     if (active.current?.pointer !== event.pointerId) return;
-    strokes.current.push(active.current.stroke); active.current = null; setCount(strokes.current.length);
+    strokes.current.push(active.current.stroke); redoStrokes.current = []; setRedoCount(0); active.current = null; setCount(strokes.current.length);
   };
   const download = () => {
-    canvasRef.current?.toBlob(blob => {
+    let source = canvasRef.current;
+    if (!source) return;
+    if (crop) {
+      const pixels = source.getContext("2d")?.getImageData(0, 0, source.width, source.height).data;
+      if (!pixels) return;
+      let left = source.width, right = -1, top = source.height, bottom = -1;
+      for (let y = 0; y < source.height; y++) for (let x = 0; x < source.width; x++) if (pixels[(y * source.width + x) * 4 + 3]) {
+        left = Math.min(left, x); right = Math.max(right, x); top = Math.min(top, y); bottom = Math.max(bottom, y);
+      }
+      if (right < left) return;
+      const cropped = document.createElement("canvas"); cropped.width = right - left + 1; cropped.height = bottom - top + 1;
+      cropped.getContext("2d")?.drawImage(source, left, top, cropped.width, cropped.height, 0, 0, cropped.width, cropped.height);
+      source = cropped;
+    }
+    source.toBlob(blob => {
       if (!blob) return;
       const url = URL.createObjectURL(blob), link = document.createElement("a");
       link.href = url; link.download = "signature.png"; link.click();
@@ -49,8 +66,9 @@ export function SignatureMakerUtility() {
       <label className="inline-flex items-center gap-2 text-sm">Ink <input type="color" value={color} onChange={event => setColor(event.target.value)}/></label>
       <label className="inline-flex items-center gap-2 text-sm">Width <input type="range" min={1} max={10} value={width} onChange={event => setWidth(Number(event.target.value))}/><output>{width}px</output></label>
       <div className="flex flex-wrap gap-2">
-        <button type="button" className="utility-chip" disabled={!count} onClick={() => { strokes.current.pop(); setCount(strokes.current.length); redraw(); }}><Undo2 size={14}/> Undo</button>
-        <button type="button" className="utility-chip" disabled={!count} onClick={() => { strokes.current = []; active.current = null; setCount(0); redraw(); }}><RotateCcw size={14}/> Clear</button>
+        <button type="button" className="utility-chip" disabled={!count} onClick={() => { const stroke = strokes.current.pop(); if (stroke) redoStrokes.current.push(stroke); setRedoCount(redoStrokes.current.length); setCount(strokes.current.length); redraw(); }}><Undo2 size={14}/> Undo</button>
+        <button type="button" className="utility-chip" disabled={!redoCount} onClick={() => { const stroke = redoStrokes.current.pop(); if (stroke) strokes.current.push(stroke); setRedoCount(redoStrokes.current.length); setCount(strokes.current.length); redraw(); }}><Redo2 size={14}/> Redo</button>
+        <button type="button" className="utility-chip" disabled={!count && !redoCount} onClick={() => { redoStrokes.current = []; setRedoCount(0); strokes.current = []; active.current = null; setCount(0); redraw(); }}><RotateCcw size={14}/> Clear</button>
         <button type="button" className="utility-primary-button" disabled={!count} onClick={download}><Download size={14}/> PNG</button>
       </div>
     </div>
@@ -66,6 +84,7 @@ export function SignatureMakerUtility() {
         active.current.stroke.points.push(point(event)); redraw();
       }}
       onPointerUp={finish} onPointerCancel={finish} onLostPointerCapture={finish}/>
+    <label className="inline-flex items-center gap-2 text-sm"><input type="checkbox" checked={crop} onChange={event => setCrop(event.target.checked)}/> Trim transparent margins on export</label>
     <small>Draw with a mouse, pen or touch. The PNG has a transparent background.</small>
   </div>;
 }

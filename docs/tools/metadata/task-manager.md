@@ -7,7 +7,7 @@ route: /utilities/task-manager
 priority: flagship-candidate
 review_status: reviewed
 maturity: unassessed
-last_substantive_review: 2026-12-07
+last_substantive_review: 2026-12-26
 ---
 
 # Task Manager
@@ -51,3 +51,15 @@ Workspace layout pilot (2026-12-07): a rendered narrow standalone view showed an
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
 - [x] Introduce recurring tasks with daily, weekly and custom recurrence schedules. Reference: Todoist.
+
+## 2026-12-26 workflow refinement
+
+[Todoist recurring completion](https://www.todoist.com/help/todoist/features/complete-a-task-with-a-recurring-date-dmI6SVqdP) and [Microsoft To Do task editing](https://support.microsoft.com/en-us/todo/create-edit-delete-and-restore-tasks) (competitive workflow): a recurring task advances to its next scheduled date and checklist work should remain editable. Lycium now actually wires recurrence to both completion controls, generates an open next occurrence with reset checklist, retains the completed task, avoids duplicate next occurrences from re-completion, and requires a due date for new recurring tasks. Checklist members can be removed without deleting their parent. This is narrower than Todoist scheduling: no skip-to-today or recurrence end controls.
+
+Implementation decision: Existing studyTaskModel and utility state retained. No third-party implementation copied; source fixes to existing broken workflows.
+
+Verification: scoped model/browser regressions added in dec26-productivity; hosted and production verification pending. Maturity unchanged.
+
+## Open-Source Implementations
+
+[Vikunja pinned revision](https://github.com/go-vikunja/vikunja/tree/daedde34a64eed55ca6a398bfd4bf0d7a34decbb), [actual AGPL-3.0 license](https://github.com/go-vikunja/vikunja/blob/daedde34a64eed55ca6a398bfd4bf0d7a34decbb/LICENSE), [task model](https://github.com/go-vikunja/vikunja/blob/daedde34a64eed55ca6a398bfd4bf0d7a34decbb/pkg/models/tasks.go), checked December 26. Reference only: task identity, completion and query concepts apply to the local checklist/planner; adopting the backend and its network services would be disproportionate and copyleft obligations would need review. No copied code, dependencies or upstream sync obligations.

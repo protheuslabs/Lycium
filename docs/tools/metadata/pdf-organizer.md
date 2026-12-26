@@ -6,7 +6,7 @@ subject: "Study & Teaching"
 route: /utilities/pdf-organizer
 priority: standard
 review_status: implementation-audited-partial-browser-review-pending
-last_substantive_review: 2026-12-16
+last_substantive_review: 2026-12-26
 ---
 
 # PDF Merger and Splitter
@@ -45,3 +45,17 @@ Test real uploaded coursework PDFs (including rotated, multi-page, encrypted, an
 ## 2026-12-17 portfolio consolidation
 
 Existing multi-document selection, reorder and undo were retained. Browser regression coverage remains to be extended.
+
+
+## 2026-12-26 scoped refinement
+
+- [Adobe Acrobat organize pages](https://helpx.adobe.com/acrobat/web/edit-pdfs/organize-documents/organize-pages.html) — workflow reference for rotating and rearranging selected thumbnails before saving.
+- [Adobe Acrobat combine/merge/split](https://helpx.adobe.com/ee/acrobat/how-to/combine-merge-split-extract-pdf-files.html) — workflow benchmark: splitting by page count after arrangement.
+- Corrected two workflows: split outputs now preserve each actual tile's rotation (including duplicate page tiles with different rotations), and replacement PDF resets old undo/redo, selection, and signature consent. Reject non-whole split sizes.
+- Existing pdf-lib 1.17.1 (MIT, repository LICENSE.md and src/api/PDFPage.ts setRotation); shared pdfMutation transform preserves page state. Existing fflate 0.8.3 ZIP API. No copied code or dependencies.
+
+Verification: dec26-pdf-workflows.spec.ts covers actual exported bytes and UI workflows; combined browser verification pending. Redaction geometry unit and shared PDF mutation tests passed (8 model cases across three suites). No maturity promotion.
+
+## Open-Source Implementations
+
+Existing [pdf-lib v1.17.1](https://github.com/Hopding/pdf-lib/tree/v1.17.1), [MIT license](https://github.com/Hopding/pdf-lib/blob/v1.17.1/LICENSE.md), [PDFDocument implementation](https://github.com/Hopding/pdf-lib/blob/v1.17.1/src/api/PDFDocument.ts) verified at release tag. Direct reuse of installed dependency and shared PDF mutation primitives (no new package or copied upstream source). Continue existing dependency lock and license notices; no fork or new dependency license changes.

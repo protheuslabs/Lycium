@@ -65,13 +65,13 @@ export function PersonalWikiUtility() {
   const createPage = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newTitle.trim()) return;
-    const id = newTitle.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-") || crypto.randomUUID();
-    const existing = pages.find((p) => p.id === id);
+    const existing = pages.find((p) => p.title.toLowerCase() === newTitle.trim().toLowerCase());
     if (existing) {
       setActiveId(existing.id);
       setNewTitle("");
       return;
     }
+    const id = crypto.randomUUID();
     const page: WikiPage = {
       id,
       title: newTitle.trim(),
@@ -90,17 +90,20 @@ export function PersonalWikiUtility() {
   };
 
   const openWikiLink = (title: string) => {
+    title = title.trim();
+    if (!title) return;
     const match = pages.find((p) => p.title.toLowerCase() === title.toLowerCase());
     if (match) {
       setActiveId(match.id);
     } else {
-      const id = title.toLowerCase().replace(/[^a-z0-9]+/g, "-") || crypto.randomUUID();
+      const id = crypto.randomUUID();
       setPages((prev) => [...prev, { id, title, content: `# ${title}\n\n`, updatedAt: new Date().toISOString().slice(0, 10) }]);
       setActiveId(id);
     }
   };
 
   const linksInPage = Array.from(activePage.content.matchAll(/\[\[([^\]]+)\]\]/g)).map((m) => m[1]);
+  const backlinks = pages.filter((page) => page.id !== activePage.id && Array.from(page.content.matchAll(/\[\[([^\]]+)\]\]/g)).some((match) => match[1].trim().toLowerCase() === activePage.title.toLowerCase()));
   const normalizedSearch = search.trim().toLowerCase();
   const filteredPages = pages.filter((p) => p.title.toLowerCase().includes(normalizedSearch) || p.content.toLowerCase().includes(normalizedSearch));
   const exportWiki = () => {
@@ -184,6 +187,10 @@ export function PersonalWikiUtility() {
             ))}
           </div>
         )}
+        <section className="personal-wiki-links" aria-label="Backlinks">
+          <span>Linked from:</span>
+          {backlinks.length === 0 ? <span>No incoming links</span> : backlinks.map((page) => <button type="button" key={page.id} onClick={() => setActiveId(page.id)}>{page.title}</button>)}
+        </section>
       </main>
     </div>
   );

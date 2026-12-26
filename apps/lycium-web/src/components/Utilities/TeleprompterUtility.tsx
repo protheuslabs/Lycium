@@ -16,6 +16,7 @@ export function TeleprompterUtility() {
   const [speed, setSpeed] = useState(40); // px per second
   const [fontSize, setFontSize] = useState(28);
   const [mirrored, setMirrored] = useState(false);
+  const [fullscreenError, setFullscreenError] = useState("");
   const stageRef = useRef<HTMLDivElement>(null);
   const scrollerRef = useRef<HTMLDivElement>(null);
 
@@ -23,12 +24,16 @@ export function TeleprompterUtility() {
     if (!playing) return;
     let last = performance.now();
     let rafId = 0;
+    let remainder = 0;
     const step = (now: number) => {
       const dt = (now - last) / 1000;
       last = now;
       if (scrollerRef.current) {
         const scroller = scrollerRef.current;
-        scroller.scrollTop += speed * dt;
+        remainder += speed * Math.min(dt, 0.1);
+        const pixels = Math.floor(remainder);
+        remainder -= pixels;
+        scroller.scrollTop += pixels;
         if (scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2) setPlaying(false);
       }
       rafId = requestAnimationFrame(step);
@@ -65,7 +70,7 @@ export function TeleprompterUtility() {
         <button type="button" className="utility-chip" aria-pressed={mirrored} onClick={() => setMirrored((m) => !m)}>
           <FlipHorizontal2 size={13} /> Mirror
         </button>
-        <button type="button" className="utility-chip" onClick={() => void stageRef.current?.requestFullscreen?.()}>
+        <button type="button" className="utility-chip" onClick={() => { setFullscreenError(""); const stage = stageRef.current; if (!stage?.requestFullscreen) { setFullscreenError("Fullscreen is unavailable in this browser."); return; } void stage.requestFullscreen().catch(() => setFullscreenError("Could not enter fullscreen.")); }}>
           <Maximize2 size={13} /> Fullscreen
         </button>
       </div>
@@ -81,6 +86,7 @@ export function TeleprompterUtility() {
         </label>
       </div>
 
+      {fullscreenError && <small role="status">{fullscreenError}</small>}
       <div ref={stageRef} className="teleprompter-stage">
         <div
           ref={scrollerRef}
@@ -90,6 +96,13 @@ export function TeleprompterUtility() {
           {script}
         </div>
         <div className="teleprompter-reading-guide" aria-hidden="true" />
+        <div className="teleprompter-fullscreen-controls">
+          <button type="button" className="utility-chip" onClick={() => setPlaying(p => !p)}>{playing ? "Pause" : "Start"}</button>
+          <button type="button" className="utility-chip" onClick={() => setSpeed(s => Math.max(10, s - 5))}>Slower</button>
+          <output aria-live="polite">{speed} px/s</output>
+          <button type="button" className="utility-chip" onClick={() => setSpeed(s => Math.min(140, s + 5))}>Faster</button>
+          <button type="button" className="utility-chip" onClick={() => void document.exitFullscreen?.().catch(() => {})}>Exit fullscreen</button>
+        </div>
       </div>
 
       <small className="teleprompter-keyboard-hint">Space: play/pause · ↑/↓: adjust speed · keyboard controls pause while you edit text</small>

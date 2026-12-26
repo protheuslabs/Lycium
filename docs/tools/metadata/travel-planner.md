@@ -6,7 +6,7 @@ subject: "General"
 route: /utilities/travel-planner
 priority: standard
 review_status: implementation-audited-partial-browser-review-pending
-last_substantive_review: 2026-12-15
+last_substantive_review: 2026-12-26
 ---
 
 # Travel Planner
@@ -25,3 +25,19 @@ Organize a named trip itinerary with day labels, activities, locations, and conf
 Added a Markdown itinerary download that preserves trip name, stop order, day labels, locations, and notes. Replaced one-off Tailwind visual styling with Lycium theme tokens and consistent form, itinerary, and empty states; added accessible field names and responsive stop cards.
 
 Verification: targeted ESLint exited 0 with the existing hydration `setState` warning; whitespace check passed. Rendered browser review and full typecheck have not been performed.
+
+## 2026-12-26 focused workflow refinement
+
+- Competitive workflow: [TripIt edit plan](https://help.tripit.com/en/support/solutions/articles/103000063279-edit-trip-itinerary-in-the-tripit-website) uses explicit edit/save per existing plan; [Wanderlog trip planner](https://wanderlog.com/blog/2024/10/14/is-there-a-free-trip-planner/) describes moving stops between days and notes. Lycium previously required deletion and re-entry for both changes.
+- Implemented edit/cancel of stop details preserving its identity; explicit keyboard/touch-accessible order controls preserve the new sequence in export and storage. Map integration remains out of scope.
+
+Sources reviewed via first-party documentation; no direct competitor interface test or maturity promotion. Existing browser-local state pattern and native controls reused. Deterministic end-to-end coverage added in `e2e/dec26-planning-personal.spec.ts`; all five workflows plus populated-layout width checks passed in a minified component fixture on desktop Chromium and Pixel 7 (12 total checks). Screenshots inspected; minor control sizing/order refinements made and rerun passed. Full route, theme, embedding, CI, and live production verification remain pending integrated runner.
+
+## External references
+
+- [TripIt edit plan](https://help.tripit.com/en/support/solutions/articles/103000063279-edit-trip-itinerary-in-the-tripit-website)
+- [Wanderlog trip planner](https://wanderlog.com/blog/2024/10/14/is-there-a-free-trip-planner/)
+
+## Open-Source Implementations
+
+[Vikunja pinned revision](https://github.com/go-vikunja/vikunja/tree/daedde34a64eed55ca6a398bfd4bf0d7a34decbb), [actual AGPL-3.0 license](https://github.com/go-vikunja/vikunja/blob/daedde34a64eed55ca6a398bfd4bf0d7a34decbb/LICENSE), [task model](https://github.com/go-vikunja/vikunja/blob/daedde34a64eed55ca6a398bfd4bf0d7a34decbb/pkg/models/tasks.go), checked December 26. Reference only: task identity, completion and query concepts apply to the local checklist/planner; adopting the backend and its network services would be disproportionate and copyleft obligations would need review. No copied code, dependencies or upstream sync obligations.

@@ -6,12 +6,16 @@ import "./studentUtilities.css";
 import "./screenRecorderRefinements.css";
 
 export function ScreenRecorderUtility() {
+  const [requesting, setRequesting] = useState(false);
+  const [format, setFormat] = useState("webm");
   const [recording, setRecording] = useState(false);
   const [includeMic, setIncludeMic] = useState(true);
   const [videoUrl, setVideoUrl] = useState("");
-  const [status, setStatus] = useState("Record screen, window, or browser tab locally in WebM format.");
+  const [status, setStatus] = useState("Record screen, window, or browser tab locally in the format supported by your browser.");
   const [recordingStartedAt, setRecordingStartedAt] = useState<number | null>(null);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const requestRef = useRef(false);
+  const mountedRef = useRef(true);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const videoUrlRef = useRef("");
@@ -23,34 +27,45 @@ export function ScreenRecorderUtility() {
     return () => window.clearInterval(timer);
   }, [recordingStartedAt]);
 
-  useEffect(() => () => {
-    const recorder = recorderRef.current;
-    if (recorder && recorder.state !== "inactive") {
-      recorder.ondataavailable = null;
-      recorder.onstop = null;
-      recorder.stop();
-    }
-    streamRef.current?.getTracks().forEach(track => track.stop());
-    if (videoUrlRef.current) URL.revokeObjectURL(videoUrlRef.current);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      const recorder = recorderRef.current;
+      if (recorder) {
+        recorder.ondataavailable = null;
+        recorder.onstop = null;
+        if (recorder.state !== "inactive") recorder.stop();
+      }
+      streamRef.current?.getTracks().forEach(track => track.stop());
+      if (videoUrlRef.current) URL.revokeObjectURL(videoUrlRef.current);
+    };
   }, []);
 
   const startRecording = async () => {
+    if (requestRef.current || recorderRef.current?.state === "recording") return;
+    requestRef.current = true;
+    setRequesting(true);
     let displayStream: MediaStream | null = null;
     try {
       setStatus("Requesting screen capture permission…");
       displayStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+      if (!mountedRef.current) { displayStream.getTracks().forEach(track => track.stop()); return; }
+      streamRef.current = displayStream;
       let combinedStream = displayStream;
       let microphoneWarning = "";
 
       if (includeMic) {
         try {
           const micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          if (!mountedRef.current) { micStream.getTracks().forEach(track => track.stop()); displayStream.getTracks().forEach(track => track.stop()); return; }
           combinedStream = new MediaStream([...displayStream.getTracks(), ...micStream.getAudioTracks()]);
         } catch {
           microphoneWarning = "Microphone permission was denied; recording continues without microphone audio.";
         }
       }
 
+      if (!mountedRef.current) { combinedStream.getTracks().forEach(track => track.stop()); return; }
       streamRef.current = combinedStream;
       chunksRef.current = [];
       const recorder = new MediaRecorder(combinedStream);
@@ -58,7 +73,9 @@ export function ScreenRecorderUtility() {
         if (e.data.size > 0) chunksRef.current.push(e.data);
       };
       recorder.onstop = () => {
-        const blob = new Blob(chunksRef.current, { type: "video/webm" });
+        const type = recorder.mimeType || (chunksRef.current.find(chunk => chunk instanceof Blob) as Blob | undefined)?.type || "video/webm";
+        const blob = new Blob(chunksRef.current, { type });
+        setFormat(type.toLowerCase().startsWith("video/mp4") ? "mp4" : "webm");
         if (videoUrlRef.current) URL.revokeObjectURL(videoUrlRef.current);
         const nextUrl = blob.size ? URL.createObjectURL(blob) : "";
         videoUrlRef.current = nextUrl;
@@ -82,7 +99,10 @@ export function ScreenRecorderUtility() {
       displayStream?.getTracks().forEach(track => track.stop());
       streamRef.current?.getTracks().forEach(track => track.stop());
       streamRef.current = null;
-      setStatus("Screen capture was cancelled or is unavailable in this browser.");
+      if (mountedRef.current) setStatus("Screen capture was cancelled or is unavailable in this browser.");
+    } finally {
+      requestRef.current = false;
+      if (mountedRef.current) setRequesting(false);
     }
   };
 
@@ -105,8 +125,8 @@ export function ScreenRecorderUtility() {
     <div className="utility-chemistry">
       <div className="utility-row-actions" style={{ flexWrap: "wrap" }}>
         {!recording ? (
-          <button type="button" className="utility-primary-button" onClick={() => void startRecording()}>
-            <Video size={15} /> Start Recording
+          <button type="button" className="utility-primary-button" disabled={requesting} onClick={() => void startRecording()}>
+            <Video size={15} /> {requesting ? "Requesting permission…" : "Start Recording"}
           </button>
         ) : (
           <button type="button" className="utility-primary-button" onClick={stopRecording}>
@@ -114,7 +134,7 @@ export function ScreenRecorderUtility() {
           </button>
         )}
         <label style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "0.85rem", cursor: "pointer" }}>
-          <input type="checkbox" checked={includeMic} disabled={recording} onChange={(e) => setIncludeMic(e.target.checked)} />
+          <input type="checkbox" checked={includeMic} disabled={recording || requesting} onChange={(e) => setIncludeMic(e.target.checked)} />
           Include microphone
         </label>
       </div>
@@ -125,8 +145,8 @@ export function ScreenRecorderUtility() {
         <div className="screen-recorder-preview">
           <video src={videoUrl} controls />
           <div className="utility-row-actions">
-            <a href={videoUrl} download="lycium-recording.webm" className="utility-chem-action screen-recorder-download">
-              <Download size={14} /> Download WebM
+            <a href={videoUrl} download={`lycium-recording.${format}`} className="utility-chem-action screen-recorder-download">
+              <Download size={14} /> Download {format.toUpperCase()}
             </a>
             <button type="button" className="utility-chip" onClick={clearRecording}><Trash2 size={14} /> Clear recording</button>
           </div>

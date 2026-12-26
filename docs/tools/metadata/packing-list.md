@@ -6,7 +6,7 @@ subject: "General"
 route: /utilities/packing-list
 priority: standard
 review_status: implementation-audited-partial-browser-review-pending
-last_substantive_review: 2026-12-15
+last_substantive_review: 2026-12-26
 ---
 
 # Packing List
@@ -33,3 +33,23 @@ Added inline item renaming that preserves packed status. Compact edit controls k
 Reference-only comparison with [Vikunja](https://github.com/go-vikunja/vikunja/tree/daedde34a64eed55ca6a398bfd4bf0d7a34decbb), AGPL-3.0. Its editable task workflow informs the inline edit choice. No code reused.
 
 Verification: targeted desktop/mobile browser checks cover the updated workflow.
+
+## 2026-12-26 reference-guided pass
+
+Filter packed and unpacked items independently; undo unpack-all while preserving newly added or subsequently changed check-off states.
+
+Reference workflow evidence (first-party documentation, reviewed Dec 26): [PackPoint](https://www.packpnt.com/) documents checked-off items and trip list customization; [Cozi shopping lists](https://www.cozi.com/getting-started-with-cozi-shopping-lists/) documents resetting reusable lists. Both inform a reversible reset and focused checklist.
+
+Open-source implementation decision: Vikunja reference above remains relevant to checklist state; no code imported. Existing local React components and storage formats retained; no new dependencies or licensing obligations.
+
+Acceptance: all 10 desktop/mobile cases in `e2e/dec26-household.spec.ts` passed using minified React component fixtures (not native routes). Combined build, hosted CI, actual route and production verification pending. No maturity promotion.
+
+## External references
+
+- [Vikunja](https://github.com/go-vikunja/vikunja/tree/daedde34a64eed55ca6a398bfd4bf0d7a34decbb)
+- [PackPoint](https://www.packpnt.com/)
+- [Cozi shopping lists](https://www.cozi.com/getting-started-with-cozi-shopping-lists/)
+
+## Open-Source Implementations
+
+[Vikunja pinned revision](https://github.com/go-vikunja/vikunja/tree/daedde34a64eed55ca6a398bfd4bf0d7a34decbb), [actual AGPL-3.0 license](https://github.com/go-vikunja/vikunja/blob/daedde34a64eed55ca6a398bfd4bf0d7a34decbb/LICENSE), [task model](https://github.com/go-vikunja/vikunja/blob/daedde34a64eed55ca6a398bfd4bf0d7a34decbb/pkg/models/tasks.go), checked December 26. Reference only: task identity, completion and query concepts apply to the local checklist/planner; adopting the backend and its network services would be disproportionate and copyleft obligations would need review. No copied code, dependencies or upstream sync obligations.

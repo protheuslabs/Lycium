@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { ArrowLeftRight, Upload } from "lucide-react";
 import { csvToJson, jsonToCsv, MAX_CONVERSION_BYTES, parseCsv } from "./DataUtilityModel";
 import { downloadText } from "../Flashcards/flashcardImport";
@@ -10,6 +10,7 @@ type Direction = "csv-json" | "json-csv";
 const sample = 'name,score,note\nAda,95,"Uses commas, carefully"\nLin,88,"Said ""great work"""';
 
 export function CsvJsonUtility() {
+  const importVersion = useRef(0);
   const [direction, setDirection] = useState<Direction>("csv-json");
   const [input, setInput] = useState(sample);
   const [fileName, setFileName] = useState("");
@@ -24,21 +25,24 @@ export function CsvJsonUtility() {
   }, [direction, input]);
 
   const switchDirection = () => {
+    importVersion.current += 1;
     if (converted.output) setInput(converted.output);
     setDirection((current) => current === "csv-json" ? "json-csv" : "csv-json");
     setFileName(""); setMessage(converted.error ? "Direction changed; correct the input for the new format." : "");
   };
   const readFile = async (file: File | undefined) => {
     if (!file) return;
+    const version = ++importVersion.current;
     setMessage("");
     if (file.size > MAX_CONVERSION_BYTES) { setMessage("Choose a file no larger than 1 MB."); return; }
     try {
       const text = await file.text();
+      if (version !== importVersion.current) return;
       const extension = file.name.toLowerCase().split(".").pop();
       const json = extension === "json" || (extension !== "csv" && text.trimStart().startsWith("["));
       setDirection(json ? "json-csv" : "csv-json"); setInput(text); setFileName(file.name);
       setMessage(`Loaded ${file.name} as ${json ? "JSON" : "CSV"}.`);
-    } catch { setMessage("Could not read this file."); }
+    } catch { if (version === importVersion.current) setMessage("Could not read this file."); }
   };
   const copy = async () => {
     try { await navigator.clipboard.writeText(converted.output); setMessage("Result copied."); }
@@ -59,7 +63,7 @@ export function CsvJsonUtility() {
     </label>
     <div className="csv-json-panels">
       <label className="csv-json-panel"><span>{direction === "csv-json" ? "CSV input" : "JSON input"}</span>
-        <textarea aria-label={direction === "csv-json" ? "CSV input" : "JSON input"} value={input} onChange={(event) => { setInput(event.target.value); setFileName(""); setMessage(""); }} spellCheck={false}/>
+        <textarea aria-label={direction === "csv-json" ? "CSV input" : "JSON input"} value={input} onChange={(event) => { importVersion.current += 1; setInput(event.target.value); setFileName(""); setMessage(""); }} spellCheck={false}/>
       </label>
       <label className="csv-json-panel"><span>{direction === "csv-json" ? "JSON output" : "CSV output"}</span>
         <textarea aria-label={direction === "csv-json" ? "JSON output" : "CSV output"} value={converted.output} readOnly spellCheck={false}/>
@@ -71,7 +75,7 @@ export function CsvJsonUtility() {
     </div>}
     <div className="csv-json-actions">
       <button type="button" disabled={!converted.output} onClick={() => void copy()}>Copy result</button>
-      <button type="button" disabled={!converted.output} onClick={() => downloadText(converted.output, direction === "csv-json" ? "converted-data.json" : "converted-data.csv", direction === "csv-json" ? "application/json" : "text/csv")}>Download {direction === "csv-json" ? "JSON" : "CSV"}</button>
+      <button type="button" disabled={!converted.output} onClick={() => downloadText(converted.output, `${fileName.replace(/\.[^.]+$/, "") || "converted-data"}.${direction === "csv-json" ? "json" : "csv"}`, direction === "csv-json" ? "application/json" : "text/csv")}>Download {direction === "csv-json" ? "JSON" : "CSV"}</button>
       {message && <span role="status">{message}</span>}
     </div>
   </div>;

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Download, Upload, Copy, Check } from "lucide-react";
-import { aspectRatioLabel, MAX_IMAGE_METADATA_PIXELS, validateImageSelection } from "./imageMetadataModel";
+import { aspectRatioLabel, MAX_IMAGE_METADATA_PIXELS, validateImageSelection, rejectAnimatedImage } from "./imageMetadataModel";
 import "./studentUtilities.css";
 import "./dataTransformUtilities.css";
 import "./imageMetadataRefinements.css";
@@ -19,9 +19,10 @@ export function ImageMetadataUtility() {
 
   const handleFile = async (file: File | undefined) => {
     if (!file) return;
-    setError(""); setInfo(null); setBusy(true);
+    setError(""); setExportError(""); setInfo(null); setBusy(true);
     try {
       validateImageSelection(file.type, file.size);
+      await rejectAnimatedImage(file);
       if (typeof createImageBitmap !== "function") throw new Error("This browser cannot decode images locally.");
       const bitmap = await createImageBitmap(file);
       let canvas: HTMLCanvasElement;
@@ -55,6 +56,7 @@ export function ImageMetadataUtility() {
       context.drawImage(image, 0, 0);
       const mime = exportFormat === "jpeg" ? "image/jpeg" : `image/${exportFormat}`;
       const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob((value) => value ? resolve(value) : reject(new Error(`${exportFormat.toUpperCase()} export is unavailable.`)), mime, 0.92));
+      if (blob.type !== mime) throw new Error(`${exportFormat.toUpperCase()} export is unsupported in this browser. Choose PNG instead.`);
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement("a"); anchor.href = url; anchor.download = `${info.name.replace(/\.[^.]+$/, "")}-clean.${exportFormat === "jpeg" ? "jpg" : exportFormat}`; anchor.click();
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
@@ -70,7 +72,7 @@ export function ImageMetadataUtility() {
         onDrop={(event) => { event.preventDefault(); setDragging(false); if (!busy) void handleFile(event.dataTransfer.files[0]); }}
       >
         <span className="image-metadata-dropzone-icon"><Upload size={18} /></span>
-        <span className="image-metadata-dropzone-copy"><strong>{info ? "Replace image" : "Drop an image here or choose a file"}</strong><small>JPEG, PNG, or WebP · processed locally · up to 20 MiB</small></span>
+        <span className="image-metadata-dropzone-copy"><strong>{info ? "Replace image" : "Drop an image here or choose a file"}</strong><small>Still JPEG, PNG, or WebP · processed locally · up to 20 MiB</small></span>
         <span className="utility-chem-action image-metadata-select">Select image</span>
         <input type="file" accept="image/png,image/jpeg,image/webp" aria-label="Select image" hidden disabled={busy} onChange={(e) => { void handleFile(e.target.files?.[0]); e.currentTarget.value = ""; }} />
       </label>

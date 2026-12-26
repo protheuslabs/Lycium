@@ -6,7 +6,7 @@ subject: "Study & Teaching"
 route: /utilities/text-expander
 priority: standard
 review_status: implementation-audited-partial-browser-review-pending
-last_substantive_review: 2026-12-15
+last_substantive_review: 2026-12-26
 ---
 
 # Text Expander
@@ -20,3 +20,20 @@ Save, search, copy, and remove reusable text snippets locally.
 Added JSON library export and collision-safe shortcut generation (a numeric suffix is added when a shortcut is already used). Local writes now wait for saved snippets to hydrate. Refined the search/export bar, snippet cards, and narrow-screen layout.
 
 Verification: targeted ESLint exited 0 with the existing hydration warning; `git diff --check` passed. No tests or rendered browser review were run.
+
+## 2026-12-26 reference workflow pass
+
+Competitive workflow references: [TextExpander snippet editor](https://textexpander.com/learn/using/snippets/create) documents editing the existing record and unique abbreviations; [group import/export](https://textexpander.com/learn/using/importing-and-exporting-snippet-groups) documents bulk portable libraries. [Espanso match basics](https://espanso.org/docs/matches/basics/) documents trigger/replacement records and trigger collisions. Reviewed documentation, not hands-on competitor UI. Lycium lacked both editing saved records and reimporting its exported library. Existing browser-local clipboard utility now edits in place with cancel and exact text whitespace, and imports bounded validated JSON without overwriting existing records; conflict shortcuts are unique, exact duplicates skipped. No system-wide keystroke expansion claimed.
+
+## Open-Source Implementations
+
+[Espanso at 145bba1d5c22f84e656e823b396b0c948b0d38b3](https://github.com/espanso/espanso/tree/145bba1d5c22f84e656e823b396b0c948b0d38b3), reviewed [GPL-3.0 license](https://github.com/espanso/espanso/blob/145bba1d5c22f84e656e823b396b0c948b0d38b3/LICENSE), [match data model](https://github.com/espanso/espanso/blob/145bba1d5c22f84e656e823b396b0c948b0d38b3/espanso-config/src/matches/mod.rs) and config entry point. Reference only; Rust desktop system-wide event architecture is not suitable for this browser-only local library. No source/dep integration; no upstream dependency license obligations inherited. Existing local JSON model, clipboard and download primitives reused.
+
+Acceptance: edit without duplication, exact preserved body, collision-safe non-overwriting import, invalid library atomic rejection. Model and desktop/mobile route verification required; no maturity promotion. Next: explicit local shortcut expansion within a sandboxed text-entry workflow if scope warrants.
+
+## External references
+
+- [TextExpander snippet editor](https://textexpander.com/learn/using/snippets/create)
+- [group import/export](https://textexpander.com/learn/using/importing-and-exporting-snippet-groups)
+- [Espanso match basics](https://espanso.org/docs/matches/basics/)
+- [Espanso at 145bba1d5c22f84e656e823b396b0c948b0d38b3](https://github.com/espanso/espanso/tree/145bba1d5c22f84e656e823b396b0c948b0d38b3)

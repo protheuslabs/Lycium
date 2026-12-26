@@ -6,7 +6,7 @@ subject: "General"
 route: /utilities/digital-declutter
 priority: standard
 review_status: implementation-audited-partial-browser-review-pending
-last_substantive_review: 2026-12-15
+last_substantive_review: 2026-12-26
 ---
 
 # Digital Decluttering Workspace
@@ -28,3 +28,19 @@ Added a compact undo action after removing completed tasks. Restored tasks retai
 [Vikunja](https://github.com/go-vikunja/vikunja/tree/daedde34a64eed55ca6a398bfd4bf0d7a34decbb) provides a task-management reference (AGPL-3.0). Lycium keeps its existing local checklist and adds a small reversible removal action. Reference only. No upstream code was copied.
 
 Verification: targeted desktop/mobile browser checks cover the updated workflow.
+
+## 2026-12-26 reference workflow pass
+
+[Todoist completed tasks](https://www.todoist.com/help/todoist/features/view-completed-tasks-in-todoist-J19h2s) documents showing, restoring and bulk deleting completed items; [Vikunja filters](https://vikunja.io/help/filters/) describes status/search filtering. Workflow references reviewed via first-party docs, not hands-on external apps. Existing Vicunja implementation review above remains reference-only; no code or dependencies reused. Previously completion had no filter and "Remove completed" could delete hidden tasks across filters and replace the prior undo. Added explicit all/to-do/completed views and scoped removal based on visible results with cumulative undo. Overall completion remains global; area filter clears when last item disappears. No automatic deletion outside this checklist.
+
+Acceptance: completion view shows only done tasks; search/area scoped removal leaves hidden tasks and cumulative undo restores status. Desktop/mobile route verification required; no score promotion. Next: edit a saved task's area/text and export a checklist snapshot.
+
+## External references
+
+- [Vikunja](https://github.com/go-vikunja/vikunja/tree/daedde34a64eed55ca6a398bfd4bf0d7a34decbb)
+- [Todoist completed tasks](https://www.todoist.com/help/todoist/features/view-completed-tasks-in-todoist-J19h2s)
+- [Vikunja filters](https://vikunja.io/help/filters/)
+
+## Open-Source Implementations
+
+[Vikunja pinned revision](https://github.com/go-vikunja/vikunja/tree/daedde34a64eed55ca6a398bfd4bf0d7a34decbb), [actual AGPL-3.0 license](https://github.com/go-vikunja/vikunja/blob/daedde34a64eed55ca6a398bfd4bf0d7a34decbb/LICENSE), [task model](https://github.com/go-vikunja/vikunja/blob/daedde34a64eed55ca6a398bfd4bf0d7a34decbb/pkg/models/tasks.go), checked December 26. Reference only: task identity, completion and query concepts apply to the local checklist/planner; adopting the backend and its network services would be disproportionate and copyleft obligations would need review. No copied code, dependencies or upstream sync obligations.

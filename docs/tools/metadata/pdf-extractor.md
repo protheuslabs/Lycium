@@ -6,7 +6,7 @@ subject: "Study & Teaching"
 route: /utilities/pdf-extractor
 priority: standard
 review_status: reviewed
-last_substantive_review: 2026-12-16
+last_substantive_review: 2026-12-26
 ---
 
 # PDF Page Extractor
@@ -16,3 +16,22 @@ last_substantive_review: 2026-12-16
 - Added live page-range validation and selected-page counts with persistent download links.
 - Refined file and extraction controls into responsive cards.
 - TypeScript and targeted ESLint checked. Browser PDF extraction remains unverified.
+
+
+## 2026-12-26 scoped refinement
+
+- [Adobe Acrobat extract PDF pages](https://www.adobe.com/acrobat/online/extract-pdf-pages.html) — workflow reference: explicit selection, separate derivative output.
+- [Smallpdf Extract PDF Pages](https://smallpdf.com/extract-pdf-pages) — competitive benchmark: choose specific pages into a focused output.
+- Corrected two workflows: require explicit selection instead of treating blank as all pages, and require explicit consent for an unsigned derivative from a signed PDF.
+- Existing pdf-lib 1.17.1 (MIT; repository LICENSE.md and src/api/PDFDocument.ts copyPages); reuse shared pdfMutation split and inspection, no additional dependencies or copied code.
+
+Verification: dec26-pdf-workflows.spec.ts covers actual exported bytes and UI workflows; combined browser verification pending. Redaction geometry unit and shared PDF mutation tests passed (8 model cases across three suites). No maturity promotion.
+
+## External references
+
+- [Adobe Acrobat extract PDF pages](https://www.adobe.com/acrobat/online/extract-pdf-pages.html)
+- [Smallpdf Extract PDF Pages](https://smallpdf.com/extract-pdf-pages)
+
+## Open-Source Implementations
+
+Existing [pdf-lib v1.17.1](https://github.com/Hopding/pdf-lib/tree/v1.17.1), [MIT license](https://github.com/Hopding/pdf-lib/blob/v1.17.1/LICENSE.md), [PDFDocument implementation](https://github.com/Hopding/pdf-lib/blob/v1.17.1/src/api/PDFDocument.ts) verified at release tag. Direct reuse of installed dependency and shared PDF mutation primitives (no new package or copied upstream source). Continue existing dependency lock and license notices; no fork or new dependency license changes.

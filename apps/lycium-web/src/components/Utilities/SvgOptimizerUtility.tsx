@@ -12,6 +12,7 @@ export function SvgOptimizerUtility() {
   const [input, setInput] = useState(SAMPLE);
   const [output, setOutput] = useState("");
   const [error, setError] = useState("");
+  const [faviconSize, setFaviconSize] = useState(64);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -43,13 +44,15 @@ export function SvgOptimizerUtility() {
     const source = URL.createObjectURL(new Blob([output], { type: "image/svg+xml" }));
     try {
       const image = new Image(); image.src = source; await image.decode();
-      const canvas = document.createElement("canvas"); canvas.width = 64; canvas.height = 64;
+      const canvas = document.createElement("canvas"); canvas.width = faviconSize; canvas.height = faviconSize;
       const context = canvas.getContext("2d");
       if (!context) throw new Error("Canvas is unavailable.");
-      context.drawImage(image, 0, 0, 64, 64);
+      const scale = Math.min(faviconSize / image.naturalWidth, faviconSize / image.naturalHeight);
+      const width = image.naturalWidth * scale, height = image.naturalHeight * scale;
+      context.drawImage(image, (faviconSize - width) / 2, (faviconSize - height) / 2, width, height);
       const png = await new Promise<Blob>((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("PNG export failed.")), "image/png"));
       const url = URL.createObjectURL(png);
-      const link = document.createElement("a"); link.href = url; link.download = "favicon-64.png"; link.click();
+      const link = document.createElement("a"); link.href = url; link.download = `favicon-${faviconSize}.png`; link.click();
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (cause) { setError(cause instanceof Error ? cause.message : "PNG export failed."); }
     finally { URL.revokeObjectURL(source); }
@@ -70,7 +73,8 @@ export function SvgOptimizerUtility() {
         <button type="button" disabled={!output} onClick={() => void copy()} className="inline-flex items-center gap-1"><Copy size={15}/> {copied ? "Copied" : "Copy"}</button>
         <button type="button" className="utility-chip" disabled={!output || input === output} onClick={() => setInput(output)}>Use optimized as input</button>
         <button type="button" disabled={!output} onClick={download} className="inline-flex items-center gap-1"><Download size={15}/> Download</button>
-        <button type="button" disabled={!output} onClick={() => void downloadFavicon()} className="inline-flex items-center gap-1"><Download size={15}/> 64px PNG</button>
+        <label>PNG size <select value={faviconSize} onChange={event => setFaviconSize(Number(event.target.value))}><option value={16}>16 px</option><option value={32}>32 px</option><option value={64}>64 px</option><option value={180}>180 px</option><option value={192}>192 px</option><option value={512}>512 px</option></select></label>
+        <button type="button" disabled={!output} onClick={() => void downloadFavicon()} className="inline-flex items-center gap-1"><Download size={15}/> {faviconSize}px PNG</button>
       </div>
     </div>
     {error && <p role="alert">{error}</p>}
