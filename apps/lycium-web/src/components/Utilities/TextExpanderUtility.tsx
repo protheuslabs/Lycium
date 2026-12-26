@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Check, Copy, Download, Plus, Search, Trash2 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Check, Copy, Download, Pencil, Plus, Search, Trash2, Upload } from "lucide-react";
 import "./studentUtilities.css";
 import "./textExpanderRefinements.css";
 
-type Snippet = { id: string; shortcut: string; title: string; body: string };
+import { importSnippetLibrary, uniqueSnippetShortcut, type Snippet } from "./textExpanderModel";
 const STORAGE_KEY = "lycium-text-expander-v1";
 
 export function TextExpanderUtility() {
@@ -18,6 +18,12 @@ export function TextExpanderUtility() {
   const [body, setBody] = useState("");
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [hydrated, setHydrated] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [status, setStatus] = useState("");
+  const [importing, setImporting] = useState(false);
+  const upload = useRef<HTMLInputElement>(null);
+  const latestSnippets = useRef(snippets);
+  latestSnippets.current = snippets;
 
   useEffect(() => {
     try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) setSnippets(JSON.parse(raw) as Snippet[]); } catch { /* Optional */ }
@@ -29,18 +35,31 @@ export function TextExpanderUtility() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(snippets)); } catch { /* Optional */ }
   }, [snippets, hydrated]);
 
+  const resetDraft = () => { setEditingId(null); setShortcut(""); setTitle(""); setBody(""); };
   const addSnippet = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!title.trim() || !body.trim()) return;
-    const base = shortcut.trim() || ";snippet";
-    const used = new Set(snippets.map((item) => item.shortcut.toLowerCase()));
-    let uniqueShortcut = base;
-    let suffix = 2;
-    while (used.has(uniqueShortcut.toLowerCase())) uniqueShortcut = `${base}${suffix++}`;
-    setSnippets((curr) => [{ id: crypto.randomUUID(), shortcut: uniqueShortcut, title: title.trim(), body: body.trim() }, ...curr]);
-    setShortcut("");
-    setTitle("");
-    setBody("");
+    if (!hydrated || !title.trim() || !body.trim()) return;
+    const unique = uniqueSnippetShortcut(shortcut, snippets, editingId ?? undefined);
+    const value = { shortcut: unique, title: title.trim(), body };
+    setSnippets(curr => editingId
+      ? curr.map(item => item.id === editingId ? { ...item, ...value } : item)
+      : [{ id: crypto.randomUUID(), ...value }, ...curr]);
+    setStatus(editingId ? "Snippet updated." : "Snippet saved.");
+    resetDraft();
+  };
+
+  const importLibrary = async (file: File | undefined) => {
+    if (!file) return;
+    setImporting(true);
+    try {
+      if (file.size > 2 * 1024 * 1024) throw new Error("Choose a library smaller than 2 MiB.");
+      const text = await file.text();
+      const result = importSnippetLibrary(text, latestSnippets.current, () => crypto.randomUUID());
+      setSnippets(result.snippets);
+      setStatus(`Imported ${result.added} snippets; existing snippets were preserved.`);
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : "Could not import the library.");
+    } finally { setImporting(false); if (upload.current) upload.current.value = ""; }
   };
 
   const exportSnippets = () => {
@@ -52,20 +71,26 @@ export function TextExpanderUtility() {
   const filtered = snippets.filter((s) => `${s.title} ${s.shortcut} ${s.body}`.toLowerCase().includes(query.trim().toLowerCase()));
 
   return (
-    <div className="utility-chemistry text-expander">
+    <div className="utility-chemistry text-expander" inert={!hydrated}>
       <div className="text-expander-search">
         <Search size={15} />
         <input aria-label="Search snippets" placeholder="Search snippets…" value={query} onChange={(e) => setQuery(e.target.value)} style={{ flex: 1 }} />
+        <input type="file" hidden ref={upload} accept=".json,application/json" aria-label="Import snippet JSON" onChange={event => void importLibrary(event.target.files?.[0])} />
+        <button type="button" disabled={importing} onClick={() => upload.current?.click()}><Upload size={14}/> Import library</button>
         <button type="button" onClick={exportSnippets} disabled={!snippets.length}><Download size={14}/> Export library</button>
       </div>
 
+      <p className="text-expander-status" role="status" aria-live="polite">{status}</p>
       <form onSubmit={addSnippet} className="text-expander-form">
         <div className="utility-subgrid">
           <input aria-label="Shortcut" placeholder="Shortcut (e.g. ;sig)" value={shortcut} onChange={(e) => setShortcut(e.target.value)} />
           <input aria-label="Snippet title" placeholder="Title" value={title} onChange={(e) => setTitle(e.target.value)} />
         </div>
         <textarea rows={2} aria-label="Snippet body" placeholder="Snippet text…" value={body} onChange={(e) => setBody(e.target.value)} />
-        <button type="submit" className="utility-primary-button"><Plus size={14} /> Save Snippet</button>
+        <div className="utility-chip-row">
+          <button type="submit" className="utility-primary-button" disabled={!title.trim() || !body.trim()}>{editingId ? <Check size={14}/> : <Plus size={14}/>} {editingId ? "Update Snippet" : "Save Snippet"}</button>
+          {editingId && <button type="button" className="utility-chip" onClick={resetDraft}>Cancel edit</button>}
+        </div>
       </form>
 
       <div className="text-expander-list">
@@ -90,7 +115,8 @@ export function TextExpanderUtility() {
               >
                 {copiedId === s.id ? <Check size={12} /> : <Copy size={12} />} {copiedId === s.id ? "Copied" : "Copy"}
               </button>
-              <button type="button" className="utility-chip" aria-label={`Delete ${s.title}`} onClick={() => setSnippets((curr) => curr.filter((i) => i.id !== s.id))}>
+              <button type="button" className="utility-chip" aria-label={`Edit ${s.title}`} onClick={() => { setEditingId(s.id); setShortcut(s.shortcut); setTitle(s.title); setBody(s.body); }}><Pencil size={12}/> Edit</button>
+              <button type="button" className="utility-chip" aria-label={`Delete ${s.title}`} onClick={() => { if (editingId === s.id) resetDraft(); setSnippets(curr => curr.filter(item => item.id !== s.id)); }}>
                 <Trash2 size={12} />
               </button>
             </div>
