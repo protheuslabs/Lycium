@@ -6,7 +6,7 @@ subject: "Study & Teaching"
 route: /utilities/routine-builder
 priority: standard
 review_status: implementation-audited-partial-browser-review-pending
-last_substantive_review: 2026-12-15
+last_substantive_review: 2026-12-26
 ---
 
 # Routine Builder
@@ -28,3 +28,21 @@ Inline step editing updates duration while retaining completion and order.
 [Vikunja](https://github.com/go-vikunja/vikunja/tree/daedde34a64eed55ca6a398bfd4bf0d7a34decbb) (AGPL-3.0) is a reference for task editing. Reference only, with no upstream code copied.
 
 Verification: targeted desktop/mobile browser workflow and TypeScript checks.
+
+## 2026-12-26 workflow refinement
+
+[TickTick habit editing](https://help.ticktick.com/articles/7055781878401335296) and [Microsoft To Do restore tasks](https://support.microsoft.com/en-us/todo/create-edit-delete-and-restore-tasks) (competitive workflows): correct routine details and recover accidental deletions. Lycium does not silently substitute five minutes when duration is blank/invalid; positive whole-minute entries are required. An undo action restores the last removed step at its former position with completion state intact. Undo is in-session only.
+
+Implementation decision: Existing Vikunja pinned AGPL reference is reference-only. No additional implementation copied or dependency added; small native correction using the existing local-state shape.
+
+Verification: scoped model/browser regressions added in dec26-productivity; hosted and production verification pending. Maturity unchanged.
+
+## External references
+
+- [Vikunja](https://github.com/go-vikunja/vikunja/tree/daedde34a64eed55ca6a398bfd4bf0d7a34decbb)
+- [TickTick habit editing](https://help.ticktick.com/articles/7055781878401335296)
+- [Microsoft To Do restore tasks](https://support.microsoft.com/en-us/todo/create-edit-delete-and-restore-tasks)
+
+## Open-Source Implementations
+
+[Vikunja pinned revision](https://github.com/go-vikunja/vikunja/tree/daedde34a64eed55ca6a398bfd4bf0d7a34decbb), [actual AGPL-3.0 license](https://github.com/go-vikunja/vikunja/blob/daedde34a64eed55ca6a398bfd4bf0d7a34decbb/LICENSE), [task model](https://github.com/go-vikunja/vikunja/blob/daedde34a64eed55ca6a398bfd4bf0d7a34decbb/pkg/models/tasks.go), checked December 26. Reference only: task identity, completion and query concepts apply to the local checklist/planner; adopting the backend and its network services would be disproportionate and copyleft obligations would need review. No copied code, dependencies or upstream sync obligations.

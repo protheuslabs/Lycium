@@ -9,7 +9,13 @@ export function degreeProgress(requirements: DegreeRequirement[]) {
   return { required, completed, remaining: Math.max(0, required - completed), percent: required ? Math.min(100, Math.round(completed / required * 100)) : 0 };
 }
 
-export function weeklyWorkload(events: AcademicEvent[]) {
+export function weeklyWorkload(events: AcademicEvent[], selectedDate?: string) {
+  if (selectedDate && isDateKey(selectedDate)) {
+    const start = new Date(`${selectedDate}T12:00:00`); start.setDate(start.getDate() - (start.getDay()+6)%7);
+    const end = new Date(start); end.setDate(end.getDate()+6);
+    const key = (date: Date) => `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}-${String(date.getDate()).padStart(2,"0")}`;
+    events = eventsInRange({ ...DEFAULT_ACADEMIC_PLANNER, events }, key(start), key(end));
+  }
   const minutes = events.reduce((sum, event) => event.startMinute !== null && event.endMinute !== null && (event.kind === "class" || event.kind === "study") ? sum + event.endMinute - event.startMinute : sum, 0);
   return { minutes, hours: Math.round(minutes / 60 * 10) / 10, classMinutes: events.reduce((sum, event) => event.kind === "class" && event.startMinute !== null && event.endMinute !== null ? sum + event.endMinute - event.startMinute : sum, 0), studyMinutes: events.reduce((sum, event) => event.kind === "study" && event.startMinute !== null && event.endMinute !== null ? sum + event.endMinute - event.startMinute : sum, 0) };
 }
@@ -45,6 +51,6 @@ export function eventsInRange(data: AcademicPlannerData, start: string, end: str
 export function updateSemester(data: AcademicPlannerData, start: string, end: string): AcademicPlannerData { return isDateKey(start) && isDateKey(end) && end >= start ? { ...data, semesterStart: start, semesterEnd: end } : data; }
 export function formatAcademicTime(minute: number | null, endMinute: number | null) {
   if (minute === null) return "All day";
-  const format = (value: number) => `${value % 1440 / 60 % 12 || 12}:${String(value % 60).padStart(2,"0")} ${value % 1440 < 720 ? "AM" : "PM"}`;
+  const format = (value: number) => `${Math.floor(value % 1440 / 60) % 12 || 12}:${String(value % 60).padStart(2,"0")} ${value % 1440 < 720 ? "AM" : "PM"}`;
   return endMinute === null ? format(minute) : `${format(minute)}–${format(endMinute)}`;
 }

@@ -6,7 +6,7 @@ subject: "Study & Teaching"
 route: /utilities/reference-manager
 priority: flagship-candidate
 review_status: reviewed
-last_substantive_review: 2026-12-08
+last_substantive_review: 2026-12-26
 ---
 
 # Reference Manager
@@ -55,3 +55,11 @@ These user-supplied proposals are candidates, not verified gaps. Audit the curre
 - [CSL styles](https://github.com/citation-style-language/styles): bundled official MLA 9 and Chicago 18 author-date style files use CC BY-SA 3.0; the tool includes attribution.
 - [Crossref REST API](https://www.crossref.org/documentation/retrieve-metadata/rest-api/access-and-authentication/) and [Open Library Books API](https://openlibrary.org/dev/docs/api/books): public identifier lookups. No keys are configured or needed. The request body/query contains only the DOI or ISBN; returned metadata is not auto-saved.
 - Integration difficulty: moderate; style plugin registration and two data-provider field mappings required tests and remain behind the existing local record model. There is no background synchronization, attached PDF storage, duplicate merging, or complete CSL coverage in this pass.
+
+## 2026-12-26 workflow refinement
+
+[Zotero Collections and Tags](https://www.zotero.org/support/collections_and_tags/) and [Adding Items](https://www.zotero.org/support/adding_items_to_zotero) (competitive workflows): operate on items shown in a selected collection or search, and retrieve identifier metadata for the intended item. Lycium clears hidden bulk selections when changing list scope and aborts stale lookup on identifier changes, entry changes, delete or save, preventing late results from overwriting a different draft. Save/collection validation occurs before updating React state.
+
+Implementation decision: Existing Citation.js and lookup contracts retained. No upstream code copied; bug fixes are native scheduling/selection state.
+
+Verification: scoped model/browser regressions added in dec26-productivity; hosted and production verification pending. Maturity unchanged.

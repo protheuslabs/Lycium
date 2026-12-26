@@ -27,7 +27,7 @@ export function nextRecurrenceDate(dueDate: string, recurrence: StudyTaskRecurre
   if (recurrence === "daily") next.setDate(next.getDate() + 1);
   else if (recurrence === "weekly") next.setDate(next.getDate() + 7);
   else next.setDate(next.getDate() + Math.max(1, Math.min(180, Math.trunc(intervalDays))));
-  return next.toISOString().slice(0, 10);
+  return `${next.getFullYear()}-${String(next.getMonth()+1).padStart(2,"0")}-${String(next.getDate()).padStart(2,"0")}`;
 }
 export type StudyTaskData = { tasks: StudyTask[]; lists: StudyTaskList[] };
 export type NewStudyTask = Pick<StudyTask, "title" | "listId" | "dueDate" | "priority" | "urgent" | "important">;
@@ -60,13 +60,15 @@ export function createStudyTaskList(data: StudyTaskData, name: string, id: strin
 
 export function recurrenceSpawnOnComplete(data: StudyTaskData, taskId: string): StudyTaskData {
   const task = data.tasks.find(item => item.id === taskId);
-  if (!task?.recurrence || task.recurrence === "none" || !task.dueDate) return toggleStudyTask(data, taskId);
+  if (task?.done || !task?.recurrence || task.recurrence === "none" || !task.dueDate) return toggleStudyTask(data, taskId);
   const recurrence = task.recurrence, intervalDays = task.recurrenceIntervalDays ?? 1;
   const nextDue = nextRecurrenceDate(task.dueDate, recurrence, intervalDays);
   if (!nextDue) return toggleStudyTask(data, taskId);
-  const copy: StudyTask = { ...task, id: `${task.id}-r-${Date.now()}`, dueDate: nextDue };
+  const rootId = task.id.replace(/-r-\d{4}-\d{2}-\d{2}$/, "");
+  const nextId = `${rootId}-r-${nextDue}`;
+  const copy: StudyTask = { ...task, id: nextId, dueDate: nextDue, done: false, stage: "todo", checklist: task.checklist.map(item => ({ ...item, done: false })) };
   const toggled = toggleStudyTask(data, taskId);
-  return { ...toggled, tasks: [...toggled.tasks, copy] };
+  return toggled.tasks.some(item => item.id === nextId) ? toggled : { ...toggled, tasks: [...toggled.tasks, copy] };
 }
 export function toggleStudyTask(data: StudyTaskData, taskId: string): StudyTaskData {
   return { ...data, tasks: data.tasks.map(task => task.id === taskId ? { ...task, done: !task.done, stage: task.done ? "todo" : "done" } : task) };
@@ -127,4 +129,8 @@ export function selectStudyTasks(data: StudyTaskData, listId: string, status: "o
 
 export function getStudyChecklistProgress(task: StudyTask): { done: number; total: number } {
   return { done: task.checklist.filter(item => item.done).length, total: task.checklist.length };
+}
+
+export function removeStudyChecklistItem(data: StudyTaskData, taskId: string, itemId: string): StudyTaskData {
+  return { ...data, tasks: data.tasks.map(task => task.id === taskId ? { ...task, checklist: task.checklist.filter(item => item.id !== itemId) } : task) };
 }

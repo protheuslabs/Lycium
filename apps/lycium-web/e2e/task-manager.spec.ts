@@ -27,7 +27,7 @@ test("Task Manager lists, checklists, priorities, matrix, and local persistence"
   await task.getByRole("textbox", { name: "Add checklist item to Review periodic trends" }).fill("Review ionization energy");
   await task.getByRole("button", { name: "Add checklist item to Review periodic trends" }).click();
   await expect(task.getByText("Review ionization energy")).toBeVisible();
-  await task.getByLabel("Review ionization energy").check();
+  await task.getByRole("checkbox", { name: "Review ionization energy", exact: true }).check();
 
   await manager.getByRole("button", { name: "Eisenhower", exact: false }).click();
   await expect(manager.getByRole("region", { name: "Do first", exact: true })).toContainText("Review periodic trends");
@@ -54,7 +54,7 @@ test("Task Manager lists, checklists, priorities, matrix, and local persistence"
   await expect(restoredTask).toContainText("Review periodic trends");
   await restoredTask.getByText("Checklist", { exact: false }).click();
   await expect(restoredTask.getByText("Review ionization energy")).toBeVisible();
-  await expect(restoredTask.getByLabel("Review ionization energy")).toBeChecked();
+  await expect(restoredTask.getByRole("checkbox", { name: "Review ionization energy", exact: true })).toBeChecked();
 
   await page.goto("/Lycium/tools/molecule");
   await page.getByRole("button", { name: "Quick Tools" }).click();

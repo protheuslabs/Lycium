@@ -13,9 +13,10 @@ import {
   moveStudyTask,
   normalizeStudyTaskData,
   removeStudyTask,
+  removeStudyChecklistItem,
+  recurrenceSpawnOnComplete,
   selectStudyTasks,
   toggleStudyChecklistItem,
-  toggleStudyTask,
 } from "./studyTaskModel";
 import type { StudyTask, StudyTaskData, StudyTaskRecurrence } from "./studyTaskModel";
 
@@ -119,13 +120,13 @@ export function StudyTaskManagerUtility() {
     const progress = getStudyChecklistProgress(task);
     return <article className={`study-task-card${task.done ? " is-done" : ""}`} key={task.id}>
       <div className="study-task-main">
-        <button type="button" className="study-task-complete" aria-label={`${task.done ? "Reopen" : "Complete"} ${task.title}`} aria-pressed={task.done} onClick={() => setData(current => toggleStudyTask(current, task.id))}>{task.done && <Check size={15}/>}</button>
-        <div className="study-task-copy"><strong>{task.title}</strong><div className="study-task-meta"><span>{list}</span><span className={`study-task-priority priority-${task.priority}`}>{task.priority} priority</span>{task.dueDate && <span><CalendarDays size={13}/>{formatDueDate(task.dueDate)}</span>}</div></div>
+        <button type="button" className="study-task-complete" aria-label={`${task.done ? "Reopen" : "Complete"} ${task.title}`} aria-pressed={task.done} onClick={() => setData(current => recurrenceSpawnOnComplete(current, task.id))}>{task.done && <Check size={15}/>}</button>
+        <div className="study-task-copy"><strong>{task.title}</strong><div className="study-task-meta"><span>{list}</span><span className={`study-task-priority priority-${task.priority}`}>{task.priority} priority</span>{task.dueDate && <span><CalendarDays size={13}/>{formatDueDate(task.dueDate)}</span>}{task.recurrence && task.recurrence !== "none" && <span>Repeats {task.recurrence === "custom" ? `every ${task.recurrenceIntervalDays ?? 1} days` : task.recurrence}</span>}</div></div>
         <button type="button" className="study-task-delete" aria-label={`Delete ${task.title}`} onClick={() => setData(current => removeStudyTask(current, task.id))}><Trash2 size={15}/></button>
       </div>
-      {boardControls && <label className="study-task-stage-control"><span className="sr-only">Move {task.title}</span><select aria-label={`Move ${task.title}`} value={task.stage} onChange={event => setData(current => moveStudyTask(current, task.id, event.target.value as StudyTask["stage"]))}><option value="todo">To do</option><option value="in-progress">In progress</option><option value="done">Done</option></select></label>}
+      {boardControls && <label className="study-task-stage-control"><span className="sr-only">Move {task.title}</span><select aria-label={`Move ${task.title}`} value={task.stage} onChange={event => { const stage = event.target.value as StudyTask["stage"]; setData(current => stage === "done" && !task.done ? recurrenceSpawnOnComplete(current, task.id) : moveStudyTask(current, task.id, stage)); }}><option value="todo">To do</option><option value="in-progress">In progress</option><option value="done">Done</option></select></label>}
       <details className="study-task-checklist"><summary>Checklist <span>{progress.done}/{progress.total}</span></summary>
-        {task.checklist.map(item => <label className={item.done ? "is-done" : ""} key={item.id}><input type="checkbox" checked={item.done} onChange={() => setData(current => toggleStudyChecklistItem(current, task.id, item.id))}/><span>{item.title}</span></label>)}
+        {task.checklist.map(item => <div key={item.id} style={{display:"flex",alignItems:"center",gap:8,margin:"8px 0"}}><label className={item.done ? "is-done" : ""} style={{display:"flex",alignItems:"center",gap:7,flex:1,minWidth:0,color:"var(--lycium-color-text)"}}><input type="checkbox" checked={item.done} onChange={() => setData(current => toggleStudyChecklistItem(current, task.id, item.id))}/><span style={{overflowWrap:"anywhere"}}>{item.title}</span></label><button type="button" className="study-task-delete" aria-label={`Remove checklist item ${item.title}`} onClick={() => setData(current => removeStudyChecklistItem(current, task.id, item.id))}><Trash2 size={14}/></button></div>)}
         <form onSubmit={event => addChecklist(event, task.id)}><input aria-label={`Add checklist item to ${task.title}`} placeholder="Add a checklist item" value={checklistDrafts[task.id] || ""} onChange={event => setChecklistDrafts(current => ({ ...current, [task.id]: event.target.value }))}/><button type="submit" aria-label={`Add checklist item to ${task.title}`}>Add</button></form>
       </details>
     </article>;
@@ -140,7 +141,7 @@ export function StudyTaskManagerUtility() {
     <form className="study-task-create" onSubmit={addTask}>
       <label><span>Task</span><input aria-label="Task title" placeholder="What needs to get done?" value={title} onChange={event => setTitle(event.target.value)} required/></label>
       <label><span>List</span><select aria-label="Task list" value={data.lists.some(list => list.id === taskListId) ? taskListId : data.lists[0]?.id ?? "inbox"} onChange={event => setTaskListId(event.target.value)}>{data.lists.map(list => <option value={list.id} key={list.id}>{list.name}</option>)}</select></label>
-      <label><span>Due date</span><input aria-label="Task due date" type="date" value={dueDate} onChange={event => setDueDate(event.target.value)}/></label>
+      <label><span>Due date</span><input aria-label="Task due date" type="date" required={recurrence !== "none"} value={dueDate} onChange={event => setDueDate(event.target.value)}/></label>
       <label><span>Priority</span><select aria-label="Task priority" value={priority} onChange={event => setPriority(event.target.value as StudyTask["priority"])}><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select></label>
       <label><span>Recurrence</span><select aria-label="Task recurrence" value={recurrence} onChange={event => setRecurrence(event.target.value as StudyTaskRecurrence)}><option value="none">One-off</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="custom">Custom (every N days)</option></select></label>
       {recurrence === "custom" && <label><span>Every N days</span><input aria-label="Custom recurrence interval (days)" type="number" min="1" max="180" value={recurrenceInterval} onChange={event => setRecurrenceInterval(event.target.value)}/></label>}

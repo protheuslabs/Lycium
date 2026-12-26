@@ -17,6 +17,7 @@ export function RoutineBuilderUtility() {
   const [title, setTitle] = useState("");
   const [minutes, setMinutes] = useState("10");
   const [hydrated, setHydrated] = useState(false);
+  const [deleted, setDeleted] = useState<{ step: RoutineStep; index: number } | null>(null);
   const [editing, setEditing] = useState<RoutineStep | null>(null);
 
   useEffect(() => {
@@ -45,15 +46,15 @@ export function RoutineBuilderUtility() {
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          if (!title.trim()) return;
-          setSteps((curr) => [...curr, { id: crypto.randomUUID(), title: title.trim(), minutes: Math.max(1, Number(minutes) || 5), done: false }]);
+          if (!title.trim() || !Number.isSafeInteger(Number(minutes)) || Number(minutes) < 1) return;
+          setSteps((curr) => [...curr, { id: crypto.randomUUID(), title: title.trim(), minutes: Number(minutes), done: false }]);
           setTitle("");
         }}
         className="utility-row-actions routine-builder-form"
         style={{ flexWrap: "wrap" }}
       >
         <input disabled={!hydrated} aria-label="Routine step" placeholder="Add routine step…" value={title} onChange={(e) => setTitle(e.target.value)} style={{ flex: 1 }} />
-        <input type="number" min={1} aria-label="Minutes" value={minutes} onChange={(e) => setMinutes(e.target.value)} style={{ width: 68 }} />
+        <input type="number" min={1} step={1} required aria-label="Minutes" value={minutes} onChange={(e) => setMinutes(e.target.value)} style={{ width: 68 }} />
         <button type="submit" className="utility-primary-button"><Plus size={14} /> Add</button>
       </form>
 
@@ -62,6 +63,7 @@ export function RoutineBuilderUtility() {
         </button>
       </section>
 
+      {deleted && <button type="button" className="utility-chip" onClick={() => { setSteps(current => { const next = [...current]; next.splice(Math.min(deleted.index, next.length), 0, deleted.step); return next; }); setDeleted(null); }}>Undo removal of {deleted.step.title}</button>}
       <section className="routine-steps" aria-label="Routine steps">
         {steps.map((s, index) => (
           <article key={s.id} className={`routine-step${s.done ? " is-done" : ""}`}>
@@ -72,7 +74,7 @@ export function RoutineBuilderUtility() {
             <span className="routine-step-title">{s.title}</span>
             <small>{s.minutes} min</small>
             <div className="routine-step-actions"><button type="button" className="routine-order" aria-label={`Edit ${s.title}`} onClick={() => setEditing({ ...s })}><Pencil size={13}/></button><button type="button" className="routine-order" aria-label={`Move ${s.title} up`} disabled={index === 0} onClick={() => moveStep(s.id, -1)}><ArrowUp size={14} /></button><button type="button" className="routine-order" aria-label={`Move ${s.title} down`} disabled={index === steps.length - 1} onClick={() => moveStep(s.id, 1)}><ArrowDown size={14} /></button>
-            <button type="button" className="routine-remove" aria-label={`Remove ${s.title}`} onClick={() => setSteps((curr) => curr.filter((i) => i.id !== s.id))}>
+            <button type="button" className="routine-remove" aria-label={`Remove ${s.title}`} onClick={() => { setDeleted({ step: s, index }); if (editing?.id === s.id) setEditing(null); setSteps(curr => curr.filter(i => i.id !== s.id)); }}>
               <Trash2 size={12} />
             </button></div>
             {editing?.id === s.id && <form className="planner-inline-edit" onSubmit={event => {

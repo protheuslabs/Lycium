@@ -6,7 +6,7 @@ subject: "Study & Teaching"
 route: /utilities/academic-planner
 priority: medium
 review_status: reviewed
-last_substantive_review: 2026-12-07
+last_substantive_review: 2026-12-26
 ---
 
 # Academic Planner
@@ -41,3 +41,15 @@ Implemented and reviewed on 2026-12-07. The selected calendar date and month per
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
 - [x] Support recurring class events throughout the selected semester rather than requiring individual event creation.
+
+## 2026-12-26 workflow refinement
+
+[Google Calendar week views](https://support.google.com/calendar/answer/6110849) and [timed events](https://support.google.com/calendar/answer/72143) (competitive workflow): week scope and local displayed event time must match the selected dates. Academic Planner now totals the Monday–Sunday week containing the selected day, rather than the entire semester, and formats minutes without fractional hour text. Degree completed credits are bounded on edit to prevent invalid persisted quantities.
+
+Implementation decision: Retains local calendar and credit model. No external code or dependencies added.
+
+Verification: scoped model/browser regressions added in dec26-productivity; hosted and production verification pending. Maturity unchanged.
+
+## Open-Source Implementations
+
+[Vikunja pinned revision](https://github.com/go-vikunja/vikunja/tree/daedde34a64eed55ca6a398bfd4bf0d7a34decbb), [actual AGPL-3.0 license](https://github.com/go-vikunja/vikunja/blob/daedde34a64eed55ca6a398bfd4bf0d7a34decbb/LICENSE), [task model](https://github.com/go-vikunja/vikunja/blob/daedde34a64eed55ca6a398bfd4bf0d7a34decbb/pkg/models/tasks.go), checked December 26. Reference only: task identity, completion and query concepts apply to the local checklist/planner; adopting the backend and its network services would be disproportionate and copyleft obligations would need review. No copied code, dependencies or upstream sync obligations.

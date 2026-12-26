@@ -6,7 +6,7 @@ subject: "Study & Teaching"
 route: /utilities/timeboxing-planner
 priority: high
 review_status: reviewed
-last_substantive_review: 2026-12-08
+last_substantive_review: 2026-12-26
 ---
 
 # Timeboxing Planner
@@ -45,3 +45,15 @@ These user-supplied proposals are candidates, not verified gaps. Audit the curre
 
 - [Sunsama timeboxing guide](https://help.sunsama.com/docs/usage-guides/timeboxing/) describes placing tasks on a calendar to reserve time. The accessible product workspace required login, so interaction research used its official help documentation rather than asserting a live interface review.
 - Lycium keeps the local day schedule and overlap invariant, adds proportional placement and direct movement, and does not claim calendar integration or auto-scheduling. Desktop/mobile browser regressions passed; model tests cover move duration and overlap/boundary rejection. The route retains locally persisted entries.
+
+## 2026-12-26 workflow refinement
+
+[Google Calendar event editing](https://support.google.com/calendar/answer/72143) (competitive workflow) and existing Sunsama timeboxing guide (workflow reference): revise scheduled blocks without deleting or recreating them. Editing a block now preserves its identity/completion and validates the entire revised schedule for overlap. Day summary displays scheduled and remaining minutes to support planning against available time.
+
+Implementation decision: Existing timeboxing model retained; no external code or dependency used.
+
+Verification: scoped model/browser regressions added in dec26-productivity; hosted and production verification pending. Maturity unchanged.
+
+## Open-Source Implementations
+
+[Vikunja pinned revision](https://github.com/go-vikunja/vikunja/tree/daedde34a64eed55ca6a398bfd4bf0d7a34decbb), [actual AGPL-3.0 license](https://github.com/go-vikunja/vikunja/blob/daedde34a64eed55ca6a398bfd4bf0d7a34decbb/LICENSE), [task model](https://github.com/go-vikunja/vikunja/blob/daedde34a64eed55ca6a398bfd4bf0d7a34decbb/pkg/models/tasks.go), checked December 26. Reference only: task identity, completion and query concepts apply to the local checklist/planner; adopting the backend and its network services would be disproportionate and copyleft obligations would need review. No copied code, dependencies or upstream sync obligations.
