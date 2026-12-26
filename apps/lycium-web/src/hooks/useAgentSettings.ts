@@ -3,6 +3,7 @@ import type { FormEvent } from "react";
 import { createBrowserStorageRepository,createLyciumLocalApi } from "@lycium/data-access";
 import type { AgentKeyRecord,AgentModelRecord,AgentProviderRecord,ThemeMode } from "../courseTypes";
 import { DEFAULT_AGENT_PROVIDERS } from "./useAgentSettingsDefaults";
+import { applyDocumentTheme } from "../runtime/documentTheme";
 
 
 const browserStorage = createBrowserStorageRepository();
@@ -283,21 +284,13 @@ export function useAgentSettings(routeKind: string, apiBase: string) {
   };
 
   useLayoutEffect(() => {
-    const root = document.documentElement;
-
-    const applyResolvedTheme = (resolvedTheme: "light" | "dark") => {
-      root.setAttribute("data-theme", resolvedTheme);
-      root.setAttribute("data-theme-mode", themeMode);
-      root.style.colorScheme = resolvedTheme;
-    };
-
     if (themeMode !== "auto") {
-      applyResolvedTheme(themeMode);
+      applyDocumentTheme(themeMode);
       return;
     }
 
     const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
-    const applySystemTheme = () => applyResolvedTheme(systemTheme.matches ? "dark" : "light");
+    const applySystemTheme = () => applyDocumentTheme("auto");
 
     applySystemTheme();
     systemTheme.addEventListener("change", applySystemTheme);
