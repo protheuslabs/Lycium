@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { evaluateRegex, explainRegexPattern } from "./regexUtilityModel";
+import { evaluateRegex, explainRegexPattern, replaceRegex } from "./regexUtilityModel";
 
 describe("regex utility model", () => {
   it("finds global matches, capture groups, and highlight slices cleanly", () => {
@@ -29,5 +29,9 @@ describe("regex utility model", () => {
     expect(result.valid).toBe(true);
     if (!result.valid) return;
     expect(result.matches[0]?.namedGroups).toEqual({ course: "CHEM", number: "101" });
+  });
+
+  it("replaces matches with capture references", () => {
+    expect(replaceRegex("([A-Z]+)-(\\d+)", ["g"], "CHEM-101 and BIO-204", "$2 $1")).toEqual({ ok: true, text: "101 CHEM and 204 BIO" });
   });
 });

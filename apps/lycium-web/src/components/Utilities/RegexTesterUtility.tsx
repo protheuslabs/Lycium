@@ -20,6 +20,25 @@ export function RegexTesterUtility() {
   const [sampleText, setSampleText] = useState(REGEX_PRESETS[0]!.sample);
   const [copiedMatch, setCopiedMatch] = useState(false);
   const [copiedGroups, setCopiedGroups] = useState(false);
+  const [replacement, setReplacement] = useState("$1");
+  const [replaced, setReplaced] = useState("");
+  const [hydrated, setHydrated] = useState(false);
+
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem("lycium-regex-tester-v1") || "null") as { pattern?: string; flags?: RegexFlag[]; sampleText?: string; replacement?: string } | null;
+      if (saved?.pattern) setPattern(saved.pattern);
+      if (saved?.flags) setFlags(saved.flags);
+      if (typeof saved?.sampleText === "string") setSampleText(saved.sampleText);
+      if (typeof saved?.replacement === "string") setReplacement(saved.replacement);
+    } catch { /* Keep the preset when saved state is unreadable. */ }
+    setHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    localStorage.setItem("lycium-regex-tester-v1", JSON.stringify({ pattern, flags, sampleText, replacement }));
+  }, [flags, hydrated, pattern, replacement, sampleText]);
 
   const [result, setResult] = useState<{ pattern: string; flags: string; text: string; analysis: RegexAnalysis } | null>(null);
   const flagKey = flags.join("");
@@ -38,14 +57,17 @@ export function RegexTesterUtility() {
       }
       try {
         worker = new Worker(new URL("./regexEvaluation.worker.ts", import.meta.url));
-        worker.onmessage = (event: MessageEvent<RegexAnalysis>) => finish(event.data);
+        worker.onmessage = (event: MessageEvent<{ analysis: RegexAnalysis; replaced?: { ok: true; text: string } | { ok: false; error: string } }>) => {
+          setReplaced(event.data.replaced?.ok ? event.data.replaced.text : "");
+          finish(event.data.analysis);
+        };
         worker.onerror = () => finish({ valid: false, error: "Regex evaluation could not start.", tokens: [] });
         deadline = window.setTimeout(() => finish({ valid: false, error: "Pattern evaluation timed out. Simplify the expression or shorten the test text.", tokens: [] }), 1000);
-        worker.postMessage({ pattern, flags, text: sampleText });
+        worker.postMessage({ pattern, flags, text: sampleText, replacement });
       } catch { finish({ valid: false, error: "Regex evaluation is unavailable in this browser.", tokens: [] }); }
     }, 150);
     return () => { window.clearTimeout(start); window.clearTimeout(deadline); worker?.terminate(); };
-  }, [pattern, flags, flagKey, sampleText]);
+  }, [pattern, flags, flagKey, sampleText, replacement]);
 
   const toggleFlag = (flag: RegexFlag) => {
     setFlags(current => (current.includes(flag) ? current.filter(item => item !== flag) : [...current, flag]));
@@ -99,6 +121,12 @@ export function RegexTesterUtility() {
         <span>Test text</span>
         <textarea aria-label="Regex test text" rows={4} value={sampleText} onChange={e => setSampleText(e.target.value)} />
       </label>
+
+      <label className="utility-chem-field">
+        <span>Replacement, using $1 or named groups</span>
+        <input aria-label="Regex replacement" value={replacement} onChange={e => setReplacement(e.target.value)} />
+      </label>
+      {analysis?.valid && <label className="utility-chem-field"><span>Replacement preview</span><textarea aria-label="Regex replacement preview" rows={3} readOnly value={replaced} /></label>}
 
       {!analysis ? <p role="status">Evaluating expression…</p> : !analysis.valid ? (
         <p role="alert">{analysis.error}</p>
