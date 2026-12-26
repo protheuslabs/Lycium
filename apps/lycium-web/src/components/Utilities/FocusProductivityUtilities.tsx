@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import Link from "next/link";
 import { AlarmClock, AudioLines, BarChart3, Check, CloudRain, Coffee, Droplets, Eye, EyeOff, Flame, Headphones, ListTodo, Maximize2, Minimize2, Palette, Pause, Play, RotateCcw, Settings2, SkipForward, Timer, Trees, Volume2, VolumeX, Waves, Wind, Zap } from "lucide-react";
 import "./pomodoro.css";
 import { completePomodoroPhase, DEFAULT_FOCUS_STATE, focusRemaining, getFocusTask, getPomodoroSnapshot, subscribePomodoro, todayFocusSeconds, updatePomodoro } from "./pomodoroStore";
@@ -134,91 +135,39 @@ export function PomodoroTimerUtility() {
 }
 
 export function StudyRadioUtility() {
-  const [playing, setPlaying] = useState(false);
-  const [volume, setVolume] = useState(70);
-  const [favorite, setFavorite] = useState(false);
-  const [rainLevel, setRainLevel] = useState(0);
-  const [fireLevel, setFireLevel] = useState(0);
-  const [brownLevel, setBrownLevel] = useState(0);
-
-  const togglePlay = () => {
-    const next = !playing;
-    setPlaying(next);
-    if (next) window.dispatchEvent(new Event("lycium:radio-open"));
-  };
-
+  const openPlayer = () => window.dispatchEvent(new Event("lycium:radio-open"));
   return (
     <div className="study-radio-app">
       <div className="sr-hero">
-        <div className="sr-artwork" aria-hidden="true">
-          <Headphones size={56} />
-        </div>
+        <div className="sr-artwork" aria-hidden="true"><Headphones size={56} /></div>
         <div className="sr-hero-info">
-          <span className="sr-live-badge">
-            <span className="sr-live-dot" /> {playing ? "LIVE RADIO" : "READY"}
-          </span>
+          <span className="sr-live-badge"><span className="sr-live-dot" /> LIVE STATION</span>
           <h2>Deep Focus</h2>
           <p className="sr-subtitle">Lo-fi &amp; ambient study beats</p>
           <span className="sr-attribution">Powered by <a href="https://datamind.fm/" target="_blank" rel="noreferrer">DataMind FM</a></span>
-
           <div className="sr-now-playing">
-            <span className="sr-now-label">NOW PLAYING</span>
-            <strong>{playing ? "DataMind FM — Live Study Stream" : "Press play to start listening"}</strong>
+            <strong>Open the persistent player to listen.</strong>
+            <p>Play, stop, mute and adjust volume in the player. It stays with you while you navigate Lycium.</p>
             <div className="sr-transport">
-              <button type="button" className="sr-play-btn" aria-label={playing ? "Pause radio" : "Play radio"} onClick={togglePlay}>
-                {playing ? <Pause size={18} /> : <Play size={18} fill="currentColor" />}
+              <button type="button" className="utility-chip" aria-label="Play radio" onClick={openPlayer}>
+                <Play size={16} fill="currentColor" /> Open radio player
               </button>
-              <button type="button" className="utility-chip" aria-pressed={favorite} onClick={() => setFavorite((v) => !v)}>
-                {favorite ? "♥ Favorited" : "♡ Favorite"}
-              </button>
-              <Volume2 size={16} />
-              <input
-                type="range"
-                aria-label="Radio volume"
-                className="sr-volume-slider"
-                min={0}
-                max={100}
-                value={volume}
-                onChange={(e) => setVolume(Number(e.target.value))}
-              />
             </div>
           </div>
         </div>
       </div>
-
       <section aria-label="Explore stations">
-        <div className="sr-section-head">
-          <h3>Explore stations</h3>
-        </div>
+        <div className="sr-section-head"><h3>Explore stations</h3></div>
         <div className="sr-stations-grid">
-          <button type="button" className="sr-station-card" aria-pressed={true} onClick={togglePlay}>
-            <strong>DataMind FM — Deep Focus</strong>
-            <small>Lo-fi &amp; cinematic beats</small>
+          <button type="button" className="sr-station-card" onClick={openPlayer}>
+            <strong>DataMind FM — Deep Focus</strong><small>Lo-fi &amp; cinematic beats</small>
           </button>
         </div>
       </section>
-
       <section aria-label="Ambient mixer">
-        <div className="sr-section-head">
-          <h3>Ambient mixer</h3>
-        </div>
-        <div className="sr-ambient-list">
-          <label className="sr-ambient-row">
-            <span><CloudRain size={14} /> Rain</span>
-            <input type="range" min={0} max={100} value={rainLevel} onChange={(e) => setRainLevel(Number(e.target.value))} />
-            <span>{rainLevel}%</span>
-          </label>
-          <label className="sr-ambient-row">
-            <span><Flame size={14} /> Fireplace</span>
-            <input type="range" min={0} max={100} value={fireLevel} onChange={(e) => setFireLevel(Number(e.target.value))} />
-            <span>{fireLevel}%</span>
-          </label>
-          <label className="sr-ambient-row">
-            <span><Waves size={14} /> Brown noise</span>
-            <input type="range" min={0} max={100} value={brownLevel} onChange={(e) => setBrownLevel(Number(e.target.value))} />
-            <span>{brownLevel}%</span>
-          </label>
-        </div>
+        <div className="sr-section-head"><h3>Ambient mixer</h3></div>
+        <p>Customize rain, fireplace and other locally generated sounds in the Ambient Sound Mixer, while your radio player stays open.</p>
+        <Link className="utility-chip" href="/utilities/ambient-sound-mixer">Open ambient sound mixer</Link>
       </section>
     </div>
   );

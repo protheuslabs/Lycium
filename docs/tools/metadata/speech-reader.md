@@ -6,7 +6,7 @@ subject: "Study & Teaching"
 route: /utilities/speech-reader
 priority: standard
 review_status: implementation-in-progress
-last_substantive_review: 2026-12-08
+last_substantive_review: 2026-12-26
 maturity: unassessed
 ---
 
@@ -43,3 +43,14 @@ First-cycle competitive refinements (2026-12-09): added sentence segmentation (`
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
 - [x] Display the current spoken sentence with synchronized highlighting while generated audio plays. Keep the compact workflow focused.
+
+## 2026-12-26 scoped improvements
+
+- Competitive workflow reference: [ElevenLabs Studio editing](https://elevenlabs.io/docs/help-center/product/studio/studio/how-can-i-create-a-voiceover-for-my-video-using-studio) distinguishes edits from previously synthesized audio; apply truthful output invalidation to existing local speech service (no new engine or dependency).
+- Changing passage or voice clears the old WAV and timing transcript; inputs lock during synthesis to avoid wrong-source audio. Cancel now gives explicit retry feedback and prevents a finished-but-aborted audio assembly from publishing. Candidate test uses an isolated fake worker with deterministic WAV data and no model download.
+
+Verification pending combined desktop/mobile browser and production release checks. No new dependency or copied source; existing browser primitives reused.
+
+### Open-Source Implementations (reference-only, 2026-12-26)
+
+- [Textusound, 20a6a5e](https://github.com/mmacy/textusound/tree/20a6a5e688b235743b4097112790178928ded395): verified [CC0 repository license](https://github.com/mmacy/textusound/blob/20a6a5e688b235743b4097112790178928ded395/LICENSE), [README](https://github.com/mmacy/textusound/blob/20a6a5e688b235743b4097112790178928ded395/README.md) and [src/main.js lines 397–485](https://github.com/mmacy/textusound/blob/20a6a5e688b235743b4097112790178928ded395/src/main.js#L397-L485) for output invalidation, cancelled status and stale job rejection, with text and voice input invalidation at lines 807 and 934. The README lists Apache-2.0 model/runtime and OFL font dependencies; no dependency or asset copied so their individual license validation is unnecessary for this pass. Browser-local frameworkless JS, compatible workflow but Lycium already has cancellation via AbortController and React state. Reference only; the existing service is reused, no duplicated engine.

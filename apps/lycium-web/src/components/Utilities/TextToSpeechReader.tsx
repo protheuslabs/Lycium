@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useRef } from "react";
 import { AudioLines, PanelRightOpen, X } from "lucide-react";
 import { getKleinBenchmarkMetrics } from "../../runtime/speechService";
 import { estimateSpeechMinutes } from "./textToSpeechReaderModel";
@@ -16,11 +16,33 @@ import "./speechStudioPlayer.css";
 export function TextToSpeechReaderUtility() {
   const session = useSpeechStudioSession();
   const { settings, sections, segments, selectedIdSet, diagnostics } = session;
+  const scriptInput = useRef<HTMLInputElement>(null);
+  const importRevision = useRef(0);
   const words = useMemo(() => settings.text.trim().split(/\s+/u).filter(Boolean).length, [settings.text]);
   const characters = settings.text.length;
 
   const handleTextChange = (text: string) => {
+    importRevision.current += 1;
     session.updateScriptText(text);
+  };
+
+  const importScript = async (file: File) => {
+    const revision = ++importRevision.current;
+    if (file.size > 1024 * 1024 || !/\.txt$/i.test(file.name)) {
+      session.setStatus("Choose a .txt file up to 1 MiB."); return;
+    }
+    try {
+      const text = await file.text();
+      if (revision !== importRevision.current) return;
+      if (!text.trim() || text.includes("\0")) { session.setStatus("The file must contain readable plain text."); return; }
+      handleTextChange(settings.text.trim() ? `${settings.text}\n\n${text}` : text);
+      session.setStatus("Plain-text script imported.");
+    } catch { if (revision === importRevision.current) session.setStatus("Could not read the script file."); }
+  };
+  const downloadScript = () => {
+    const url = URL.createObjectURL(new Blob([settings.text], { type: "text/plain;charset=utf-8" }));
+    const link = document.createElement("a"); link.href = url; link.download = "lycium-script.txt"; link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
   const currentProgress = session.currentDuration > 0 ? session.elapsedDuration : 0;
@@ -64,6 +86,11 @@ export function TextToSpeechReaderUtility() {
                 <button type="button" className="tts-quiet-button" onClick={() => handleTextChange("")} disabled={!settings.text && !sections.length}>
                   <X size={15} aria-hidden="true" />Clear
                 </button>
+              </div>
+              <div className="tts-editor-footer">
+                <input ref={scriptInput} type="file" accept=".txt,text/plain" hidden aria-label="Script text file" onChange={event => { const file = event.target.files?.[0]; event.target.value = ""; if (file) void importScript(file); }} />
+                <button type="button" className="tts-quiet-button" disabled={session.isGenerating} onClick={() => scriptInput.current?.click()}>Import TXT (append)</button>
+                <button type="button" className="tts-quiet-button" disabled={!settings.text.trim()} onClick={downloadScript}>Download TXT</button>
               </div>
               <label className="tts-sr-only" htmlFor="tts-text">Text to turn into speech</label>
               <textarea

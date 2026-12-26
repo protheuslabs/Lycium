@@ -46,3 +46,12 @@
     padding-inline: 1rem;
   }
 }
+
+.teleprompter-fullscreen-controls { display: none; }
+.teleprompter-stage:fullscreen { width: 100vw; height: 100vh; border: 0; border-radius: 0; }
+.teleprompter-stage:fullscreen .teleprompter-fullscreen-controls {
+  position: absolute; display: flex; flex-wrap: wrap; align-items: center;
+  justify-content: center; gap: .5rem; bottom: 1rem; inset-inline: 1rem;
+  padding: .75rem; background: #090d14e8; border-radius: .75rem;
+}
+.teleprompter-fullscreen-controls .utility-chip { color: #f8fafc; background: #1e293b; }

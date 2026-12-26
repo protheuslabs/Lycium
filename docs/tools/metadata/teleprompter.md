@@ -7,7 +7,7 @@ route: /utilities/teleprompter
 priority: standard
 review_status: reviewed
 maturity: unassessed
-last_substantive_review: 2026-12-16
+last_substantive_review: 2026-12-26
 ---
 
 # Teleprompter
@@ -36,3 +36,10 @@ Paste or edit a speaking script, adjust reading speed and type size, optionally 
 ## Next review
 
 Test mirror alignment in a physical teleprompter/reflector setup, browser fullscreen behavior on mobile, and smooth scrolling at long-script boundaries. No competitive maturity score is assigned.
+
+## 2026-12-26 scoped improvements
+
+- Competitive workflow reference: [Teleprompter.com speed control](https://www.teleprompter.com/faq/how-can-i-control-the-scrolling-speed-of-the-script-in-teleprompter) and [platform features](https://www.teleprompter.com/platform-features) document mid-take pace controls and full-screen script presentation. Lycium adapts these patterns without copying code.
+- Fix fractional frame increments at slow scroll speeds by accumulating subpixel movement; cap suspended frame jumps. Fullscreen now exposes start/pause, slower/faster, and exit for touch users, with browser rejection explained. Candidate desktop/mobile regression covers low-speed movement and fullscreen control or unsupported feedback.
+
+Verification pending combined desktop/mobile browser and production release checks. No new dependency or copied source; existing browser primitives reused.

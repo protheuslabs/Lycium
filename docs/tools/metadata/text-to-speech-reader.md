@@ -6,7 +6,7 @@ subject: "Audio"
 route: /tools/speech
 priority: flagship-candidate
 review_status: implementation-in-progress
-last_substantive_review: 2026-12-08
+last_substantive_review: 2026-12-26
 maturity: M2
 ---
 
@@ -147,3 +147,10 @@ These user-supplied proposals are candidates, not verified gaps. Audit the curre
 - [x] Professional workspace — Script editor as the main surface, collapsible voice/settings sidebar and a compact persistent audio transport. Avoid the previous sticky panel overlap.
 - [x] Section-level generation — Allow users to regenerate selected paragraphs without regenerating the entire script. Track generated, modified and pending sections.
 - [x] MP3 export — Introduce a verified browser-compatible encoder alongside WAV, with selectable export quality and correct metadata.
+
+## 2026-12-26 scoped improvements
+
+- Competitive workflow reference: [ElevenLabs Studio](https://elevenlabs.io/docs/eleven-creative/products/studio) and [import formats](https://elevenlabs.io/docs/help-center/product/studio/studio/which-file-formats-can-i-import-with-studio) document script/document imports. Implement the narrower interoperable plain-text workflow without changing speech engines or borrowing implementation code.
+- Import TXT appends without destroying the current script, rejects empty/binary/oversized input (1 MiB), and discards asynchronous import if the user edits or selects another file. Download TXT preserves editable script independently of audio synthesis. Candidate browser regression imports Unicode, verifies existing content and filename. No maturity promotion.
+
+Verification pending combined desktop/mobile browser and production release checks. No new dependency or copied source; existing browser primitives reused.
