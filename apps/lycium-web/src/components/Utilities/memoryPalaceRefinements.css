@@ -16,3 +16,8 @@
 .memory-palace-rating button[aria-pressed=true]{border-color:var(--lycium-color-accent);background:var(--lycium-color-accent-soft);color:var(--lycium-color-accent)}
 @media(max-width:680px){.memory-palace-form{grid-template-columns:1fr 1fr}.memory-palace-form input:last-of-type{grid-column:1/-1}.memory-palace-grid{grid-template-columns:1fr}}
 @media(max-width:420px){.memory-palace-form{grid-template-columns:1fr}.memory-palace-form input:last-of-type{grid-column:auto}.memory-palace-card{padding:10px}}
+
+.memory-palace-actions { display:flex; flex-wrap:wrap; gap:4px; }
+.memory-palace-actions button { font-size:.76rem; padding:4px 8px; }
+.memory-palace-actions button:disabled { opacity:.4; }
+.memory-palace-card-heading { flex-wrap:wrap; }

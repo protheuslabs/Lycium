@@ -15,6 +15,7 @@ const STORAGE_KEY = "lycium_workload_planner_v1";
 
 export function WorkloadPlannerUtility() {
   const [dailyCapacity, setDailyCapacity] = useState(8);
+  const [overrides, setOverrides] = useState<Record<string, number>>({});
   const [items, setItems] = useState<Commitment[]>([
     { id: "1", title: "Classes & Labs", day: "Mon", hours: 5 },
     { id: "2", title: "Part-time Shift", day: "Mon", hours: 4 },
@@ -31,6 +32,7 @@ export function WorkloadPlannerUtility() {
       if (saved) {
         const parsed = JSON.parse(saved);
         if (typeof parsed.dailyCapacity === "number") setDailyCapacity(parsed.dailyCapacity);
+        if (parsed.overrides && typeof parsed.overrides === "object") setOverrides(Object.fromEntries(Object.entries(parsed.overrides).filter(([day, value]) => DAYS.includes(day) && typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 24)) as Record<string, number>);
         if (Array.isArray(parsed.items)) setItems(parsed.items);
       }
     } catch {
@@ -42,11 +44,11 @@ export function WorkloadPlannerUtility() {
   useEffect(() => {
     if (!hydrated) return;
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ dailyCapacity, items }));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ dailyCapacity, items, overrides }));
     } catch {
       // ignore storage errors
     }
-  }, [dailyCapacity, items, hydrated]);
+  }, [dailyCapacity, items, overrides, hydrated]);
 
   const addCommitment = (e: React.FormEvent) => {
     e.preventDefault();
@@ -69,7 +71,8 @@ export function WorkloadPlannerUtility() {
   const totalsByDay = DAYS.map((d) => {
     const dayItems = items.filter((i) => i.day === d);
     const total = dayItems.reduce((sum, i) => sum + i.hours, 0);
-    return { day: d, total, items: dayItems, overloaded: total > dailyCapacity };
+    const capacity = overrides[d] ?? dailyCapacity;
+    return { day: d, total, capacity, items: dayItems, overloaded: total > capacity };
   });
 
   const weeklyTotal = totalsByDay.reduce((s, d) => s + d.total, 0);
@@ -83,6 +86,7 @@ export function WorkloadPlannerUtility() {
               Daily Capacity (hrs):
             </label>
             <input
+              aria-label="Default daily capacity"
               type="number"
               min={1}
               max={24}
@@ -140,16 +144,21 @@ export function WorkloadPlannerUtility() {
 
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {totalsByDay.map((d) => {
-            const pct = Math.min(100, Math.round((d.total / dailyCapacity) * 100));
+            const pct = d.capacity === 0 ? (d.total > 0 ? 100 : 0) : Math.min(100, Math.round((d.total / d.capacity) * 100));
             return (
               <div key={d.day} className={`workload-day${d.overloaded ? " is-overloaded" : ""}`}>
                 <div className="mb-2 flex items-center justify-between">
                   <span className="font-semibold text-slate-900 dark:text-white">{d.day}</span>
                   <span className={`text-xs font-medium ${d.overloaded ? "text-rose-600 dark:text-rose-400" : "text-slate-500"}`}>
-                    {d.total.toFixed(1)} / {dailyCapacity}h
+                    {d.total.toFixed(1)} / {d.capacity}h
                   </span>
                 </div>
-                <div className="workload-day-bar" role="progressbar" aria-label={`${d.day} workload`} aria-valuemin={0} aria-valuemax={dailyCapacity} aria-valuenow={d.total}>
+                <label className="workload-hours"><span>Capacity (hrs)</span><input type="number" min={0} max={24} step={0.5} aria-label={`${d.day} capacity`} value={overrides[d.day] ?? ""} placeholder={String(dailyCapacity)} onChange={(event) => {
+                  const value = event.target.value; const capacity = Number(value);
+                  if (value === "") setOverrides((previous) => { const next = { ...previous }; delete next[d.day]; return next; });
+                  else if (Number.isFinite(capacity) && capacity >= 0 && capacity <= 24) setOverrides((previous) => ({ ...previous, [d.day]: capacity }));
+                }} /></label>
+                <div className="workload-day-bar" role="progressbar" aria-label={`${d.day} workload`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-valuetext={`${d.total} of ${d.capacity} hours`}>
                   <div
                     style={{ width: `${pct}%` }}
                   />
@@ -162,7 +171,8 @@ export function WorkloadPlannerUtility() {
                     <li key={item.id} className="flex items-center justify-between gap-2 text-xs text-slate-700 dark:text-slate-300">
                       <span className="truncate">{item.title}</span>
                       <div className="flex items-center gap-1.5 shrink-0">
-                        <label className="workload-hours"><span className="sr-only">Hours for {item.title}</span><input type="number" min={0.25} max={24} step={0.25} value={item.hours} onChange={(event) => updateCommitmentHours(item.id, event.target.value)} /></label>
+                        <select aria-label={`Day for ${item.title}`} value={item.day} onChange={(event) => { const day = event.target.value; setItems((previous) => previous.map((entry) => entry.id === item.id ? { ...entry, day } : entry)); }}>{DAYS.map((day) => <option key={day}>{day}</option>)}</select>
+                        <label className="workload-hours"><input aria-label={`Hours for ${item.title}`} type="number" min={0.25} max={24} step={0.25} value={item.hours} onChange={(event) => updateCommitmentHours(item.id, event.target.value)} /></label>
                         <button
                           type="button"
                           onClick={() => removeCommitment(item.id)}

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Download, MapPin, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Download, MapPin, Pencil, Trash2 } from "lucide-react";
 import "./studentUtilities.css";
 import "./travelPlannerRefinements.css";
 
@@ -24,6 +24,7 @@ export function TravelPlannerUtility() {
   const [title, setTitle] = useState("");
   const [location, setLocation] = useState("");
   const [notes, setNotes] = useState("");
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [exportStatus, setExportStatus] = useState("");
   const [hydrated, setHydrated] = useState(false);
 
@@ -53,14 +54,37 @@ export function TravelPlannerUtility() {
   const addItem = (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim()) return;
-    setItems((prev) => [
-      ...prev,
-      { id: crypto.randomUUID(), day: day.trim() || "Day 1", title: title.trim(), location: location.trim(), notes: notes.trim() },
-    ]);
+    const details = { day: day.trim() || "Day 1", title: title.trim(), location: location.trim(), notes: notes.trim() };
+    setItems((prev) => editingId
+      ? prev.map((item) => item.id === editingId ? { ...item, ...details } : item)
+      : [...prev, { id: crypto.randomUUID(), ...details }]);
+    setEditingId(null);
     setTitle("");
     setLocation("");
     setNotes("");
   };
+
+  const editItem = (item: ItineraryItem) => {
+    setEditingId(item.id);
+    setDay(item.day);
+    setTitle(item.title);
+    setLocation(item.location);
+    setNotes(item.notes);
+  };
+
+  const cancelEdit = () => {
+    setEditingId(null);
+    setTitle(""); setLocation(""); setNotes("");
+  };
+
+  const moveItem = (id: string, direction: number) => setItems((previous) => {
+    const index = previous.findIndex((item) => item.id === id);
+    const target = index + direction;
+    if (index < 0 || target < 0 || target >= previous.length) return previous;
+    const next = [...previous];
+    [next[index], next[target]] = [next[target], next[index]];
+    return next;
+  });
 
   const exportItinerary = () => {
     const lines = [`# ${tripName.trim() || "Trip itinerary"}`, "", ...items.flatMap((item) => [
@@ -120,7 +144,7 @@ export function TravelPlannerUtility() {
             className="utility-primary-button"
             disabled={!title.trim()}
           >
-            Add Stop
+            {editingId ? "Save Stop" : "Add Stop"}
           </button>
           <input
             type="text"
@@ -129,26 +153,31 @@ export function TravelPlannerUtility() {
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
           />
+          {editingId && <button type="button" className="utility-secondary-btn" onClick={cancelEdit}>Cancel edit</button>}
         </form>
 
         <section className="travel-itinerary">
           <header><h3>Itinerary <span>{items.length} stop{items.length === 1 ? "" : "s"}</span></h3></header>
           {items.length === 0 && <p className="travel-empty">Add a stop to start your itinerary.</p>}
-          {items.map((item) => (
+          {items.map((item, index) => (
             <article key={item.id} className="travel-stop">
               <span className="travel-day">{item.day}</span>
               <div className="travel-stop-details"><strong>{item.title}</strong>
                 {item.location && <span><MapPin size={13} /> {item.location}</span>}
                 {item.notes && <p>{item.notes}</p>}
               </div>
+              <div className="travel-stop-actions">
+                <button type="button" className="travel-remove" aria-label={`Edit ${item.title}`} onClick={() => editItem(item)}><Pencil size={14} /></button>
+                <button type="button" className="travel-remove" aria-label={`Move ${item.title} up`} disabled={index === 0} onClick={() => moveItem(item.id, -1)}><ArrowUp size={14} /></button>
+                <button type="button" className="travel-remove" aria-label={`Move ${item.title} down`} disabled={index === items.length - 1} onClick={() => moveItem(item.id, 1)}><ArrowDown size={14} /></button>
               <button
                 type="button"
-                onClick={() => setItems((prev) => prev.filter((i) => i.id !== item.id))}
+                onClick={() => { if (editingId === item.id) cancelEdit(); setItems((prev) => prev.filter((i) => i.id !== item.id)); }}
                 className="travel-remove"
                 aria-label={`Remove ${item.title}`}
               >
                 <Trash2 size={14} />
-              </button>
+              </button></div>
             </article>
           ))}
         </section>

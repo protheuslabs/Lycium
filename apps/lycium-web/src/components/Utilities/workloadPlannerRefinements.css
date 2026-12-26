@@ -22,3 +22,7 @@
 .workload-day li button:hover{color:#d84a4a}
 @media(max-width:850px){.workload-planner>.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.workload-form{grid-template-columns:minmax(0,1fr) 88px}.workload-form input:first-child{grid-column:1/-1}.workload-form button{grid-column:1/-1}.workload-planner>.grid{grid-template-columns:1fr}.workload-summary{align-items:flex-start;padding:10px}.workload-summary>div{width:100%}}
+
+.workload-day li { flex-wrap:wrap; }
+.workload-day li select { min-height:30px; border:1px solid var(--lycium-color-border); border-radius:7px; color:var(--lycium-color-text); background:var(--lycium-color-surface); }
+.workload-day > .workload-hours { display:flex; align-items:center; gap:6px; margin-bottom:7px; font-size:.72rem; }

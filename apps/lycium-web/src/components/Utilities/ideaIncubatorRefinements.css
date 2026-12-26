@@ -19,3 +19,7 @@
 .idea-incubator-card>div:last-child>button{min-width:30px;min-height:30px;border:0;border-radius:7px;background:transparent;color:var(--lycium-color-text-muted);cursor:pointer}
 .idea-incubator-empty{margin:0;padding:18px;border:1px dashed var(--lycium-color-border);border-radius:9px;color:var(--lycium-color-text-muted);text-align:center;font-size:.8rem}
 @media(max-width:650px){.idea-incubator-form{grid-template-columns:1fr 1fr}.idea-incubator-form>input{grid-column:1/-1}.idea-incubator-form>button{grid-column:1/-1}.idea-incubator-card{align-items:flex-start;flex-direction:column}.idea-incubator-card>div:last-child{width:100%;justify-content:space-between}}
+
+.idea-incubator-notes { grid-column:1 / -1; width:100%; min-width:0; padding:8px; border:1px solid var(--lycium-color-border); border-radius:8px; background:var(--lycium-color-surface); color:var(--lycium-color-text); font:inherit; }
+.idea-incubator-form > button[type=button] { background:var(--lycium-color-surface-raised); color:var(--lycium-color-text); border:1px solid var(--lycium-color-border); }
+.idea-incubator-note-preview { white-space:pre-wrap; overflow-wrap:anywhere; font-size:.82rem; margin:.4rem 0 0; }

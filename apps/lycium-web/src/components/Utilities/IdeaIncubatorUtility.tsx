@@ -11,6 +11,7 @@ interface Idea {
   stage: "Raw" | "Exploring" | "Ready";
   impact: number;
   effort: number;
+  notes?: string;
 }
 
 const STORAGE_KEY = "lycium_idea_incubator_v1";
@@ -22,6 +23,8 @@ export function IdeaIncubatorUtility() {
     { id: "2", title: "Weekly study group matcher", stage: "Raw", impact: 4, effort: 3 },
   ]);
   const [title, setTitle] = useState("");
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [notes, setNotes] = useState("");
   const [impact, setImpact] = useState(4);
   const [effort, setEffort] = useState(2);
   const [stageFilter, setStageFilter] = useState<"All" | Idea["stage"]>("All");
@@ -52,9 +55,14 @@ export function IdeaIncubatorUtility() {
   const addIdea = (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim()) return;
-    setIdeas((prev) => [{ id: crypto.randomUUID(), title: title.trim(), stage: "Raw", impact, effort }, ...prev]);
+    const details = { title: title.trim(), impact, effort, notes: notes.trim() };
+    setIdeas((prev) => editingId ? prev.map((idea) => idea.id === editingId ? { ...idea, ...details } : idea) : [{ id: crypto.randomUUID(), stage: "Raw", ...details }, ...prev]);
+    setEditingId(null); setNotes("");
     setTitle("");
   };
+
+  const editIdea = (idea: Idea) => { setEditingId(idea.id); setTitle(idea.title); setImpact(idea.impact); setEffort(idea.effort); setNotes(idea.notes ?? ""); };
+  const cancelEdit = () => { setEditingId(null); setTitle(""); setNotes(""); setImpact(4); setEffort(2); };
 
   const counts = ideas.reduce<Record<Idea["stage"], number>>((result, idea) => { result[idea.stage] += 1; return result; }, { Raw: 0, Exploring: 0, Ready: 0 });
   const sorted = [...ideas].filter((idea) => stageFilter === "All" || idea.stage === stageFilter).sort((a, b) => b.impact / b.effort - a.impact / a.effort);
@@ -67,6 +75,7 @@ export function IdeaIncubatorUtility() {
       <form onSubmit={addIdea} className="idea-incubator-form">
         <input
           type="text"
+          aria-label="Idea title"
           placeholder="New idea..."
           value={title}
           onChange={(e) => setTitle(e.target.value)}
@@ -84,9 +93,11 @@ export function IdeaIncubatorUtility() {
             {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n}</option>)}
           </select>
         </label>
+        <textarea className="idea-incubator-notes" aria-label="Idea notes" placeholder="Evidence, next steps, or open questions (optional)" rows={2} value={notes} onChange={(event) => setNotes(event.target.value)} />
         <button type="submit" className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">
-          Add Idea
+          {editingId ? "Save idea" : "Add Idea"}
         </button>
+        {editingId && <button type="button" onClick={cancelEdit}>Cancel edit</button>}
       </form>
 
       <div className="idea-incubator-toolbar" role="group" aria-label="Filter ideas by stage">
@@ -94,14 +105,15 @@ export function IdeaIncubatorUtility() {
       </div>
       <div className="idea-incubator-list">
         {sorted.length === 0 && <p className="idea-incubator-empty">No ideas in this stage yet.</p>}
-        <UtilityListSearch value={listQuery} onChange={setListQuery} count={sorted.filter(item => matchesUtilitySearch(listQuery, item.title, item.stage)).length} label="Ideas search"/>
-          {sorted.filter(item => matchesUtilitySearch(listQuery, item.title, item.stage)).map((idea) => (
+        <UtilityListSearch value={listQuery} onChange={setListQuery} count={sorted.filter(item => matchesUtilitySearch(listQuery, item.title, item.stage, item.notes ?? "")).length} label="Ideas search"/>
+          {sorted.filter(item => matchesUtilitySearch(listQuery, item.title, item.stage, item.notes ?? "")).map((idea) => (
           <article key={idea.id} className="idea-incubator-card">
             <div>
               <div className="font-medium">{idea.title}</div>
               <div className="text-xs text-slate-500">
                 Impact {idea.impact}/5 · Effort {idea.effort}/5 · Score {(idea.impact / idea.effort).toFixed(1)}
               </div>
+              {idea.notes && <p className="idea-incubator-note-preview">{idea.notes}</p>}
             </div>
             <div className="flex items-center gap-2">
               <select aria-label={`Stage for ${idea.title}`}
@@ -115,7 +127,8 @@ export function IdeaIncubatorUtility() {
                 <option value="Exploring">Exploring</option>
                 <option value="Ready">Ready</option>
               </select>
-              <button type="button" aria-label={`Remove ${idea.title}`} onClick={() => setIdeas((prev) => prev.filter((x) => x.id !== idea.id))} className="text-xs text-slate-400 hover:text-rose-500">
+              <button type="button" aria-label={`Edit ${idea.title}`} onClick={() => editIdea(idea)}>Edit</button>
+              <button type="button" aria-label={`Remove ${idea.title}`} onClick={() => { if (editingId === idea.id) cancelEdit(); setIdeas((prev) => prev.filter((x) => x.id !== idea.id)); }} className="text-xs text-slate-400 hover:text-rose-500">
                 ×
               </button>
             </div>
