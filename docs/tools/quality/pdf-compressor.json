@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "toolId": "pdf-compressor",
-  "tier": "standard-utility",
+  "tier": "advanced-utility",
   "referenceDoc": "docs/tools/metadata/pdf-compressor.md",
   "status": "unevaluated",
   "current": null,

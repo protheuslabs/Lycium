@@ -6,7 +6,7 @@ subject: "General"
 route: /utilities/pdf-to-image
 priority: standard
 review_status: reviewed
-last_substantive_review: 2026-12-16
+last_substantive_review: 2026-12-26
 ---
 
 # PDF to Image
@@ -16,3 +16,18 @@ last_substantive_review: 2026-12-16
 - Select specific pages and output resolution instead of silently exporting only the first 20 pages. PNGs are generated locally using the existing PDF.js worker.
 - Added responsive settings and preview cards with pixel dimensions and individual downloads.
 - Limits: 100 MiB input, 20 pages per batch, and bounded canvas pixel counts. TypeScript and targeted ESLint checked; full browser PDF export remains unverified.
+
+
+## 2026-12-26 scoped refinement
+
+- [Smallpdf PDF to Image](https://smallpdf.com/blog/pdf2jpg) — competitive benchmark: individual exports or all pages in a ZIP.
+- [PDF.js](https://mozilla.github.io/pdf.js/) — technical reference for rendering individual pages on canvas.
+- Added all rendered pages ZIP export with actual PNG bytes and deterministic page names; invalidated previous previews on document replacement, render request or changed options to avoid exporting stale content.
+- Existing pdfjs-dist 6.2.108 rendering and fflate 0.8.3 ZIP APIs reused. PDF.js Apache-2.0, repository LICENSE; fflate MIT, repository LICENSE. No copied code/dependencies. Existing page and pixel caps retained.
+
+Verification: dec26-pdf-workflows.spec.ts covers actual exported bytes and UI workflows; combined browser verification pending. Redaction geometry unit and shared PDF mutation tests passed (8 model cases across three suites). No maturity promotion.
+
+## External references
+
+- [Smallpdf PDF to Image](https://smallpdf.com/blog/pdf2jpg)
+- [PDF.js](https://mozilla.github.io/pdf.js/)

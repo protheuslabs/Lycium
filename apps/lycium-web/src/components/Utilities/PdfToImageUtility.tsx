@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { zipSync } from "fflate";
 import { Download, Image as ImageIcon, Upload } from "lucide-react";
 import { parsePageRanges } from "../../runtime/pdfMutation";
 import "./pdfToImageRefinements.css";
 
-type RenderedPage = { pageNumber: number; url: string; width: number; height: number };
+type RenderedPage = { pageNumber: number; url: string; width: number; height: number; bytes: Uint8Array };
 const MAX_PDF_BYTES = 100 * 1024 * 1024;
 const MAX_RENDER_PAGES = 20;
 const MAX_PAGE_PIXELS = 16_000_000;
@@ -28,7 +29,7 @@ export function PdfToImageUtility() {
 
   const loadFile = async (file: File | undefined) => {
     if (!file) return;
-    setError("");
+    setError(""); setDocument(null); setPages([]);
     if (file.size > MAX_PDF_BYTES) { setError("Choose a PDF no larger than 100 MiB."); return; }
     setBusy("Reading PDF…");
     let task: Awaited<ReturnType<typeof openPdf>> | null = null;
@@ -44,7 +45,7 @@ export function PdfToImageUtility() {
 
   const renderPages = async () => {
     if (!document) return;
-    setError(""); setBusy("Rendering pages…");
+    setError(""); setPages([]); setBusy("Rendering pages…");
     let task: Awaited<ReturnType<typeof openPdf>> | null = null;
     const rendered: RenderedPage[] = [];
     try {
@@ -64,7 +65,7 @@ export function PdfToImageUtility() {
         const canvas = window.document.createElement("canvas"); canvas.width = width; canvas.height = height;
         await page.render({ canvas, viewport }).promise;
         const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob((value) => value ? resolve(value) : reject(new Error("PNG export failed.")), "image/png"));
-        rendered.push({ pageNumber: index + 1, url: URL.createObjectURL(blob), width, height });
+        rendered.push({ pageNumber: index + 1, url: URL.createObjectURL(blob), width, height, bytes: new Uint8Array(await blob.arrayBuffer()) });
         canvas.width = 0; canvas.height = 0; page.cleanup();
       }
       setPages(rendered);
@@ -79,13 +80,20 @@ export function PdfToImageUtility() {
       <input type="file" accept="application/pdf,.pdf" aria-label="Select PDF" disabled={!!busy} onChange={(event) => { void loadFile(event.target.files?.[0]); event.currentTarget.value = ""; }}/>
     </label>
     {document && <div className="pdf-image-settings">
-      <label>Pages <input value={range} onChange={(event) => setRange(event.target.value)} placeholder="1-3, 7" disabled={!!busy}/></label>
-      <label>Resolution <select value={scale} onChange={(event) => setScale(event.target.value)} disabled={!!busy}><option value="1">Standard</option><option value="1.5">High</option><option value="2">Highest</option></select></label>
+      <label>Pages <input value={range} onChange={(event) => { setRange(event.target.value); setPages([]); }} placeholder="1-3, 7" disabled={!!busy}/></label>
+      <label>Resolution <select value={scale} onChange={(event) => { setScale(event.target.value); setPages([]); }} disabled={!!busy}><option value="1">Standard</option><option value="1.5">High</option><option value="2">Highest</option></select></label>
       <button type="button" onClick={() => void renderPages()} disabled={!!busy}><ImageIcon size={14}/> Render PNGs</button>
       <small>Choose up to {MAX_RENDER_PAGES} pages, for example 1-3, 7.</small>
     </div>}
     {busy && <p role="status">{busy}</p>}
     {error && <p className="pdf-image-error" role="alert">{error}</p>}
+    {pages.length > 1 && <button type="button" disabled={!!busy} onClick={() => {
+      const entries = Object.fromEntries(pages.map(page => [`page-${page.pageNumber}.png`, page.bytes]));
+      const blob = new Blob([new Uint8Array(zipSync(entries, { level: 0 }))], { type: "application/zip" });
+      const url = URL.createObjectURL(blob); const link = window.document.createElement("a");
+      link.href = url; link.download = `${document?.file.name.replace(/\.pdf$/i, "") || "document"}-images.zip`; link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }}>Download all PNGs (ZIP)</button>}
     <div className="pdf-image-grid">{pages.map((page) => <article key={page.pageNumber} className="pdf-image-card">
       <img src={page.url} alt={`Rendered page ${page.pageNumber}`}/>
       <div><span><strong>Page {page.pageNumber}</strong><small>{page.width} × {page.height} px</small></span>

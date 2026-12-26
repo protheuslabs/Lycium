@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { Download, RotateCcw, Upload } from "lucide-react";
 import {
   computeCropAndScale,
+  cropRectToSource,
+  sourceRectToCrop,
   normalizeRect,
   type CropPreset,
   type ImageExportFormat,
@@ -52,15 +54,18 @@ export function ImageRedactorUtility() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(imageEl, region.sx, region.sy, region.sw, region.sh, 0, 0, canvas.width, canvas.height);
 
-    const drawBoxes: Array<Omit<RedactionBox, "id">> = [...boxes];
+    const drawBoxes = boxes.flatMap(box => {
+      const clipped = sourceRectToCrop(box, region);
+      return clipped ? [{ ...clipped, mode: box.mode }] : [];
+    });
     if (dragStart && dragCurrent) {
       drawBoxes.push({ ...normalizeRect(dragStart.x, dragStart.y, dragCurrent.x, dragCurrent.y), mode });
     }
     for (const box of drawBoxes) {
-      const rx = Math.round(box.x * canvas.width);
-      const ry = Math.round(box.y * canvas.height);
-      const rw = Math.max(1, Math.round(box.width * canvas.width));
-      const rh = Math.max(1, Math.round(box.height * canvas.height));
+      const rx = Math.floor(box.x * canvas.width);
+      const ry = Math.floor(box.y * canvas.height);
+      const rw = Math.max(1, Math.ceil((box.x + box.width) * canvas.width) - rx);
+      const rh = Math.max(1, Math.ceil((box.y + box.height) * canvas.height) - ry);
       if (box.mode === "blackout") {
         ctx.fillStyle = "#090d14";
         ctx.fillRect(rx, ry, rw, rh);
@@ -109,7 +114,7 @@ export function ImageRedactorUtility() {
       <div className="utility-row-actions">
         <label className="utility-chem-action" style={{ display: "inline-flex", alignItems: "center", gap: 6, cursor: "pointer" }}>
           <Upload size={15} /> Load screenshot / image
-          <input type="file" accept="image/*" hidden onChange={e => loadFile(e.target.files?.[0])} />
+          <input type="file" accept="image/*" hidden onChange={e => { loadFile(e.target.files?.[0]); e.currentTarget.value = ""; }} />
         </label>
         {imageEl && (
           <>
@@ -152,24 +157,30 @@ export function ImageRedactorUtility() {
         </label>
       </div>
 
+      {mode === "pixelate" && <small>Pixelation can leave recognizable details. Use solid blackout for sensitive information.</small>}
       {imageEl ? (
         <>
           <div className="utility-canvas-wrap">
             <canvas
+              style={{ touchAction: "none" }}
               ref={canvasRef}
               onPointerDown={e => { e.currentTarget.setPointerCapture(e.pointerId); const pt = toNormalizedCoords(e); setDragStart(pt); setDragCurrent(pt); }}
               onPointerMove={e => { if (dragStart) setDragCurrent(toNormalizedCoords(e)); }}
-              onPointerUp={() => {
-                if (dragStart && dragCurrent) {
-                  const box = normalizeRect(dragStart.x, dragStart.y, dragCurrent.x, dragCurrent.y);
-                  if (box.width > 0.01 && box.height > 0.01) setBoxes(curr => [...curr, { id: `b${Date.now()}`, ...box, mode }]);
+              onPointerUp={e => {
+                if (dragStart) {
+                  const end = toNormalizedCoords(e);
+                  const box = normalizeRect(dragStart.x, dragStart.y, end.x, end.y);
+                  const crop = computeCropAndScale(imageEl.naturalWidth, imageEl.naturalHeight, preset, Number(maxWidth));
+                  if (box.width > 0.01 && box.height > 0.01) setBoxes(curr => [...curr, { id: crypto.randomUUID(), ...cropRectToSource(box, crop), mode }]);
                 }
                 setDragStart(null);
                 setDragCurrent(null);
               }}
+              onPointerCancel={() => { setDragStart(null); setDragCurrent(null); }}
+              onLostPointerCapture={() => { setDragStart(null); setDragCurrent(null); }}
             />
           </div>
-          <button type="button" className="utility-primary-button" onClick={exportImage}>
+          <button type="button" className="utility-primary-button" onClick={exportImage} disabled={!!dragStart}>
             <Download size={15} /> Export clean image
           </button>
         </>

@@ -3,24 +3,32 @@
 import { useEffect, useState } from "react";
 import { Download, FileDown } from "lucide-react";
 import { PDFDocument } from "pdf-lib";
+import { inspectPdfBytes } from "../../runtime/pdfMutation";
 import { formatByteSize } from "./fileChecksumModel";
 
 export function PdfCompressorUtility() {
   const [file, setFile] = useState<File | null>(null);
   const [result, setResult] = useState<{ url: string; size: number } | null>(null);
+  const [unchanged, setUnchanged] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   useEffect(() => () => { if (result) URL.revokeObjectURL(result.url); }, [result]);
 
   const optimize = async () => {
     if (!file) return;
-    setBusy(true); setError(""); setResult(null);
+    setBusy(true); setError(""); setResult(null); setUnchanged(false);
     try {
       if (file.size > 100 * 1024 * 1024) throw new Error("Choose a PDF no larger than 100 MiB.");
-      const pdf = await PDFDocument.load(await file.arrayBuffer());
+      const input = new Uint8Array(await file.arrayBuffer());
+      const info = await inspectPdfBytes(input, file.name);
+      if (info.hasDigitalSignatures) throw new Error("This PDF is digitally signed. Optimization would invalidate its signatures; use an unsigned copy.");
+      const pdf = await PDFDocument.load(input, { updateMetadata: false });
       const bytes = await pdf.save({ useObjectStreams: true });
       const blob = new Blob([new Uint8Array(bytes)], { type: "application/pdf" });
-      setResult({ url: URL.createObjectURL(blob), size: blob.size });
+      if (blob.size >= file.size) {
+        setUnchanged(true);
+        setResult({ url: URL.createObjectURL(file), size: file.size });
+      } else setResult({ url: URL.createObjectURL(blob), size: blob.size });
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not optimize this PDF."); }
     finally { setBusy(false); }
   };
@@ -32,7 +40,7 @@ export function PdfCompressorUtility() {
       <small>Local structural optimization · up to 100 MiB</small>
       <input type="file" accept="application/pdf,.pdf" disabled={busy} onChange={(event) => {
         const next = event.target.files?.[0];
-        if (next) { setFile(next); setResult(null); setError(""); }
+        if (next) { setFile(next); setResult(null); setError(""); setUnchanged(false); }
         event.currentTarget.value = "";
       }}/>
     </label>
@@ -44,8 +52,8 @@ export function PdfCompressorUtility() {
     </div>}
     {error && <p role="alert" className="text-sm text-rose-500">{error}</p>}
     {file && result && <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border p-4">
-      <div className="grid gap-1"><strong>Optimized: {formatByteSize(result.size)}</strong><small>{change === null ? "" : change >= 0 ? `${change}% smaller` : `${-change}% larger`}</small></div>
-      <a href={result.url} download={`optimized-${file.name}`} className="inline-flex items-center gap-2 text-sm"><Download size={16}/> Download PDF</a>
+      <div className="grid gap-1"><strong>{unchanged ? "Original retained" : "Optimized"}: {formatByteSize(result.size)}</strong><small>{unchanged ? "No smaller structural representation found." : change === null ? "" : change >= 0 ? `${change}% smaller` : `${-change}% larger`}</small></div>
+      <a href={result.url} download={unchanged ? file.name : `optimized-${file.name}`} className="inline-flex items-center gap-2 text-sm"><Download size={16}/> {unchanged ? "Download original PDF" : "Download PDF"}</a>
     </div>}
   </div>;
 }

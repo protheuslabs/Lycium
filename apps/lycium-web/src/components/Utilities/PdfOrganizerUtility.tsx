@@ -7,7 +7,6 @@ import {
   inspectPdfBytes,
   mergePdfDocuments,
   resolveOrganizedPdfPageSelection,
-  splitPdfDocument,
   transformPdfPages,
   type PdfDocumentInspection,
   type PdfPageOperation,
@@ -99,6 +98,7 @@ export function PdfOrganizerUtility() {
         loaded.push({ id: `${Date.now()}-${Math.random()}`, name: file.name, bytes, info });
       }
       setFiles(curr => [...curr, ...loaded]);
+      setAllowUnsigned(false);
       setStatus(`Added ${loaded.length} PDF file(s) locally.`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not read PDF file.");
@@ -114,6 +114,7 @@ export function PdfOrganizerUtility() {
     try {
       const bytes = new Uint8Array(await file.arrayBuffer());
       const info = await inspectPdfBytes(bytes, file.name);
+      setUndoStack([]); setRedoStack([]); setSelectedPositions([]); setDragIndex(null); setAllowUnsigned(false);
       setOrganizeDoc({ id: `org-${Date.now()}`, name: file.name, bytes, info });
       setPages(info.pages.map(p => ({ pageIndex: p.pageIndex, rotationDelta: 0, included: true, widthPt: p.widthPt, heightPt: p.heightPt })));
       setRangeText(`1-${info.pageCount}`);
@@ -161,14 +162,16 @@ export function PdfOrganizerUtility() {
     setBusy(true);
     setError("");
     try {
-      const step = Math.max(1, Number(splitEveryN) || 1);
+      const step = Number(splitEveryN);
+      if (!Number.isSafeInteger(step) || step < 1) throw new Error("Pages per split file must be a positive whole number.");
       const activeIndices = resolveOrganizedPdfPageSelection(pages, rangeText, organizeDoc.info.pageCount);
-      const groups: Array<{ label: string; pageIndices: number[] }> = [];
-      for (let i = 0; i < activeIndices.length; i += step) {
-        const chunk = activeIndices.slice(i, i + step);
-        groups.push({ label: `part-${groups.length + 1}.pdf`, pageIndices: chunk });
+      const activePages = pages.filter(p => p.included && activeIndices.includes(p.pageIndex));
+      const parts: Array<{ label: string; bytes: Uint8Array }> = [];
+      for (let i = 0; i < activePages.length; i += step) {
+        const operations = activePages.slice(i, i + step).map(({ pageIndex, rotationDelta }) => ({ pageIndex, rotationDelta }));
+        const result = await transformPdfPages({ name: organizeDoc.name, bytes: organizeDoc.bytes, allowUnsignedDerivative: allowUnsigned }, operations);
+        parts.push({ label: `part-${parts.length + 1}.pdf`, bytes: result.bytes });
       }
-      const parts = await splitPdfDocument({ name: organizeDoc.name, bytes: organizeDoc.bytes, allowUnsignedDerivative: allowUnsigned }, groups);
       if (parts.length === 1) {
         downloadBytes(parts[0]!.bytes, parts[0]!.label);
       } else {

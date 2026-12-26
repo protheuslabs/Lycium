@@ -4,7 +4,7 @@ export type ImageExportFormat = "image/png" | "image/webp";
 
 export type RedactionBox = {
   id: string;
-  x: number; // normalized 0..1 relative to cropped image
+  x: number; // source image pixel coordinate
   y: number;
   width: number;
   height: number;
@@ -70,4 +70,21 @@ export function normalizeRect(x1: number, y1: number, x2: number, y2: number): {
   const right = Math.max(0, Math.min(1, Math.max(x1, x2)));
   const bottom = Math.max(0, Math.min(1, Math.max(y1, y2)));
   return { x: left, y: top, width: right - left, height: bottom - top };
+}
+
+type Rect = { x: number; y: number; width: number; height: number };
+
+/** Redactions are anchored to source pixels, not the current crop. */
+export function cropRectToSource(box: Rect, crop: CropRegion): Rect {
+  return { x: crop.sx + box.x * crop.sw, y: crop.sy + box.y * crop.sh, width: box.width * crop.sw, height: box.height * crop.sh };
+}
+
+/** Intersect with the current crop before scaling to avoid shifting sensitive regions. */
+export function sourceRectToCrop(box: Rect, crop: CropRegion): Rect | null {
+  const left = Math.max(crop.sx, box.x);
+  const top = Math.max(crop.sy, box.y);
+  const right = Math.min(crop.sx + crop.sw, box.x + box.width);
+  const bottom = Math.min(crop.sy + crop.sh, box.y + box.height);
+  if (right <= left || bottom <= top) return null;
+  return { x: (left - crop.sx) / crop.sw, y: (top - crop.sy) / crop.sh, width: (right - left) / crop.sw, height: (bottom - top) / crop.sh };
 }
