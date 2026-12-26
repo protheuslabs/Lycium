@@ -6,7 +6,7 @@ subject: "General"
 route: /utilities/qr-scanner
 priority: standard
 review_status: reviewed
-last_substantive_review: 2026-12-16
+last_substantive_review: 2026-12-26
 ---
 
 # QR Code Scanner
@@ -26,3 +26,24 @@ Verification at that checkpoint: targeted ESLint and `git diff --check` passed. 
 - Added image drag/drop and display distinct decoded payloads in separate cards with per-code copy and download actions. Multiline payloads remain intact.
 - Refined the upload surface and result hierarchy for compact layouts. Native BarcodeDetector support remains required.
 - TypeScript and targeted ESLint passed; the local page layout was inspected. No automated tests or hardware scan verification were run.
+
+## External references (reviewed 2026-12-26)
+
+- [Web QR](https://webqr.com/) — competitive scanner reference; dedicated scan/create modes; direct scan is the relevant workflow, live decoding not exercised.
+- [goQR reader API](https://goqr.me/api/doc/read-qr-code/) — workflow benchmark, supports uploaded files but performs server-side processing and documents first-code-only behavior. Keep Lycium local and preserve multiple results.
+- [MDN ClipboardEvent](https://developer.mozilla.org/en-US/docs/Web/API/ClipboardEvent/clipboardData) — technical reference for pasted DataTransfer items.
+
+## Open-Source Implementations
+
+- [ZXing Browser](https://github.com/zxing-js/browser), package metadata 0.2.1, README BrowserCodeReader image and video methods, [MIT license](https://github.com/zxing-js/browser/blob/master/LICENSE) requires retaining notices if distributed. Dependency library licensing separately needs review (QR reader source Apache 2.0). Reference only; no code/dependency adopted, native detector remains. Consider separately for genuine cross-browser decoding after license/size/compatibility assessment.
+
+## 2026-12-26 workflow pass
+
+Pasted image files are accepted when focus is within the scanner (e.g., file input). Clear removes results/errors and cancel invalidates a pending detector promise, allowing another image without stale results returning. Browser fixture simulates native detection (not real decoding or hardware scanning); actual clipboard event and result rendering are covered. Browser BarcodeDetector support remains required.
+
+## External references
+
+- [Web QR](https://webqr.com/)
+- [goQR reader API](https://goqr.me/api/doc/read-qr-code/)
+- [MDN ClipboardEvent](https://developer.mozilla.org/en-US/docs/Web/API/ClipboardEvent/clipboardData)
+- [ZXing Browser](https://github.com/zxing-js/browser)

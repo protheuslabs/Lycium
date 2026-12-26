@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Copy, Download, Upload, X } from "lucide-react";
 import "./qrScannerRefinements.css";
 
@@ -9,6 +9,7 @@ interface BarcodeDetectorLike {
 }
 
 export function QrScannerUtility() {
+  const scanVersion = useRef(0);
   const [results, setResults] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState<number | null>(null);
@@ -17,6 +18,7 @@ export function QrScannerUtility() {
 
   const handleFile = async (file: File | undefined) => {
     if (!file) return;
+    const version = ++scanVersion.current;
     setError(null);
     setResults([]);
     setCopied(null);
@@ -35,18 +37,20 @@ export function QrScannerUtility() {
     let bitmap: ImageBitmap | null = null;
     try {
       bitmap = await createImageBitmap(file);
+      if (version !== scanVersion.current) return;
       const detector = new Detector({ formats: ["qr_code"] });
       const codes = await detector.detect(bitmap);
+      if (version !== scanVersion.current) return;
       if (codes.length === 0) {
         setError("No QR code detected in this image.");
       } else {
         setResults([...new Set(codes.map((code) => code.rawValue))]);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to scan QR code.");
+      if (version === scanVersion.current) setError(err instanceof Error ? err.message : "Failed to scan QR code.");
     } finally {
       bitmap?.close();
-      setScanning(false);
+      if (version === scanVersion.current) setScanning(false);
     }
   };
 
@@ -62,15 +66,19 @@ export function QrScannerUtility() {
   };
 
   return (
-    <div className="qr-scanner">
+    <div className="qr-scanner" onPaste={event => {
+      const file = Array.from(event.clipboardData.files).find(item => item.type.startsWith("image/"));
+      if (file && !scanning) { event.preventDefault(); void handleFile(file); }
+    }}>
       <div className={`qr-scanner-upload${dragging ? " is-dragging" : ""}`}
         onDragOver={(event) => { event.preventDefault(); if (!scanning) setDragging(true); }}
         onDragLeave={() => setDragging(false)}
         onDrop={(event) => { event.preventDefault(); setDragging(false); if (!scanning) void handleFile(event.dataTransfer.files[0]); }}>
         <div className="qr-scanner-upload-heading"><span><Upload size={17}/></span><label htmlFor="qr-image-upload">Drop a QR image or choose a file</label></div>
         <input id="qr-image-upload" type="file" accept="image/*" onChange={(event) => { void handleFile(event.target.files?.[0]); event.currentTarget.value = ""; }} disabled={scanning} />
-        <small>Decoded in this browser · up to 20 MB</small>
+        <small>Decoded in this browser · up to 20 MB · paste an image while the file input is focused</small>
         {scanning && <span role="status">Scanning image…</span>}
+        {(scanning || results.length > 0 || error) && <button type="button" onClick={() => { scanVersion.current += 1; setScanning(false); setResults([]); setError(null); setCopied(null); }}>{scanning ? "Cancel scan" : "Clear scan"}</button>}
       </div>
 
       {error && <div className="qr-scanner-error" role="alert"><span>{error}</span><button type="button" aria-label="Dismiss error" onClick={() => setError(null)}><X size={14}/></button></div>}

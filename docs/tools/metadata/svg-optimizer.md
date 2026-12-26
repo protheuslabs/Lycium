@@ -6,7 +6,7 @@ subject: "General"
 route: /utilities/svg-optimizer
 priority: standard
 review_status: reviewed
-last_substantive_review: 2026-12-16
+last_substantive_review: 2026-12-26
 ---
 
 # SVG Optimizer
@@ -16,3 +16,22 @@ last_substantive_review: 2026-12-16
 - Validate SVG XML and remove comments conservatively while retaining license comments and text whitespace.
 - Added responsive source/output panels, local SVG import and 64px PNG favicon export.
 - Targeted ESLint passed. The full TypeScript check was stopped under resource contention. Browser rendering remains unverified.
+
+## External references (reviewed 2026-12-26)
+
+- [SVGOMG](https://jakearchibald.github.io/svgomg/) — competing minifier interface lists explicit optimization controls and byte comparison; browser interface observed through accessible page text, not hands-on export.
+- [RealFaviconGenerator](https://realfavicongenerator.net/) — competitive workflow benchmark, documents platform-specific icon outputs and size requirements. Opportunity: offer common PNG sizes without distorting non-square artwork.
+
+## Open-Source Implementations
+
+[SVGO](https://github.com/svg/svgo), package metadata 4.1.0, browser export dist/svgo.browser.js and plugin-based optimizer, [MIT license](https://github.com/svg/svgo/blob/main/LICENSE) requires preserving copyright/license on redistribution. Reference only, not a dependency; current improvement is PNG sizing, not general optimization. Dependency terms/security and browser bundle would need assessment before adoption.
+
+## 2026-12-26 favicon pass
+
+Export PNG sizes 16, 32, 64 (existing default), 180, 192, and 512. Non-square SVGs are centered and fitted with transparent padding rather than stretched into square output. Test validates filename, PNG dimensions and corner/center alpha pixels. General optimization still intentionally conservative.
+
+## External references
+
+- [SVGOMG](https://jakearchibald.github.io/svgomg/)
+- [RealFaviconGenerator](https://realfavicongenerator.net/)
+- [SVGO](https://github.com/svg/svgo)
