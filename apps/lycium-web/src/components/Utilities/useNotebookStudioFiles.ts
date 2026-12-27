@@ -66,6 +66,7 @@ export function useNotebookStudioFiles(options: Options) {
 
   const createAndOpen = useCallback(async (next: NotebookDocument): Promise<boolean> => {
     try {
+      if (documentRef.current && dirtyRef.current && storageAvailable) await saveNotebook(documentRef.current);
       const saved = storageAvailable ? await saveNotebook(next) : next;
       documentRef.current = saved;
       setNotebook(saved);

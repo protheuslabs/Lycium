@@ -100,6 +100,11 @@ export function DatabaseStudioUtility() {
   const activeTableCanEdit = Boolean(activeResultIsTable && primaryKeyColumns.length > 0);
 
   useEffect(() => {
+    setTableFilterColumn(activeQuery?.tableFilter?.column ?? activeTable?.columns[0]?.name ?? "");
+    setTableFilterValue(activeQuery?.tableFilter?.value ?? "");
+  }, [activeQuery?.id, activeQuery?.tableFilter?.column, activeQuery?.tableFilter?.value, activeTable?.columns[0]?.name]);
+
+  useEffect(() => {
     const compactLayout = window.matchMedia("(max-width: 640px)");
     const syncExplorer = () => setSidebarOpen(!compactLayout.matches);
     syncExplorer();
@@ -260,6 +265,7 @@ export function DatabaseStudioUtility() {
   const closeQueryTab = (tabId: string) => {
     if (!activeProject || activeProject.queryTabs.length <= 1) return;
     const remaining = activeProject.queryTabs.filter((tab) => tab.id !== tabId);
+    if (activeProject.activeQueryTabId === tabId) { setExecution(null); setQueryError(""); setRowDialog(null); }
     updateActiveProject((project) => ({
       ...project,
       queryTabs: remaining,
@@ -449,7 +455,7 @@ export function DatabaseStudioUtility() {
               sidebarOpen={sidebarOpen}
               saveState={saveState}
               onToggleSidebar={() => setSidebarOpen((open) => !open)}
-              onSelectTab={(id) => { setExecution(null); updateActiveProject((project) => ({ ...project, activeQueryTabId: id })); }}
+              onSelectTab={(id) => { setExecution(null); setQueryError(""); setRowDialog(null); updateActiveProject((project) => ({ ...project, activeQueryTabId: id })); }}
               onCloseTab={closeQueryTab}
             />
 
@@ -460,10 +466,11 @@ export function DatabaseStudioUtility() {
               <div className="database-studio-editor-toolbar"><span>PostgreSQL · SQL</span><div><kbd>⌘</kbd><kbd>Enter</kbd><small>run selection or script</small></div></div>
               <SqlEditor readSqlRef={readSqlRef} value={activeQuery.sql} schema={completionSchema} onChange={(value) => {
                 setExecution(null);
+                setRowDialog(null);
                 patchActiveTab((tab) => {
                   if (tab.sql === value) return tab;
-                  const { tableFilter: _tableFilter, ...unfilteredTab } = tab;
-                  return { ...unfilteredTab, sql: value };
+                  const { tableFilter: _tableFilter, tableRef: _tableRef, ...ordinaryQuery } = tab;
+                  return { ...ordinaryQuery, sql: value };
                 });
               }} onRun={(selectedSql) => void runQuery(selectedSql)}/>
               <DatabaseStudioResults

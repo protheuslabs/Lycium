@@ -40,6 +40,8 @@ export function SpreadsheetStudioUtility() {
   const [sheets, setSheets] = useState<Sheet[]>(initialSheets);
   const [activeSheetId, setActiveSheetId] = useState("s1");
   const [selectedCell, setSelectedCell] = useState("A1");
+  const [referenceDraft, setReferenceDraft] = useState<string | null>(null);
+  const gridRef = useRef<HTMLTableElement>(null);
   const [saved, setSaved] = useState(true);
   const [hydrated, setHydrated] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -93,7 +95,9 @@ export function SpreadsheetStudioUtility() {
     const current = parseCellRef(selectedCell) ?? { col: 0, row: 1 };
     const row = Math.max(1, Math.min(ROWS, current.row + rowDelta));
     const col = Math.max(0, Math.min(COLS.length - 1, current.col + colDelta));
-    setSelectedCell(`${columnName(col)}${row}`);
+    const next = `${columnName(col)}${row}`;
+    setSelectedCell(next);
+    gridRef.current?.querySelector<HTMLInputElement>(`[data-cell-address="${next}"]`)?.focus();
   };
   const addSheet = () => {
     const id = crypto.randomUUID(); const sheet = { id, name: `Sheet ${sheets.length + 1}`, data: {} };
@@ -146,7 +150,7 @@ export function SpreadsheetStudioUtility() {
     const text = event.clipboardData.getData("text/plain");
     if (!text.includes("\t") && !text.includes("\n")) return;
     event.preventDefault();
-    const start = parseCellRef(selectedCell); if (!start) return;
+    const start = parseCellRef(event.currentTarget.dataset.cellAddress ?? selectedCell); if (!start) return;
     const values = text.replace(/\r/g, "").replace(/\n$/, "").split("\n").map((line) => line.split("\t"));
     setSheets((current) => current.map((sheet) => {
       if (sheet.id !== activeSheet.id) return sheet;
@@ -191,7 +195,14 @@ export function SpreadsheetStudioUtility() {
         <div className="spreadsheet-profile-export"><p>Preview settings affect this CSV export only; source cells and formulas remain unchanged.</p><button type="button" className="primary" onClick={exportCleanedCsv}>Export cleaned CSV</button>{profileExportStatus && <span role="status">{profileExportStatus}</span>}</div>
       </section>}
       <div className="spreadsheet-formula-bar">
-        <input aria-label="Cell reference" value={selectedCell} onChange={(event) => { const ref = event.target.value.toUpperCase(); if (parseCellRef(ref)) setSelectedCell(ref); }} />
+        <input aria-label="Cell reference" value={referenceDraft ?? selectedCell}
+          onFocus={(event) => event.currentTarget.select()}
+          onChange={(event) => setReferenceDraft(event.target.value.toUpperCase())}
+          onBlur={() => { const ref = referenceDraft?.trim(); if (ref && parseCellRef(ref)) setSelectedCell(ref); setReferenceDraft(null); }}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") { event.preventDefault(); const ref = (referenceDraft ?? selectedCell).trim(); if (parseCellRef(ref)) { setSelectedCell(ref); setReferenceDraft(null); gridRef.current?.querySelector<HTMLInputElement>(`[data-cell-address="${ref}"]`)?.focus(); } }
+            if (event.key === "Escape") { setReferenceDraft(null); }
+          }} />
         <span aria-hidden="true">fx</span>
         <input aria-label={`Formula or value for ${selectedCell}`} value={formula} onChange={(event) => setCell(selectedCell, event.target.value)} placeholder="Enter a value or formula, e.g. =SUM(B2:B4)" />
       </div>
@@ -204,7 +215,7 @@ export function SpreadsheetStudioUtility() {
         </select>
       </label>
       <div className="spreadsheet-grid-scroll">
-        <table className="spreadsheet-grid" aria-label={`${activeSheet.name} cells`}>
+        <table ref={gridRef} className="spreadsheet-grid" aria-label={`${activeSheet.name} cells`}>
           <thead><tr><th aria-label="Row numbers" />{COLS.map((col) => <th key={col}>{col}</th>)}</tr></thead>
           <tbody>{Array.from({ length: ROWS }, (_, rowIndex) => {
             const row = rowIndex + 1;
@@ -212,7 +223,7 @@ export function SpreadsheetStudioUtility() {
               const address = `${col}${row}`; const selected = address === selectedCell;
               const value = evaluatedCells.get(spreadsheetCellKey(activeSheet.id, address)) ?? activeSheet.data[address] ?? "";
               return <td key={address} className={selected ? "is-selected" : ""}>
-                <input aria-label={`${address}${selected ? ", selected" : ""}${value.startsWith("#") ? `, error ${value}` : ""}`} className={value.startsWith("#") ? "is-error" : undefined} title={value.startsWith("#") ? value : undefined} value={selected ? formula : formattedCell(value, activeSheet.numberFormats?.[address])} onFocus={() => setSelectedCell(address)} onChange={(event) => setCell(address, event.target.value)} onPaste={pasteCells} onKeyDown={(event) => {
+                <input data-cell-address={address} aria-label={`${address}${selected ? ", selected" : ""}${value.startsWith("#") ? `, error ${value}` : ""}`} className={value.startsWith("#") ? "is-error" : undefined} title={value.startsWith("#") ? value : undefined} value={selected ? formula : formattedCell(value, activeSheet.numberFormats?.[address])} onFocus={() => setSelectedCell(address)} onChange={(event) => setCell(address, event.target.value)} onPaste={pasteCells} onKeyDown={(event) => {
                   if (event.key === "Enter") { event.preventDefault(); moveSelection(1, 0); }
                   if (event.key === "Tab") { event.preventDefault(); moveSelection(0, event.shiftKey ? -1 : 1); }
                   if (event.key === "Escape") event.currentTarget.blur();
