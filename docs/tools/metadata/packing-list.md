@@ -46,9 +46,9 @@ Acceptance: all 10 desktop/mobile cases in `e2e/dec26-household.spec.ts` passed 
 
 ## External references
 
-- [Vikunja](https://github.com/go-vikunja/vikunja/tree/daedde34a64eed55ca6a398bfd4bf0d7a34decbb)
-- [PackPoint](https://www.packpnt.com/)
-- [Cozi shopping lists](https://www.cozi.com/getting-started-with-cozi-shopping-lists/)
+- [Vikunja](https://github.com/go-vikunja/vikunja/tree/daedde34a64eed55ca6a398bfd4bf0d7a34decbb) — technical/workflow reference; [task documentation](https://vikunja.io/help/tasks/) reviewed 2026-12-27 describes task checklists and labels. Preserve item-level completion on template merge.
+- [PackPoint](https://www.packpnt.com/) — competitive workflow, reviewed 2026-12-27: trip length, weather and activity-driven lists suggest editable reusable templates; retain local custom packed state.
+- [Cozi shopping lists](https://www.cozi.com/getting-started-with-cozi-shopping-lists/) — workflow, reviewed 2026-12-27: organized checklists and master lists suggest reusable category headings without assuming shared accounts.
 
 ## Open-Source Implementations
 

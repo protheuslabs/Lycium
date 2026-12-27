@@ -46,6 +46,10 @@ Capture a task, classify it into one of four urgency/importance quadrants, move 
 
 - [Todoist Eisenhower matrix](https://www.todoist.com/productivity-methods/eisenhower-matrix) (competitive workflow): edit priority and use filtered tasks; [Todoist task editing](https://www.todoist.com/help/todoist/features/introduction-to-tasks-080OAXric) (workflow). Local-only scope retained.
 
+- [Amazing Marvin Eisenhower Matrix](https://help.amazingmarvin.com/en/articles/3750593-eisenhower-matrix) — **competitive; reviewed 2026-12-27.** Quadrant view within task lists; ensure reclassification preserves existing task state.
+- [TickTick](https://help.ticktick.com/articles/7054286604315131904) — **competitive; reviewed 2026-12-27.** Importance/urgency classification; keep quadrant definitions and completion visibility clear.
+
+Reference evidence: first-party public documentation or tool page, reviewed 2026-12-27; no account-based testing or source-code/license review for new references. Reference only; no copying or dependencies adopted.
 
 ## 2026-12-25 bounded development pass
 

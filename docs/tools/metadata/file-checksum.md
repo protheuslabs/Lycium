@@ -21,6 +21,11 @@ Compute local SHA-256, SHA-512, and legacy SHA-1 digests and compare a supplied 
 
 - [MDN: SubtleCrypto.digest()](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/digest) — native browser digest API used for local checksums. It accepts the file bytes as a whole buffer, which informs the current 64 MiB cap; this utility does not claim streaming hashes.
 
+- [QuickHash GUI](https://quickhash-gui.org/about-quickhash-gui/) (competitive/workflow, 2026-12-27): supports single-file, multiple-file and file comparison hashing; show clear selected algorithm, matching or mismatching result and per-file identity; desktop product only, no code review.
+- [HashCheck Shell Extension](https://code.kliu.org/hashcheck/) (workflow, 2026-12-27): creates and verifies checksums listed in checksum files and displays hashes in file properties; distinguish sidecar parsing from calculated hash and provide explicit verification feedback.
+
+First-party public documentation reviewed 2026-12-27; reference only. No authenticated workflow, independent product tests, source reuse, or licensing clearance inferred.
+
 ## 2026-12-15 scoped refinement
 
 Added a downloadable JSON manifest containing the filename, byte size, and all calculated digests. Reworked digest rows and expected-hash comparison into a responsive, readable layout. Processing remains browser-local with the existing 64 MiB bound.

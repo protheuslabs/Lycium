@@ -14,6 +14,12 @@ last_substantive_review: 2026-12-07
 
 - [GPA scale overview (University of Washington)](https://registrar.washington.edu/students/gpa/) — illustrates that institutions publish grading-scale policies; consult the student's own institution for its official scale.
 
+- [MyStudyLife](https://mystudylife.com/faq/) (competitive, 2026-12-27): describes grades alongside course timetable, exams and homework; make course identity and term totals easy to distinguish.
+- [Power Planner](https://web.api.powerplanner.net/) (competitive, 2026-12-27): combines student planning and grade calculator workflows; preserve term history while updating course grades.
+- [Canvas What-If Grades](https://community.instructure.com/en/instructure/kb/articles/661309-how-do-i-approximate-my-assignment-scores-using-the-what-if-grades-feature) (workflow, 2026-12-27): documents hypothetical scores before or after submission; keep estimates separate from recorded grades.
+
+First-party public documentation reviewed 2026-12-27; reference only. No authenticated workflow, independent product tests, source reuse, or licensing clearance inferred.
+
 ## Existing capability audit
 
 - Lycium already provides one-shot GPA, weighted grade, and final-exam grade calculators.

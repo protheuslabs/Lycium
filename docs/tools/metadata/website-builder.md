@@ -8,6 +8,7 @@ priority: studio
 review_status: reviewed
 last_substantive_review: 2026-12-14
 maturity: unassessed
+reference_minimum: 5
 ---
 
 # Website Studio
@@ -28,6 +29,10 @@ These are product references, not claims of feature parity or an instruction to 
 - [Webflow responsive breakpoints](https://help.webflow.com/hc/en-us/articles/33961300305811-Breakpoints-overview) — reference for editing and previewing layouts across device breakpoints.
 - [Base44 AI app builder](https://base44.com/ai-app-builder) — reference for conversational creation and iterative refinement.
 - [GrapesJS Layers](https://grapesjs.com/docs/modules/Layers.html), [Style Manager](https://grapesjs.com/docs/modules/Style-manager.html), and [Storage](https://grapesjs.com/docs/modules/Storage.html) — candidates for the editor-engine evaluation; adoption requires a project-model, export, agent-editing, licensing, and React integration proof of concept.
+
+- [Wix Studio](https://support.wix.com/en/article/studio-editor-managing-breakpoints) — **competitive/workflow, reviewed 2026-12-27 via first-party documentation/public product page.** Responsive breakpoint controls allow viewport-specific layout adjustment; benchmark visible active breakpoint and predictable inheritance across exported and previewed layouts.
+
+New references are documentation-based, not authenticated or hands-on comparative testing. No code reuse, license determination, or maturity promotion is implied.
 
 ## Architectural guardrails
 

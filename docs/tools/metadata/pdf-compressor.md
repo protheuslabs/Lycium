@@ -32,6 +32,11 @@ Verification: dec26-pdf-workflows.spec.ts covers actual exported bytes and UI wo
 - [Adobe Acrobat Compress PDF](https://www.adobe.com/acrobat/online/compress-pdf.html)
 - [pdf-lib](https://github.com/Hopding/pdf-lib)
 
+- [Smallpdf Compress](https://smallpdf.com/compress-pdf) — **competitive; reviewed 2026-12-27.** Upload-compress-download workflow; summarize output bytes and savings before export while retaining local-only processing.
+- [iLovePDF Compress](https://www.ilovepdf.com/compress_pdf?langid=en&pxl=spe_site_def) — **competitive; reviewed 2026-12-27.** Compression levels trade quality against size; label Lycium's actual object optimization versus image quality changes.
+
+Reference evidence: first-party public documentation or tool page, reviewed 2026-12-27; no account-based testing or source-code/license review for new references. Reference only; no copying or dependencies adopted.
+
 ## Open-Source Implementations
 
 Existing [pdf-lib v1.17.1](https://github.com/Hopding/pdf-lib/tree/v1.17.1), [MIT license](https://github.com/Hopding/pdf-lib/blob/v1.17.1/LICENSE.md), [PDFDocument implementation](https://github.com/Hopding/pdf-lib/blob/v1.17.1/src/api/PDFDocument.ts) verified at release tag. Direct reuse of installed dependency and shared PDF mutation primitives (no new package or copied upstream source). Continue existing dependency lock and license notices; no fork or new dependency license changes.

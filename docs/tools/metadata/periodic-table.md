@@ -24,6 +24,13 @@ Flagship candidate. This is a provisional initiative priority, not an adoption r
 - [Ptable](https://ptable.com/about/) — Study responsive property layouts, trend visualization, deep links, keyboard/touch parity, and source-data caveats. Its interface and branding are copyrighted.
 - [NIST Fundamental Physical Constants](https://pml.nist.gov/cuu/Constants/index.html) — Use as an authoritative reference for constants, units, uncertainty, and adjustment/version dates; never silently present stale values as current.
 
+- [Royal Society of Chemistry table](https://periodic-table.rsc.org/) — **competitive; reviewed 2026-12-27.** Interactive historical and chemical element details; layer contextual facts without crowding the grid.
+- [PubChem periodic table](https://pubchem.ncbi.nlm.nih.gov/ptable/) — **competitive; reviewed 2026-12-27.** Element-oriented structured data explorer; link property definitions and distinguish unknown values.
+- [WebElements](https://www.webelements.com/) — **competitive; reviewed 2026-12-27.** Element-centered periodic reference; prioritize navigable individual element facts.
+- [Wolfram|Alpha Chemical Elements](https://m.wolframalpha.com/examples/science-and-technology/chemistry/chemical-elements/index.html) — **workflow; reviewed 2026-12-27.** Queries by atomic number and element groups; use name/symbol/atomic-number search and canonical grouping.
+
+Reference evidence: first-party public documentation or tool page, reviewed 2026-12-27; no account-based testing or source-code/license review for new references. Reference only; no copying or dependencies adopted.
+
 ## Verified baseline
 
 - Registered as a studio with a direct route and discoverable metadata in the shared tool catalog.

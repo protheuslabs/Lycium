@@ -15,6 +15,12 @@ last_substantive_review: 2026-12-07
 
 - [MDN: `Date`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date) — Local calendar date operations and date arithmetic used for daily check-in history.
 
+- [Habitica](https://habitica.com/static/faq) (competitive, 2026-12-27): distinguishes habits, daily tasks and one-time tasks; keep recurring check-ins conceptually separate from checklist completion.
+- [Loop Habit Tracker](https://play.google.com/store/apps/details?gl=US&hl=US&id=org.isoron.uhabits) (competitive/workflow, 2026-12-27): developer listing describes habit progress surviving occasional missed days; distinguish historical completion rate from current streak.
+- [Streaks](https://streaks.app/) (workflow, 2026-12-27): documents configurable schedules and progress statistics; support non-due days without marking them missed when flexible frequency is introduced.
+
+First-party public documentation reviewed 2026-12-27; reference only. No authenticated workflow, independent product tests, source reuse, or licensing clearance inferred.
+
 ## Existing capability audit
 
 - Pomodoro already logs completed focus sessions and compares focus minutes against a configurable daily goal. Reuse this for study-time goals rather than adding a competing focus-goal counter.

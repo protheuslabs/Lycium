@@ -23,6 +23,10 @@ Standard. This is a provisional initiative priority, not an adoption ranking. Re
 
 - [GeoGebra Graphing Calculator guide](https://help.geogebra.org/hc/en-us/articles/8379920754717-Graphing-Calculator) — Study coordinated algebra, graph, tools, and table views; preserve simple entry for first-time learners.
 
+- [Wolfram Alpha vectors](https://www.wolframalpha.com/examples/mathematics/linear-algebra/vectors) — **competitive/workflow, reviewed 2026-12-27 via first-party documentation/public product page.** Documents vector arithmetic and dot/cross product examples; benchmark clear operation selection and dimensional checks.
+
+New references are documentation-based, not authenticated or hands-on comparative testing. No code reuse, license determination, or maturity promotion is implied.
+
 ## Verified baseline
 
 - Registered as a utility with a direct route and discoverable metadata in the shared tool catalog.

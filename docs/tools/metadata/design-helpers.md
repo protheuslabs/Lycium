@@ -13,6 +13,9 @@ last_substantive_review: 2026-12-16
 
 ## External references
 
+- [Adobe Express Resize](https://helpx.adobe.com/express/web/image-creation-and-editing/edit-images/resize-image.html) (competitive; first-party page reviewed 2026-12-27, not executed). Presets and custom pixel dimensions are explicit; compare synchronized aspect-ratio and width/height entries.
+- [CSS Generator box shadow](https://cssgenerator.org/box-shadow-css-generator.html) (competitive; first-party page reviewed 2026-12-27, not executed). Live shadow preview and CSS copy; compare direct offset/blur/spread controls and copy-ready code.
+
 - [MDN box-shadow](https://developer.mozilla.org/en-US/docs/Web/CSS/box-shadow) — Documents CSS shadow offsets, blur, spread and color.
 
 ## 2026-12-16 compact utility refinement

@@ -32,6 +32,11 @@ Verification at that checkpoint: targeted ESLint and `git diff --check` passed. 
 
 - [Reference implementation or product documentation](https://github.com/json-schema-org/json-schema-spec)
 
+- [Google Forms authoring](https://support.google.com/a/users/answer/9303071?hl=en) (competitive/workflow, 2026-12-27): documents typed questions, descriptions, sections and preview; keep a clear editor-to-preview flow with field-level validation.
+- [Microsoft Forms](https://support.microsoft.com/en-us/forms/create-a-form) (competitive, 2026-12-27): documents choice, text, rating, date and section questions; support clear type selection, required inputs and structured schema export.
+- [Jotform drag-and-drop builder](https://www.jotform.com/features/drag-and-drop/) (competitive/interaction, 2026-12-27): documents adding and repositioning fields and conditional logic; offer keyboard-accessible ordering and preview before considering branching.
+
+First-party public documentation reviewed 2026-12-27; reference only. No authenticated workflow, independent product tests, source reuse, or licensing clearance inferred.
 
 ## 2026-12-17 portfolio consolidation
 

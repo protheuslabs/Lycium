@@ -24,6 +24,10 @@ Standard. This is a provisional initiative priority, not an adoption ranking. Re
 - [Calculator.net Conversion Calculator](https://www.calculator.net/conversion-calculator.html) — **Competitive benchmark and workflow reference, reviewed 2026-12-10.** Presents the currently supported units as source and destination choices grouped by measurement type. Lycium can keep the convenience of saved choices while validating that both choices still belong to a live group.
 - [NIST Guide to the SI, Appendix B.8](https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b8) — **Technical reference, reviewed 2026-12-10.** Lists conversion factors with explicitly named source and destination units. Use it to check unit identity and examples, not as a software benchmark; this repair leaves the existing factors unchanged.
 
+- [Omni Conversion Calculator](https://www.omnicalculator.com/conversion/conversion-calculator) — **competitive/workflow, reviewed 2026-12-27 via first-party documentation/public product page.** Groups distinct conversion types within one converter; benchmark quick source/destination selection and explicit unit categories.
+
+New references are documentation-based, not authenticated or hands-on comparative testing. No code reuse, license determination, or maturity promotion is implied.
+
 ## Verified baseline
 
 - Registered as a utility with a direct route and discoverable metadata in the shared tool catalog.

@@ -29,3 +29,10 @@ Reference review (first-party docs, not hands-on competitor testing, 2026-12-27)
 Blank priorities cannot be checked; editing a completed priority clears its completion. An open dashboard rolls forward at local midnight without relabeling yesterday’s work. No new history or sync; follows existing day-reset behavior. Test completion replacement and simulated local midnight/reload.
 
 Implementation decision: small corrections to existing browser-local state, date fields, and export patterns; no upstream code or dependency reused. No rating changes. Acceptance: `e2e/dec27-workflow.spec.ts`; local combined browser verification pending.
+
+## External references
+
+- [Todoist](https://www.todoist.com/features) — competitive/workflow; Documents quick capture, recurring dates and reminders; emphasize fast entry, editable priorities and a daily reset with preserved history.
+- [TickTick](https://ticktick.com/features) — competitive/visual; Documents lists, filters and calendar/task capture; prioritize a readable current-day status summary and navigation into related local tools.
+
+Reference review: 2026-12-27, first-party public descriptions/documentation only; no signed-in, hands-on desktop/mobile, source-license or output verification. New references are reference-only; no code, assets, data or dependencies adopted.

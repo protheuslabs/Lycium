@@ -46,6 +46,11 @@ Known V1 limits: arbitrary PyPI packages, Jupyter magics, widgets, interactive p
 - [JupyterLite documentation](https://jupyterlite.readthedocs.io/en/stable/) — browser-kernel and static-hosting implementation reference; reviewed 2026-12-11.
 - [Pyodide documentation](https://pyodide.org/en/stable/) — browser Python runtime and package-loading reference; reviewed 2026-12-11.
 - [CodeMirror 6 documentation](https://codemirror.net/docs/) — editor implementation reference; reviewed 2026-12-11.
+- [JupyterLab](https://jupyterlab.readthedocs.io/en/stable/) — workspace/panel interaction reference; existing capability comparison above.
+- [Google Colab](https://colab.research.google.com/notebooks/basic_features_overview.ipynb) — notebook workflow and keyboard actions; existing capability comparison above.
+- [Deepnote](https://deepnote.com/docs/notebooks) — notebook blocks, project files and authoring workflow; existing capability comparison above.
+- [Observable](https://observablehq.com/documentation/) — interactive analytical narrative reference; existing capability comparison above.
+- [Kaggle Notebooks](https://www.kaggle.com/docs/notebooks) — notebook dataset context and reproducibility; existing capability comparison above.
 
 
 ## 2026-12-17 portfolio consolidation

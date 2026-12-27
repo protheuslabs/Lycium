@@ -8,6 +8,7 @@ priority: studio
 review_status: reviewed
 last_substantive_review: 2026-12-14
 maturity: unassessed
+reference_minimum: 5
 ---
 
 # UI Designer
@@ -49,6 +50,10 @@ The first UI-specific release provides desktop (1280×800), tablet (768×1024), 
 - [Penpot user guide](https://help.penpot.app/user-guide/) — open-source product documentation reference; live product interaction was not independently reviewed in this pass.
 - [Figma Design](https://www.figma.com/design/) — product reference, not a parity claim.
 
+- [Sketch](https://www.sketch.com/blog/create-symbols-sketch/) — **competitive/workflow, reviewed 2026-12-27 via first-party documentation/public product page.** Reusable symbols support common UI elements; benchmark predictable master/instance update and override behavior.
+- [Adobe XD](https://helpx.adobe.com/xd/desktop/introduction/workspace-basics.html) — **visual/interaction, reviewed 2026-12-27 via first-party documentation/public product page.** Canvas, toolbar, layers, assets and property inspector separate design controls; compare discoverable selection actions and contextual inspector layout.
+
+New references are documentation-based, not authenticated or hands-on comparative testing. No code reuse, license determination, or maturity promotion is implied.
 
 ## 2026-12-17 portfolio consolidation
 

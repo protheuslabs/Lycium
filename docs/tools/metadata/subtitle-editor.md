@@ -11,6 +11,12 @@ last_substantive_review: 2026-12-15
 
 # Subtitle Editor
 
+## External references
+
+- [Aegisub editing guide](https://aegisub.org/docs/latest/editing_subtitles) — competitive/workflow reference (reviewed 2026-12-27, first-party documentation/product description; no hands-on parity claim). Selecting a cue exposes text and timing fields; benchmark efficient keyboard editing. Previously reviewed 2026-12-15.
+- [Subtitle Edit](https://github.com/SubtitleEdit/subtitleedit/blob/78e654e43f00e28a5009eebd3593d2bd2818cbb9/docs/overview.md) — competitive/workflow reference (reviewed 2026-12-27, first-party documentation/product description; no hands-on parity claim). Open, revise and save SubRip files; retain round-trip validation and explicit replacement prompts. Previously reviewed 2026-12-15.
+- [Kapwing SRT Editor](https://www.kapwing.com/subtitles/editor/srt) — competitive/workflow; first-party description reviewed 2026-12-27 documents subtitle text and timecode changes with SRT download. Compare focused timing edits and clean, round-trip export without requiring video upload; no hands-on account workflow.
+
 ## Purpose and users
 
 Create subtitle cues and export them as an SRT file.

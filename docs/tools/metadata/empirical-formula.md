@@ -23,6 +23,11 @@ Standard. This is a provisional initiative priority, not an adoption ranking. Re
 
 - [NIST Fundamental Physical Constants](https://pml.nist.gov/cuu/Constants/index.html) — Use as an authoritative reference for constants, units, uncertainty, and adjustment/version dates; never silently present stale values as current.
 
+- [WebQC Empirical and Molecular Formula Calculator](https://www.webqc.org/empirical_and_molecular_formula_calculator.php) (competitive, 2026-12-27): accepts masses or percentages and optional molar mass; expose the mole-ratio normalization before optional molecular formula expansion.
+- [Pearson Empirical Formula Calculator](https://www.pearson.com/channels/calculators/empirical-formula-calculator) (workflow, 2026-12-27): shows mole ratios and calculation table, including fractional ratio multipliers; make rounding thresholds and ratios visibly auditable.
+
+First-party public documentation reviewed 2026-12-27; reference only. No authenticated workflow, independent product tests, source reuse, or licensing clearance inferred.
+
 ## Verified baseline
 
 - Registered as a utility with a direct route and discoverable metadata in the shared tool catalog.

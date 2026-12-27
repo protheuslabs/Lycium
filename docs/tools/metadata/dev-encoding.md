@@ -20,6 +20,8 @@ last_substantive_review: 2026-12-16
 
 ## External references
 
+- [UUIDTools](https://www.uuidtools.com/generate) (competitive; first-party page reviewed 2026-12-27, not executed). Explicit UUID versions and generation tools; compare version labeling and separate validation versus generation workflows.
+
 - [RFC 4648 section 5](https://www.rfc-editor.org/rfc/rfc4648.html#section-5) (technical standard) and [CyberChef Base64 recipe](https://gchq.github.io/CyberChef/?op=From+Base64) (competitive workflow) distinguishes alphabets; [Epoch Converter](https://www.epochconverter.com/) (competitive reference for timestamp conversions).
 
 

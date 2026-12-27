@@ -13,6 +13,8 @@ last_substantive_review: 2026-12-15
 
 ## External references
 
+- [Miro checklist template](https://miro.com/templates/checklist/) (workflow; first-party page reviewed 2026-12-27, not executed). Reusable checklist structure; consider explicit template versus existing-list insertion and visible section organization.
+
 - [Todoist bulk task creation](https://www.todoist.com/help/todoist/features/add-or-manage-multiple-tasks-in-todoist-PcPoskdUp) (workflow): one task per pasted line. Keep the current local list and stable IDs.
 
 - [Apple Notes checklists](https://support.apple.com/en-sg/102296) (workflow benchmark): per-item completion and reuse via uncheck-all; preserve completion in both touch and keyboard workflows.

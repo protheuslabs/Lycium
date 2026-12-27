@@ -23,6 +23,11 @@ Standard. This is a provisional initiative priority, not an adoption ranking. Re
 
 - [Calculator.net](https://www.calculator.net/) — Study a broad, free calculator directory; compare focused task entry, explanatory assumptions, results, and related-tool navigation. Do not copy its code or descriptive text.
 
+- [Omni Calculator Torque](https://www.omnicalculator.com/physics/torque) — **competitive/workflow, reviewed 2026-12-27 via first-party documentation/public product page.** Torque calculation uses force, lever arm and angle; benchmark explicit angle conventions and solvable inputs.
+- [Pearson Torque Calculator](https://www.pearson.com/channels/calculators/torque-calculator) — **competitive/workflow, reviewed 2026-12-27 via first-party documentation/public product page.** Force, lever arm and net torque calculators support rotational reasoning; benchmark a clearly labeled worked equilibrium case.
+
+New references are documentation-based, not authenticated or hands-on comparative testing. No code reuse, license determination, or maturity promotion is implied.
+
 ## Verified baseline
 
 - Registered as a utility with a direct route and discoverable metadata in the shared tool catalog.

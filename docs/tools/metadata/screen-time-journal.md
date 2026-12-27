@@ -11,6 +11,11 @@ last_substantive_review: 2026-12-27
 
 # Screen Time Journal
 
+## External references
+
+- [RescueTime timesheets reports](https://help.rescuetime.com/article/414-rescuetime-timesheets-reports) — competitive/workflow reference (reviewed 2026-12-27, first-party documentation/product description; no hands-on parity claim). Period-filtered reporting and export; make date scope visible on the export action.
+- [ActivityWatch querying data](https://docs.activitywatch.net/en/latest/examples/querying-data.html) — technical/workflow reference (reviewed 2026-12-27, first-party documentation/product description; no hands-on parity claim). Period/category analysis; preserve corrected manual dates consistently in summaries and exports. Reference only, not an automatic interception implementation.
+
 ## Purpose and users
 
 Log time spent in apps or websites and review usage by category.

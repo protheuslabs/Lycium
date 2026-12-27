@@ -13,6 +13,9 @@ last_substantive_review: 2026-12-26
 
 ## External references
 
+- [MyStudyLife](https://mystudylife.com/tour/) (competitive; first-party page reviewed 2026-12-27, not executed). Class schedules, exams and assignments share a student-oriented planner; compare recurring class schedules plus upcoming deadlines.
+- [myHomework](https://myhomeworkapp.com/help/effective-use) (workflow; first-party page reviewed 2026-12-27, not executed). Manage classes and track assignment due dates; benchmark quick entry and chronological upcoming-work views.
+
 - [MDN: `<input type="date">`](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input/date) — Native date input semantics and value format.
 
 Plan semester dates, classes, assignment deadlines, and study sessions in a browser-local calendar.

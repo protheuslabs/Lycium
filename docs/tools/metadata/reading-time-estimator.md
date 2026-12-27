@@ -25,6 +25,7 @@ High. This is a provisional initiative priority, not an adoption ranking. Review
 
 - [WordCounter](https://wordcounter.net/) (competitive benchmark, 2026-12-11): accepts pasted text and provides timing with independent rate settings. Reuse Lycium’s existing text count model rather than requiring users to switch tools.
 - [Words to Time](https://wordstotime.com/) (workflow benchmark, 2026-12-11): a focused words-to-duration calculator uses configurable speaking pace. Preserve direct word-count entry when no script is available.
+- [The Read Time](https://thereadtime.com/) — competitive/workflow; reviewed 2026-12-27. Estimates reading and speech lengths for arbitrary text; compare clear silent-versus-aloud labels and display rate assumptions. First-party product description only.
 
 ## Verified baseline
 

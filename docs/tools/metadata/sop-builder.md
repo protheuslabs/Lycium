@@ -13,6 +13,9 @@ last_substantive_review: 2026-12-27
 
 ## External references
 
+- [Process Street workflow run](https://www.process.st/help/docs/getting-started-10-minute-workflow-run/) — competitive/workflow reference (reviewed 2026-12-27, first-party documentation/product description; no hands-on parity claim). Create structured tasks once and run them repeatedly; preserve procedure text when resetting completion.
+- [Checkvist](https://checkvist.com/pricing) — workflow reference (reviewed 2026-12-27, first-party documentation/product description; no hands-on parity claim). Checklist export and Markdown interoperability; enable portable SOP text independent of clipboard permission.
+
 - [MDN localStorage](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage) — Documents origin-scoped browser persistence.
 
 ## 2026-12-16 compact workflow follow-up

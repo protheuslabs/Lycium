@@ -17,6 +17,9 @@ Lets data-science, CS, and business students run analytical SQL (`SELECT`, `GROU
 
 ## External references
 
+- [SQL Workbench](https://www.sql-workbench.com/) — competitive/workflow reference (reviewed 2026-12-27, first-party documentation/product description; no hands-on parity claim). Browser DuckDB queries against CSV/JSON, schema browser and export; benchmark discoverable columns and explicit result formats.
+- [AnalyticsLane SQL CSV](https://www.analyticslane.com/lab/en/sql-csv) — competitive/workflow reference (reviewed 2026-12-27, first-party documentation/product description; no hands-on parity claim). Local files, sample data, suggested queries and export; give newcomers starter queries using actual table names.
+
 - [DuckDB-WASM Documentation](https://duckdb.org/docs/api/wasm/overview) — Browser-local analytical SQL runtime and jsDelivr bundle loading.
 
 ## Current implementation

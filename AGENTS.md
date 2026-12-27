@@ -4,6 +4,8 @@
 
 Follow the [unattended release playbook](docs/autonomous-release.md). Release completion means verified in production, not simply committed, opened as a PR, or merged.
 
+Before selecting work, inspect the tool metadata lifecycle and AutoDev eligibility. Code Studio (`code-playground`) is deprecated/frozen; new IDE development belongs in [Runium](https://github.com/jakerslam/Runium). Preserve legacy projects, routes, shared primitives, tests and existing visibility; only bounded critical maintenance or direct release blockers, not routine feature or polish work. Follow the [reference coverage policy](docs/tools/metadata/README.md#reference-adequacy-and-lifecycle) for all tools.
+
 ## Integration-first engineering
 
 Lycium follows a strict reuse-first engineering philosophy.

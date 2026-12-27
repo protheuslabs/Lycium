@@ -23,6 +23,11 @@ Standard. This is a provisional initiative priority, not an adoption ranking. Re
 
 - [All About Circuits: Ohm’s Law](https://www.allaboutcircuits.com/textbook/direct-current/chpt-2/voltage-current-resistance-relate/) — Study explicit assumptions, variable relationships, and worked examples; keep circuit quantities tied to the same reference points.
 
+- [DigiKey Color Code](https://www.digikey.com/en/resources/conversion-calculators/conversion-calculator-resistor-color-code) — **competitive; reviewed 2026-12-27.** Four-, five- and six-band decoding; show applicable tolerance and temperature coefficient separately.
+- [Calculator.net Resistor Calculator](https://www.calculator.net/resistor-calculator.html) — **competitive; reviewed 2026-12-27.** Color-based tolerance and resistance output; provide readable color names as well as visual swatches.
+
+Reference evidence: first-party public documentation or tool page, reviewed 2026-12-27; no account-based testing or source-code/license review for new references. Reference only; no copying or dependencies adopted.
+
 ## Verified baseline
 
 - Registered as a utility with a direct route and discoverable metadata in the shared tool catalog.

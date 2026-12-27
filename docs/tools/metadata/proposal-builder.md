@@ -15,6 +15,11 @@ last_substantive_review: 2026-12-27
 
 - [SCORE proposal budget guidance](https://www.score.org/ma/boston/business-education/nonprofits-what-do-i-need-a-grant-proposal-3/) — Describes project budgets in grant proposals; used as a reference for clear cost breakdowns.
 
+- [PandaDoc](https://www.pandadoc.com/proposal-software/) — **competitive; reviewed 2026-12-27.** Itemized pricing and proposal editing; make quantity, price and total clear before document export.
+- [Qwilr](https://ecosystem.hubspot.com/marketplace/listing/qwilr) — **workflow; reviewed 2026-12-27.** Proposal and quote templates with structured customer data; explore reusable local templates without requiring CRM sync.
+
+Reference evidence: first-party public documentation or tool page, reviewed 2026-12-27; no account-based testing or source-code/license review for new references. Reference only; no copying or dependencies adopted.
+
 ## 2026-12-16 compact workflow follow-up
 
 Added editable line items, labeled responsive fields and Markdown download with clipboard error feedback.

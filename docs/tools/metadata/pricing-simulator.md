@@ -15,6 +15,11 @@ last_substantive_review: 2026-12-27
 
 - [Stripe SaaS business guide](https://stripe.com/en-ca/guides/atlas/business-of-saas) — Explains the constant-churn lifetime model; Lycium uses gross profit per customer.
 
+- [Baremetrics LTV](https://help.baremetrics.com/en/articles/5380345-ltv-lifetime-value) — **workflow; reviewed 2026-12-27.** Recurring revenue per customer and churn rate; expose no-churn assumptions and distinguish revenue from gross profit.
+- [ChartMogul LTV](https://help.chartmogul.com/article/208-chart-customer-lifetime-value-ltv) — **workflow; reviewed 2026-12-27.** Compares customer lifetime value and acquisition cost; present labeled CAC assumptions rather than conflating monthly price and LTV.
+
+Reference evidence: first-party public documentation or tool page, reviewed 2026-12-27; no account-based testing or source-code/license review for new references. Reference only; no copying or dependencies adopted.
+
 ## 2026-12-16 compact utility refinement
 
 Adds responsive projection cards, retained-customer estimates and explicit zero-churn handling. Lifetime gross profit uses unit margin divided by churn.

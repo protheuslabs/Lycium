@@ -37,3 +37,7 @@ Acceptance: edit without duplication, exact preserved body, collision-safe non-o
 - [group import/export](https://textexpander.com/learn/using/importing-and-exporting-snippet-groups)
 - [Espanso match basics](https://espanso.org/docs/matches/basics/)
 - [Espanso at 145bba1d5c22f84e656e823b396b0c948b0d38b3](https://github.com/espanso/espanso/tree/145bba1d5c22f84e656e823b396b0c948b0d38b3)
+
+- [Text Blaze](https://blaze.today/guides/best-practices-for-shortcuts/) — **competitive/workflow, reviewed 2026-12-27 via first-party documentation/public product page.** Shortcut naming, organized folders and searchable snippet assistant; benchmark collision guidance and snippet search without OS-wide automation.
+
+New references are documentation-based, not authenticated or hands-on comparative testing. No code reuse, license determination, or maturity promotion is implied.

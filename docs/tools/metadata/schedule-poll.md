@@ -11,6 +11,11 @@ last_substantive_review: 2026-12-27
 
 # Schedule Poll
 
+## External references
+
+- [Rallly](https://support.rallly.co/polls/create) — competitive/workflow reference (reviewed 2026-12-27, first-party documentation/product description; no hands-on parity claim). Create an availability poll with independent time choices; keep date/time selection and duplicate prevention explicit.
+- [Doodle](https://help.doodle.com/en/articles/9457279-how-do-i-participate-in-a-group-poll) — competitive/workflow reference (reviewed 2026-12-27, first-party documentation/product description; no hands-on parity claim). Participants select multiple options; show unique participants separately from total votes.
+
 ## Purpose and users
 
 Compare candidate meeting times through locally stored participant votes.

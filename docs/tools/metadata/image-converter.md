@@ -1,0 +1,29 @@
+---
+tool: image-converter
+name: "Image Compressor & Converter"
+classification: utility
+subject: "General"
+route: /utilities/image-converter
+priority: standard
+review_status: cataloged-implementation-review-pending
+maturity: unassessed
+last_reference_review: 2026-12-27
+---
+
+# Image Compressor & Converter
+
+## Purpose and scope
+
+Resize, compress, and convert PNG, JPEG, and WebP images locally in your browser. Source inspection: `ImageConverterUtility.tsx`. Browser canvas resize, encoder quality choice and PNG/JPEG/WebP export; exact encoder type, failures, accessibility and large inputs need workflow verification.
+
+## External references
+
+- [Squoosh](https://github.com/GoogleChromeLabs/squoosh) — Competitive/technical reference only; browser-local compression with several codecs and size comparison; compare original/output byte size and clear visual quality feedback.
+- [XnConvert](https://www.xnview.com/en/how-to-batch-convert-and-batch-process/) — Competitive/workflow; batch resize and format conversion via ordered actions and output settings; compare explicit dimension and format choices; batch scope optional.
+- [ImageMagick](https://imagemagick.org/command-line-processing/) — Technical reference only; documented geometry constraints and PNG-to-WebP encoding; benchmark aspect preservation, no unintended upscaling and exact artifact format.
+
+Reviewed 2026-12-27 using first-party documentation or upstream descriptions; no comparative live workflow, current license/dependency audit, or maturity promotion. All entries are references only; no source reuse or dependency adoption.
+
+## Open-Source Implementations
+
+No implementation selected during this metadata-only audit. Reassess existing primitives and revision-pinned open-source candidates with actual repository/dependency licenses before a substantive implementation.

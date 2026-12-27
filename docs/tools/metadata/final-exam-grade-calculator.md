@@ -21,7 +21,7 @@ High. This is a provisional initiative priority, not an adoption ranking. Review
 
 ## External references
 
-- [Calculator.net](https://www.calculator.net/) — Study a broad, free calculator directory; compare focused task entry, explanatory assumptions, results, and related-tool navigation. Do not copy its code or descriptive text.
+- [Calculator.net Final Grade Calculator](https://www.calculator.net/grade-calculator.html) (competitive, 2026-12-27): documents required final exam score using current grade, desired grade, and exam weight; compare support for percentage and letter-grade inputs and show infeasible targets clearly. Public reference page reviewed, no code or assets reused.
 
 - [RogerHub Final Grade Calculator](https://rogerhub.com/final-grade-calculator/) — Competitive benchmark for target grade, current grade, final exam weight, and infeasible outcomes.
 - [Canvas What-If Grades](https://community.canvaslms.com/html/assets/Canvas_Basics_Guide.pdf#page=159) — Workflow reference for distinguishing entered hypothetical scores from absent grades.

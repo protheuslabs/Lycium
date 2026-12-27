@@ -24,6 +24,12 @@ Standard. This is a provisional initiative priority, not an adoption ranking. Re
 - [PhET chemistry simulations](https://phet.colorado.edu/en/simulations/filter?subjects=chemistry&type=html) — Study concept-centered controls, model assumptions, inclusive features, and instructional prompts; use as a teaching reference, not a source of copied assets.
 - [Calculator.net](https://www.calculator.net/) — Study a broad, free calculator directory; compare focused task entry, explanatory assumptions, results, and related-tool navigation. Do not copy its code or descriptive text.
 
+- [Omni Velocity Calculator](https://www.omnicalculator.com/physics/velocity) — competitive; Supports velocity change under acceleration; clarify initial vs final velocity, units and constant-acceleration assumption.
+
+- [Symbolab Acceleration Calculator](https://www.symbolab.com/solver/acceleration-calculator) — competitive; dedicated mechanics calculator entry point. Benchmark discoverable acceleration calculation, variable labels and unit defaults; actual calculation execution not reviewed.
+
+Reference review: 2026-12-27, first-party public descriptions/documentation only; no signed-in, hands-on desktop/mobile, source-license or output verification. New references are reference-only; no code, assets, data or dependencies adopted.
+
 ## Verified baseline
 
 - Registered as a utility with a direct route and discoverable metadata in the shared tool catalog.

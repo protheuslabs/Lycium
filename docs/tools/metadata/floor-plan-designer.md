@@ -8,6 +8,7 @@ priority: expanded
 review_status: reviewed
 last_substantive_review: 2026-12-27
 maturity: unassessed
+reference_minimum: 5
 ---
 
 # Floor Plan Designer
@@ -73,6 +74,11 @@ Deterministic tests cover unit conversion, room area, snap placement, containmen
 - [Sweet Home 3D license](https://www.sweethome3d.com/license/) — GPL reuse boundary; no code or assets copied.
 - [Fabric.js pinned source](https://github.com/fabricjs/fabric.js/tree/ce64f450bad811750cb5a75aa749fc1502c644be/src) — existing MIT canvas dependency reviewed as an alternative.
 
+- [Sweet Home 3D floor-plan workflow](https://www.sweethome3d.com/blog/creating-3d-floor-plans-with-sweet-home-3d/) (competitive, 2026-12-27): walkthrough of drawing and furnishing a plan; assess a dimensioned wall/opening inspector and a room-aware placement workflow before expanding topology.
+- [Planner 5D floor plan creator](https://planner5d.com/use/free-floor-plan-creator) (competitive/workflow, 2026-12-27): documents drawing walls, openings, dimension lines, and switching 2D/3D views; prioritize precise dimension annotations and stable edited geometry before any 3D view.
+- [HomeByMe 2D floor-plan workflow](https://home.by.me/en/guide/how-to-draw-2d-floor-plan/) (competitive/workflow, 2026-12-27): documents room shapes, wall measurements, areas and doors/windows; improve per-wall dimension display and clear opening placement feedback.
+
+First-party public documentation reviewed 2026-12-27; reference only. No authenticated workflow, independent product tests, source reuse, or licensing clearance inferred.
 
 ## 2026-12-17 portfolio consolidation
 

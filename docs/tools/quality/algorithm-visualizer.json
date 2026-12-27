@@ -1,0 +1,10 @@
+{
+  "schemaVersion": "1.0.0",
+  "toolId": "algorithm-visualizer",
+  "tier": "advanced-utility",
+  "referenceDoc": "docs/tools/metadata/algorithm-visualizer.md",
+  "status": "unevaluated",
+  "current": null,
+  "findings": [],
+  "history": []
+}

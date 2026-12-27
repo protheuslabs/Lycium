@@ -21,6 +21,8 @@ Standard. This is a provisional initiative priority, not an adoption ranking. Re
 
 ## External references
 
+- [Investor.gov calculator](https://www.investor.gov/financial-tools-calculators/calculators/compound-interest-calculator) (competitive; first-party page reviewed 2026-12-27, not executed). Includes monthly contributions or withdrawals, compound frequency and rate variation; compare clear assumptions and optional low/high scenarios.
+
 - [Calculator.net](https://www.calculator.net/) — Study a broad, free calculator directory; compare focused task entry, explanatory assumptions, results, and related-tool navigation. Do not copy its code or descriptive text.
 
 - [Calculator.net Investment Calculator](https://www.calculator.net/investment-calculator.html) — Workflow benchmark for regular contributions and balance projections. Keep contribution timing and zero-rate results explicit.

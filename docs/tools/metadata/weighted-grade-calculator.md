@@ -23,6 +23,12 @@ High. This is a provisional initiative priority, not an adoption ranking. Review
 
 - [Calculator.net](https://www.calculator.net/) — Study a broad, free calculator directory; compare focused task entry, explanatory assumptions, results, and related-tool navigation. Do not copy its code or descriptive text.
 
+- [Calculator.net Grade Calculator](https://www.calculator.net/grade-calculator.html) — **competitive/workflow, reviewed 2026-12-27 via first-party documentation/public product page.** This specific entry supports percentage/point weights and letter or numeric grades; benchmark input formats rather than the generic directory.
+- [RapidTables Grade Calculator](https://www.rapidtables.com/calc/grade/grade-calculator.html) — **competitive/workflow, reviewed 2026-12-27 via first-party documentation/public product page.** Handles partially completed weights and target grade; benchmark warning about unresolved weights and transparent remaining-grade assumptions.
+- [CalculatorSoup Grade Calculator](https://www.calculatorsoup.com/calculators/statistics/grade-calculator.php) — **competitive/workflow, reviewed 2026-12-27 via first-party documentation/public product page.** Weighted average calculation provides an independent reference for transparent input weighting and result interpretation.
+
+New references are documentation-based, not authenticated or hands-on comparative testing. No code reuse, license determination, or maturity promotion is implied.
+
 ## Verified baseline
 
 - Registered as a utility with a direct route and discoverable metadata in the shared tool catalog.

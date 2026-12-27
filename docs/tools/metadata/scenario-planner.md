@@ -13,6 +13,9 @@ last_substantive_review: 2026-12-27
 
 ## External references
 
+- [Excel Scenario Manager](https://support.microsoft.com/en-us/excel/switch-between-various-sets-of-values-by-using-scenarios) — workflow reference (reviewed 2026-12-27, first-party documentation/product description; no hands-on parity claim). Saved named input sets and scenario summary reports; compare assumptions and outcomes side by side.
+- [LibreOffice Calc scenarios](https://help.libreoffice.org/latest/en-US/text/scalc/guide/scenario.html) — competitive/workflow reference (reviewed 2026-12-27, first-party documentation/product description; no hands-on parity claim). Named selectable value sets for what-if analysis; offer clear current-scenario selection and copyable comparison summaries.
+
 - [OpenStax expected value](https://openstax.org/books/contemporary-mathematics/pages/7-11-expected-value) — Explains expected value as a weighted sum.
 
 ## 2026-12-16 compact workflow follow-up

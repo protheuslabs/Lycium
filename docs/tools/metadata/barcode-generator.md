@@ -24,6 +24,8 @@ Verification: targeted ESLint and `git diff --check` passed. No tests or rendere
 
 ## External references
 
+- [TEC-IT barcode generator](https://barcode.tec-it.com/en) (competitive; first-party page reviewed 2026-12-27, not executed). Offers explicit symbology and whitespace/sequence controls; consider symbology-specific validation and a visible quiet-zone preview. Reference only; service output has noncommercial restrictions.
+
 - [DENSO barcode technical overview](https://www.denso-wave.com/en/adcd/fundamental/barcode/barcode/) (standard/workflow reference): identifies the Code 39 repertoire and scanner margins. [IDAutomation barcode properties](https://www.barcodefaq.com/barcode-properties/) (technical reference): linear quiet zone 10× narrow bar. [JsBarcode](https://github.com/lindell/JsBarcode) (implementation benchmark): customizable browser SVG/Canvas Code 39.
 
 

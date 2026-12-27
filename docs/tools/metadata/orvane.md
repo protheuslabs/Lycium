@@ -25,6 +25,12 @@ Flagship candidate. This is a provisional initiative priority, not an adoption r
 - [Desmos Graphing Calculator guide](https://help.desmos.com/hc/en-us/articles/202529279-Desmos-Graphing-Calculator-User-Guide) — Study expression-first interaction, graph settings, keyboard access, and share/export affordances.
 - [GeoGebra Graphing Calculator guide](https://help.geogebra.org/hc/en-us/articles/8379920754717-Graphing-Calculator) — Study coordinated algebra, graph, tools, and table views; preserve simple entry for first-time learners.
 
+- [MATLAB Curve Fitter](https://www.mathworks.com/help/curvefit/interactive-curve-and-surface-fitting.html) — **competitive workflow; reviewed 2026-12-27.** Interactive fit of measured data to models; present fitted equation and fit diagnostics together.
+- [Plotly Studio](https://plotly.com/chart-studio-updates/?link=false&logo=false) — **workflow; reviewed 2026-12-27.** Data-source-driven graphs and image/HTML output; improve portable graph export and clear dataset state.
+- [SciPy curve_fit](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.curve_fit.html?highlight=optimize+curve_fit) — **technical, reference only; reviewed 2026-12-27.** Separates independent variables and fit parameters; report model domains, nonconvergence, and errors rather than claiming fit success.
+
+Reference evidence: first-party public documentation or tool page, reviewed 2026-12-27; no account-based testing or source-code/license review for new references. Reference only; no copying or dependencies adopted.
+
 ## Verified baseline
 
 - Registered as a studio with a direct route and discoverable metadata in the shared tool catalog.

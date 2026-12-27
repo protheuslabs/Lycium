@@ -24,6 +24,11 @@ Standard. This is a provisional initiative priority, not an adoption ranking. Re
 - [NIST Fundamental Physical Constants](https://pml.nist.gov/cuu/Constants/index.html) — Use as an authoritative reference for constants, units, uncertainty, and adjustment/version dates; never silently present stale values as current.
 - [PhET chemistry simulations](https://phet.colorado.edu/en/simulations/filter?subjects=chemistry&type=html) — Study concept-centered controls, model assumptions, inclusive features, and instructional prompts; use as a teaching reference, not a source of copied assets.
 
+- [Calculator.net Half-Life Calculator](https://www.calculator.net/half-life-calculator.html) (competitive, 2026-12-27): calculates decay variables in a single-purpose tool; make the solved quantity and input units explicit.
+- [Pearson Half-Life Calculator](https://www.pearson.com/channels/calculators/half-life-calculator) (workflow, 2026-12-27): documents solving amount, decay constant, time or half-life with steps; display the governing equation and intermediate conversions.
+
+First-party public documentation reviewed 2026-12-27; reference only. No authenticated workflow, independent product tests, source reuse, or licensing clearance inferred.
+
 ## Verified baseline
 
 - Registered as a utility with a direct route and discoverable metadata in the shared tool catalog.

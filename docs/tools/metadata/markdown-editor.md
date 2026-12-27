@@ -27,6 +27,11 @@ Write Markdown with selection-aware formatting buttons, inspect a rendered docum
 - [Marked repository](https://github.com/markedjs/marked) — Markdown parser already used by the shared renderer (`marked@18.4.1` in the lockfile).
 - [DOMPurify repository](https://github.com/cure53/DOMPurify) — sanitizer already used by the shared renderer (`dompurify@3.5.1` in the lockfile).
 
+- [Typora](https://typora.io/) — competitive/visual; Documents live rendered editing, tables, code blocks and outlines; streamline source/preview transitions, preserve cursor and scroll, and keep imported text untouched until explicit edits.
+- [HackMD](https://hackmd.io/) — competitive/workflow; Documents a Markdown workspace for shared notes; benchmark clear editing and reading separation plus portable Markdown, without claiming realtime collaboration.
+
+Reference review: 2026-12-27, first-party public descriptions/documentation only; no signed-in, hands-on desktop/mobile, source-license or output verification. New references are reference-only; no code, assets, data or dependencies adopted.
+
 ## 2026-12-16 scoped refinement
 
 - Replaced the raw-source “preview” with the shared sanitized Markdown renderer, including headings, lists, code, links, tables, and existing math rendering behavior.

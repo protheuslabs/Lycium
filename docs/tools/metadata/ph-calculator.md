@@ -23,6 +23,11 @@ Standard. This is a provisional initiative priority, not an adoption ranking. Re
 
 - [PhET chemistry simulations](https://phet.colorado.edu/en/simulations/filter?subjects=chemistry&type=html) — Study concept-centered controls, model assumptions, inclusive features, and instructional prompts; use as a teaching reference, not a source of copied assets.
 
+- [Omni pH](https://www.omnicalculator.com/chemistry/ph) — **competitive; reviewed 2026-12-27.** Ionization constant inputs for acid scenarios; clarify which model and inputs apply.
+- [ChemicalAid pH calculator](https://www.chemicalaid.com/tools/phcalculator.php?hl=en) — **competitive; reviewed 2026-12-27.** Solution pH workflow; keep concentration units and model assumptions explicit.
+
+Reference evidence: first-party public documentation or tool page, reviewed 2026-12-27; no account-based testing or source-code/license review for new references. Reference only; no copying or dependencies adopted.
+
 ## Verified baseline
 
 - Registered as a utility with a direct route and discoverable metadata in the shared tool catalog.

@@ -20,6 +20,13 @@ Enables students and educators to transcribe recorded lectures and voice notes l
 
 - [Transformers.js Automatic Speech Recognition](https://huggingface.co/docs/transformers.js/pipelines) — Client-side Whisper ONNX pipeline with WebGPU/WASM execution and timestamps.
 
+- [Otter](https://help.otter.ai/hc/en-us/articles/5093228433687-Conversation-Page-Overview) — **competitive/workflow, reviewed 2026-12-27 via first-party documentation/public product page.** Conversation view organizes transcripts and speaker information; benchmark visible playback position and transcript navigation, not hosted meeting capture.
+- [Descript](https://help.descript.com/script-editing/automatic-transcription) — **competitive/workflow, reviewed 2026-12-27 via first-party documentation/public product page.** Imported files become editable transcripts and can be retranscribed with chosen language; benchmark clear language selection and preserving manual edits before reruns.
+- [MacWhisper](https://www.macwhisper.com/) — **competitive/workflow, reviewed 2026-12-27 via first-party documentation/public product page.** Local transcription, transcript search, corrections and structured/subtitle exports; evaluate explicit offline-state indication and editable segment export.
+- [Adobe Premiere Speech to Text](https://helpx.adobe.com/ie/premiere/desktop/add-text-images/insert-captions/auto-transcribe-video-using-speech-to-text.html) — **competitive/workflow, reviewed 2026-12-27 via first-party documentation/public product page.** Automatic video transcripts feed caption editing; benchmark segment timing and handoff into Lycium Subtitle Editor without claiming video timeline support.
+
+New references are documentation-based, not authenticated or hands-on comparative testing. No code reuse, license determination, or maturity promotion is implied.
+
 ## Verified baseline
 
 - Built on shared `SVC-03` (`audioProcessing.ts`) and `SVC-02` (`asrService.ts` + `asr.worker.ts`).

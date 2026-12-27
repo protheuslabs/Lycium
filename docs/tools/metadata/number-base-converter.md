@@ -24,6 +24,10 @@ Standard. This is a provisional initiative priority, not an adoption ranking. Re
 - [Calculator.net Hex Calculator](https://www.calculator.net/hex-calculator.html) — **Competitive benchmark, reviewed 2026-12-10.** Pairs a direct decimal/hex conversion form with digit and bit-group examples. Lycium should keep its simultaneous equivalents while making input notation explicit.
 - [Python integer literals](https://docs.python.org/3/reference/lexical_analysis.html#integer-literals) — **Workflow and technical reference, reviewed 2026-12-10.** Documents familiar binary, octal and hexadecimal prefixes for exact integers. Make literal paste work with the selected base without silently overriding it; Python's full literal grammar and its code are not reused.
 
+- [RapidTables base converter](https://www.rapidtables.com/convert/number/hex-dec-bin-converter.html) — **competitive; reviewed 2026-12-27.** Binary/decimal/hex/octal and fixed widths; clarify arbitrary precision versus signed-width behavior and display leading zeros consistently.
+
+Reference evidence: first-party public documentation or tool page, reviewed 2026-12-27; no account-based testing or source-code/license review for new references. Reference only; no copying or dependencies adopted.
+
 ## Verified baseline
 
 - Registered as a utility with a direct route and discoverable metadata in the shared tool catalog.

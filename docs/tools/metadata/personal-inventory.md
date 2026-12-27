@@ -41,5 +41,5 @@ Acceptance: all 10 desktop/mobile cases in `e2e/dec26-household.spec.ts` passed 
 
 ## External references
 
-- [Homebox](https://github.com/sysadminsmedia/homebox/tree/caa9de03af9f8d4de3b0f8de982dd279395678bc)
-- [Sortly alerts](https://www.sortly.com/features/alerts/)
+- [Homebox](https://github.com/sysadminsmedia/homebox/tree/caa9de03af9f8d4de3b0f8de982dd279395678bc) — competitive/reference implementation; [upstream product README](https://github.com/sysadminsmedia/homebox) reviewed 2026-12-27 describes a home-focused inventory, custom fields and backup-friendly storage. Keep local item details and portable exports.
+- [Sortly alerts](https://www.sortly.com/features/alerts/) — workflow reference for due-status visibility; [product overview](https://www.sortly.com/) reviewed 2026-12-27 shows mobile item details. Use readable warranty status in the local list without promising notifications.

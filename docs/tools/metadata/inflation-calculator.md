@@ -23,6 +23,11 @@ Standard. This is a provisional initiative priority, not an adoption ranking. Re
 
 - [Calculator.net](https://www.calculator.net/) — Study a broad, free calculator directory; compare focused task entry, explanatory assumptions, results, and related-tool navigation. Do not copy its code or descriptive text.
 
+- [Calculator.net Inflation Calculator](https://www.calculator.net/inflation-calculator.html) — competitive; Separates historical CPI purchasing-power conversion from assumed flat-rate forecasts; clearly separate fixed-rate scenarios from real historical series.
+- [BLS CPI Inflation Calculator](https://www.bls.gov/data/inflation_calculator.htm) — competitive / authoritative data workflow; Explains CPI-U series coverage; show data source, region and period only where actual historical data is provided.
+
+Reference review: 2026-12-27, first-party public descriptions/documentation only; no signed-in, hands-on desktop/mobile, source-license or output verification. New references are reference-only; no code, assets, data or dependencies adopted.
+
 ## Verified baseline
 
 - Registered as a utility with a direct route and discoverable metadata in the shared tool catalog.

@@ -20,6 +20,11 @@ Lets students merge multi-file lab packets, reorder or rotate pages, filter rang
 - [pdf-lib](https://pdf-lib.js.org/) — Client-side PDF creation and page mutation library (MIT license).
 - [PDF.js](https://mozilla.github.io/pdf.js/) — Separate read-only rendering engine used solely for page thumbnail previews.
 
+- [Smallpdf Merge](https://smallpdf.com/merge-pdf) — **competitive; reviewed 2026-12-27.** Multi-file import and merged output; compare clear source order and export confirmation.
+- [iLovePDF Split](https://www.ilovepdf.com/split_pdf) — **competitive; reviewed 2026-12-27.** Range split and individual output workflow; preserve explicit page selection and separate-file naming.
+
+Reference evidence: first-party public documentation or tool page, reviewed 2026-12-27; no account-based testing or source-code/license review for new references. Reference only; no copying or dependencies adopted.
+
 ## Verified baseline
 
 - Backed by shared primitive `SVC-06B` (`apps/lycium-web/src/runtime/pdfMutation.ts`), kept separate from `pdfjs-dist` rendering.

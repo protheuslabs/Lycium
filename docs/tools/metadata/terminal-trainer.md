@@ -15,6 +15,11 @@ last_substantive_review: 2026-12-16
 
 - [GNU Coreutils manual](https://www.gnu.org/software/coreutils/manual/coreutils.html) — Command semantics reference. This trainer implements a limited browser filesystem, not a shell.
 
+- [Webminal](https://www.webminal.org/) — **competitive/workflow, reviewed 2026-12-27 via first-party documentation/public product page.** Online GNU/Linux terminal learning environment; benchmark progression from command prompt to useful practice feedback, not server shell parity.
+- [JSLinux](https://bellard.org/jslinux/) — **technical/workflow, reviewed 2026-12-27 via first-party documentation/public product page.** Browser-hosted virtual machine choices expose an actual OS session; distinguish Lycium's simulated bounded filesystem from virtual machines and disclose unsupported commands.
+
+New references are documentation-based, not authenticated or hands-on comparative testing. No code reuse, license determination, or maturity promotion is implied.
+
 ## 2026-12-16 compact utility refinement
 
 Reuses the browser filesystem command service for an isolated practice workspace with command recall and reset. The terminal is not an operating-system shell.
