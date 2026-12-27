@@ -22,6 +22,9 @@ export function RecipeStudioUtility() {
       steps: "1. Boil pasta until al dente.\n2. Sauté sliced garlic in olive oil.\n3. Toss pasta with garlic oil and parmesan.",
     },
   ]);
+  const [ready, setReady] = useState(false);
+  const [editing, setEditing] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
   const [name, setName] = useState("");
   const [servings, setServings] = useState("2");
   const [ingredients, setIngredients] = useState("");
@@ -36,42 +39,38 @@ export function RecipeStudioUtility() {
       }
     } catch {
       // ignore
-    }
+    } finally { setReady(true); }
   }, []);
 
   useEffect(() => {
+    if (!ready) return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(recipes));
     } catch {
       // ignore
     }
-  }, [recipes]);
+  }, [recipes, ready]);
 
   const addRecipe = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) return;
-    setRecipes((prev) => [
-      {
-        id: crypto.randomUUID(),
-        name: name.trim(),
-        servings: Math.max(1, parseInt(servings, 10) || 1),
-        ingredients: ingredients.trim(),
-        steps: steps.trim(),
-      },
-      ...prev,
-    ]);
+    const count = Number(servings);
+    if (!ready || !name.trim() || !Number.isInteger(count) || count < 1 || count > 50) return;
+    const details = { name: name.trim(), servings: count, ingredients: ingredients.trim(), steps: steps.trim() };
+    setRecipes(prev => editing ? prev.map(recipe => recipe.id === editing ? { ...recipe, ...details } : recipe) : [{ id: crypto.randomUUID(), ...details }, ...prev]);
+    setEditing(null);
     setName("");
     setIngredients("");
     setSteps("");
   };
 
+  const visible = recipes.filter(recipe => [recipe.name, recipe.ingredients].some(value => value.toLowerCase().includes(query.trim().toLowerCase())));
   return (
     <div className="space-y-6">
       <form onSubmit={addRecipe} className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
         <div className="flex flex-wrap gap-2">
           <input
             type="text"
-            placeholder="Recipe name..."
+            aria-label="Recipe name" placeholder="Recipe name..."
             value={name}
             onChange={(e) => setName(e.target.value)}
             className="flex-1 rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
@@ -83,38 +82,43 @@ export function RecipeStudioUtility() {
             value={servings}
             onChange={(e) => setServings(e.target.value)}
             className="w-28 rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
-            placeholder="Servings"
+            aria-label="Servings" placeholder="Servings"
           />
         </div>
         <textarea
           rows={3}
-          placeholder="Ingredients (one per line)..."
+          aria-label="Ingredients" placeholder="Ingredients (one per line)..."
           value={ingredients}
           onChange={(e) => setIngredients(e.target.value)}
           className="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
         />
         <textarea
           rows={3}
-          placeholder="Instructions..."
+          aria-label="Instructions" placeholder="Instructions..."
           value={steps}
           onChange={(e) => setSteps(e.target.value)}
           className="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
         />
-        <button type="submit" className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">
-          Save Recipe
+        <button type="submit" disabled={!ready || !name.trim()} className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">
+          {editing ? "Save changes" : "Save Recipe"}
         </button>
+        {editing && <button type="button" onClick={() => { setEditing(null); setName(""); setServings("2"); setIngredients(""); setSteps(""); }}>Cancel edit</button>}
       </form>
+      <label className="utility-chem-field"><span>Search recipes and ingredients</span><input value={query} onChange={e => setQuery(e.target.value)} /></label>
+      <p role="status">{visible.length} of {recipes.length} recipes</p>
+      {visible.length === 0 && <p>No matching recipes.</p>}
 
       <div className="grid gap-4 md:grid-cols-2">
-        {recipes.map((r) => (
+        {visible.map((r) => (
           <div key={r.id} className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-            <div className="mb-2 flex items-center justify-between">
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
               <h3 className="font-semibold text-slate-900 dark:text-white">{r.name}</h3>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <button type="button" disabled={!ready} aria-label={`Edit ${r.name}`} onClick={() => { setEditing(r.id); setName(r.name); setServings(String(r.servings)); setIngredients(r.ingredients); setSteps(r.steps); }}>Edit</button>
                 <span className="text-xs text-slate-500">{r.servings} servings</span>
                 <button
                   type="button"
-                  onClick={() => setRecipes((prev) => prev.filter((x) => x.id !== r.id))}
+                  aria-label={`Remove ${r.name}`} disabled={!ready} onClick={() => { setRecipes((prev) => prev.filter((x) => x.id !== r.id)); if (editing === r.id) { setEditing(null); setName(""); setIngredients(""); setSteps(""); } }}
                   className="text-xs text-slate-400 hover:text-rose-500"
                 >
                   Remove

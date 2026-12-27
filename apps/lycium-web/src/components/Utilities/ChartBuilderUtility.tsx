@@ -3,6 +3,7 @@
 import { useMemo, useRef, useState } from "react";
 import { Download } from "lucide-react";
 import "./studentUtilities.css";
+import { chartScale, parseChartData } from "./chartBuilderModel";
 
 const SAMPLE_DATA = `Week 1, 42
 Week 2, 58
@@ -17,19 +18,17 @@ export function ChartBuilderUtility() {
   const [color, setColor] = useState("#2563eb");
   const svgRef = useRef<SVGSVGElement>(null);
 
-  const points = useMemo(() => {
-    return raw
-      .split(/\r?\n/)
-      .map((line) => line.split(","))
-      .filter((parts) => parts.length >= 2 && Number.isFinite(Number(parts[1]?.trim())))
-      .map((parts) => ({ label: parts[0]!.trim(), value: Number(parts[1]!.trim()) }));
-  }, [raw]);
-
-  const maxVal = Math.max(1, ...points.map((p) => p.value));
+  const { points, error } = useMemo(() => parseChartData(raw), [raw]);
+  const { y: scaleY, zero } = chartScale(points);
 
   const downloadSvg = () => {
     if (!svgRef.current) return;
-    const blob = new Blob([svgRef.current.outerHTML], { type: "image/svg+xml;charset=utf-8" });
+    const exportSvg = svgRef.current.cloneNode(true) as SVGSVGElement;
+    exportSvg.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+    exportSvg.removeAttribute("style");
+    for (const node of exportSvg.querySelectorAll('[fill="currentColor"]')) node.setAttribute("fill", "#0f172a");
+    for (const node of exportSvg.querySelectorAll('[stroke="currentColor"]')) node.setAttribute("stroke", "#64748b");
+    const blob = new Blob([exportSvg.outerHTML], { type: "image/svg+xml;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -57,20 +56,23 @@ export function ChartBuilderUtility() {
         <textarea rows={4} value={raw} onChange={(e) => setRaw(e.target.value)} />
       </label>
 
+      {error && <p role="alert">{error}</p>}
+      {!error && !points.length && <p>Enter chart data to preview.</p>}
       {points.length > 0 && (
         <>
-          <svg ref={svgRef} viewBox="0 0 420 200" style={{ width: "100%", background: "var(--lycium-color-surface)", borderRadius: 10, border: "1px solid var(--lycium-color-border)" }}>
+          <svg ref={svgRef} role="img" aria-label={title || "Chart preview"} viewBox="0 0 420 200" style={{ width: "100%", background: "var(--lycium-color-surface)", borderRadius: 10, border: "1px solid var(--lycium-color-border)" }}>
             <text x="210" y="20" textAnchor="middle" fill="currentColor" fontSize="12" fontWeight="700">{title}</text>
+            <line x1="35" x2="395" y1={zero} y2={zero} stroke="currentColor" opacity=".5" />
             {chartType === "bar" ? (
               points.map((p, idx) => {
                 const slotW = 360 / points.length;
-                const barW = Math.max(12, slotW * 0.6);
-                const h = (p.value / maxVal) * 120;
+                const barW = slotW * 0.6;
+                const h = Math.abs(scaleY(p.value) - zero);
                 const x = 35 + idx * slotW + (slotW - barW) / 2;
-                const y = 160 - h;
+                const y = Math.min(zero, scaleY(p.value));
                 return (
                   <g key={idx}>
-                    <rect x={x} y={y} width={barW} height={h} rx="4" fill={color} />
+                    <rect aria-label={`${p.label}: ${p.value}`} x={x} y={y} width={barW} height={h} rx="4" fill={color} />
                     <text x={x + barW / 2} y="178" textAnchor="middle" fill="currentColor" fontSize="9">{p.label}</text>
                   </g>
                 );
@@ -83,7 +85,7 @@ export function ChartBuilderUtility() {
                 points={points
                   .map((p, idx) => {
                     const x = 40 + (idx / Math.max(1, points.length - 1)) * 340;
-                    const y = 160 - (p.value / maxVal) * 120;
+                    const y = scaleY(p.value);
                     return `${x},${y}`;
                   })
                   .join(" ")}

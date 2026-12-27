@@ -14,6 +14,8 @@ export function ArgumentMapperUtility() {
     { id: "a2", kind: "objection", text: "Some specialized courses lack up-to-date open-access editions." },
     { id: "a3", kind: "rebuttal", text: "Faculty grants can fund targeted updates for high-enrollment courses." },
   ]);
+  const [ready, setReady] = useState(false);
+  const [editing, setEditing] = useState<string | null>(null);
   const [kind, setKind] = useState<ArgNode["kind"]>("support");
   const [draft, setDraft] = useState("");
 
@@ -22,15 +24,16 @@ export function ArgumentMapperUtility() {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw) as { claim?: string; nodes?: ArgNode[] };
-        if (parsed.claim) setClaim(parsed.claim);
+        if (typeof parsed.claim === "string") setClaim(parsed.claim);
         if (parsed.nodes) setNodes(parsed.nodes);
       }
-    } catch { /* Optional */ }
+    } catch { /* Optional */ } finally { setReady(true); }
   }, []);
 
   useEffect(() => {
+    if (!ready) return;
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ claim, nodes })); } catch { /* Optional */ }
-  }, [claim, nodes]);
+  }, [claim, nodes, ready]);
 
   const exportMd = () => {
     const md = `# Claim\n${claim}\n\n` + nodes.map((n) => `- **[${n.kind.toUpperCase()}]** ${n.text}`).join("\n");
@@ -47,14 +50,16 @@ export function ArgumentMapperUtility() {
     <div className="utility-chemistry">
       <label className="utility-chem-field">
         <span>Central Claim / Thesis</span>
-        <textarea rows={2} value={claim} onChange={(e) => setClaim(e.target.value)} />
+        <textarea rows={2} disabled={!ready} value={claim} onChange={(e) => setClaim(e.target.value)} />
       </label>
 
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          if (!draft.trim()) return;
-          setNodes((curr) => [...curr, { id: `arg-${Date.now()}`, kind, text: draft.trim() }]);
+          if (!ready || !draft.trim()) return;
+          const details = { kind, text: draft.trim() };
+          setNodes(curr => editing ? curr.map(node => node.id === editing ? { ...node, ...details } : node) : [...curr, { id: crypto.randomUUID(), ...details }]);
+          setEditing(null);
           setDraft("");
         }}
         className="utility-row-actions"
@@ -66,7 +71,8 @@ export function ArgumentMapperUtility() {
           <option value="rebuttal">Rebuttal</option>
         </select>
         <input aria-label="Argument point" placeholder="Add reason, objection, or rebuttal…" value={draft} onChange={(e) => setDraft(e.target.value)} style={{ flex: 1 }} />
-        <button type="submit" className="utility-primary-button"><Plus size={14} /> Add</button>
+        <button type="submit" disabled={!ready || !draft.trim()} className="utility-primary-button"><Plus size={14} /> {editing ? "Save point" : "Add"}</button>
+        {editing && <button type="button" className="utility-chip" onClick={() => { setEditing(null); setDraft(""); }}>Cancel edit</button>}
       </form>
 
       <div className="utility-list-card">
@@ -76,14 +82,15 @@ export function ArgumentMapperUtility() {
               <strong style={{ fontSize: "0.72rem", textTransform: "uppercase", marginRight: 6 }}>{n.kind}</strong>
               {n.text}
             </span>
-            <button type="button" className="utility-chip" aria-label="Remove point" onClick={() => setNodes((curr) => curr.filter((i) => i.id !== n.id))}>
+            <button type="button" className="utility-chip" aria-label={`Edit ${n.text}`} disabled={!ready} onClick={() => { setEditing(n.id); setKind(n.kind); setDraft(n.text); }}>Edit</button>
+            <button type="button" className="utility-chip" aria-label={`Remove ${n.text}`} disabled={!ready} onClick={() => { setNodes((curr) => curr.filter((i) => i.id !== n.id)); if (editing === n.id) { setEditing(null); setDraft(""); } }}>
               <Trash2 size={12} />
             </button>
           </div>
         ))}
       </div>
 
-      <button type="button" className="utility-chip" onClick={exportMd}>
+      <button type="button" className="utility-chip" disabled={!ready} onClick={exportMd}>
         <Download size={13} /> Export Markdown
       </button>
     </div>

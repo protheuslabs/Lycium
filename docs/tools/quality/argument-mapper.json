@@ -1,0 +1,10 @@
+{
+  "schemaVersion": "1.0.0",
+  "toolId": "argument-mapper",
+  "tier": "advanced-utility",
+  "referenceDoc": "docs/tools/metadata/argument-mapper.md",
+  "status": "unevaluated",
+  "current": null,
+  "findings": [],
+  "history": []
+}
