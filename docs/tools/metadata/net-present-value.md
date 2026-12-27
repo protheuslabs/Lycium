@@ -23,6 +23,11 @@ Standard. This is a provisional initiative priority, not an adoption ranking. Re
 
 - [Calculator.net](https://www.calculator.net/) — Study a broad, free calculator directory; compare focused task entry, explanatory assumptions, results, and related-tool navigation. Do not copy its code or descriptive text.
 
+- [Omni NPV](https://www.omnicalculator.com/finance/net-present-value) — **competitive; reviewed 2026-12-27.** Individual annual cash flows and discount rate; make period-zero investment and later flows explicit.
+- [Excel NPV](https://support.microsoft.com/en-us/excel/functions/npv-function) — **workflow; reviewed 2026-12-27.** Discounted positive and negative cash-flow sequence; show end-of-period timing and compare an export against spreadsheet math.
+
+Reference evidence: first-party public documentation or tool page, reviewed 2026-12-27; no account-based testing or source-code/license review for new references. Reference only; no copying or dependencies adopted.
+
 ## Verified baseline
 
 - Registered as a utility with a direct route and discoverable metadata in the shared tool catalog.

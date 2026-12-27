@@ -15,6 +15,12 @@ last_substantive_review: 2026-12-07
 
 - [MDN: `<progress>`](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/progress) — Native accessible progress element semantics.
 
+- [GoalsOnTrack](https://www.goalsontrack.com/features) (competitive, 2026-12-27): documents sub-goals and progress based on task counts, outcome or manual updates; distinguish measurable progress from completed checklist steps.
+- [Strides](https://stridesapp.com/faq.html) (competitive/workflow, 2026-12-27): documents target deadlines and milestone dates; show progress relative to target and deadline without implying forecast precision.
+- [Todoist project management](https://www.todoist.com/project-management) (workflow, 2026-12-27): organizes goals through projects, tasks, subtasks and different list/board/calendar views; associate actions with milestones and support a focused next-action list.
+
+First-party public documentation reviewed 2026-12-27; reference only. No authenticated workflow, independent product tests, source reuse, or licensing clearance inferred.
+
 ## Existing capability audit
 
 - Pomodoro logs session focus minutes against its daily goal; that remains the study-time goal model.

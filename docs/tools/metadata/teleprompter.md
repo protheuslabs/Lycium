@@ -27,6 +27,11 @@ Paste or edit a speaking script, adjust reading speed and type size, optionally 
 
 - [MDN: `KeyboardEvent.key`](https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent/key) — keyboard interaction implementation reference. Native key handling is scoped to non-editable focus targets; no new dependency was introduced.
 
+- [CuePrompter](https://cueprompter.com/) — **competitive/workflow, reviewed 2026-12-27 via first-party documentation/public product page.** Browser script scrolling offers an accessible alternative to hardware; benchmark the paste-to-play progression and persistent speed control.
+- [Teleprompter.com](https://www.teleprompter.com/faq/how-can-i-control-the-scrolling-speed-of-the-script-in-teleprompter) — **competitive/interaction, reviewed 2026-12-27 via first-party documentation/public product page.** Dedicated visible speed bar adjusts reading pace; evaluate reachable speed changes while scrolling without obscuring the script.
+
+New references are documentation-based, not authenticated or hands-on comparative testing. No code reuse, license determination, or maturity promotion is implied.
+
 ## 2026-12-16 scoped refinement
 
 - Implemented the keyboard shortcuts already described in the sample script, with bounds and editable-field safeguards.

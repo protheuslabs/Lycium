@@ -19,6 +19,8 @@ last_substantive_review: 2026-12-16
 
 ## External references
 
+- [fclones](https://github.com/For-Backup/fclones-duplicate-finder) (technical reference only; first-party page reviewed 2026-12-27, not executed). Duplicate finder groups identical file content; compare clearly scoped scanning and byte-saving summaries. Native CLI and upstream license unreviewed; no source reused.
+
 - [dupeGuru folder selection](https://dupeguru.voltaicideas.net/help/en/folders.html) (workflow competitor) supports choosing folders and traversing subfolders. The prior Lycium file picker could not select a directory or distinguish identically named nested files. Folder selection now uses the native browser directory picker, retaining relative paths in the result. Regular multi-file selection is unchanged.
 - [Czkawka FAQ](https://github.com/qarmin/czkawka/blob/master/instructions/FAQ.md#q-can-i-export-results-as-json-for-use-in-my-own-scripts) (workflow competitor) documents portable JSON reports with paths, sizes and hashes. Duplicate groups now include an exportable local JSON report with exact hashes, relative paths, sizes, and the extra copy count and byte total assuming one copy per group is retained. No deletion or modification is performed.
 - Reused the existing browser File and Web Crypto SHA-256 APIs and shared byte formatting, rather than introducing a native scanner or a new dependency. Directory selection requires browser support for webkitdirectory; the separate file picker remains available. Matching-size file bounds remain unchanged.

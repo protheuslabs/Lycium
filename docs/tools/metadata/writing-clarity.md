@@ -21,6 +21,10 @@ Gives students local feedback on essays and lab reports—Flesch Reading Ease, F
 
 - [PlainLanguage.gov: Clear Writing Guidelines](https://www.plainlanguage.gov/guidelines/) — Reference principles for active voice and concise academic/technical prose.
 
+- [Grammarly conciseness suggestions](https://www.grammarly.com/blog/product/grammarly-conciseness-suggestions/) — **competitive/workflow, reviewed 2026-12-27 via first-party documentation/public product page.** Flags unnecessary phrases and passive voice for contextual review; benchmark non-destructive explainable suggestions without promising AI or grammar parity.
+
+New references are documentation-based, not authenticated or hands-on comparative testing. No code reuse, license determination, or maturity promotion is implied.
+
 ## Verified baseline
 
 - Implemented heuristic readability and span annotation in `apps/lycium-web/src/components/Utilities/writingClarityModel.ts`.

@@ -21,6 +21,8 @@ Standard. This is a provisional initiative priority, not an adoption ranking. Re
 
 ## External references
 
+- [ChemCollective virtual lab](https://chemcollective.org/activities/info/107) (competitive/workflow; first-party page reviewed 2026-12-27, not executed). Learners solve stock concentration and water volumes then prepare a solution; compare explicit target volume and concentration assumptions, plus worked unit conversion.
+
 - [PhET chemistry simulations](https://phet.colorado.edu/en/simulations/filter?subjects=chemistry&type=html) — Study concept-centered controls, model assumptions, inclusive features, and instructional prompts; use as a teaching reference, not a source of copied assets.
 
 ## Verified baseline

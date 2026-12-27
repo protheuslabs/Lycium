@@ -38,6 +38,10 @@ Sources reviewed via first-party documentation; no direct competitor interface t
 - [TripIt edit plan](https://help.tripit.com/en/support/solutions/articles/103000063279-edit-trip-itinerary-in-the-tripit-website)
 - [Wanderlog trip planner](https://wanderlog.com/blog/2024/10/14/is-there-a-free-trip-planner/)
 
+- [Tripsy](https://tripsy.app/) — **competitive/workflow, reviewed 2026-12-27 via first-party documentation/public product page.** Organizes flights, stays, activities and routes in a consolidated itinerary; compare leg grouping and clearly typed itinerary entries.
+
+New references are documentation-based, not authenticated or hands-on comparative testing. No code reuse, license determination, or maturity promotion is implied.
+
 ## Open-Source Implementations
 
 [Vikunja pinned revision](https://github.com/go-vikunja/vikunja/tree/daedde34a64eed55ca6a398bfd4bf0d7a34decbb), [actual AGPL-3.0 license](https://github.com/go-vikunja/vikunja/blob/daedde34a64eed55ca6a398bfd4bf0d7a34decbb/LICENSE), [task model](https://github.com/go-vikunja/vikunja/blob/daedde34a64eed55ca6a398bfd4bf0d7a34decbb/pkg/models/tasks.go), checked December 26. Reference only: task identity, completion and query concepts apply to the local checklist/planner; adopting the backend and its network services would be disproportionate and copyleft obligations would need review. No copied code, dependencies or upstream sync obligations.

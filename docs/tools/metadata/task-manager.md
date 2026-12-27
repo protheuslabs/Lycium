@@ -16,6 +16,11 @@ last_substantive_review: 2026-12-26
 
 - [Todoist’s Eisenhower Matrix guide](https://www.todoist.com/productivity-methods/eisenhower-matrix) — Reference the distinction between urgency and importance and the four-quadrant workflow; do not copy branding or require a Todoist account.
 
+- [Microsoft To Do](https://support.microsoft.com/en-us/todo/add-due-dates-and-reminders-in-microsoft-to-do) — **competitive/workflow, reviewed 2026-12-27 via first-party documentation/public product page.** Per-task dates and reminders are separate fields; benchmark a simple editable due date and clear overdue state without cloud reminders.
+- [Trello](https://support.atlassian.com/trello/docs/adding-dates-to-cards/) — **competitive/workflow, reviewed 2026-12-27 via first-party documentation/public product page.** Card start and due dates expose scheduling in the board; test consistent due-date labels when moving tasks between Lycium views.
+
+New references are documentation-based, not authenticated or hands-on comparative testing. No code reuse, license determination, or maturity promotion is implied.
+
 ## Existing capability audit
 
 - The shared registry has no standalone task, checklist, or planning utility.

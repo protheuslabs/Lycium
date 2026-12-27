@@ -27,6 +27,8 @@ Verification: exact refreshed production build/typecheck succeeded, 68 targeted 
 
 ## External references
 
+- [Advanced Renamer](https://www.advancedrenamer.com/user_guide/batchmode) (competitive; first-party page reviewed 2026-12-27, not executed). Explicit rename/copy/move batch modes; benchmark before/after previews and collision checks while retaining browser-local nondestructive output.
+
 - [Microsoft PowerRename's documented rename workflow](https://learn.microsoft.com/windows/powertoys/powerrename) (competitive reference; first-party instructions observed, Windows UI not executed). It separates case matching from first-versus-all occurrences.
 - [Bulk Rename Utility manual](https://www.bulkrenameutility.co.uk/Downloads/BRU_Manual.pdf) remains a secondary competitive reference for rule composition and numbering.
 

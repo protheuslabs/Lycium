@@ -15,6 +15,12 @@ last_substantive_review: 2026-12-07
 
 - [MDN: `<input type="datetime-local">`](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input/datetime-local) — Native local date/time input semantics and browser behavior.
 
+- [Exam Countdown Lite](https://play.google.com/store/apps/details?id=uk.co.beyondlearning.examcountdown) (competitive, 2026-12-27): developer listing describes exam countdowns and planning; prioritize compact remaining-time display and persistent exam names.
+- [MyStudyLife student planner](https://mystudylife.com/tour/) (workflow, 2026-12-27): documents school schedules, exam calendar, and reminders; associate deadline context and sort upcoming exams by date.
+- [Power Planner](https://web.api.powerplanner.net/) (competitive/workflow, 2026-12-27): combines school schedule, exams and homework; provide an upcoming-exam view and preserve simple local planning instead of assuming synchronized accounts.
+
+First-party public documentation reviewed 2026-12-27; reference only. No authenticated workflow, independent product tests, source reuse, or licensing clearance inferred.
+
 ## Existing capability audit
 
 - Pomodoro includes a duration countdown, but does not track calendar events.

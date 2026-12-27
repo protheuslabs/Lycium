@@ -23,6 +23,11 @@ Standard. This is a provisional initiative priority, not an adoption ranking. Re
 
 - [PhET chemistry simulations](https://phet.colorado.edu/en/simulations/filter?subjects=chemistry&type=html) — Study concept-centered controls, model assumptions, inclusive features, and instructional prompts; use as a teaching reference, not a source of copied assets.
 
+- [Omni Chemical Equation Balancer](https://www.omnicalculator.com/chemistry/chemical-equation-balancer) (competitive, 2026-12-27): separate reactant and product inputs and explain coefficient versus subscript distinction; maintain formula identity and show conservation checks.
+- [Chem21 Equation Balancer](https://www.chem21labs.com/reference/BalancingEquations.cfm) (workflow, 2026-12-27): interactive atom and charge totals highlight mismatched sides; add a truthful per-element and charge audit for entered equations.
+
+First-party public documentation reviewed 2026-12-27; reference only. No authenticated workflow, independent product tests, source reuse, or licensing clearance inferred.
+
 ## Verified baseline
 
 - Registered as a utility with a direct route and discoverable metadata in the shared tool catalog.

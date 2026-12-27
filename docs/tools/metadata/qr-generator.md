@@ -21,6 +21,11 @@ Creates clean offline SVG and PNG QR codes for URLs, campus club links, Wi-Fi ca
 
 - [uqr](https://github.com/unjs/uqr) — Zero-dependency universal MIT QR encoder generating boolean module matrices and SVG output.
 
+- [goQR](https://goqr.me/?app=1) — **competitive; reviewed 2026-12-27.** Generated QR image download and embedding links; make output format and copy/download actions clear.
+- [QR Code Generator](https://www.qr-code-generator.com/solutions/wifi-qr-code/) — **competitive; reviewed 2026-12-27.** Wi-Fi QR type; clearly expose required SSID/security fields without remote tracking.
+
+Reference evidence: first-party public documentation or tool page, reviewed 2026-12-27; no account-based testing or source-code/license review for new references. Reference only; no copying or dependencies adopted.
+
 ## Verified baseline
 
 - Implemented payload escaping and QR generation in `apps/lycium-web/src/components/Utilities/qrGeneratorModel.ts`.

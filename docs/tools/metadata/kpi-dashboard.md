@@ -15,6 +15,11 @@ last_substantive_review: 2026-12-25
 
 - [IBM KPI targets](https://www.ibm.com/docs/en/bpm/8.6.0?topic=kpis-kpi-targets-ranges) — Documents target-based KPI measurement. This tool currently supports achievement targets.
 
+- [Klipfolio Klips](https://www.klipfolio.com/) — competitive/visual; Public dashboard examples combine metric cards with period and comparison data; add meaningful previous-period and goal context to local KPIs.
+- [Databox](https://databox.com/) — competitive/workflow; Documents metrics, dashboards and trackable goals; display goal direction, progress and accountable metric definitions rather than colors alone.
+
+Reference review: 2026-12-27, first-party public descriptions/documentation only; no signed-in, hands-on desktop/mobile, source-license or output verification. New references are reference-only; no code, assets, data or dependencies adopted.
+
 ## 2026-12-16 compact workflow follow-up
 
 Added live target and current-value editing with progress indicators, input validation and hydration-safe local storage.

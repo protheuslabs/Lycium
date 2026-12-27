@@ -17,6 +17,9 @@ Extracts dated exams, assignments, and percentage weights from pasted syllabus t
 
 ## External references
 
+- [Syllabus to Calendar](https://www.syllabustocalendar.com/) — competitive/workflow reference (reviewed 2026-12-27, first-party documentation/product description; no hands-on parity claim). Extract meeting, assignment, exam and grading dates and review before syncing; show editable uncertain results without automatic external sync.
+- [Calendar Vision syllabus converter](https://calendarvision.app/tools/syllabus-to-calendar) — competitive/workflow reference (reviewed 2026-12-27, first-party documentation/product description; no hands-on parity claim). Extract exam dates and worksheets into downloadable ICS with optional sessions; provide review and selection before export, not a claim of PDF/AI parity.
+
 - [RFC 5545: iCalendar Specification](https://datatracker.ietf.org/doc/html/rfc5545) — Standard `VCALENDAR`/`VEVENT` date-event export format.
 
 ## Verified baseline

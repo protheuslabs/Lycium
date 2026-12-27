@@ -26,6 +26,10 @@ Verification: targeted ESLint exited 0 with the existing hydration warning; `git
 
 - [Reference implementation or product documentation](https://www.tealhq.com/)
 
+- [Huntr contact tracking](https://help.huntr.co/en/articles/10089169-contacts-and-documents) — competitive/workflow; Maintains recruiter contact info and job-search documents; benchmark linked contacts, interview notes and résumé attachments with local privacy.
+- [Jobscan Job Tracker](https://www.jobscan.co/job-tracker) — competitive; Stores application stages, notes and interviews; improve follow-up queues and source links, and never invent résumé match scores.
+
+Reference review: 2026-12-27, first-party public descriptions/documentation only; no signed-in, hands-on desktop/mobile, source-license or output verification. New references are reference-only; no code, assets, data or dependencies adopted.
 
 ## 2026-12-17 portfolio consolidation
 

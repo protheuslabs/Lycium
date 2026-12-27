@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "toolId": "markdown-table",
-  "tier": "standard-utility",
+  "tier": "advanced-utility",
   "referenceDoc": "docs/tools/metadata/markdown-table.md",
   "status": "unevaluated",
   "current": null,

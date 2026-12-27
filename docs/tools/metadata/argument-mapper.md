@@ -17,6 +17,8 @@ Organize a thesis and typed supporting or opposing points.
 
 ## External references
 
+- [Argdown](https://argdown.org/guide/elements-of-an-argument-map.html) (technical reference only; first-party page reviewed 2026-12-27, not executed). Argument maps distinguish claims, arguments and relations; consider explicitly typed support and attack links and a portable text format. No code or license evaluated.
+
 - [Kialo Edu editing](https://support.kialo-edu.com/en/hc/editing-a-claim/)
 - [DebateGraph](https://debategraph.org/visualizations)
 

@@ -15,6 +15,11 @@ last_substantive_review: 2026-12-27
 
 - [MDN iframe reference](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/iframe) — Documents embedding and sandbox constraints. Sites may prohibit embedding.
 
+- [Chrome Device Mode](https://developer.chrome.com/docs/devtools/device-mode) — **workflow; reviewed 2026-12-27.** Responsive viewport and device presets; label dimensions and clarify iframe limitations versus full device emulation.
+- [Responsively App](https://responsively.app/) — **competitive workflow; reviewed 2026-12-27.** Developer-focused responsive preview browser; compare device presets and viewport organization without promising synchronized native browser behavior.
+
+Reference evidence: first-party public documentation or tool page, reviewed 2026-12-27; no account-based testing or source-code/license review for new references. Reference only; no copying or dependencies adopted.
+
 ## 2026-12-16 compact utility refinement
 
 Commits addresses with Go rather than navigating on each keystroke. Adds address errors and a bounded viewport rotation action.

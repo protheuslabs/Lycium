@@ -21,6 +21,9 @@ Flagship candidate. This is a provisional initiative priority, not an adoption r
 
 ## External references
 
+- [myNoise](https://mynoise.net/NoiseMachines/help.php) (competitive; first-party page reviewed 2026-12-27, not executed). Adjust individual sound components with sliders, presets and mini-player; consider labeled per-channel sliders and portable saved mix presets.
+- [A Soft Murmur](https://asoftmurmur.com/) (visual/workflow; first-party page reviewed 2026-12-27, not executed). Minimal ambient mixing interface; benchmark single-screen volume control without hiding pause or mute.
+
 - [Noisli](https://www.noisli.com/) — Study layered sound selection, individual/master volume, and preset workflows; use only original, licensed, or procedural audio.
 
 ## Verified baseline

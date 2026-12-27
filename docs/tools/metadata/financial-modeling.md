@@ -8,6 +8,7 @@ priority: expanded
 review_status: reviewed
 maturity: unassessed
 last_substantive_review: 2026-12-27
+reference_minimum: 5
 ---
 
 # Financial Modeling Studio
@@ -56,6 +57,12 @@ No new runtime dependency or service was introduced. The project supports 1–36
 - [TheFinmark financial modeling service](https://www.thefinmark.com/financial-modelling-forecasting/) — assumptions and scenario-transparency reference.
 - [Xero Pry listing](https://apps.xero.com/us/app/pry) — historical founder-planning reference; current availability not established.
 - [Spreadsheet Studio formula model](../../../apps/lycium-web/src/components/Utilities/spreadsheetStudioModel.ts) — existing local formula engine reused for projections.
+
+- [Fathom scenario creation](https://support.fathomhq.com/en/articles/4606820-create-scenarios) (competitive/workflow, 2026-12-27): alternative scenarios follow but do not overwrite main forecast; support individually named scenario overrides and clear baseline reset.
+- [Jirav scenario planning](https://www.jirav.com/scenario-planning) (competitive, 2026-12-27): models best/worst outcomes and specific decisions; expose driver-level scenario changes and cash impacts within the smaller existing forecast scope, not three-statement parity.
+- [LivePlan Financial Forecasts & Scenarios](https://www.liveplan.com/features/financial-forecasts-and-scenarios) (competitive, 2026-12-27): documents versions of a forecast and side-by-side comparison of hiring or equipment decisions; compare cash impacts for named scenarios and show changed assumptions without implying full accounting parity.
+
+First-party public documentation reviewed 2026-12-27; reference only. No authenticated workflow, independent product tests, source reuse, or licensing clearance inferred.
 
 ## Scoped improvement — 2026-12-15
 

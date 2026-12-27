@@ -18,6 +18,9 @@ Capture a screen, window, or browser tab with optional microphone input; stop, p
 
 ## External references
 
+- [OBS Studio quick start](https://obsproject.com/kb/quick-start-guide/) — competitive/workflow reference (reviewed 2026-12-27, first-party documentation/product description; no hands-on parity claim). Source selection, audio meters and separate start/stop recording actions; benchmark an explicit capture-state indicator and input status without requiring streaming.
+- [Loom Screen Recorder](https://www.loom.com/screen-recorder) — workflow reference (reviewed 2026-12-27, first-party documentation/product description; no hands-on parity claim). Choose screen, microphone and webcam modes, then start and stop; make the supported browser capture options explicit and avoid implying cloud upload.
+
 - [MDN: `MediaDevices.getDisplayMedia()`](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getDisplayMedia) — browser permission and display capture API.
 - [MDN: `MediaRecorder`](https://developer.mozilla.org/en-US/docs/Web/API/MediaRecorder) — browser recording lifecycle and output chunks.
 

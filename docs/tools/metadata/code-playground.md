@@ -4,13 +4,20 @@ name: "Code Studio"
 classification: utility
 subject: "General"
 route: /utilities/code-playground
-priority: flagship-candidate
+priority: maintenance-only
+lifecycle: deprecated
+improvement_disposition: maintain
+autodev: frozen
+successor: https://github.com/jakerslam/Runium
+lifecycle_changed: 2026-12-27
 review_status: reviewed
 last_substantive_review: 2026-12-13
 maturity: M1
 ---
 
 # Code Studio
+
+**Deprecated / frozen (2026-12-27):** New IDE development now takes place in [Runium](https://github.com/jakerslam/Runium). Keep this Lycium route, existing projects, source, public access behavior, tests and reusable primitives intact. Exclude Code Studio from routine AutoDev improvement selection and feature/maturity promotions. Only bounded critical correctness, data preservation, security escalation and shared release-blocking maintenance are in scope; no new IDE capabilities or destructive migration without explicit approval. The historical M1 assessment remains unchanged.
 
 Code Studio is a browser-local web-project editor with an isolated preview. Its workspace can be docked and saved; its command panel is explicitly a browser-project-filesystem environment rather than a general operating-system shell. It does not claim npm installation, Node.js processes, Git writes, hosted deployment, or collaboration.
 
@@ -66,9 +73,16 @@ Main CI run [49111610276](https://github.com/protheuslabs/Lycium/actions/runs/49
 
 The automated release/tag correction is tracked separately in [PR #16](https://github.com/protheuslabs/Lycium/pull/16). Its checked run predates current `main` and fails the then-current typecheck and older flat LoC threshold; the current graduated LoC policy passes, and the release fix should be retested after rebasing through its existing workflow rather than duplicated here.
 
-The repository-wide tool metadata checker still reports missing entries for unrelated registered tools. Code Studio's metadata now satisfies the review-status and reference requirements. Remaining Code Studio priorities: connect source-mapped runtime locations to the debugger workflow, provide usable package declaration files and richer language-service navigation, evaluate local model inference after confirming artifact licensing and reducing the ~487 MB Qwen candidate footprint, and improve test/runtime execution beyond the current browser-only environment. Explore a deploy host with appropriate isolation only if Node runtime becomes a demonstrated requirement.
+The repository-wide tool metadata checker still reports missing entries for unrelated registered tools. Code Studio's metadata now satisfies the review-status and reference requirements. Historical Code Studio priorities (superseded by the freeze; retained for context, not active Lycium backlog): connect source-mapped runtime locations to the debugger workflow, provide usable package declaration files and richer language-service navigation, evaluate local model inference after confirming artifact licensing and reducing the ~487 MB Qwen candidate footprint, and improve test/runtime execution beyond the current browser-only environment. Explore a deploy host with appropriate isolation only if Node runtime becomes a demonstrated requirement.
 
 ## External references
 
 - [Visual Studio Code Debug Console](https://code.visualstudio.com/docs/debugtest/debugging#_debug-console)
 - [Chrome DevTools Console](https://developer.chrome.com/docs/devtools/console/)
+
+- [CodePen Editor View](https://blog.codepen.io/documentation/editor-view/) — competitive/workflow: edit, save and fork front-end experiments with preview and external resources; historical reference for editor/preview separation and project portability.
+- [StackBlitz](https://developer.stackblitz.com/guides/user-guide/what-is-stackblitz) — competitive: in-browser web IDE with Node-capable WebContainers; reference for runtime distinctions and honest browser-only scope.
+- [Replit Preview](https://docs.replit.com/features/editor/preview) — workflow: preview and interact with the running app from the editor; relevant to fast edit/run feedback and explicit runtime state.
+- [Runium](https://github.com/jakerslam/Runium) — designated successor, not external competitor; direct future IDE development there rather than duplicate features here.
+
+December 27 review: first-party documentation, not hands-on comparative runs. Historical references retained for future maintenance and shared primitives only; active roadmap has moved to Runium.

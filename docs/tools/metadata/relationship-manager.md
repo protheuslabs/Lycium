@@ -35,3 +35,10 @@ Reference review (first-party docs, not hands-on competitor testing, 2026-12-27)
 Retrospective/correctable check-in dates and oldest-first sorting support identifying neglected contacts. Existing contact format and CSV stay unchanged; no external contact transfer. No reminders or sync. Test: backdate two contacts, sort, edit earlier date, reload.
 
 Implementation decision: small corrections to existing browser-local state, date fields, and export patterns; no upstream code or dependency reused. No rating changes. Acceptance: `e2e/dec27-workflow.spec.ts`; local combined browser verification pending.
+
+## External references
+
+- [Monica](https://www.monicahq.com/en/features/dashboard/) — **competitive; reviewed 2026-12-27.** Personal relationship dashboard; prioritize recent and overdue contact check-ins with clear status.
+- [Dex](https://getdex.com/docs/get-started) — **competitive; reviewed 2026-12-27.** Notes and contact interaction history; keep last-contact and relationship details editable without adding cloud sync.
+
+Reference evidence: first-party public documentation or tool page, reviewed 2026-12-27; no account-based testing or source-code/license review for new references. Reference only; no copying or dependencies adopted.

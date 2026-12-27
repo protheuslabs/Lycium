@@ -32,6 +32,10 @@ Verification: dec26-pdf-workflows.spec.ts covers actual exported bytes and UI wo
 - [Adobe Acrobat extract PDF pages](https://www.adobe.com/acrobat/online/extract-pdf-pages.html)
 - [Smallpdf Extract PDF Pages](https://smallpdf.com/extract-pdf-pages)
 
+- [iLovePDF Split](https://www.ilovepdf.com/split_pdf) — **competitive; reviewed 2026-12-27.** Separate or extract page ranges; make selected page counts and output naming visible before export.
+
+Reference evidence: first-party public documentation or tool page, reviewed 2026-12-27; no account-based testing or source-code/license review for new references. Reference only; no copying or dependencies adopted.
+
 ## Open-Source Implementations
 
 Existing [pdf-lib v1.17.1](https://github.com/Hopding/pdf-lib/tree/v1.17.1), [MIT license](https://github.com/Hopding/pdf-lib/blob/v1.17.1/LICENSE.md), [PDFDocument implementation](https://github.com/Hopding/pdf-lib/blob/v1.17.1/src/api/PDFDocument.ts) verified at release tag. Direct reuse of installed dependency and shared PDF mutation primitives (no new package or copied upstream source). Continue existing dependency lock and license notices; no fork or new dependency license changes.

@@ -13,7 +13,13 @@ for (const file of readdirSync(directory).filter(file => file.endsWith(".md") &&
   const id = field("tool");
   const maturity = field("maturity") ?? "unassessed";
   if (!id || !/^(unassessed|M[0-5])$/.test(maturity)) continue;
-  entries[id] = { maturity, reviewDate: field("last_substantive_review") ?? null, priority: field("priority") ?? null };
+  entries[id] = {
+    maturity, reviewDate: field("last_substantive_review") ?? null, priority: field("priority") ?? null,
+    ...(field("lifecycle") ? { lifecycle: field("lifecycle") } : {}),
+    ...(field("autodev") ? { autodev: field("autodev") } : {}),
+    ...(field("improvement_disposition") ? { disposition: field("improvement_disposition") } : {}),
+    ...(field("successor") ? { successor: field("successor") } : {}),
+  };
 }
 const serialized = JSON.stringify(entries, null, 2) + "\n";
 if (process.argv.includes("--check")) {

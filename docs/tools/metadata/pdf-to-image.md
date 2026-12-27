@@ -31,3 +31,7 @@ Verification: dec26-pdf-workflows.spec.ts covers actual exported bytes and UI wo
 
 - [Smallpdf PDF to Image](https://smallpdf.com/blog/pdf2jpg)
 - [PDF.js](https://mozilla.github.io/pdf.js/)
+
+- [iLovePDF PDF to JPG](https://www.ilovepdf.com/pdf_to_jpg) — **competitive; reviewed 2026-12-27.** Separates rasterizing pages and extracting embedded images; avoid implying those are identical operations.
+
+Reference evidence: first-party public documentation or tool page, reviewed 2026-12-27; no account-based testing or source-code/license review for new references. Reference only; no copying or dependencies adopted.

@@ -20,6 +20,10 @@ maturity: M2
 - [Speechify Studio pricing and plan comparison](https://speechify.com/pricing-studio/) — Studio credits and export/rights restrictions; vendor terms and plans can change.
 - [Murf pricing](https://murf.ai/pricing) and [Studio workflow](https://help.murf.ai/murf-studio-basics) — script-block workflow and plan-dependent download/commercial restrictions; verify at selection time.
 
+- [SpeechGen](https://speechgen.io/en/node/faq/) — **competitive/workflow, reviewed 2026-12-27 via first-party documentation/public product page.** Documents audio-format and sample-rate choices and sentence-level regeneration; benchmark explicit format settings, regeneration state and clear file naming without importing its cloud service.
+
+New references are documentation-based, not authenticated or hands-on comparative testing. No code reuse, license determination, or maturity promotion is implied.
+
 ## Open-source implementation research (reviewed 2026-12-08)
 
 Repository code is not the same license as dependencies, model weights, voice assets, or training data. The notes below are initial source review, not legal advice; recheck pinned revisions and every artifact before adopting or redistributing anything.

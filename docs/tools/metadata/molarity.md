@@ -23,6 +23,11 @@ Standard. This is a provisional initiative priority, not an adoption ranking. Re
 
 - [PhET chemistry simulations](https://phet.colorado.edu/en/simulations/filter?subjects=chemistry&type=html) — Study concept-centered controls, model assumptions, inclusive features, and instructional prompts; use as a teaching reference, not a source of copied assets.
 
+- [Omni Molarity Calculator](https://www.omnicalculator.com/chemistry/molarity) — competitive; Allows mass/volume/molar-mass conversion; clarify units and support a known unknown.
+- [MilliporeSigma mass molarity calculator](https://www.sigmaaldrich.com/US/en/support/calculators-and-apps/mass-molarity-calculator) — competitive/workflow; Documents unit-specific inputs and mass result; show formula weight, desired volume and concentration distinctly.
+
+Reference review: 2026-12-27, first-party public descriptions/documentation only; no signed-in, hands-on desktop/mobile, source-license or output verification. New references are reference-only; no code, assets, data or dependencies adopted.
+
 ## Verified baseline
 
 - Registered as a utility with a direct route and discoverable metadata in the shared tool catalog.

@@ -35,6 +35,11 @@ Generate a password, passphrase, or numeric PIN locally; reveal or mask it; copy
 
 - [MDN: `Crypto.getRandomValues()`](https://developer.mozilla.org/en-US/docs/Web/API/Crypto/getRandomValues) — browser cryptographic randomness API used by the existing generator.
 
+- [Bitwarden generator](https://bitwarden.com/help/generator/) — **competitive; reviewed 2026-12-27.** Password/passphrase controls and separator options; keep constraints explicit and outputs ephemeral.
+- [1Password generator](https://1password.com/password-generator) — **competitive; reviewed 2026-12-27.** Random, memorable and PIN choices; retain clear modes and disclose which constraints apply.
+
+Reference evidence: first-party public documentation or tool page, reviewed 2026-12-27; no account-based testing or source-code/license review for new references. Reference only; no copying or dependencies adopted.
+
 ## Implementation decision
 
 - The current bounded generator is small and browser-native. No new dependency or copied implementation was needed for this scope. Random generation remains entirely client-side.

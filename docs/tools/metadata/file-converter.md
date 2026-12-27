@@ -25,6 +25,11 @@ Select a HEIC or HEIF photo to default to JPEG. The browser decodes the primary 
 
 - [FreeConvert HEIC to JPG](https://www.freeconvert.com/heic-to-jpg) — competitor workflow reference, reviewed 2026-12-23. Lycium processes files locally.
 
+- [CloudConvert file conversion](https://cloudconvert.com/docs/operations/convert-files) (competitive, 2026-12-27): documents a conversion operation with explicit format; make accepted input and destination format visible and reject unsupported pairs before processing.
+- [Convertio conversion workflow](https://support.convertio.co/hc/en-us/articles/360004386514-How-to-perform-file-conversions) (workflow, 2026-12-27): choose output per selected file; preserve per-file output and errors in local batch conversion rather than imply cloud conversion or upload.
+
+First-party public documentation reviewed 2026-12-27; reference only. No authenticated workflow, independent product tests, source reuse, or licensing clearance inferred.
+
 ## 2026-12-27 workflow pass
 
 - [CloudConvert Image Converter](https://cloudconvert.com/image-converter) first-party feature documentation reviewed: resolution, quality and file size controls. Added local maximum edge presets, preserving aspect ratio and avoiding upscaling, with exact output dimensions and invalidation when settings change. Explicit metadata-loss notice; same shared implementation used by HEIC-to-JPG; count as one shared change.

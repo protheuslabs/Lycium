@@ -23,6 +23,10 @@ Standard. This is a provisional initiative priority, not an adoption ranking. Re
 
 - [PhET chemistry simulations](https://phet.colorado.edu/en/simulations/filter?subjects=chemistry&type=html) — Study concept-centered controls, model assumptions, inclusive features, and instructional prompts; use as a teaching reference, not a source of copied assets.
 
+- [Omni Ideal Gas Law](https://www.omnicalculator.com/physics/ideal-gas-law) — competitive; Solves an unknown from the other three state variables and explains ideal-gas assumptions; provide explicit unknown selection and consistent unit conversion.
+
+Reference review: 2026-12-27, first-party public descriptions/documentation only; no signed-in, hands-on desktop/mobile, source-license or output verification. New references are reference-only; no code, assets, data or dependencies adopted.
+
 ## Verified baseline
 
 - Registered as a utility with a direct route and discoverable metadata in the shared tool catalog.

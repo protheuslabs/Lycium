@@ -21,6 +21,9 @@ Standard. This is a provisional initiative priority, not an adoption ranking. Re
 
 ## External references
 
+- [Omni Stress Calculator](https://www.omnicalculator.com/physics/stress) — competitive/workflow reference (reviewed 2026-12-27, first-party documentation/product description; no hands-on parity claim). Mechanics calculator relates stress, strain and Young modulus with worked examples; benchmark unit-aware results and explain assumptions.
+- [Pipeng Toolbox stress and strain](https://pipeng.com/index.php/ts/itdmotmatp001e/) — competitive/workflow reference (reviewed 2026-12-27, first-party documentation/product description; no hands-on parity claim). Separates engineering and true stress/strain; label Lycium engineering quantities and avoid implying post-yield model support.
+
 - [Calculator.net](https://www.calculator.net/) — Study a broad, free calculator directory; compare focused task entry, explanatory assumptions, results, and related-tool navigation. Do not copy its code or descriptive text.
 
 ## Verified baseline

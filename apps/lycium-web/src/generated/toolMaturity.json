@@ -9,6 +9,11 @@
     "reviewDate": "2026-12-26",
     "priority": "medium"
   },
+  "algorithm-visualizer": {
+    "maturity": "unassessed",
+    "reviewDate": null,
+    "priority": "standard"
+  },
   "ambient-sound-mixer": {
     "maturity": "unassessed",
     "reviewDate": "2026-12-08",
@@ -92,7 +97,11 @@
   "code-playground": {
     "maturity": "M1",
     "reviewDate": "2026-12-13",
-    "priority": "flagship-candidate"
+    "priority": "maintenance-only",
+    "lifecycle": "deprecated",
+    "autodev": "frozen",
+    "disposition": "maintain",
+    "successor": "https://github.com/jakerslam/Runium"
   },
   "color-contrast-studio": {
     "maturity": "unassessed",
@@ -122,6 +131,11 @@
   "daily-journal": {
     "maturity": "unassessed",
     "reviewDate": "2026-12-15",
+    "priority": "standard"
+  },
+  "database-designer": {
+    "maturity": "unassessed",
+    "reviewDate": null,
     "priority": "standard"
   },
   "database-studio": {
@@ -219,6 +233,11 @@
     "reviewDate": "2026-12-26",
     "priority": "standard"
   },
+  "favicon-generator": {
+    "maturity": "unassessed",
+    "reviewDate": null,
+    "priority": "standard"
+  },
   "file-checksum": {
     "maturity": "unassessed",
     "reviewDate": "2026-12-16",
@@ -307,6 +326,11 @@
   "ideal-gas-law": {
     "maturity": "unassessed",
     "reviewDate": "not-recorded",
+    "priority": "standard"
+  },
+  "image-converter": {
+    "maturity": "unassessed",
+    "reviewDate": null,
     "priority": "standard"
   },
   "image-metadata": {
@@ -484,6 +508,11 @@
     "reviewDate": "2026-12-26",
     "priority": "standard"
   },
+  "pdf-image-converter": {
+    "maturity": "unassessed",
+    "reviewDate": null,
+    "priority": "standard"
+  },
   "pdf-organizer": {
     "maturity": "unassessed",
     "reviewDate": "2026-12-26",
@@ -522,6 +551,11 @@
   "physical-constants": {
     "maturity": "unassessed",
     "reviewDate": "not-recorded",
+    "priority": "standard"
+  },
+  "planner": {
+    "maturity": "unassessed",
+    "reviewDate": null,
     "priority": "standard"
   },
   "pomodoro-timer": {

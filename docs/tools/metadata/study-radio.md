@@ -21,6 +21,8 @@ Flagship candidate. This is a provisional initiative priority, not an adoption r
 
 ## External references
 
+- [Noisli](https://www.noisli.com/how-it-works) — competitive/workflow reference (reviewed 2026-12-27, first-party documentation/product description; no hands-on parity claim). Curated playlists and a timer keep session selection distinct from playback; benchmark unobtrusive session controls and continuity, not audio content reuse.
+
 - [DataMind FM embed docs](https://datamind.fm/embed/) — Use the documented embed and message API, verify exact origin and frame source, retain attribution, and check current browser/audio behavior.
 - [Lofi Cafe embed](https://loficafe.net/embed/studying) — Compare supported embed controls, station behavior, attribution, and playback continuity; verify current terms before integration.
 

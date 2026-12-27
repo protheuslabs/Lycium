@@ -23,6 +23,11 @@ Standard. This is a provisional initiative priority, not an adoption ranking. Re
 
 - [Calculator.net](https://www.calculator.net/) — Study a broad, free calculator directory; compare focused task entry, explanatory assumptions, results, and related-tool navigation. Do not copy its code or descriptive text.
 
+- [Omni Reynolds Number](https://www.omnicalculator.com/physics/reynolds-number) — **competitive; reviewed 2026-12-27.** Reynolds formula and example calculations; clearly explain dimensionless output and regimes.
+- [Engineering ToolBox](https://apps.engineeringtoolbox.com/reynold-number-a_11.html) — **competitive; reviewed 2026-12-27.** Dynamic and kinematic viscosity modes; distinguish viscosity units and model inputs.
+
+Reference evidence: first-party public documentation or tool page, reviewed 2026-12-27; no account-based testing or source-code/license review for new references. Reference only; no copying or dependencies adopted.
+
 ## Verified baseline
 
 - Registered as a utility with a direct route and discoverable metadata in the shared tool catalog.

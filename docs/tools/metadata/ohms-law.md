@@ -23,6 +23,11 @@ Standard. This is a provisional initiative priority, not an adoption ranking. Re
 
 - [All About Circuits: Ohm’s Law](https://www.allaboutcircuits.com/textbook/direct-current/chpt-2/voltage-current-resistance-relate/) — Study explicit assumptions, variable relationships, and worked examples; keep circuit quantities tied to the same reference points.
 
+- [All About Circuits calculator](https://www.allaboutcircuits.com/tools/ohms-law-calculator/) — **competitive; reviewed 2026-12-27.** Any two known quantities solve the remaining one; label missing versus zero values.
+- [DigiKey Ohm's Law](https://www.digikey.com/en/resources/conversion-calculators/conversion-calculator-ohms?msockid=0b80f2175a1f60d3238ae4cb5b3b6159) — **competitive; reviewed 2026-12-27.** Voltage/current/resistance/power quantities; standardize unit selection and power context.
+
+Reference evidence: first-party public documentation or tool page, reviewed 2026-12-27; no account-based testing or source-code/license review for new references. Reference only; no copying or dependencies adopted.
+
 ## Verified baseline
 
 - Registered as a utility with a direct route and discoverable metadata in the shared tool catalog.

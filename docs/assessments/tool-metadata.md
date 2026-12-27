@@ -29,11 +29,11 @@ The Assessment Library offers untimed SAT/ACT section samplers and can assemble 
 
 ## Open-source implementation decision
 
-See [the assessment research record](../../assessments/library-research.md#open-source-implementations) for licenses, deployment model, and per-project findings. Keep the existing Lycium Assessment/Practice infrastructure as the learner platform. Reuse QTI mapping selectively where interoperability is required; consider Numbas under Apache-2.0 as a reference or isolated math evaluator only after a concrete expression-grading gap is demonstrated. No external assessment-platform source has been copied or added as a dependency.
+See [the assessment research record](library-research.md#open-source-implementations) for licenses, deployment model, and per-project findings. Keep the existing Lycium Assessment/Practice infrastructure as the learner platform. Reuse QTI mapping selectively where interoperability is required; consider Numbas under Apache-2.0 as a reference or isolated math evaluator only after a concrete expression-grading gap is demonstrated. No external assessment-platform source has been copied or added as a dependency.
 
 ## Competitive maturity assessment
 
-**Maturity: unassessed.** Desktop Chromium learner acceptance passes, but a rendered mobile/accessibility review and production deployment acceptance are still pending. References and workflow comparisons are documented in [the assessment research](../../assessments/library-research.md). Advancement requires responsive/accessibility review, honest content review labels, and production verification.
+**Maturity: unassessed.** Desktop Chromium learner acceptance passes, but a rendered mobile/accessibility review and production deployment acceptance are still pending. References and workflow comparisons are documented in [the assessment research](library-research.md). Advancement requires responsive/accessibility review, honest content review labels, and production verification.
 
 ## Next work
 
@@ -46,3 +46,8 @@ See [the assessment research record](../../assessments/library-research.md#open-
 ## Multipart checkpoint
 
 Standalone assessment authoring and delivery support weighted numeric and choice parts, conditional follow-ups, and deterministic carried-forward method credit. The initial policy supports arithmetic with a constant operand. Human review and broader symbolic grading remain future work.
+
+## External references
+
+- [College Board Bluebook](https://bluebook.collegeboard.org/students/practice) (competitive/workflow; first-party page reviewed 2026-12-27, not executed). Official digital practice tests and test preview; benchmark full-length timed workflow, question navigation and honest practice-vs-official result distinctions. No test items copied.
+- [ACT online prep](https://www.act.org/content/act/en/products-and-services/the-act/test-preparation/free-act-test-prep.html) (competitive/workflow; first-party page reviewed 2026-12-27, not executed). ACT offers practice material and online sample questions; use as workflow reference for optional sections and correct timing without copying question content.

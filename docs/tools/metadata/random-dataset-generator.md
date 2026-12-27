@@ -23,6 +23,11 @@ Standard. This is a provisional initiative priority, not an adoption ranking. Re
 
 - [Desmos Graphing Calculator guide](https://help.desmos.com/hc/en-us/articles/202529279-Desmos-Graphing-Calculator-User-Guide) — Study expression-first interaction, graph settings, keyboard access, and share/export affordances.
 
+- [RANDOM.ORG Gaussian generator](https://www.random.org/gaussian-distributions/) — **competitive workflow; reviewed 2026-12-27.** Distribution-specific random data generation; clarify mean/variance and distinguish nondeterministic service from local seeded output.
+- [NumPy Generator multivariate_normal](https://numpy.org/doc/stable/reference/random/generated/numpy.random.Generator.multivariate_normal.html?highlight=square) — **technical, reference only; reviewed 2026-12-27.** Mean/covariance-driven samples; validate feasible correlation and document how bounds affect empirical correlation.
+
+Reference evidence: first-party public documentation or tool page, reviewed 2026-12-27; no account-based testing or source-code/license review for new references. Reference only; no copying or dependencies adopted.
+
 ## Verified baseline
 
 - Registered as a utility with a direct route and discoverable metadata in the shared tool catalog.

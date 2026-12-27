@@ -25,6 +25,12 @@ Flagship candidate. This is a provisional initiative priority, not an adoption r
 - [Khan Academy](https://www.khanacademy.org/) — Study topic sequencing, worked practice, feedback, and prerequisite navigation; compare against Lycium’s explicit course and practice models.
 - [Quizlet flashcard study help](https://help.quizlet.com/hc/en-us/articles/360030988091-Studying-with-Flashcards) — Study card orientation, shuffle, keyboard/touch controls, and options; do not reproduce proprietary study modes without evaluating scope.
 
+- [Anki](https://docs.ankiweb.net/manual/studying) — **competitive workflow; reviewed 2026-12-27.** Deck study and scheduling; distinguish recall status from correctness and use purposeful repetition.
+- [Moodle Quiz](https://docs.moodle.org/405/en/Quiz) — **competitive; reviewed 2026-12-27.** Question banks, attempts, feedback and review; show attempt state and explanatory feedback.
+- [IXL SmartScore](https://www.ixl.com/help-center/article/1272663) — **workflow; reviewed 2026-12-27.** Reassesses skill progress using answers and recommends intermediate milestones; compare progress cues without reproducing its proprietary scoring algorithm.
+
+Reference evidence: first-party public documentation or tool page, reviewed 2026-12-27; no account-based testing or source-code/license review for new references. Reference only; no copying or dependencies adopted.
+
 ## Verified baseline
 
 - Registered as a studio with a direct route and discoverable metadata in the shared tool catalog.

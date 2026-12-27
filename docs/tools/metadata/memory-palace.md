@@ -32,6 +32,10 @@ Sources reviewed via first-party documentation; no direct competitor interface t
 
 ## External references
 
-- [Art of Memory palace construction](https://artofmemory.com/blog/how-to-build-a-memory-palace/)
+- [Art of Memory palace construction](https://artofmemory.com/blog/how-to-build-a-memory-palace/) — competitive/workflow; documents app-supported organization and review of loci. Benchmark ordered station navigation, cue/answer separation and review planning.
 - [Anki browse](https://docs.ankiweb.net/manual/browsing)
 - [Anki repository](https://github.com/ankitects/anki/tree/fd8bcb46cefe2f8178b28b181c06e73e36d994ec)
+
+- [Memrise](https://www.memrise.com/) — adjacent workflow; Documents an exposure, recall and reproduction sequence for language learning; use as a recall progression pattern only, not a palace competitor.
+
+Reference review: 2026-12-27, first-party public descriptions/documentation only; no signed-in, hands-on desktop/mobile, source-license or output verification. New references are reference-only; no code, assets, data or dependencies adopted.

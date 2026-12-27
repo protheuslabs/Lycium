@@ -26,6 +26,10 @@ Standard. This is a provisional initiative priority, not an adoption ranking. Re
 - [Calculator.net Loan Calculator](https://www.calculator.net/loan-calculator.html) — Competitive benchmark for separating payment, total cost and amortization.
 - [LibreOffice Calc PMT](https://help.libreoffice.org/latest/en-GB/text/scalc/01/04060119.html) — Workflow/technical reference for matching payment period, rate and term.
 
+- [Bankrate Loan Calculator](https://www.bankrate.com/loans/loan-calculator/) — competitive; Provides amortization and payment calculation benchmark; compare monthly payment and total interest independently from input edits; account for rate and term assumptions.
+
+Reference review: 2026-12-27, first-party public descriptions/documentation only; no signed-in, hands-on desktop/mobile, source-license or output verification. New references are reference-only; no code, assets, data or dependencies adopted.
+
 ## Open-Source Implementations
 
 Reviewed 2026-12-13.

@@ -7,6 +7,7 @@ route: /utilities/audio-editor
 priority: expanded
 review_status: implementation-and-rendered-review-complete-acoustic-review-pending
 last_substantive_review: 2026-12-27
+reference_minimum: 5
 ---
 
 # Audio Studio

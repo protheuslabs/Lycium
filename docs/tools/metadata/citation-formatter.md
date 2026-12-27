@@ -21,6 +21,9 @@ High. This is a provisional initiative priority, not an adoption ranking. Review
 
 ## External references
 
+- [ZoteroBib](https://zbib.org/) (competitive; first-party page reviewed 2026-12-27, not executed). Quick citation creation from URLs with editable bibliography and style selection; compare no-account formatting, manual corrections and copy/export options. Distinct focused product but shares Zotero ecosystem.
+- [Overleaf bibliography](https://docs.overleaf.com/citing-and-references/creating-a-bibliography) (workflow; first-party page reviewed 2026-12-27, not executed). BibTeX bibliography workflow; consider transparent field validation and portable citation exports for academic writing.
+
 - [Zotero bibliography guide](https://www.zotero.org/support/creating_bibliographies) — Study style selection, metadata capture, export formats, and the boundary between quick formatting and fully sourced reference management.
 
 ## Verified baseline

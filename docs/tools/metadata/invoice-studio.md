@@ -7,6 +7,7 @@ route: /utilities/invoice-studio
 priority: standard
 review_status: reviewed
 last_substantive_review: 2026-12-13
+reference_minimum: 5
 ---
 
 # Invoice Studio
@@ -36,8 +37,14 @@ A freelancer should be able to create a real invoice, put it down, return to the
 
 ## External references
 
-- [Reference implementation or product documentation](https://www.zoho.com/invoice/)
+- [Zoho Invoice](https://www.zoho.com/invoice/) — competitive; documents invoice/reminder/payment workflows; compare explicit draft and paid states only when user-controlled status is supported (no simulated payments).
 
+- [Invoice Generator](https://invoice-generator.com/help) — competitive; Documents downloadable PDF, reusable templates and local draft storage; benchmark a no-account workflow with explicit backup and predictable export.
+- [Wave invoices](https://support.waveapps.com/hc/en-us/articles/208621656-Create-an-invoice) — competitive/workflow; Documents named customer and item lookup plus unique invoice numbers; prioritize reusable local client and item records with editable invoice IDs.
+- [Invoice Ninja](https://invoiceninja.com/invoicing/) — competitive/visual; Documents realtime PDF preview, branding and line-item tax; keep preview precisely synchronized with PDF and label taxes consistently.
+- [Stripe Invoicing](https://stripe.com/invoicing) — adjacent competitive/workflow; public preview shows due date, invoice PDF, paid amount and outstanding balance. Benchmark manual payment status and aging without pretending payment-processing integration exists.
+
+Reference review: 2026-12-27, first-party public descriptions/documentation only; no signed-in, hands-on desktop/mobile, source-license or output verification. New references are reference-only; no code, assets, data or dependencies adopted.
 
 ## 2026-12-17 portfolio consolidation
 

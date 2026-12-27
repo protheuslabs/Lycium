@@ -23,6 +23,13 @@ Flagship candidate. This is a provisional initiative priority, not an adoption r
 
 - [PhET chemistry simulations](https://phet.colorado.edu/en/simulations/filter?subjects=chemistry&type=html) — Study concept-centered controls, model assumptions, inclusive features, and instructional prompts; use as a teaching reference, not a source of copied assets.
 
+- [ChemCollective](https://chemcollective.org/activities/info/112) — **competitive workflow; reviewed 2026-12-27.** Randomized stoichiometric coefficient tasks with answer check; provide structured feedback linked to balancing.
+- [WebQC Equation Balancer](https://www.webqc.org/balanced-equation-) — **competitive; reviewed 2026-12-27.** Chemical equation input and balanced results; expose supported formula syntax and atom balance.
+- [ChemicalAid Reaction Stoichiometry](https://www.chemicalaid.com/tools/reactionstoichiometry.php?hl=en) — **competitive; reviewed 2026-12-27.** Reaction input and proportional quantities; retain explicit reaction species and unit basis.
+- [ScienceGeek Balancing Equations](https://sciencegeek.net/Activities/RxnBalancing.html) — **workflow; reviewed 2026-12-27.** Practice with coefficient cells and separate answer reveal; keep editable coefficients and validation feedback.
+
+Reference evidence: first-party public documentation or tool page, reviewed 2026-12-27; no account-based testing or source-code/license review for new references. Reference only; no copying or dependencies adopted.
+
 ## Verified baseline
 
 - Registered as a studio with a direct route and discoverable metadata in the shared tool catalog.

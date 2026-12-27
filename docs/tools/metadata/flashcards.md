@@ -28,6 +28,12 @@ Flagship candidate. This is a provisional initiative priority, not an adoption r
 - [Quizlet Write mode](https://help.quizlet.com/hc/en-us/articles/360030990531-Studying-with-Write-mode) (workflow, 2026-12-14): an explicit unknown-answer control reveals the solution rather than requiring invented text; missed prompts return for another pass. Preserve Lycium's explicit self-grading rather than importing Quizlet's grading logic.
 - [Anki typed-answer comparison](https://docs.ankiweb.net/manual/templates/fields#checking-your-answer) (interaction, 2026-12-14): shows the learner's response alongside the expected answer, with the grade still decided by the learner. Keep Lycium's multiline response visible next to the revealed card.
 
+- [RemNote Flashcard Basics](https://help.remnote.com/en/articles/8663109-flashcard-basics) (competitive/workflow, 2026-12-27): authors cards inline in notes and offers cloze and bidirectional types; make note-to-deck authoring and preview efficient without copying syntax.
+- [Brainscape study workflow](https://brainscape.zendesk.com/hc/en-us/articles/17773783760141-Everything-you-need-to-know-to-study-effectively-in-Brainscape) (competitive, 2026-12-27): reveals answer then records confidence on a five-point scale; benchmark concise review feedback and rating explanations against Lycium’s existing FSRS semantics.
+- [Mochi cards](https://www.mochi.cards/docs/cards/) (competitive/workflow, 2026-12-27): supports formatted Markdown, links, tags and multiple card sides; test rich card rendering and safe portable formats before extending authoring.
+
+First-party public documentation reviewed 2026-12-27; reference only. No authenticated workflow, independent product tests, source reuse, or licensing clearance inferred.
+
 ## Open-Source Implementations
 
 - [Anki](https://github.com/ankitects/anki/tree/2f4046bf069d729c3ca9607769e57045b29647f1), reviewed Dec 14, reference only. [Repository license](https://github.com/ankitects/anki/blob/2f4046bf069d729c3ca9607769e57045b29647f1/LICENSE) is AGPL-3.0-or-later overall, with file-specific exceptions. The [Rust comparison module and embedded tests](https://github.com/ankitects/anki/blob/2f4046bf069d729c3ca9607769e57045b29647f1/rslib/src/typeanswer.rs) normalize text and return highlighted HTML. It's coupled to Anki's Rust text stack; reuse would add a browser port and require separate license and dependency review. No code, assets, or dependencies are reused. The existing React card and answer matcher cover the interaction without that port.

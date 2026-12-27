@@ -8,6 +8,7 @@ priority: high
 review_status: reviewed
 maturity: unassessed
 last_substantive_review: 2026-12-14
+reference_minimum: 5
 ---
 
 # Architecture Designer
@@ -46,6 +47,9 @@ The two existing utilities had duplicated mouse-only SVG canvases. They now shar
 - Screen-reader graph navigation and touch-to-connect need dedicated accessibility review.
 
 ## External references
+
+- [Lucidchart](https://help.lucid.co/hc/en-us/articles/16262874090900-Create-a-sequence-diagram-with-UML-markup-in-Lucidchart) (workflow; first-party page reviewed 2026-12-27, not executed). Generate a sequence diagram from UML markup; investigate deterministic import/export for architecture documentation, not a promise of UML parity.
+- [FigJam](https://help.figma.com/hc/en-us/articles/1500004414542-Create-diagrams-and-flows-with-connectors-in-FigJam) (visual/workflow; first-party page reviewed 2026-12-27, not executed). Connect shapes with arrows and editable labels; benchmark attaching endpoints and readable directed edges in architecture diagrams.
 
 - [React Flow examples](https://reactflow.dev/examples) — existing interactive canvas implementation documentation.
 - [diagrams.net application](https://app.diagrams.net/) — broad diagram and file interoperability benchmark; code/license not adopted.

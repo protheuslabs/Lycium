@@ -23,6 +23,12 @@ High. This is a provisional initiative priority, not an adoption ranking. Review
 
 - [Calculator.net](https://www.calculator.net/) — Study a broad, free calculator directory; compare focused task entry, explanatory assumptions, results, and related-tool navigation. Do not copy its code or descriptive text.
 
+- [WordCounter.net](https://wordcounter.net/) — **competitive/workflow, reviewed 2026-12-27 via first-party documentation/public product page.** Shows current word and character totals plus reading time and writing goals; benchmark live count and useful target feedback.
+- [Microsoft Word](https://support.microsoft.com/en-us/word/training/show-word-count) — **workflow, reviewed 2026-12-27 via first-party documentation/public product page.** Count display supports selected text and full document; benchmark explicitly scoped counts for user-selected input.
+- [Google Docs](https://support.google.com/docs/answer/39003?co=GENIE.Platform%3DDesktop&hl=en-001) — **workflow, reviewed 2026-12-27 via first-party documentation/public product page.** Word count reports words and characters, including characters without spaces; evaluate clearly named count variants and punctuation handling.
+
+New references are documentation-based, not authenticated or hands-on comparative testing. No code reuse, license determination, or maturity promotion is implied.
+
 ## Verified baseline
 
 - Registered as a utility with a direct route and discoverable metadata in the shared tool catalog.

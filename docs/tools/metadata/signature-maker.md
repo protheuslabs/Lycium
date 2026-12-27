@@ -13,6 +13,9 @@ last_substantive_review: 2026-12-26
 
 ## External references
 
+- [SignWell signature maker](https://www.signwell.com/online-signature/) — competitive workflow reference (reviewed 2026-12-26), offers drawing, selecting ink color and transparent PNG export for document placement.
+- [Signature Pad](https://github.com/szimek/signature_pad) — technical/interaction reference (reviewed 2026-12-26); upstream README describes undo, drawing from point groups and removing empty margins. Opportunity: redo and tight transparent crop without relying on an external service.
+
 - [MDN pointer events](https://developer.mozilla.org/en-US/docs/Web/API/Pointer_events) — Documents pointer capture and touch interactions.
 
 ## 2026-12-16 compact utility refinement
@@ -20,11 +23,6 @@ last_substantive_review: 2026-12-26
 Adds responsive ink controls, stroke undo, clear and transparent PNG export. Pointer capture supports mouse, pen and touch.
 
 Verification covers targeted automated checks and TypeScript. Terminal filesystem operations and pricing zero-churn behavior were checked in the local browser. Other visual interactions remain unverified.
-
-## Software references (reviewed 2026-12-26)
-
-- [SignWell signature maker](https://www.signwell.com/online-signature/) — competitive workflow reference, offers drawing, selecting ink color and transparent PNG export for document placement.
-- [Signature Pad](https://github.com/szimek/signature_pad) — technical/interaction reference; upstream README describes undo, drawing from point groups and removing empty margins. Opportunity: redo and tight transparent crop without relying on an external service.
 
 ## Open-Source Implementations
 

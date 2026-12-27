@@ -24,6 +24,11 @@ Standard. This is a provisional initiative priority, not an adoption ranking. Re
 - [NIST Fundamental Physical Constants](https://pml.nist.gov/cuu/Constants/index.html) — Use as an authoritative reference for constants, units, uncertainty, and adjustment/version dates; never silently present stale values as current.
 - [PhET chemistry simulations](https://phet.colorado.edu/en/simulations/filter?subjects=chemistry&type=html) — Study concept-centered controls, model assumptions, inclusive features, and instructional prompts; use as a teaching reference, not a source of copied assets.
 
+- [Omni Mole Calculator](https://www.omnicalculator.com/chemistry/mole) — competitive; Exposes mass, molecular weight, moles and particle count; distinguish amount from particle count and preserve unit conversion.
+- [MilliporeSigma mass molarity calculator](https://www.sigmaaldrich.com/US/en/support/calculators-and-apps/mass-molarity-calculator) — adjacent workflow; Documents formula-weight and mass calculations; preserve visible molar-mass assumption when transferring results into concentration calculations.
+
+Reference review: 2026-12-27, first-party public descriptions/documentation only; no signed-in, hands-on desktop/mobile, source-license or output verification. New references are reference-only; no code, assets, data or dependencies adopted.
+
 ## Verified baseline
 
 - Registered as a utility with a direct route and discoverable metadata in the shared tool catalog.

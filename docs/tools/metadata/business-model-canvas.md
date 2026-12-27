@@ -13,6 +13,10 @@ last_substantive_review: 2026-12-25
 
 ## External references
 
+- [Canvanizer](https://canvanizer.com/new/business-model-canvas) (competitive; first-party page reviewed 2026-12-27, not executed). Structured nine-block canvas creation; maintain all blocks while improving readable inline editing and exports.
+- [Miro Business Model Canvas](https://miro.com/templates/business-model-canvas/) (visual/workflow; first-party page reviewed 2026-12-27, not executed). Canvas templates organize ideas into distinct sections; benchmark clear hierarchy and editable note placement.
+- [Strategyzer](https://www.strategyzer.com/library/the-business-model-canvas) (workflow; first-party page reviewed 2026-12-27, not executed). Canonical canvas and iterative hypothesis validation; consider dated versions and explicit evidence notes rather than only static summaries.
+
 - [MDN localStorage](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage) — Documents browser-local persistence and origin scope.
 
 ## 2026-12-16 compact utility refinement

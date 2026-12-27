@@ -17,11 +17,6 @@ last_substantive_review: 2026-12-26
 - Added responsive source/output panels, local SVG import and 64px PNG favicon export.
 - Targeted ESLint passed. The full TypeScript check was stopped under resource contention. Browser rendering remains unverified.
 
-## External references (reviewed 2026-12-26)
-
-- [SVGOMG](https://jakearchibald.github.io/svgomg/) — competing minifier interface lists explicit optimization controls and byte comparison; browser interface observed through accessible page text, not hands-on export.
-- [RealFaviconGenerator](https://realfavicongenerator.net/) — competitive workflow benchmark, documents platform-specific icon outputs and size requirements. Opportunity: offer common PNG sizes without distorting non-square artwork.
-
 ## Open-Source Implementations
 
 [SVGO](https://github.com/svg/svgo), package metadata 4.1.0, browser export dist/svgo.browser.js and plugin-based optimizer, [MIT license](https://github.com/svg/svgo/blob/main/LICENSE) requires preserving copyright/license on redistribution. Reference only, not a dependency; current improvement is PNG sizing, not general optimization. Dependency terms/security and browser bundle would need assessment before adoption.
@@ -32,6 +27,8 @@ Export PNG sizes 16, 32, 64 (existing default), 180, 192, and 512. Non-square SV
 
 ## External references
 
-- [SVGOMG](https://jakearchibald.github.io/svgomg/)
-- [RealFaviconGenerator](https://realfavicongenerator.net/)
-- [SVGO](https://github.com/svg/svgo)
+- [PixelTools SVG Optimizer](https://pixeltools.io/svg-optimizer) — competitive/visual reference (reviewed 2026-12-27, first-party documentation/product description; no hands-on parity claim). Compare original and optimized rendered SVGs and exact sizes; distinguish safe optimization retaining identifiers and viewBox from aggressive mode.
+
+- [SVGOMG](https://jakearchibald.github.io/svgomg/) — competing minifier interface (reviewed 2026-12-26) lists explicit optimization controls and byte comparison; browser interface observed through accessible page text, not hands-on export.
+- [RealFaviconGenerator](https://realfavicongenerator.net/) — competitive workflow benchmark (reviewed 2026-12-26), documents platform-specific icon outputs and size requirements. Opportunity: offer common PNG sizes without distorting non-square artwork.
+- [SVGO](https://github.com/svg/svgo) — technical implementation reference (reviewed 2026-12-26); plugin-based conservative optimization, see reviewed upstream details above. Reference only.

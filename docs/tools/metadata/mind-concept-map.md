@@ -17,6 +17,10 @@ last_substantive_review: 2026-12-07
 - [React Flow package](https://www.npmjs.com/package/@xyflow/react) — MIT license; version 13.0.3 supports React and React DOM 18+, including Lycium's React 19.
 - [Mind Elixir documentation](https://docs.mind-elixir.com/) — evaluated as a mind-mapping alternative; a hierarchy-focused mind map core does not cover Lycium's shared concept-map workflow with labeled cross-links as directly.
 
+- [MindMeister](https://www.mindmeister.com/) — competitive/workflow; Offers mind and concept mapping; compare discoverable node editing and map navigation, keeping Lycium labeled cross-links and local data.
+
+Reference review: 2026-12-27, first-party public descriptions/documentation only; no signed-in, hands-on desktop/mobile, source-license or output verification. New references are reference-only; no code, assets, data or dependencies adopted.
+
 ## Existing capability and dependency audit
 
 - No mind map or concept map exists in the utility registry.

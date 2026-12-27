@@ -8,6 +8,7 @@ priority: studio
 review_status: reviewed
 last_substantive_review: 2026-12-27
 maturity: unassessed
+reference_minimum: 5
 ---
 
 # Spreadsheet Studio
@@ -63,6 +64,10 @@ The present scope needs only a small, non-executable expression grammar over Lyc
 - Accessibility and performance evaluation on larger datasets.
 
 ## External references
+
+- [LibreOffice Calc keyboard shortcuts](https://help.libreoffice.org/latest/en-US/text/scalc/04/01020000.html?DbPAR=BASE&System=WIN) — competitive/workflow reference (reviewed 2026-12-27, first-party documentation/product description; no hands-on parity claim). Range selection, sheet tabs and keyboard formula fill; benchmark selection persistence and repeatable navigation.
+- [Apple Numbers formula overview](https://support.apple.com/guide/functions/formulas-overview-ffa0d68c425/web) — competitive/workflow reference (reviewed 2026-12-27, first-party documentation/product description; no hands-on parity claim). Cell/range references and operator/function distinction; clarify formula display versus computed output.
+- [Univer](https://github.com/dream-num/univer) — technical/competitive reference (reviewed 2026-12-27, first-party documentation/product description; no hands-on parity claim). Full spreadsheet workspace previously evaluated in Open-Source Implementations above; reference only, compare coherent sheet interactions without importing its editor or commercial features.
 
 - [Microsoft Excel keyboard shortcuts](https://support.microsoft.com/en-us/accessibility/excel/keyboard-shortcuts-in-excel) — interaction reference; no parity claim.
 - [Google Sheets formulas](https://support.google.com/docs/table/25273) — formula behavior reference; no parity claim.
