@@ -6,7 +6,7 @@ import { Background, BackgroundVariant, Controls, Handle, MarkerType, MiniMap, P
 import type { Edge, Node, NodeProps, OnConnect, OnEdgesChange, OnNodesChange } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { Download, FileUp, LayoutDashboard, Plus, Trash2 } from "lucide-react";
-import { addDiagramNode, connectDiagramNodes, createDiagramDocument, parseDiagramDocument, removeDiagramNode, sanitizeDiagramFilename } from "./diagramStudioModel";
+import { addDiagramNode, arrangeDiagram, connectDiagramNodes, createDiagramDocument, parseDiagramDocument, removeDiagramNode, sanitizeDiagramFilename } from "./diagramStudioModel";
 import type { DiagramDocument, DiagramKind, DiagramNode, FlowNodeKind } from "./diagramStudioModel";
 import { deleteDiagramDocument, listDiagramDocuments, saveDiagramDocument } from "./diagramStudioStorage";
 import "./diagramWorkspace.css";
@@ -56,6 +56,7 @@ export function DiagramWorkspace({ kind }: { kind: DiagramKind }) {
   const [edges, setEdges] = useState<Edge[]>([]);
   const [selectedNodeId, setSelectedNodeId] = useState("");
   const [selectedEdgeId, setSelectedEdgeId] = useState("");
+  const [connectionTarget, setConnectionTarget] = useState("");
   const [loaded, setLoaded] = useState(false);
   const [saveState, setSaveState] = useState("Loading");
   const [error, setError] = useState("");
@@ -65,7 +66,7 @@ export function DiagramWorkspace({ kind }: { kind: DiagramKind }) {
   const markDocumentChanged = (next: SetStateAction<DiagramDocument>) => { setDocument(next); setSaveState("Saving…"); };
 
   const applyDocument = useCallback((next: DiagramDocument) => {
-    setDocument(next); setNodes(projectNodes(next)); setEdges(projectEdges(next)); setSelectedNodeId(""); setSelectedEdgeId("");
+    setDocument(next); setNodes(projectNodes(next)); setEdges(projectEdges(next)); setSelectedNodeId(""); setSelectedEdgeId(""); setConnectionTarget("");
   }, []);
   useEffect(() => {
     let active = true;
@@ -110,13 +111,7 @@ export function DiagramWorkspace({ kind }: { kind: DiagramKind }) {
     if (selectedEdge) { const next = { ...document, connections: document.connections.filter((edge) => edge.id !== selectedEdge.id) }; markDocumentChanged(next); setEdges(projectEdges(next)); setSelectedEdgeId(""); }
   };
   const autoLayout = () => {
-    const incoming = new Map(document.nodes.map((node) => [node.id, 0]));
-    document.connections.forEach((edge) => incoming.set(edge.target, (incoming.get(edge.target) ?? 0) + 1));
-    const roots = document.nodes.filter((node) => !incoming.get(node.id));
-    const levels = new Map<string, number>(roots.map((node, index) => [node.id, index]));
-    for (let pass = 0; pass < document.nodes.length; pass++) for (const edge of document.connections) { const level = levels.get(edge.source); if (level !== undefined) levels.set(edge.target, Math.max(levels.get(edge.target) ?? 0, level + 1)); }
-    const rows = new Map<number, number>();
-    const next = { ...document, nodes: document.nodes.map((node) => { const level = levels.get(node.id) ?? 0; const row = rows.get(level) ?? 0; rows.set(level, row + 1); return { ...node, position: { x: 80 + level * 240, y: 70 + row * 130 } }; }) };
+    const next = arrangeDiagram(document);
     markDocumentChanged(next); setNodes(projectNodes(next));
   };
   const exportJson = () => {
@@ -150,7 +145,7 @@ export function DiagramWorkspace({ kind }: { kind: DiagramKind }) {
         </ReactFlow>
       </div>
       <aside className="diagram-inspector" aria-label="Selection inspector">
-        {selectedNode ? <><div className="diagram-inspector-heading"><h2>Component</h2><button type="button" onClick={deleteSelection} aria-label="Delete selected component"><Trash2 size={15}/></button></div><label>Type<select aria-label="Component type" value={selectedNode.kind} onChange={(event) => updateNode({ kind: event.target.value as FlowNodeKind })}>{types.map((item) => <option key={item.kind} value={item.kind}>{item.label}</option>)}</select></label><label>Name<input aria-label="Component name" maxLength={160} value={selectedNode.label} onChange={(event) => updateNode({ label: event.target.value })}/></label><label>Description<textarea aria-label="Component description" maxLength={1000} rows={4} value={selectedNode.description} onChange={(event) => updateNode({ description: event.target.value })}/></label></> : selectedEdge ? <><div className="diagram-inspector-heading"><h2>Connection</h2><button type="button" onClick={deleteSelection} aria-label="Delete selected connection"><Trash2 size={15}/></button></div><label>Label<input aria-label="Connection label" maxLength={160} value={selectedEdge.label} onChange={(event) => updateEdge(event.target.value)}/></label><p>Connect components by dragging from one handle to another.</p></> : <div className="diagram-inspector-empty"><strong>Canvas inspector</strong><p>Select a component or connection to edit its details.</p><span>Drag to arrange · Connect handles · Scroll to zoom</span></div>}
+        {selectedNode ? <><div className="diagram-inspector-heading"><h2>Component</h2><button type="button" onClick={deleteSelection} aria-label="Delete selected component"><Trash2 size={15}/></button></div><label>Type<select aria-label="Component type" value={selectedNode.kind} onChange={(event) => updateNode({ kind: event.target.value as FlowNodeKind })}>{types.map((item) => <option key={item.kind} value={item.kind}>{item.label}</option>)}</select></label><label>Name<input aria-label="Component name" maxLength={160} value={selectedNode.label} onChange={(event) => updateNode({ label: event.target.value })}/></label><label>Description<textarea aria-label="Component description" maxLength={1000} rows={4} value={selectedNode.description} onChange={(event) => updateNode({ description: event.target.value })}/></label><label>Connect to<select aria-label="Connect to component" value={connectionTarget} onChange={event => setConnectionTarget(event.target.value)}><option value="">Choose component</option>{document.nodes.filter(node => node.id !== selectedNode.id && !document.connections.some(edge => edge.source === selectedNode.id && edge.target === node.id)).map(node => <option key={node.id} value={node.id}>{node.label}</option>)}</select></label><button type="button" disabled={!connectionTarget || connectionTarget === selectedNode.id || !document.nodes.some(node => node.id === connectionTarget)} onClick={() => { onConnect({source:selectedNode.id,target:connectionTarget,sourceHandle:null,targetHandle:null}); setConnectionTarget(""); }}>Connect components</button></> : selectedEdge ? <><div className="diagram-inspector-heading"><h2>Connection</h2><button type="button" onClick={deleteSelection} aria-label="Delete selected connection"><Trash2 size={15}/></button></div><label>Label<input aria-label="Connection label" maxLength={160} value={selectedEdge.label} onChange={(event) => updateEdge(event.target.value)}/></label><p>Connect components by dragging from one handle to another.</p></> : <div className="diagram-inspector-empty"><strong>Canvas inspector</strong><p>Select a component or connection to edit its details.</p><span>Drag to arrange · Connect handles · Scroll to zoom</span></div>}
       </aside>
     </div>
     <div className="diagram-node-index" aria-label="Components in diagram"><strong>Components</strong>{document.nodes.length ? document.nodes.map((node) => <button key={node.id} type="button" aria-pressed={node.id === selectedNodeId} onClick={() => { setSelectedNodeId(node.id); setSelectedEdgeId(""); }}>{node.label}<small>{types.find((item) => item.kind === node.kind)?.label}</small></button>) : <span>Add a component to begin.</span>}</div>

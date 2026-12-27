@@ -77,3 +77,31 @@ export function removeDiagramNode(document: DiagramDocument, nodeId: string): Di
 export function sanitizeDiagramFilename(title: string): string {
   return `${title.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "diagram"}.json`;
 }
+
+// Breadth-first layers stay bounded for feedback loops and disconnected components.
+export function arrangeDiagram(document: DiagramDocument): DiagramDocument {
+  const incoming = new Set(document.connections.map(edge => edge.target));
+  const levels = new Map<string, number>();
+  const outgoing = new Map<string, string[]>();
+  for (const edge of document.connections) outgoing.set(edge.source, [...(outgoing.get(edge.source) ?? []), edge.target]);
+  const visit = (ids: string[]) => {
+    const queue = [...ids];
+    ids.forEach(id => levels.set(id, 0));
+    for (let i = 0; i < queue.length; i++) {
+      const id = queue[i]!;
+      for (const target of outgoing.get(id) ?? []) if (!levels.has(target)) {
+        levels.set(target, levels.get(id)! + 1);
+        queue.push(target);
+      }
+    }
+  };
+  visit(document.nodes.filter(node => !incoming.has(node.id)).map(node => node.id));
+  for (const node of document.nodes) if (!levels.has(node.id)) visit([node.id]);
+  const rows = new Map<number, number>();
+  return { ...document, nodes: document.nodes.map(node => {
+    const level = levels.get(node.id)!;
+    const row = rows.get(level) ?? 0;
+    rows.set(level, row + 1);
+    return { ...node, position: { x: 80 + level * 240, y: 70 + row * 130 } };
+  }) };
+}

@@ -19,20 +19,29 @@ export function ScreenshotStudioUtility() {
   const [shadow, setShadow] = useState(true);
   const [error, setError] = useState("");
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const loadVersion = useRef(0);
+  const [sourceName, setSourceName] = useState("screenshot");
+  const [loading, setLoading] = useState(false);
 
   const loadFile = (file: File | undefined) => {
-    if (!file || !file.type.startsWith("image/")) return;
+    if (!file) return;
+    const version = ++loadVersion.current;
+    if (!file.type.startsWith("image/")) { setLoading(false); setError("Choose an image file."); return; }
+    setLoading(true); setError("");
     const url = URL.createObjectURL(file);
     const img = new Image();
     img.onload = () => {
-      if (img.naturalWidth * img.naturalHeight > 24_000_000) {
-        setError("Choose an image under 24 megapixels."); URL.revokeObjectURL(url); return;
+      if (version !== loadVersion.current) { URL.revokeObjectURL(url); return; }
+      setLoading(false);
+      if ((img.naturalWidth + 240) * (img.naturalHeight + 240) > 24_000_000 || img.naturalWidth + 240 > 8192 || img.naturalHeight + 240 > 8192) {
+        setError("Choose an image whose padded dimensions remain under 24 megapixels and 8,192 pixels per side."); URL.revokeObjectURL(url); return;
       }
       setError("");
       setImgEl(img);
+      setSourceName(file.name.replace(/\.[^.]+$/, "") || "screenshot");
       URL.revokeObjectURL(url);
     };
-    img.onerror = () => { setError("Could not read this image."); URL.revokeObjectURL(url); };
+    img.onerror = () => { if (version === loadVersion.current) { setLoading(false); setError("Could not read this image."); } URL.revokeObjectURL(url); };
     img.src = url;
   };
 
@@ -71,17 +80,22 @@ export function ScreenshotStudioUtility() {
   const downloadPng = () => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const a = document.createElement("a");
-    a.href = canvas.toDataURL("image/png");
-    a.download = "screenshot-studio.png";
-    a.click();
+    canvas.toBlob(blob => {
+      if (!blob) { setError("This browser could not encode the image. Try a smaller screenshot."); return; }
+      const a = document.createElement("a");
+      const url = URL.createObjectURL(blob);
+      a.href = url;
+      a.download = `${sourceName}-styled.png`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }, "image/png");
   };
 
   return (
     <div className="utility-chemistry">
       <label className="utility-chem-action" style={{ display: "inline-flex", alignItems: "center", gap: 6, cursor: "pointer" }}>
         <Upload size={15} /> Upload screenshot
-        <input type="file" accept="image/*" hidden onChange={(e) => loadFile(e.target.files?.[0])} />
+        <input type="file" accept="image/*" hidden onChange={(e) => { loadFile(e.target.files?.[0]); e.currentTarget.value = ""; }} />
       </label>
 
       <div className="utility-chip-row">
@@ -101,8 +115,9 @@ export function ScreenshotStudioUtility() {
 
       {imgEl && (
         <>
-          <canvas ref={canvasRef} style={{ width: "100%", borderRadius: 10, border: "1px solid var(--lycium-color-border)" }} />
-          <button type="button" className="utility-primary-button" onClick={downloadPng}>
+          <p role="status">{loading ? "Loading image…" : `Output: ${imgEl.naturalWidth + padding * 2} × ${imgEl.naturalHeight + padding * 2} px`}</p>
+          <canvas aria-label="Styled screenshot preview" ref={canvasRef} style={{ width: "100%", borderRadius: 10, border: "1px solid var(--lycium-color-border)" }} />
+          <button type="button" className="utility-primary-button" disabled={loading} onClick={downloadPng}>
             <Download size={14} /> Export PNG
           </button>
         </>

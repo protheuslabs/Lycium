@@ -6,7 +6,7 @@ subject: "General"
 route: /utilities/vector-studio
 priority: studio
 review_status: reviewed
-last_substantive_review: 2026-12-14
+last_substantive_review: 2026-12-27
 maturity: unassessed
 ---
 
@@ -66,3 +66,9 @@ Fabric was selected over custom canvas selection/transform code because the requ
 ## 2026-12-17 portfolio consolidation
 
 Added path-node controls, closure and configurable snapping using existing Fabric 7.4 controls.
+
+## 2026-12-27 focused workflow improvements
+
+Layer name inspector makes object names editable and persisted/exported through Fabric serialization; keyboard handler no longer consumes Space on focused buttons/links or shortcuts while editing a select. Existing Fabric dependency retained.
+
+Quality dimensions: Usability and accessibility. No new claims about path controls, multi-selection naming or external SVG fidelity. All processing remains browser-local except the previewed site itself. Candidate deterministic and actual-route browser regression coverage: `dec27-design.test.ts` (model cases) and `e2e/dec27-design.spec.ts`. No score or maturity promotion; integrated verification pending.
