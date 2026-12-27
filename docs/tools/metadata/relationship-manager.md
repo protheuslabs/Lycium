@@ -6,7 +6,7 @@ subject: "General"
 route: /utilities/relationship-manager
 priority: standard
 review_status: implementation-audited-partial-browser-review-pending
-last_substantive_review: 2026-12-15
+last_substantive_review: 2026-12-27
 ---
 
 # Relationship Manager
@@ -26,3 +26,12 @@ Verification: targeted ESLint exited 0 with the existing storage-hydration `setS
 Compact contact editing updates names, relationships and notes without changing check-in dates.
 
 Verification: targeted desktop/mobile browser workflow and TypeScript checks.
+
+
+## 2026-12-27 scoped workflow improvement
+
+Reference review (first-party docs, not hands-on competitor testing, 2026-12-27): [Monica dashboard](https://monicahq.com/en/features/dashboard/) — competitive workflow reference for last-contact recency and follow-up; [Google Contacts](https://support.google.com/contacts/answer/12732221) — date editing interaction reference.
+
+Retrospective/correctable check-in dates and oldest-first sorting support identifying neglected contacts. Existing contact format and CSV stay unchanged; no external contact transfer. No reminders or sync. Test: backdate two contacts, sort, edit earlier date, reload.
+
+Implementation decision: small corrections to existing browser-local state, date fields, and export patterns; no upstream code or dependency reused. No rating changes. Acceptance: `e2e/dec27-workflow.spec.ts`; local combined browser verification pending.

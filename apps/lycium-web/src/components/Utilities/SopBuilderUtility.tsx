@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowDown, ArrowUp, Copy, Plus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Copy, Download, Plus, Trash2 } from "lucide-react";
 import "./studentUtilities.css";
 
 type SopStep = { id: string; text: string; done: boolean };
@@ -36,13 +36,18 @@ export function SopBuilderUtility() {
     event.preventDefault(); if (!draft.trim()) return;
     setSop(old => ({ ...old, steps: [...old.steps, { id: crypto.randomUUID(), text: draft.trim(), done: false }] })); setDraft("");
   };
+  const markdown = `# ${sop.title}\n**Owner:** ${sop.owner}\n\n${sop.steps.map((step, index) => `${index + 1}. [${step.done ? "x" : " "}] ${step.text}`).join("\n")}`;
   const copy = async () => {
-    const markdown = `# ${sop.title}\n**Owner:** ${sop.owner}\n\n${sop.steps.map((step, index) => `${index + 1}. [${step.done ? "x" : " "}] ${step.text}`).join("\n")}`;
     try { await navigator.clipboard.writeText(markdown); setStatus("Markdown copied."); }
     catch { setStatus("Clipboard unavailable."); }
   };
+  const download = () => {
+    const url = URL.createObjectURL(new Blob([markdown], { type: "text/markdown;charset=utf-8" }));
+    const link = document.createElement("a"); link.href = url; link.download = "procedure.md"; link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 0);
+  };
   const done = sop.steps.filter(step => step.done).length;
-  return <section className="utility-chemistry">
+  return <section className="utility-chemistry" inert={!loaded}>
     <div className="utility-list-card grid gap-3 sm:grid-cols-2">
       <label className="utility-chem-field"><span>SOP title</span><input value={sop.title} onChange={e => setSop(old => ({ ...old, title: e.target.value }))}/></label>
       <label className="utility-chem-field"><span>Owner</span><input value={sop.owner} onChange={e => setSop(old => ({ ...old, owner: e.target.value }))}/></label>
@@ -52,7 +57,7 @@ export function SopBuilderUtility() {
       <button className="utility-primary-button" disabled={!draft.trim()}><Plus size={14}/> Add step</button>
     </form>
     <div className="utility-list-card grid gap-3">
-      <div className="utility-row-actions" style={{ justifyContent: "space-between" }}><strong>Procedure · {done}/{sop.steps.length} complete</strong><button type="button" className="utility-chip" onClick={copy}><Copy size={14}/> Copy Markdown</button></div>
+      <div className="utility-row-actions" style={{ justifyContent: "space-between" }}><strong>Procedure · {done}/{sop.steps.length} complete</strong><button type="button" className="utility-chip" onClick={copy}><Copy size={14}/> Copy Markdown</button><button type="button" className="utility-chip" onClick={download}><Download size={14}/> Download Markdown</button><button type="button" className="utility-chip" disabled={!done} onClick={() => setSop(old => ({ ...old, steps: old.steps.map(step => ({ ...step, done: false })) }))}>Reset completion</button></div>
       <progress aria-label="Procedure completion" value={done} max={sop.steps.length || 1}/>
       <ol className="grid gap-2">{sop.steps.map((step, index) => <li key={step.id} className="grid items-center gap-2 sm:grid-cols-[auto_1fr_auto]">
         <label className="inline-flex items-center gap-2"><input type="checkbox" checked={step.done} onChange={e => updateStep(step.id, { done: e.target.checked })}/><span>{index + 1}.</span></label>

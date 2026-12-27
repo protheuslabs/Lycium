@@ -48,9 +48,12 @@ export function SchedulePollUtility() {
     }
   }, [title, slots, hydrated]);
 
+  const normalizedLabel = (value: string) => value.trim().toLocaleLowerCase().replace(/\s+/g, " ");
+  const duplicateSlot = (value: string, except?: string) => slots.some(slot => slot.id !== except && normalizedLabel(slot.label) === normalizedLabel(value));
+  const participantCount = new Set(slots.flatMap(slot => slot.voters.map(voter => normalizedLabel(voter)))).size;
   const addSlot = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newSlot.trim()) return;
+    if (!newSlot.trim() || duplicateSlot(newSlot)) return;
     setSlots((prev) => [...prev, { id: crypto.randomUUID(), label: newSlot.trim(), voters: [] }]);
     setNewSlot("");
   };
@@ -109,13 +112,14 @@ export function SchedulePollUtility() {
           value={newSlot}
           onChange={(e) => setNewSlot(e.target.value)}
         />
-        <button type="submit" className="utility-primary-button" disabled={!newSlot.trim()}>
+        <button type="submit" className="utility-primary-button" disabled={!newSlot.trim() || duplicateSlot(newSlot)}>
           Add Slot
         </button>
       </form>
+      {newSlot.trim() && duplicateSlot(newSlot) && <p role="status">This candidate time already exists.</p>}
 
       <section className="poll-options">
-        <header><div><h3>Candidate times</h3><span>{slots.length} option{slots.length === 1 ? "" : "s"}</span></div><button type="button" className="utility-chip" onClick={exportPoll} disabled={!slots.length}><Download size={14} /> Export votes</button></header>
+        <header><div><h3>Candidate times</h3><span>{slots.length} option{slots.length === 1 ? "" : "s"} · {participantCount} participant{participantCount === 1 ? "" : "s"}</span></div><button type="button" className="utility-chip" onClick={exportPoll} disabled={!slots.length}><Download size={14} /> Export votes</button></header>
         {slots.map((s) => {
           const isBest = maxVotes > 0 && s.voters.length === maxVotes;
           return (
@@ -140,10 +144,10 @@ export function SchedulePollUtility() {
                 </button>
               </div>
               {editing?.id === s.id && <form className="planner-inline-edit" onSubmit={event => {
-                event.preventDefault(); if (!editing.label.trim()) return;
+                event.preventDefault(); if (!editing.label.trim() || duplicateSlot(editing.label, editing.id)) return;
                 setSlots(current => current.map(slot => slot.id === editing.id ? { ...slot, label: editing.label.trim() } : slot)); setEditing(null);
               }}><label>Time option<input required value={editing.label} onChange={event => setEditing({ ...editing, label: event.target.value })}/></label>
-                <button type="submit">Save time</button><button type="button" onClick={() => setEditing(null)}>Cancel</button>
+                <button type="submit" disabled={!editing.label.trim() || duplicateSlot(editing.label, editing.id)}>Save time</button>{duplicateSlot(editing.label, editing.id) && <span role="status">This candidate time already exists.</span>}<button type="button" onClick={() => setEditing(null)}>Cancel</button>
               </form>}
             </article>
           );

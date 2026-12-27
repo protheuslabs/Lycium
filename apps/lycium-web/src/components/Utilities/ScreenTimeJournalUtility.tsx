@@ -28,6 +28,7 @@ export function ScreenTimeJournalUtility() {
   const [app, setApp] = useState("");
   const [category, setCategory] = useState<ScreenLog["category"]>("Social");
   const [minutes, setMinutes] = useState("30");
+  const [date, setDate] = useState(localDate);
   const [range, setRange] = useState<"7" | "30" | "all">("7");
   const [hydrated, setHydrated] = useState(false);
   const [editing, setEditing] = useState<ScreenLog | null>(null);
@@ -56,10 +57,10 @@ export function ScreenTimeJournalUtility() {
 
   const addLog = (e: React.FormEvent) => {
     e.preventDefault();
-    const mins = Math.max(1, parseInt(minutes, 10) || 0);
-    if (!app.trim() || mins <= 0) return;
+    const mins = Number(minutes);
+    if (!app.trim() || !Number.isInteger(mins) || mins < 1 || mins > 1440 || !date || date > localDate()) return;
     setLogs((prev) => [
-      { id: crypto.randomUUID(), date: localDate(), app: app.trim(), category, minutes: mins },
+      { id: crypto.randomUUID(), date, app: app.trim(), category, minutes: mins },
       ...prev,
     ]);
     setApp("");
@@ -73,16 +74,16 @@ export function ScreenTimeJournalUtility() {
   const maxCategoryMinutes = Math.max(1, ...Object.values(categoryTotals));
   const exportLogs = () => {
     const quote = (value: string) => `"${(/^\s*[=+\-@]/.test(value) ? `'${value}` : value).replace(/"/g, '""')}"`;
-    const rows = [["Date", "App or site", "Category", "Minutes"], ...logs.map((log) => [log.date, log.app, log.category, String(log.minutes)])];
+    const rows = [["Date", "App or site", "Category", "Minutes"], ...filteredLogs.map((log) => [log.date, log.app, log.category, String(log.minutes)])];
     const url = URL.createObjectURL(new Blob([rows.map((row) => row.map(quote).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" }));
-    const link = document.createElement("a"); link.href = url; link.download = "lycium-screen-time.csv"; link.click();
+    const link = document.createElement("a"); link.href = url; link.download = `lycium-screen-time-${range === "all" ? "all" : range + "-days"}.csv`; link.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 0);
   };
 
   return (
     <div className="utility-chemistry screen-time-journal" inert={!hydrated}>
       <section className="screen-time-summary">
-        <header><div><h3>Screen time</h3><span>{range === "all" ? "All time" : `Past ${range} days`} · {filteredLogs.length} entries</span></div><div className="utility-chip-row"><button type="button" className="utility-chip" aria-pressed={range === "7"} onClick={() => setRange("7")}>7 days</button><button type="button" className="utility-chip" aria-pressed={range === "30"} onClick={() => setRange("30")}>30 days</button><button type="button" className="utility-chip" aria-pressed={range === "all"} onClick={() => setRange("all")}>All</button><button type="button" className="utility-chip" onClick={exportLogs} disabled={!logs.length}><Download size={14} /> Export</button></div></header>
+        <header><div><h3>Screen time</h3><span>{range === "all" ? "All time" : `Past ${range} days`} · {filteredLogs.length} entries</span></div><div className="utility-chip-row"><button type="button" className="utility-chip" aria-pressed={range === "7"} onClick={() => setRange("7")}>7 days</button><button type="button" className="utility-chip" aria-pressed={range === "30"} onClick={() => setRange("30")}>30 days</button><button type="button" className="utility-chip" aria-pressed={range === "all"} onClick={() => setRange("all")}>All</button><button type="button" className="utility-chip" onClick={exportLogs} disabled={!filteredLogs.length}><Download size={14} /> Export period</button></div></header>
         <strong className="screen-time-total">
           {Math.floor(totalMin / 60)}h {totalMin % 60}m
         </strong>
@@ -90,6 +91,7 @@ export function ScreenTimeJournalUtility() {
       </section>
 
       <form onSubmit={addLog} className="screen-time-form">
+        <label className="utility-chem-field"><span>Usage date</span><input type="date" required max={localDate()} value={date} onChange={e => setDate(e.target.value)}/></label>
         <input
           type="text"
           disabled={!hydrated}
@@ -117,7 +119,7 @@ export function ScreenTimeJournalUtility() {
           onChange={(e) => setMinutes(e.target.value)}
           placeholder="Min"
         />
-        <button type="submit" className="utility-primary-button" disabled={!hydrated || !app.trim() || Number(minutes) < 1 || Number(minutes) > 1440}>
+        <button type="submit" className="utility-primary-button" disabled={!hydrated || !app.trim() || !Number.isInteger(Number(minutes)) || Number(minutes) < 1 || Number(minutes) > 1440 || !date || date > localDate()}>
           Log
         </button>
       </form>
@@ -142,7 +144,7 @@ export function ScreenTimeJournalUtility() {
                 <Trash2 size={14} />
               </button>
             </div>
-            {editing?.id === l.id && <form className="planner-inline-edit" onSubmit={event => { event.preventDefault(); if (!editing.app.trim() || !Number.isInteger(editing.minutes) || editing.minutes < 1 || editing.minutes > 1440) return; setLogs(current => current.map(entry => entry.id === editing.id ? { ...editing, app: editing.app.trim() } : entry)); setEditing(null); }}><label>App or site<input required maxLength={100} value={editing.app} onChange={event => setEditing({ ...editing, app: event.target.value })}/></label><label>Minutes<input required type="number" min={1} max={1440} step={1} value={editing.minutes} onChange={event => setEditing({ ...editing, minutes: Number(event.target.value) })}/></label><label>Category<select value={editing.category} onChange={event => setEditing({ ...editing, category: event.target.value as ScreenLog["category"] })}>{["Social", "Entertainment", "Study/Work", "Other"].map(value => <option key={value}>{value}</option>)}</select></label><button type="submit">Save entry</button><button type="button" onClick={() => setEditing(null)}>Cancel</button></form>}
+            {editing?.id === l.id && <form className="planner-inline-edit" onSubmit={event => { event.preventDefault(); if (!editing.app.trim() || !editing.date || editing.date > localDate() || !Number.isInteger(editing.minutes) || editing.minutes < 1 || editing.minutes > 1440) return; setLogs(current => current.map(entry => entry.id === editing.id ? { ...editing, app: editing.app.trim() } : entry)); setEditing(null); }}><label>App or site<input required maxLength={100} value={editing.app} onChange={event => setEditing({ ...editing, app: event.target.value })}/></label><label>Usage date<input required type="date" max={localDate()} value={editing.date} onChange={event => setEditing({ ...editing, date: event.target.value })}/></label><label>Minutes<input required type="number" min={1} max={1440} step={1} value={editing.minutes} onChange={event => setEditing({ ...editing, minutes: Number(event.target.value) })}/></label><label>Category<select value={editing.category} onChange={event => setEditing({ ...editing, category: event.target.value as ScreenLog["category"] })}>{["Social", "Entertainment", "Study/Work", "Other"].map(value => <option key={value}>{value}</option>)}</select></label><button type="submit">Save entry</button><button type="button" onClick={() => setEditing(null)}>Cancel</button></form>}
           </article>
         ))}
       </section>
