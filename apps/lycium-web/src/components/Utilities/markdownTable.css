@@ -1,0 +1,23 @@
+.markdown-table-workspace {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.markdown-table-workspace .utility-row-actions,
+.markdown-table-workspace .utility-table-wrap,
+.markdown-table-workspace textarea {
+  max-width: 100%;
+}
+
+.markdown-table-workspace .utility-table-wrap {
+  overflow-x: auto;
+}
+
+.markdown-table-workspace table {
+  min-width: 100%;
+}
+
+.markdown-table-workspace th,
+.markdown-table-workspace td {
+  min-width: 8.5rem;
+}

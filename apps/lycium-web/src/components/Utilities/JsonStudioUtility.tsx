@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { Check, Copy, Download, FileUp, Minimize2, Search, Sparkles } from "lucide-react";
-import { findJsonEntries } from "./jsonStudioModel";
+import { describeJsonParseError, findJsonEntries, sortJsonKeys } from "./jsonStudioModel";
 import "./studentUtilities.css";
 import "./jsonStudio.css";
 import "./jsonStudioRefinements.css";
@@ -31,7 +31,7 @@ export function JsonStudioUtility() {
       const value: unknown = JSON.parse(input);
       return { ok: true as const, value, error: "" };
     } catch (err) {
-      return { ok: false as const, value: null, error: err instanceof Error ? err.message : "Invalid JSON" };
+      return { ok: false as const, value: null, error: describeJsonParseError(input, err) };
     }
   }, [input]);
   const entries = useMemo(() => parsed.ok ? findJsonEntries(parsed.value, query) : [], [parsed, query]);
@@ -42,6 +42,10 @@ export function JsonStudioUtility() {
 
   const minifyJson = () => {
     if (parsed.ok) setInput(JSON.stringify(parsed.value));
+  };
+
+  const sortKeys = () => {
+    if (parsed.ok) setInput(JSON.stringify(sortJsonKeys(parsed.value), null, 2));
   };
 
   const copyJson = async () => {
@@ -86,6 +90,7 @@ export function JsonStudioUtility() {
         <button type="button" className="utility-chip" disabled={!parsed.ok} onClick={minifyJson}>
           <Minimize2 size={13} /> Minify
         </button>
+        <button type="button" className="utility-chip" disabled={!parsed.ok} onClick={sortKeys}>Sort keys</button>
         <button type="button" className="utility-chip" onClick={() => void copyJson()}>
           {copied ? <Check size={13} /> : <Copy size={13} />} {copied ? "Copied" : "Copy"}
         </button>

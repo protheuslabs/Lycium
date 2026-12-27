@@ -39,6 +39,10 @@ Generate a password, passphrase, or numeric PIN locally; reveal or mask it; copy
 
 - The current bounded generator is small and browser-native. No new dependency or copied implementation was needed for this scope. Random generation remains entirely client-side.
 
+## 2026-12-25 scoped workflow pass
+
+Password mode can exclude a custom character list, and generator options persist locally. Generated secrets are still not stored. Entropy uses the reduced pool.
+
 ## Next review
 
 Review the bundled passphrase list and entropy assumptions against an established word-list standard before making stronger security claims. Add a human-reviewed privacy/security assessment; this pass does not assign a maturity score.

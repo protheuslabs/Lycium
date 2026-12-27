@@ -20,7 +20,21 @@ export function SleepPlannerUtility() {
   const [cycleLengthMin, setCycleLengthMin] = useState(90);
   const [minimumHours, setMinimumHours] = useState("all");
   const [hydrated, setHydrated] = useState(false);
-  useEffect(() => { setHydrated(true); }, []);
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem("lycium-sleep-planner-v1") || "null") as { mode?: "wake" | "bed"; timeStr?: string; fallAsleepMin?: number; cycleLengthMin?: number; minimumHours?: string } | null;
+      if (saved?.mode === "wake" || saved?.mode === "bed") setMode(saved.mode);
+      if (saved?.timeStr) setTimeStr(saved.timeStr);
+      if (typeof saved?.fallAsleepMin === "number") setFallAsleepMin(saved.fallAsleepMin);
+      if (typeof saved?.cycleLengthMin === "number") setCycleLengthMin(saved.cycleLengthMin);
+      if (saved?.minimumHours) setMinimumHours(saved.minimumHours);
+    } catch { /* Keep defaults when saved settings are unreadable. */ }
+    setHydrated(true);
+  }, []);
+  useEffect(() => {
+    if (!hydrated) return;
+    localStorage.setItem("lycium-sleep-planner-v1", JSON.stringify({ mode, timeStr, fallAsleepMin, cycleLengthMin, minimumHours }));
+  }, [cycleLengthMin, fallAsleepMin, hydrated, minimumHours, mode, timeStr]);
 
   const cycles = useMemo(() => {
     const [hh, mm] = timeStr.split(":").map((n) => parseInt(n, 10) || 0);
@@ -36,6 +50,7 @@ export function SleepPlannerUtility() {
       return {
         cycles: count,
         hours: (sleepMin / 60).toFixed(1),
+        inBed: ((sleepMin + fallAsleepMin) / 60).toFixed(1),
         time: formatTime(targetMin),
         day: targetMin < 0 ? "Previous day" : targetMin >= 1440 ? "Next day" : "Same day",
         recommended: count === 5 || count === 6,
@@ -100,7 +115,7 @@ export function SleepPlannerUtility() {
                 className={`sleep-cycle-card${c.recommended ? " is-recommended" : ""}`}
               >
                 <strong>{c.time}</strong><span>{c.day}</span>
-                <span>{c.cycles} cycles · {c.hours} hours estimated</span>
+                <span>{c.cycles} cycles · {c.hours} hours asleep · {c.inBed} hours in bed</span>
                 {c.recommended && (
                   <span className="sleep-recommended-badge">
                     Common duration

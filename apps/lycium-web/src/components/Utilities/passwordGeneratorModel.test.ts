@@ -29,6 +29,11 @@ describe("passwordGeneratorModel", () => {
     expect(estimateEntropyBits(opts)).toBeLessThan(estimateEntropyBits({ ...opts, requireEachSet: false }));
   });
 
+  it("honors a custom excluded-character list", () => {
+    const secret = generateSecret({ ...DEFAULT_PASSWORD_OPTIONS, length: 32, excludeCharacters: "abcXYZ9", requireEachSet: false });
+    expect(secret).not.toMatch(/[abcXYZ9]/);
+  });
+
   it("throws when no character set is selected", () => {
     expect(() =>
       generateSecret({

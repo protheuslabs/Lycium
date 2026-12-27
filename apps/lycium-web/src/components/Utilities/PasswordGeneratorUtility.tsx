@@ -22,6 +22,22 @@ export function PasswordGeneratorUtility() {
   const [bulkList, setBulkList] = useState<string[]>([]);
   const [batchSize, setBatchSize] = useState(5);
   const [error, setError] = useState("");
+  const [hydrated, setHydrated] = useState(false);
+
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem("lycium-password-options-v1") || "null") as Partial<PasswordOptions> | null;
+      if (saved && (saved.mode === "password" || saved.mode === "passphrase" || saved.mode === "pin")) {
+        setOpts({ ...DEFAULT_PASSWORD_OPTIONS, ...saved, excludeCharacters: typeof saved.excludeCharacters === "string" ? saved.excludeCharacters : "" });
+      }
+    } catch { /* Keep defaults when saved options are unreadable. */ }
+    setHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    localStorage.setItem("lycium-password-options-v1", JSON.stringify(opts));
+  }, [hydrated, opts]);
 
   const regenerate = useCallback((nextOpts: PasswordOptions) => {
     try {
@@ -164,6 +180,10 @@ export function PasswordGeneratorUtility() {
           <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.85rem", cursor: "pointer" }}>
             <input type="checkbox" checked={opts.excludeAmbiguous} onChange={(e) => updateOpts({ excludeAmbiguous: e.target.checked })} />
             Exclude ambiguous (0O1lI)
+          </label>
+          <label className="utility-chem-field">
+            <span>Also exclude these characters</span>
+            <input aria-label="Characters to exclude" value={opts.excludeCharacters} onChange={(e) => updateOpts({ excludeCharacters: e.target.value })} placeholder="e.g. {}[]" />
           </label>
           <label className="password-require-sets">
             <input type="checkbox" checked={opts.requireEachSet} onChange={(e) => updateOpts({ requireEachSet: e.target.checked })} />
