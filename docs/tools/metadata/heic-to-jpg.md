@@ -6,6 +6,7 @@ subject: "General"
 route: /utilities/heic-to-jpg
 priority: standard
 maturity: unassessed
+last_substantive_review: 2026-12-27
 review_status: cataloged-implementation-review-pending
 ---
 
@@ -20,3 +21,7 @@ Convert iPhone photos from HEIC or HEIF to JPG in your browser. The primary imag
 ## Open-source implementations
 
 - **heic2any 0.0.4** — [upstream source](https://github.com/alexcorvi/heic2any/blob/3428539e643e112323a5b8a2c77c6402cb1372f6/src/heic2any.ts), reviewed 2026-12-23. The browser decoder handles HEIC and HEIF. The wrapper is MIT licensed and includes libheif components under LGPL terms. See [libheif](https://github.com/strukturag/libheif) for source and license information. Load only when a HEIC file is converted. Browser verification remains pending.
+
+## 2026-12-27 workflow pass
+
+- Shared File Converter maximum-edge presets now also available here; same aspect-preserving local JPEG export, no upscale, exact output dimensions and explicit metadata-loss notice. [CloudConvert JPEG Converter](https://cloudconvert.com/jpeg-converter) reviewed for resolution and quality options. Existing pinned heic2any decoder retained; no new dependency. Shared resize helper and PNG browser case cover common sizing logic, not actual HEIC decoding in this pass. Count once with File Converter.

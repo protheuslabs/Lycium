@@ -6,7 +6,7 @@ subject: "General"
 route: /utilities/file-converter
 priority: standard
 review_status: reviewed
-last_substantive_review: 2026-12-16
+last_substantive_review: 2026-12-27
 ---
 
 # File Converter
@@ -24,3 +24,8 @@ Select a HEIC or HEIF photo to default to JPEG. The browser decodes the primary 
 ## External references
 
 - [FreeConvert HEIC to JPG](https://www.freeconvert.com/heic-to-jpg) — competitor workflow reference, reviewed 2026-12-23. Lycium processes files locally.
+
+## 2026-12-27 workflow pass
+
+- [CloudConvert Image Converter](https://cloudconvert.com/image-converter) first-party feature documentation reviewed: resolution, quality and file size controls. Added local maximum edge presets, preserving aspect ratio and avoiding upscaling, with exact output dimensions and invalidation when settings change. Explicit metadata-loss notice; same shared implementation used by HEIC-to-JPG; count as one shared change.
+- Reuse browser ImageBitmap/Canvas and existing heic2any; no new dependency. Model tests cover landscape, portrait, no-upscale, thin images. Browser regression parses output PNG dimensions.

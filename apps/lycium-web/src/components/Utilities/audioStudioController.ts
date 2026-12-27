@@ -148,11 +148,12 @@ export function useAudioStudioController() {
         const decoded = await engine.importFile(file, asset.id);
         engine.registerAsset({ ...decoded, asset });
       }
+      engine.stop(); setPlaying(false);
       engine.releaseUnusedAssets(new Set(bundle.project.assets.map(asset => asset.id)));
       setHistory(createHistory(bundle.project));
       setAssetBlobs(blobs);
       localStorage.setItem(LAST_PROJECT_KEY, bundle.project.id);
-      setSelectedClipId(null); setSelectedTrackId(bundle.project.tracks[0]?.id ?? null); setPlayheadUs(0); setSelection({ startUs: 0, endUs: 0 });
+      setSelectedClipId(null); setSelectedTrackId(bundle.project.tracks[0]?.id ?? null); setPlayheadUs(0); setSelection({ startUs: 0, endUs: 0 }); setExportSelection(false); setClipboard([]);
       setStatusMessage(`Opened ${bundle.project.name}`);
       setSaveState("saved");
     } catch (error) { setErrorMessage(error instanceof Error ? error.message : "The audio project could not be opened."); }
@@ -289,8 +290,9 @@ export function useAudioStudioController() {
         const decoded = await engine.importFile(new File([blob], asset.fileName, { type: asset.mediaType }), asset.id);
         engine.registerAsset({ ...decoded, asset });
       }
+      engine.stop(); setPlaying(false);
       engine.releaseUnusedAssets(new Set(importedProject.assets.map(asset => asset.id)));
-      setHistory(createHistory(importedProject)); setAssetBlobs(bundle.assets); setSelectedClipId(null); setSelectedTrackId(importedProject.tracks[0]?.id ?? null); setPlayheadUs(0);
+      setHistory(createHistory(importedProject)); setAssetBlobs(bundle.assets); setSelectedClipId(null); setSelectedTrackId(importedProject.tracks[0]?.id ?? null); setPlayheadUs(0); setSelection({ startUs: 0, endUs: 0 }); setExportSelection(false); setClipboard([]);
       setStatusMessage("Project archive restored");
     } catch (error) { setErrorMessage(error instanceof Error ? error.message : "Project archive could not be opened."); }
     finally { setBusy(false); }
@@ -311,7 +313,7 @@ export function useAudioStudioController() {
     catch (error) { setErrorMessage(error instanceof Error ? error.message : "Save the current project before starting a new one."); return; }
     engine.stop(); setPlaying(false); engine.releaseUnusedAssets(new Set());
     const next = createEmptyAudioProject(makeId("project"));
-    setHistory(createHistory(next)); setAssetBlobs(new Map()); setSelectedClipId(null); setSelectedTrackId(null); setPlayheadUs(0); setSelection({ startUs: 0, endUs: 0 });
+    setHistory(createHistory(next)); setAssetBlobs(new Map()); setSelectedClipId(null); setSelectedTrackId(null); setPlayheadUs(0); setSelection({ startUs: 0, endUs: 0 }); setExportSelection(false); setClipboard([]);
     setStatusMessage("New project"); setErrorMessage("");
   };
 
@@ -333,7 +335,7 @@ export function useAudioStudioController() {
       await saveAudioProject(project, engine.getAssetBlobs().size ? engine.getAssetBlobs() : assetBlobs);
       await deleteAudioProject(project.id);
       const next = createEmptyAudioProject(makeId("project"));
-      engine.releaseUnusedAssets(new Set()); setHistory(createHistory(next)); setAssetBlobs(new Map()); setSelectedClipId(null); setSelectedTrackId(null); setPlayheadUs(0);
+      engine.stop(); setPlaying(false); engine.releaseUnusedAssets(new Set()); setHistory(createHistory(next)); setAssetBlobs(new Map()); setSelectedClipId(null); setSelectedTrackId(null); setPlayheadUs(0); setSelection({ startUs: 0, endUs: 0 }); setExportSelection(false); setClipboard([]);
       localStorage.removeItem(LAST_PROJECT_KEY); setStatusMessage("Project deleted"); setErrorMessage(""); void refreshRecent();
     } catch (error) { setErrorMessage(error instanceof Error ? error.message : "Project could not be deleted."); }
     finally { setBusy(false); }

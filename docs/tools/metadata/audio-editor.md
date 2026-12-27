@@ -6,7 +6,7 @@ subject: "Audio"
 route: /utilities/audio-editor
 priority: expanded
 review_status: implementation-and-rendered-review-complete-acoustic-review-pending
-last_substantive_review: 2026-12-12
+last_substantive_review: 2026-12-27
 ---
 
 # Audio Studio
@@ -101,3 +101,8 @@ Test on a physical microphone and Safari/Firefox before promoting those paths fr
 ## 2026-12-17 portfolio consolidation
 
 Added measured frequency snapshots and adjustable nondestructive rumble filtering. Broadband denoising and processed-spectrum analysis remain open.
+
+## 2026-12-27 workflow pass
+
+- Fix split affordance: disabled at clip start/end rather than raising an error. New/open/restore/delete project resets cross-project clipboard, time selection and selection-only export; project switches stop old playback. Project management controls cannot start while recording or importing. Existing Audacity/REAPER editing references and browser-native audio engine remain applicable; no dependency or DSP change.
+- Tests: synthetic silent WAV via actual workspace, split control at boundary, copy then new project. No acoustic/physical microphone evidence.
