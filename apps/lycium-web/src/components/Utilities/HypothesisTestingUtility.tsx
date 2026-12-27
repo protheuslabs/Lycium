@@ -74,6 +74,7 @@ export function HypothesisTestingUtility() {
   const [observedText, setObservedText] = useState("30, 22, 18, 30");
   const [expectedText, setExpectedText] = useState("25, 25, 25, 25");
 
+  const numeric = (value: string) => value.trim() ? Number(value) : NaN;
   let result: ReturnType<typeof runHypothesisTest> | null = null;
   let error = "";
   try {
@@ -81,21 +82,21 @@ export function HypothesisTestingUtility() {
       kind,
       tail: kind === "chi-square-gof" ? "greater" : tail,
       alpha,
-      sampleMean: Number(sampleMean),
-      nullMean: Number(nullMean),
-      sampleSd: Number(sampleSd),
-      sampleSize: Number(sampleSize),
-      mean1: Number(mean1),
-      sd1: Number(sd1),
-      n1: Number(n1),
-      mean2: Number(mean2),
-      sd2: Number(sd2),
-      n2: Number(n2),
-      successes: Number(successes),
-      trials: Number(trials),
-      nullProportion: Number(nullProportion),
-      observedCounts: observedText.split(",").map(s => s.trim()).filter(Boolean).map(Number),
-      expectedCounts: expectedText.split(",").map(s => s.trim()).filter(Boolean).map(Number),
+      sampleMean: numeric(sampleMean),
+      nullMean: numeric(nullMean),
+      sampleSd: numeric(sampleSd),
+      sampleSize: numeric(sampleSize),
+      mean1: numeric(mean1),
+      sd1: numeric(sd1),
+      n1: numeric(n1),
+      mean2: numeric(mean2),
+      sd2: numeric(sd2),
+      n2: numeric(n2),
+      successes: numeric(successes),
+      trials: numeric(trials),
+      nullProportion: numeric(nullProportion),
+      observedCounts: observedText.split(",").map(numeric),
+      expectedCounts: expectedText.split(",").map(numeric),
     });
   } catch (err) {
     error = err instanceof Error ? err.message : "Check hypothesis test inputs.";

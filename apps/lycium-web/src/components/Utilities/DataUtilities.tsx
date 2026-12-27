@@ -64,7 +64,7 @@ export function RandomDatasetUtility() {
     <Result>{error ? "—" : `${rows.length} rows generated${sampleCorr !== null ? ` · r = ${sampleCorr.toFixed(3)}` : ""}`}</Result>
     <Alert>{error}</Alert>
     {!error && <>
-      <p className="utility-finance-detail">Same seed and settings always produce the same x,y data{useCorrelation ? " with seeded x and correlated y" : ""}.</p>
+      <p className="utility-finance-detail">Same seed and settings always produce the same x,y data{useCorrelation ? " with seeded x and transformed y; the selected distribution describes the input samples, not the transformed y bounds" : ""}.{useCorrelation && distribution === "integer" && " Integer rounding and clipping can change the achieved correlation."}</p>
       <Field label="CSV preview (first 10 rows)" value={rowsToCsv(rows.slice(0, 10))} multiline readOnly/>
       <button type="button" className="utility-chem-action" onClick={() => downloadText(csv, "lycium-random-dataset.csv", "text/csv")}>Download CSV</button>
     </>}

@@ -5,8 +5,8 @@ classification: utility
 subject: "Data & Analysis"
 route: /utilities/random-dataset-generator
 priority: standard
-review_status: cataloged-implementation-review-pending
-last_substantive_review: not-recorded
+review_status: implementation-audited-partial-browser-review-pending
+last_substantive_review: 2026-12-27
 ---
 
 # Random Dataset Generator
@@ -57,3 +57,12 @@ Inspect the actual desktop and mobile tool, light and dark themes, primary inter
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
 - [x] Add an optional target correlation between generated numerical variables, using the existing seeded generation model.
+
+
+## 2026-12-27 — Focused workflow repair
+
+- Reference-only workflow/technical benchmark: [R random-number generator reference](https://www.stat.ethz.ch/R-manual/R-patched/library/base/help/set.seed.html). Reviewed published documentation/product instructions, not a hands-on comparison. Explicit seed and RNG method support reproducibility. Distribution settings describe the generator, not an arbitrary correlated transform.
+- Implementation: Reject mathematically impossible tiny samples and degenerate seeds instead of silently returning unrelated points; disclose transformed y bounds and integer rounding/clipping impact on achieved r.
+- Evidence: 36 targeted model tests across chemistry, data, hypothesis and logic suites passed locally; standalone desktop/mobile acceptance cases contributed in `dec27-education.spec.ts` for integrated verification. Test two-row non-extremal correlation rejected, ±1 accepted, ordinary reproducibility maintained.
+- Quality dimensions: functionality, reliability, usability, accessibility/interoperability as applicable; no score or maturity promotion. Processing remains local; no external service, dependency or copied source. This bounded repair uses existing primitives, not a major new capability.
+- Next review: production browser verification, keyboard/screen reader behavior and narrow layout; benchmark broader representative workflows against references before making parity claims.

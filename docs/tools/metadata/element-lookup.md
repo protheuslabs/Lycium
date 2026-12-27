@@ -5,8 +5,8 @@ classification: utility
 subject: "Chemistry"
 route: /utilities/element-lookup
 priority: standard
-review_status: cataloged-implementation-review-pending
-last_substantive_review: not-recorded
+review_status: implementation-audited-partial-browser-review-pending
+last_substantive_review: 2026-12-27
 ---
 
 # Element Lookup
@@ -59,3 +59,12 @@ Inspect the actual desktop and mobile tool, light and dark themes, primary inter
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
 - [x] Add a compact element-property preview with electron configuration and a direct action to explore the selected element in Atom Studio. The handoff preserves the selected symbol in the URL and initializes a neutral Atom Studio workspace for that element; the existing Periodic Table link remains available. Verified with Oxygen on desktop/mobile.
+
+
+## 2026-12-27 — Focused workflow repair
+
+- Reference-only workflow/technical benchmark: [PubChem Element pages](https://pubchem.ncbi.nlm.nih.gov/docs/periodic-table-element-pages). Reviewed published documentation/product instructions, not a hands-on comparison. Direct case-insensitive name, symbol and atomic-number navigation; exact target should outrank substrings.
+- Implementation: Exact symbols and names now appear first; Enter selects the first match; selected card identifies itself separately from search.
+- Evidence: 36 targeted model tests across chemistry, data, hypothesis and logic suites passed locally; standalone desktop/mobile acceptance cases contributed in `dec27-education.spec.ts` for integrated verification. Check C selects Carbon even when Calcium/other matches exist; keyboard and touch workflows.
+- Quality dimensions: functionality, reliability, usability, accessibility/interoperability as applicable; no score or maturity promotion. Processing remains local; no external service, dependency or copied source. This bounded repair uses existing primitives, not a major new capability.
+- Next review: production browser verification, keyboard/screen reader behavior and narrow layout; benchmark broader representative workflows against references before making parity claims.

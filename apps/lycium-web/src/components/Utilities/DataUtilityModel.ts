@@ -121,6 +121,7 @@ export function generateDataset(
   if (targetCorrelation !== undefined && targetCorrelation !== null && (!Number.isFinite(targetCorrelation) || targetCorrelation < -1 || targetCorrelation > 1)) {
     throw new Error("Target correlation must be between -1 and 1.");
   }
+  if (targetCorrelation != null && (rows < 2 || (rows === 2 && Math.abs(targetCorrelation) !== 1))) throw new Error("Correlation requires at least three rows (two only for r = ±1).");
   let state = seedNumber(seed);
   const random = () => { state = (state + 0x6D2B79F5) | 0; let t = Math.imul(state ^ (state >>> 15), 1 | state); t ^= t + Math.imul(t ^ (t >>> 7), 61 | t); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const sample = () => {
@@ -140,12 +141,13 @@ export function generateDataset(
   const xCentered = xs.map(v => v - xMean);
   const zCentered = zs.map(v => v - zMean);
   const xNorm = Math.hypot(...xCentered);
-  if (xNorm === 0) return xs.map((x, index) => ({ x, y: zs[index]! }));
+  if (xNorm === 0) throw new Error("The seed produced constant x values; change the seed or row count.");
   const xUnit = xCentered.map(v => v / xNorm);
   const proj = zCentered.reduce((sum, v, i) => sum + v * xUnit[i]!, 0);
   const zPerp = zCentered.map((v, i) => v - proj * xUnit[i]!);
   const zPerpNorm = Math.hypot(...zPerp);
   const zNorm = Math.hypot(...zCentered) || xNorm;
+  if (Math.abs(targetCorrelation) !== 1 && zPerpNorm <= Number.EPSILON * Math.max(zNorm, 1) * 16) throw new Error("The seed produced insufficient variation; change the seed or row count.");
   const zPerpUnit = zPerpNorm > 0 ? zPerp.map(v => v / zPerpNorm) : xUnit;
   const r = targetCorrelation;
   const orthogonalWeight = Math.sqrt(Math.max(0, 1 - r * r));
