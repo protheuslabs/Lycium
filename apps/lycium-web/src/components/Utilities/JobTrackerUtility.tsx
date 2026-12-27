@@ -24,7 +24,15 @@ const asDateTime = (value?: string) => {
   const date = new Date(time);
   return new Date(time - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
 };
-const dateLabel = (value?: string) => value && !Number.isNaN(Date.parse(value)) ? new Date(value).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "—";
+const dateLabel = (value?: string) => {
+  if (!value || !Number.isFinite(Date.parse(value))) return "—";
+  // CSV and date inputs preserve a calendar day, not an instant in UTC.
+  // Format those dates without a time-zone shift; timestamps still use local time.
+  return new Date(value).toLocaleDateString(undefined, {
+    month: "short", day: "numeric", year: "numeric",
+    ...(/^\d{4}-\d{2}-\d{2}$/.test(value) ? { timeZone: "UTC" } : {}),
+  });
+};
 type Draft = Partial<JobCrmApplication> & { companyName?: string };
 type ActivityLinksDraft = { title: string; description: string; applicationId: string; companyId: string; contactId: string };
 type ActivityLogDraft = ActivityLinksDraft & { type: JobCrmActivityType; occurredAt: string };
