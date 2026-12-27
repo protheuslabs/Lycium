@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppWindow, Download, DoorOpen, FilePlus2, Grid2X2, Maximize2, MoveDown, MoveLeft, MoveRight, MoveUp, Printer, RotateCw, Ruler, Save, Trash2, Upload, ZoomIn, ZoomOut } from "lucide-react";
 import { detectFloorRooms, validPartition } from "./floorPlanRooms";
-import { addFurniture, createFloorPlan, editOpening, FURNITURE_PRESETS, moveFurniture, roomArea, validateFloorPlan, type FloorPlanDocument, type FloorPlanOpening, type FurnitureKind, type OpeningKind, type WallSide } from "./floorPlanModel";
+import { addFurniture, createFloorPlan, editOpening, FURNITURE_PRESETS, moveFurniture, resizeFloorPlan, roomArea, validateFloorPlan, type FloorPlanDocument, type FloorPlanOpening, type FurnitureKind, type OpeningKind, type WallSide } from "./floorPlanModel";
 import { listFloorPlans, loadFloorPlan, saveFloorPlan, type SavedFloorPlan } from "./floorPlanStorage";
 import "./floorPlanStudio.css";
 
@@ -116,17 +116,11 @@ export function FloorPlanUtility() {
 
   const setDimension = (key: "roomWidth" | "roomDepth", value: number) => {
     if (!plan || !Number.isFinite(value)) return;
-    const newValue = Math.max(1, Math.min(100, value));
-    updatePlan(current => ({
-      ...current,
-      [key]: newValue,
-      furniture: current.furniture.map(item => ({
-        ...item,
-        x: Math.min(item.x, Math.max(0, (key === "roomWidth" ? newValue : current.roomWidth) - item.width)),
-        y: Math.min(item.y, Math.max(0, (key === "roomDepth" ? newValue : current.roomDepth) - item.depth)),
-      })),
-      updatedAt: new Date().toISOString(),
-    }));
+    try {
+      const next = resizeFloorPlan(plan, key, value);
+      updatePlan(() => next);
+      setError("");
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Room cannot be resized around these objects."); }
   };
 
   const addOpening = (kind: OpeningKind, side: WallSide) => {
@@ -190,6 +184,7 @@ export function FloorPlanUtility() {
     if (!svgRef.current) return;
     const copy = svgRef.current.cloneNode(true) as SVGSVGElement;
     copy.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+    copy.setAttribute("viewBox", `0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`);
     copy.setAttribute("width", "1200");
     copy.setAttribute("height", "840");
     const style = document.createElementNS("http://www.w3.org/2000/svg", "style");

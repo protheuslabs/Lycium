@@ -6,7 +6,7 @@ subject: "General"
 route: /utilities/api-studio
 priority: standard
 review_status: reviewed
-last_substantive_review: 2026-12-16
+last_substantive_review: 2026-12-27
 ---
 
 # API Studio
@@ -26,3 +26,9 @@ Verification at that checkpoint: targeted ESLint and `git diff --check` passed. 
 - Added HEAD and PATCH requests, disabled the body editor for methods whose bodies this tool omits, and abort in-flight requests when the tool unmounts. Duration now includes response-body reading.
 - Replaced the expanding response-header section with compact Body/Headers views and refined the request/editor layout for narrow containers. Request fields have accessible labels.
 - TypeScript and targeted ESLint passed; the local page layout was inspected. No automated tests or external HTTP requests were run. Browser CORS rules still govern which response headers are exposed.
+
+### Dec 27, 2026 — request fidelity and response transfer
+- Reproduced by source: non-string JSON values passed object validation and Fetch could coerce them into unexpected text; now string-only header values are validated before sending. Blank header JSON still means no headers.
+- Response formatting is useful for reading but previously changed copied JSON bytes; the Copy raw body action retains actual response text separately, with error/cancel text not offered as an HTTP body. Duration and copy feedback reset between attempts. Requests remain browser-local, subject to CORS; no credentials or headers persisted.
+- First-party workflow references reviewed today: [Postman request headers](https://learning.postman.com/docs/use/send-requests/create-requests/headers/) (competitive/workflow, explicit names/values), [Postman response structure](https://learning.postman.com/docs/use/send-requests/response-data/responses) (workflow, separate body/header views), [MDN Headers constructor](https://developer.mozilla.org/en-US/docs/Web/API/Headers/Headers) (technical standard, string values). Existing browser Fetch/Headers sufficient; no new dependency or source reuse.
+- Added model validation and intercepted synthetic HTTP browser workflow in `dec27-studios.spec.ts`; exact integrated verification pending. Next: explicit query parameter editing and saved requests with opt-in secret handling; no parity/quality score claim.

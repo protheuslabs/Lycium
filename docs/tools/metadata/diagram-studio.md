@@ -7,7 +7,7 @@ route: /utilities/diagram-studio
 priority: high
 review_status: reviewed
 maturity: unassessed
-last_substantive_review: 2026-12-14
+last_substantive_review: 2026-12-27
 ---
 
 # Diagram Studio
@@ -49,3 +49,9 @@ Reuse existing React Flow rather than implement pointer geometry, pan/zoom, node
 - [React Flow examples](https://reactflow.dev/examples) — implementation and interaction documentation; package is already installed under MIT.
 - [Excalidraw source](https://github.com/excalidraw/excalidraw) — MIT product and open-format benchmark; not adopted.
 - [diagrams.net source](https://github.com/jgraph/drawio) — product comparison; no source copied and license suitability was not established here.
+
+## 2026-12-27 focused workflow improvements
+
+Bounded feedback-loop arrangement and drag-free node linking. Previous arrangement assigned increasing layers to feedback cycles and spread unrelated roots across columns. Breadth-first layers put roots together, remain finite for loops; connection inspector now offers available targets and calls the existing validated edge operation. React Flow remains the established dependency; no new source or dependency. Architecture Designer shares this workspace and may inherit the fixes; not separately counted.
+
+Quality dimensions: Functionality, accessibility, responsiveness. Complex directed graphs remain manually editable; no optimizer or screen-reader audit. All processing remains browser-local except the previewed site itself. Candidate deterministic and actual-route browser regression coverage: `dec27-design.test.ts` (model cases) and `e2e/dec27-design.spec.ts`. No score or maturity promotion; integrated verification pending.

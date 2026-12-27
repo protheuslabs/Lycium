@@ -159,3 +159,11 @@ export function validateFloorPlan(value: unknown): FloorPlanDocument {
   }
   return doc as FloorPlanDocument;
 }
+
+export function resizeFloorPlan(document: FloorPlanDocument, key: "roomWidth" | "roomDepth", value: number): FloorPlanDocument {
+  if (!Number.isFinite(value) || value < 1 || value > 100) throw new Error("Room dimensions must be between 1 and 100 meters.");
+  const next = { ...document, [key]: value };
+  return validateFloorPlan({ ...next, furniture: document.furniture.map(item => ({
+    ...item, x: Math.min(item.x, Math.max(0, next.roomWidth - item.width)), y: Math.min(item.y, Math.max(0, next.roomDepth - item.depth)),
+  })), updatedAt: new Date().toISOString() });
+}

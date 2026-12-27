@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { calculatePricing } from "./pricingSimulatorModel";
+import { useEffect, useState } from "react";
+import { calculatePricing, calculateAcquisition } from "./pricingSimulatorModel";
 import "./studentUtilities.css";
 
 export function PricingSimulatorUtility() {
@@ -9,6 +9,20 @@ export function PricingSimulatorUtility() {
   const [cost, setCost] = useState("3");
   const [customers, setCustomers] = useState("250");
   const [churn, setChurn] = useState("4");
+  const [acquisition, setAcquisition] = useState("");
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    try {
+      const data = JSON.parse(localStorage.getItem("lycium-pricing-assumptions-v1") || "null");
+      if (Array.isArray(data) && data.length === 5 && data.every(value => typeof value === "string")) {
+        setPrice(data[0]); setCost(data[1]); setCustomers(data[2]); setChurn(data[3]); setAcquisition(data[4]);
+      }
+    } catch { /* optional storage */ }
+    setReady(true);
+  }, []);
+  useEffect(() => {
+    if (ready) try { localStorage.setItem("lycium-pricing-assumptions-v1", JSON.stringify([price, cost, customers, churn, acquisition])); } catch { /* optional storage */ }
+  }, [ready, price, cost, customers, churn, acquisition]);
   const fields = [
     { label: "Monthly price ($)", value: price, set: setPrice, max: undefined },
     { label: "Monthly cost per customer ($)", value: cost, set: setCost, max: undefined },
@@ -16,6 +30,7 @@ export function PricingSimulatorUtility() {
     { label: "Monthly churn (%)", value: churn, set: setChurn, max: 100 },
   ];
   const result = calculatePricing(price, cost, customers, churn);
+  const acquisitionMetrics = calculateAcquisition(price, cost, churn, acquisition);
   const currency = (value: number) => value.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 2 });
   return <div className="grid gap-4">
     <div className="grid gap-3 sm:grid-cols-2">
@@ -34,6 +49,12 @@ export function PricingSimulatorUtility() {
           ["Next month revenue after churn", currency(result.nextRevenue)],
         ].map(([label, value]) => <div key={label} className="grid gap-1 rounded-xl border p-3"><small>{label}</small><strong className="text-lg">{value}</strong></div>)}
       </div>}
+    <label className="utility-chem-field"><span>Customer acquisition cost ($, optional)</span><input type="number" min={0} step="any" value={acquisition} onChange={event => setAcquisition(event.target.value)}/></label>
+    {acquisition.trim() && (!acquisitionMetrics ? <p role="alert">Enter a finite, nonnegative acquisition cost and valid pricing assumptions.</p> :
+      <div className="grid gap-3 sm:grid-cols-2" aria-live="polite">
+        <div className="grid gap-1 rounded-xl border p-3"><small>Gross profit payback</small><strong>{acquisitionMetrics.payback === null ? "No positive gross profit" : `${acquisitionMetrics.payback.toFixed(2)} months`}</strong></div>
+        <div className="grid gap-1 rounded-xl border p-3"><small>Lifetime gross profit / CAC</small><strong>{acquisitionMetrics.ratio === null ? "Unavailable at zero churn or CAC" : `${acquisitionMetrics.ratio.toFixed(2)}×`}</strong></div>
+      </div>)}
     <small>Assumes constant monthly churn and price, with no new customers. Lifetime gross profit uses monthly gross profit per customer divided by churn.</small>
   </div>;
 }

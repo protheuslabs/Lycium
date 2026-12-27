@@ -90,14 +90,14 @@ export function AudioStudioView(props: AudioStudioViewProps) {
       <AudioLines size={18} className="audio-studio-brand-icon" aria-hidden="true"/>
       <input className="audio-studio-project-name" aria-label="Project name" value={projectNameDraft} onChange={event => setProjectNameDraft(event.target.value)} onBlur={() => { const name = projectNameDraft.trim() || "Untitled audio project"; if (name !== project.name) setProject({ ...project, name }, "Renamed project"); }} onKeyDown={event => { if (event.key === "Enter") event.currentTarget.blur(); }}/>
       <span className={`audio-studio-save-state is-${saveState}`} role="status">{saveState === "saving" ? <LoaderCircle size={13} className="audio-studio-spin"/> : saveState === "saved" ? <Check size={13}/> : <X size={13}/>} {saveState === "saving" ? "Saving" : saveState === "saved" ? "Saved locally" : "Save failed"}</span>
-      <button className="audio-studio-toolbar-button" onClick={newProject} aria-label="New project"><Plus size={15}/> New</button>
+      <button className="audio-studio-toolbar-button" onClick={newProject} disabled={!hydrated || busy || recording} aria-label="New project"><Plus size={15}/> New</button>
       <label className="audio-studio-toolbar-button audio-studio-open-menu"><FolderOpen size={15}/><span>Open</span><ChevronDown size={12}/>
-        <select aria-label="Open recent audio project" value="" onChange={event => { if (event.target.value) void loadBundle(event.target.value); }}><option value="">Recent projects…</option>{recentProjects.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select>
+        <select aria-label="Open recent audio project" disabled={!hydrated || busy || recording} value="" onChange={event => { if (event.target.value) void loadBundle(event.target.value); }}><option value="">Recent projects…</option>{recentProjects.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select>
       </label>
-      <button className="audio-studio-toolbar-button" onClick={() => archiveInputRef.current?.click()}><Upload size={15}/> Restore</button>
+      <button className="audio-studio-toolbar-button" onClick={() => archiveInputRef.current?.click()} disabled={!hydrated || busy || recording}><Upload size={15}/> Restore</button>
       <button className="audio-studio-toolbar-button" onClick={() => void saveCurrent()}><Save size={15}/> Save</button>
-      <button className="audio-studio-toolbar-button" onClick={() => void duplicateProject()} disabled={busy}><Copy size={14}/> Duplicate</button>
-      <button className="audio-studio-toolbar-button" onClick={() => void removeProject()} disabled={busy}><Trash2 size={14}/> Delete</button>
+      <button className="audio-studio-toolbar-button" onClick={() => void duplicateProject()} disabled={!hydrated || busy || recording}><Copy size={14}/> Duplicate</button>
+      <button className="audio-studio-toolbar-button" onClick={() => void removeProject()} disabled={!hydrated || busy || recording}><Trash2 size={14}/> Delete</button>
       <button className="audio-studio-toolbar-button" onClick={() => void exportArchive()} disabled={busy}><Download size={15}/> Backup</button>
       <button className="audio-studio-toolbar-button" onClick={() => void exportWav()} disabled={busy || !project.clips.length}><Download size={15}/> Export WAV</button>
       <button className="audio-studio-icon-button" aria-label="Undo" title="Undo (⌘/Ctrl+Z)" onClick={undo} disabled={!history.past.length}><Undo2 size={16}/></button>
@@ -109,7 +109,7 @@ export function AudioStudioView(props: AudioStudioViewProps) {
       <button onClick={copySelection} title="Copy selection" disabled={!selectedClip && !selectRange}><Copy size={14}/> Copy</button>
       <button onClick={cutSelection} title="Cut selection" disabled={!selectedClip && !selectRange}><Scissors size={14}/> Cut</button>
       <button onClick={pasteSelection} title="Paste at playhead" disabled={!clipboard.length}><Upload size={14}/> Paste</button>
-      <button onClick={splitSelected} title="Split selected clip at playhead" disabled={!selectedClip}><AudioLines size={14}/> Split</button>
+      <button onClick={splitSelected} title="Split selected clip at playhead" disabled={!selectedClip || playheadUs <= selectedClip.positionUs || playheadUs >= selectedClip.positionUs + audioClipDurationUs(selectedClip)}><AudioLines size={14}/> Split</button>
       <button onClick={() => selectedClip && executeCommands([{ type: "clip.trim", id: selectedClip.id, startUs: selection.startUs, endUs: selection.endUs }], "Trimmed to selection")} disabled={!selectedClip || !selectRange}>Trim to selection</button>
       <button onClick={cropSelection} disabled={!selectRange}>Crop to selection</button>
       <button onClick={deleteSelection} disabled={!selectedClip && !selectRange}><Trash2 size={14}/> Delete</button>

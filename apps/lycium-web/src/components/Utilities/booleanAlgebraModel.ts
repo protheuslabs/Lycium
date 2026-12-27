@@ -21,7 +21,8 @@ type Token =
   | { kind: "id"; value: string }
   | { kind: "op"; value: "AND" | "OR" | "XOR" | "NAND" | "NOR" | "IMPLIES" | "NOT" }
   | { kind: "lparen" }
-  | { kind: "rparen" };
+  | { kind: "rparen" }
+  | { kind: "postfix-not" };
 
 function tokenizeBoolean(input: string): Token[] {
   const tokens: Token[] = [];
@@ -31,7 +32,8 @@ function tokenizeBoolean(input: string): Token[] {
     if (/\s/.test(ch)) { i += 1; continue; }
     if (ch === "(") { tokens.push({ kind: "lparen" }); i += 1; continue; }
     if (ch === ")") { tokens.push({ kind: "rparen" }); i += 1; continue; }
-    if (ch === "!" || ch === "~" || ch === "¬" || ch === "'") {
+    if (ch === "'") { tokens.push({ kind: "postfix-not" }); i += 1; continue; }
+    if (ch === "!" || ch === "~" || ch === "¬") {
       tokens.push({ kind: "op", value: "NOT" });
       i += 1;
       continue;
@@ -76,9 +78,9 @@ function tokenizeBoolean(input: string): Token[] {
   for (let idx = 0; idx < tokens.length; idx += 1) {
     const tok = tokens[idx]!;
     const prev = out[out.length - 1];
-    const prevEndsExpr = prev && (prev.kind === "id" || prev.kind === "rparen");
+    const prevEndsExpr = prev && (prev.kind === "id" || prev.kind === "rparen" || prev.kind === "postfix-not");
     const currStartsExpr = tok.kind === "id" || tok.kind === "lparen" || (tok.kind === "op" && tok.value === "NOT");
-    if (prevEndsExpr && currStartsExpr && !(tok.kind === "op" && tok.value === "NOT" && input.includes("'"))) {
+    if (prevEndsExpr && currStartsExpr) {
       // Check carefully: postfix ' handled as standalone token check below
       if (tok.kind !== "op" || tok.value === "NOT") out.push({ kind: "op", value: "AND" });
     }
@@ -89,9 +91,7 @@ function tokenizeBoolean(input: string): Token[] {
 
 export function parseBooleanExpression(raw: string): BoolAst {
   if (!raw.trim()) throw new Error("Enter a boolean expression such as (A AND B) OR NOT C.");
-  // Re-parse handling postfix `'` cleanly by preprocessing A' -> !(A)
-  const preprocessed = raw.replace(/([A-Za-z01])\s*'/g, "NOT $1");
-  const tokens = tokenizeBoolean(preprocessed);
+  const tokens = tokenizeBoolean(raw);
   let pos = 0;
 
   const peek = () => tokens[pos];
@@ -102,13 +102,10 @@ export function parseBooleanExpression(raw: string): BoolAst {
   };
 
   function parseImplies(): BoolAst {
-    let left = parseOr();
-    while (peekOp("IMPLIES")) {
-      consume();
-      const right = parseOr();
-      left = { type: "bin", op: "IMPLIES", left, right };
-    }
-    return left;
+    const left = parseOr();
+    if (!peekOp("IMPLIES")) return left;
+    consume();
+    return { type: "bin", op: "IMPLIES", left, right: parseImplies() };
   }
 
   function parseOr(): BoolAst {
@@ -143,7 +140,9 @@ export function parseBooleanExpression(raw: string): BoolAst {
       consume();
       return { type: "not", child: parseUnary() };
     }
-    return parsePrimary();
+    let expression = parsePrimary();
+    while (peek()?.kind === "postfix-not") { consume(); expression = { type: "not", child: expression }; }
+    return expression;
   }
 
   function parsePrimary(): BoolAst {

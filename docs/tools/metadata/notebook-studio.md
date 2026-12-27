@@ -51,3 +51,8 @@ Known V1 limits: arbitrary PyPI packages, Jupyter magics, widgets, interactive p
 ## 2026-12-17 portfolio consolidation
 
 Added Python variable inspection and sortable/filterable dataframe previews using the existing kernel. JavaScript variable inspection remains unsupported.
+
+### Dec 27, 2026 — safe structural undo
+- Source audit found structural undo popped snapshots without notebook identity checks, and restored the whole snapshot over later unrelated source/title/metadata edits. Undo now selects the active document's own history and restores its previous cell ordering/deletions while preserving newer content and document metadata. No-op structural actions no longer consume history. Creating a notebook flushes dirty previous work before opening the new one.
+- Existing Jupyter Notebook/JupyterLab/Colab and other references above establish document and cell editing workflow; prior reviewed browser kernel, CodeMirror, and nbformat infrastructure remain unchanged. No new code dependency or external file transfer, and no score changes.
+- Model tests in `dec27-notebook.test.ts`; integrated standalone regression in `dec27-studios.spec.ts` checks cross-document isolation and preservation of content after structural undo. Actual runtime execution outside this change scope; integrated browser verification pending. Next: recoverable per-document undo history across reload and better autosave recovery.

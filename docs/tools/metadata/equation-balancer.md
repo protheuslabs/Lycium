@@ -5,8 +5,8 @@ classification: utility
 subject: "Chemistry"
 route: /utilities/equation-balancer
 priority: standard
-review_status: cataloged-implementation-review-pending
-last_substantive_review: not-recorded
+review_status: implementation-audited-partial-browser-review-pending
+last_substantive_review: 2026-12-27
 ---
 
 # Equation Balancer
@@ -59,3 +59,12 @@ Inspect the actual desktop and mobile tool, light and dark themes, primary inter
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
 - [x] Display before-and-after atom counts in a compact conservation table, highlighting any imbalances.
+
+
+## 2026-12-27 — Focused workflow repair
+
+- Reference-only workflow/technical benchmark: [WebQC chemical equation balancer](https://www.webqc.org/balanced-equation-). Reviewed published documentation/product instructions, not a hands-on comparison. Ionic charge notation is an explicit part of equation input and species identity; result must preserve charged species and phases.
+- Implementation: Preserve charges and phases in displayed balanced equations, export editable ASCII instead of typographic-only subscript output, and suppress copying an invalid result.
+- Evidence: 36 targeted model tests across chemistry, data, hypothesis and logic suites passed locally; standalone desktop/mobile acceptance cases contributed in `dec27-education.spec.ts` for integrated verification. Ag+/Cl− aqueous precipitation preserves phase and charge and copied result parses identically.
+- Quality dimensions: functionality, reliability, usability, accessibility/interoperability as applicable; no score or maturity promotion. Processing remains local; no external service, dependency or copied source. This bounded repair uses existing primitives, not a major new capability.
+- Next review: production browser verification, keyboard/screen reader behavior and narrow layout; benchmark broader representative workflows against references before making parity claims.

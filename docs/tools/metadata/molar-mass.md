@@ -5,8 +5,8 @@ classification: utility
 subject: "Chemistry"
 route: /utilities/molar-mass
 priority: standard
-review_status: cataloged-implementation-review-pending
-last_substantive_review: not-recorded
+review_status: implementation-audited-partial-browser-review-pending
+last_substantive_review: 2026-12-27
 ---
 
 # Molar Mass
@@ -62,3 +62,12 @@ Inspect the actual desktop and mobile tool, light and dark themes, primary inter
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
 - [x] Show an element-by-element mass contribution bar with percentages and atom counts. Values use the shared formula parser and authoritative element atomic weights; rows sort by mass contribution. Verified on desktop/mobile and inspected in the rendered route.
+
+
+## 2026-12-27 — Focused workflow repair
+
+- Reference-only workflow/technical benchmark: [WebQC Molar Mass Calculator](https://www.webqc.org/mmcalc.php). Reviewed published documentation/product instructions, not a hands-on comparison. Formula entry and elemental mass breakdown provide a clear useful result and distinguish valid from invalid chemistry.
+- Implementation: Normalize pasted Unicode subscripts and guard against unsafe composition counts; use a text keyboard and omit copying when no valid result exists.
+- Evidence: 36 targeted model tests across chemistry, data, hypothesis and logic suites passed locally; standalone desktop/mobile acceptance cases contributed in `dec27-education.spec.ts` for integrated verification. Ca(OH)₂ equals ASCII input; unsafe nested counts rejected; invalid symbol hides copy.
+- Quality dimensions: functionality, reliability, usability, accessibility/interoperability as applicable; no score or maturity promotion. Processing remains local; no external service, dependency or copied source. This bounded repair uses existing primitives, not a major new capability.
+- Next review: production browser verification, keyboard/screen reader behavior and narrow layout; benchmark broader representative workflows against references before making parity claims.

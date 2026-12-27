@@ -16,13 +16,18 @@
   },
   "api-studio": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-16",
+    "reviewDate": "2026-12-27",
     "priority": "standard"
   },
   "architecture-designer": {
     "maturity": "unassessed",
     "reviewDate": "2026-12-14",
     "priority": "high"
+  },
+  "argument-mapper": {
+    "maturity": "unassessed",
+    "reviewDate": "2026-12-27",
+    "priority": "standard"
   },
   "atom": {
     "maturity": "unassessed",
@@ -31,7 +36,7 @@
   },
   "audio-editor": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-12",
+    "reviewDate": "2026-12-27",
     "priority": "expanded"
   },
   "barcode-generator": {
@@ -51,7 +56,7 @@
   },
   "boolean-algebra": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-09",
+    "reviewDate": "2026-12-27",
     "priority": "standard"
   },
   "break-even-calculator": {
@@ -62,6 +67,11 @@
   "business-model-canvas": {
     "maturity": "unassessed",
     "reviewDate": "2026-12-25",
+    "priority": "standard"
+  },
+  "chart-builder": {
+    "maturity": "unassessed",
+    "reviewDate": "2026-12-27",
     "priority": "standard"
   },
   "checklist-builder": {
@@ -116,7 +126,7 @@
   },
   "database-studio": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-12",
+    "reviewDate": "2026-12-27",
     "priority": "expanded"
   },
   "decision-matrix": {
@@ -141,7 +151,7 @@
   },
   "diagram-studio": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-14",
+    "reviewDate": "2026-12-27",
     "priority": "high"
   },
   "dice-simulator": {
@@ -176,7 +186,7 @@
   },
   "element-lookup": {
     "maturity": "unassessed",
-    "reviewDate": "not-recorded",
+    "reviewDate": "2026-12-27",
     "priority": "standard"
   },
   "empirical-formula": {
@@ -186,7 +196,7 @@
   },
   "equation-balancer": {
     "maturity": "unassessed",
-    "reviewDate": "not-recorded",
+    "reviewDate": "2026-12-27",
     "priority": "standard"
   },
   "event-planner": {
@@ -216,7 +226,7 @@
   },
   "file-converter": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-16",
+    "reviewDate": "2026-12-27",
     "priority": "standard"
   },
   "final-exam-grade-calculator": {
@@ -226,7 +236,7 @@
   },
   "financial-modeling": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-15",
+    "reviewDate": "2026-12-27",
     "priority": "expanded"
   },
   "flashcards": {
@@ -236,7 +246,7 @@
   },
   "floor-plan-designer": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-15",
+    "reviewDate": "2026-12-27",
     "priority": "expanded"
   },
   "form-builder": {
@@ -276,7 +286,7 @@
   },
   "heic-to-jpg": {
     "maturity": "unassessed",
-    "reviewDate": null,
+    "reviewDate": "2026-12-27",
     "priority": "standard"
   },
   "home-maintenance": {
@@ -286,7 +296,7 @@
   },
   "hypothesis-testing": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-09",
+    "reviewDate": "2026-12-27",
     "priority": "standard"
   },
   "idea-incubator": {
@@ -311,7 +321,7 @@
   },
   "image-to-pdf": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-16",
+    "reviewDate": "2026-12-27",
     "priority": "standard"
   },
   "inflation-calculator": {
@@ -356,7 +366,7 @@
   },
   "life-dashboard": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-15",
+    "reviewDate": "2026-12-27",
     "priority": "standard"
   },
   "loan-calculator": {
@@ -401,7 +411,7 @@
   },
   "molar-mass": {
     "maturity": "unassessed",
-    "reviewDate": "not-recorded",
+    "reviewDate": "2026-12-27",
     "priority": "standard"
   },
   "molarity": {
@@ -436,7 +446,7 @@
   },
   "ocr-scanner": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-16",
+    "reviewDate": "2026-12-27",
     "priority": "standard"
   },
   "ohms-law": {
@@ -526,7 +536,7 @@
   },
   "pricing-simulator": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-16",
+    "reviewDate": "2026-12-27",
     "priority": "standard"
   },
   "priority-matrix": {
@@ -546,7 +556,7 @@
   },
   "proposal-builder": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-16",
+    "reviewDate": "2026-12-27",
     "priority": "standard"
   },
   "qr-generator": {
@@ -566,7 +576,7 @@
   },
   "random-dataset-generator": {
     "maturity": "unassessed",
-    "reviewDate": "not-recorded",
+    "reviewDate": "2026-12-27",
     "priority": "standard"
   },
   "random-picker": {
@@ -589,6 +599,11 @@
     "reviewDate": "2026-12-15",
     "priority": "high"
   },
+  "recipe-studio": {
+    "maturity": "unassessed",
+    "reviewDate": "2026-12-27",
+    "priority": "standard"
+  },
   "reference-manager": {
     "maturity": "unassessed",
     "reviewDate": "2026-12-26",
@@ -601,7 +616,7 @@
   },
   "relationship-manager": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-15",
+    "reviewDate": "2026-12-27",
     "priority": "standard"
   },
   "resistance-calculator": {
@@ -616,7 +631,7 @@
   },
   "responsive-preview": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-16",
+    "reviewDate": "2026-12-27",
     "priority": "standard"
   },
   "reynolds-number": {
@@ -636,12 +651,12 @@
   },
   "scenario-planner": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-16",
+    "reviewDate": "2026-12-27",
     "priority": "standard"
   },
   "schedule-poll": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-15",
+    "reviewDate": "2026-12-27",
     "priority": "standard"
   },
   "scientific-calculator": {
@@ -661,12 +676,12 @@
   },
   "screen-time-journal": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-15",
+    "reviewDate": "2026-12-27",
     "priority": "standard"
   },
   "screenshot-studio": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-16",
+    "reviewDate": "2026-12-27",
     "priority": "standard"
   },
   "signature-maker": {
@@ -696,7 +711,7 @@
   },
   "sop-builder": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-16",
+    "reviewDate": "2026-12-27",
     "priority": "standard"
   },
   "speech-reader": {
@@ -706,7 +721,7 @@
   },
   "spreadsheet-studio": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-16",
+    "reviewDate": "2026-12-27",
     "priority": "studio"
   },
   "sql-scratchpad": {
@@ -801,7 +816,7 @@
   },
   "transcription-studio": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-09",
+    "reviewDate": "2026-12-27",
     "priority": "flagship-candidate"
   },
   "travel-planner": {
@@ -826,12 +841,17 @@
   },
   "vector-studio": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-14",
+    "reviewDate": "2026-12-27",
     "priority": "studio"
   },
   "voltage-divider": {
     "maturity": "unassessed",
     "reviewDate": "not-recorded",
+    "priority": "standard"
+  },
+  "wardrobe-planner": {
+    "maturity": "unassessed",
+    "reviewDate": "2026-12-27",
     "priority": "standard"
   },
   "website-builder": {
@@ -841,7 +861,7 @@
   },
   "weekly-budget": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-15",
+    "reviewDate": "2026-12-27",
     "priority": "standard"
   },
   "weighted-grade-calculator": {

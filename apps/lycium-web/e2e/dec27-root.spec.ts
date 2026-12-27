@@ -1,0 +1,64 @@
+import { expect, test } from "@playwright/test";
+import { openUtility } from "./fixtures/openUtility";
+import { readFile } from "node:fs/promises";
+
+test("wardrobe edits a saved garment and filters without deleting items", async ({page}) => {
+  await openUtility(page, "/Lycium/utilities/wardrobe-planner");
+  await page.getByRole("button",{name:"Edit Navy Hoodie"}).click();
+  await page.getByLabel("Clothing item",{exact:true}).fill("Winter Jacket");
+  await page.getByRole("button",{name:"Save item"}).click();
+  await page.getByLabel("Filter season").selectOption("Warm");
+  await expect(page.getByText("Winter Jacket",{exact:true})).toHaveCount(0);
+  await expect(page.getByText("White Sneakers",{exact:true})).toBeVisible();
+  await page.getByLabel("Filter season").selectOption("");
+  await page.getByLabel("Search wardrobe").fill("jacket");
+  await expect(page.getByText("Winter Jacket",{exact:true})).toBeVisible();
+  await expect(page.getByText("1 of 2 clothing items")).toBeVisible();
+  await page.reload();
+  await expect(page.getByText("Winter Jacket",{exact:true})).toBeVisible();
+});
+test("recipe edits without duplication and finds by ingredient", async ({page}) => {
+  await openUtility(page, "/Lycium/utilities/recipe-studio");
+  await page.getByRole("button",{name:"Edit Quick Garlic Pasta"}).click();
+  await page.getByLabel("Recipe name",{exact:true}).fill("Garlic Dinner");
+  await page.getByLabel("Servings",{exact:true}).fill("4");
+  await page.getByRole("button",{name:"Save changes"}).click();
+  await page.getByLabel("Search recipes and ingredients").fill("olive oil");
+  await expect(page.getByRole("heading",{name:"Garlic Dinner"})).toBeVisible();
+  await expect(page.getByText("4 servings",{exact:true})).toBeVisible();
+  await page.getByLabel("Search recipes and ingredients").fill("not found");
+  await expect(page.getByText("No matching recipes.")).toBeVisible();
+  await page.reload();
+  await expect(page.getByText("1 of 1 recipes")).toBeVisible();
+  await expect(page.getByRole("heading",{name:"Garlic Dinner"})).toBeVisible();
+});
+test("chart plots signed quoted CSV with valid exported SVG and rejects invalid input", async ({page}) => {
+  await openUtility(page, "/Lycium/utilities/chart-builder");
+  await page.getByLabel("Data (Label, Value per line)").fill('Label,Value\n"Jan, North",-10\nFeb,10');
+  const plot = page.getByRole("img",{name:"Weekly Study Minutes"});
+  await expect(plot.locator("rect")).toHaveCount(2);
+  await expect(plot.locator("rect").first()).toHaveAttribute("y","100");
+  await expect(plot.locator("rect").first()).toHaveAttribute("height","60");
+  await expect(plot.locator("rect").last()).toHaveAttribute("y","40");
+  const download = page.waitForEvent("download");
+  await page.getByRole("button",{name:"Export SVG"}).click();
+  const file = await (await download).path();
+  expect(await readFile(file!,"utf8")).toContain('xmlns="http://www.w3.org/2000/svg"');
+  await page.getByLabel("Data (Label, Value per line)").fill("A,\nB,2");
+  await expect(page.getByText("Data row 1:",{exact:false})).toBeVisible();
+  await expect(page.getByRole("button",{name:"Export SVG"})).toHaveCount(0);
+});
+test("argument points edit in place and an empty thesis survives reload", async ({page}) => {
+  await openUtility(page, "/Lycium/utilities/argument-mapper");
+  await page.getByRole("button",{name:"Edit Reduces textbook costs for students by hundreds of dollars per semester."}).click();
+  await page.getByLabel("Argument point").fill("Reduces student spending");
+  await page.getByLabel("Argument node type").selectOption("objection");
+  await page.getByRole("button",{name:"Save point"}).click();
+  await expect(page.locator(".utility-list-row").filter({hasText:"Reduces student spending"})).toContainText("objection");
+  await page.getByLabel("Central Claim / Thesis").fill("");
+  await page.reload();
+  await expect(page.getByLabel("Central Claim / Thesis")).toHaveValue("");
+  await expect(page.locator(".utility-list-row")).toHaveCount(3);
+  await expect(page.locator(".utility-list-row").filter({hasText:"Reduces student spending"})).toContainText("objection");
+  await expect(page.getByRole("button",{name:"Edit Reduces student spending",exact:true})).toBeVisible();
+});

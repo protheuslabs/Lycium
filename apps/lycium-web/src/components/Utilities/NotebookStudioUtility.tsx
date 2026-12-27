@@ -75,11 +75,11 @@ export function NotebookStudioUtility() {
   const replaceCurrent = useCallback((update: (current: NotebookDocument) => NotebookDocument, structural = false) => {
     const current = documentRef.current;
     if (!current) return;
+    const next = update(current);
+    if (next === current) return;
     if (structural) {
       structuralHistoryRef.current = [...structuralHistoryRef.current.slice(-19), structuredClone(current)];
     }
-    const next = update(current);
-    if (next === current) return;
     documentRef.current = next;
     setNotebook(next);
     revisionRef.current += 1;
@@ -384,7 +384,7 @@ export function NotebookStudioUtility() {
         <button type="button" className="notebook-icon-button" title="Cut selected cell" aria-label="Cut selected cell" disabled={!selectedCellId} onClick={() => copyCell(selectedCellId, true)}><Scissors size={15}/></button>
         <button type="button" className="notebook-icon-button" title="Copy selected cell" aria-label="Copy selected cell" disabled={!selectedCellId} onClick={() => copyCell(selectedCellId)}><Copy size={15}/></button>
         <button type="button" className="notebook-icon-button" title="Paste cell below" aria-label="Paste cell below" onClick={() => { const index = notebook.cells.findIndex(cell => cell.id === selectedCellId); pasteCell(index + 1); }}><Clipboard size={15}/></button>
-        <button type="button" className="notebook-icon-button" title="Undo structural edit" aria-label="Undo structural edit" disabled={!structuralHistoryRef.current.length} onClick={undoStructure}><Undo2 size={15}/></button>
+        <button type="button" className="notebook-icon-button" title="Undo structural edit" aria-label="Undo structural edit" disabled={!structuralHistoryRef.current.some(entry => entry.id === notebook?.id)} onClick={undoStructure}><Undo2 size={15}/></button>
       </div>
       <div className="notebook-command-group notebook-execution-actions">
         <button type="button" className="notebook-command-button" disabled={runningAll || Boolean(runningCellId)} onClick={() => runRange("above")}>Run above</button>

@@ -6,7 +6,7 @@ subject: "Study & Teaching"
 route: /utilities/screen-time-journal
 priority: standard
 review_status: implementation-audited-partial-browser-review-pending
-last_substantive_review: 2026-12-15
+last_substantive_review: 2026-12-27
 ---
 
 # Screen Time Journal
@@ -28,3 +28,12 @@ Added inline corrections for app, category and duration. Category totals update 
 Reference-only comparison with [ActivityWatch](https://github.com/ActivityWatch/activitywatch/tree/9e4ec6e0c28d21b333c6b3066fbfb644f75458f2), MPL-2.0. Category summaries inform the correction workflow. No code reused.
 
 Verification: targeted desktop/mobile browser checks cover the updated workflow.
+
+
+## 2026-12-27 scoped workflow improvement
+
+Reference review (first-party docs, not hands-on competitor testing, 2026-12-27): [RescueTime](https://help.rescuetime.com/article/414-rescuetime-timesheets-reports) — competitive workflow reference for period-filtered export; [ActivityWatch](https://docs.activitywatch.net/en/latest/examples/querying-data.html) — period/category analysis workflow reference.
+
+Log and correct retrospective usage dates with future-date and invalid-minute validation, and export only the selected date period. Select All for all records. Browser-local manual logging, not automatic interception. Test old/recent entries, actual CSV bytes and date correction.
+
+Implementation decision: small corrections to existing browser-local state, date fields, and export patterns; no upstream code or dependency reused. No rating changes. Acceptance: `e2e/dec27-workflow.spec.ts`; local combined browser verification pending.

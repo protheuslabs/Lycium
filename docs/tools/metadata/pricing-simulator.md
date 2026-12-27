@@ -6,7 +6,7 @@ subject: "Business & Finance"
 route: /utilities/pricing-simulator
 priority: standard
 review_status: implementation-audited-partial-browser-review-pending
-last_substantive_review: 2026-12-16
+last_substantive_review: 2026-12-27
 ---
 
 # Pricing Simulator
@@ -20,3 +20,11 @@ last_substantive_review: 2026-12-16
 Adds responsive projection cards, retained-customer estimates and explicit zero-churn handling. Lifetime gross profit uses unit margin divided by churn.
 
 Verification covers targeted automated checks and TypeScript. Terminal filesystem operations and pricing zero-churn behavior were checked in the local browser. Other visual interactions remain unverified.
+
+## 2026-12-27 reference-driven workflow pass
+
+- Workflow reference: [Stripe CAC payback](https://stripe.com/resources/more/what-is-the-cac-payback-period), reviewed 2026-12-27; gross-profit payback and lifetime gross-profit/CAC compare assumptions without guessing a denominator. No external code or services used.
+- Added optional acquisition cost inputs, gross-profit payback and LTV/CAC; no positive unit gross profit or zero churn/acquisition denominator explicitly unavailable.
+- Browser-local assumptions including empty CAC persist across reload; no external storage. Limitations: constant churn, no cohorts or actual cash acquisition tracking.
+
+Verification: targeted deterministic tests in dec27-business.test.ts and existing pricing/scenario model tests pass (10 total across three files); exact browser cases in dec27-business.spec.ts awaiting combined run. No score or maturity promotion.

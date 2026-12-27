@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { deckFromPreview, exportDeckJson, downloadText } from "../Flashcards/flashcardImport";
 import { Download, Mic, Square, Upload } from "lucide-react";
 import { ASR_MODELS, transcribeAudioChunk, unloadAsrModel, type AsrProgress, type TranscriptChunk } from "../../runtime/asrService";
@@ -28,6 +28,23 @@ export function TranscriptionStudio() {
   const [error, setError] = useState("");
   const abortRef = useRef<AbortController | null>(null);
   const mediaRef = useRef<MediaRecorder | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const mounted = useRef(true);
+  const requesting = useRef(false);
+  const [requestingMic, setRequestingMic] = useState(false);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      abortRef.current?.abort();
+      const recorder = mediaRef.current;
+      if (recorder) {
+        recorder.onstop = null;
+        if (recorder.state !== "inactive") recorder.stop();
+      }
+      streamRef.current?.getTracks().forEach(track => track.stop());
+    };
+  }, []);
 
   const runTranscription = async (blob: Blob, label: string) => {
     const controller = new AbortController();
@@ -35,6 +52,7 @@ export function TranscriptionStudio() {
     setBusy(true);
     setError("");
     setSegments([]);
+    setFilter("");
     setStatus(`Decoding and resampling ${label} to 16 kHz mono…`);
     try {
       const { samples, durationSeconds } = await decodeAudioBlobToMono16k(blob);
@@ -50,16 +68,16 @@ export function TranscriptionStudio() {
           signal: controller.signal,
           onProgress: setProgress,
         });
-        collected.push(...(res.chunks.length ? res.chunks : res.text ? [{ startSec: windows[i]!.startSec, endSec: windows[i]!.startSec + 30, text: res.text }] : []));
+        collected.push(...(res.chunks.length ? res.chunks : res.text ? [{ startSec: windows[i]!.startSec, endSec: Math.min(durationSeconds, windows[i]!.startSec + windows[i]!.samples.length / 16_000), text: res.text }] : []));
         setSegments([...collected]);
       }
-      setStatus(`Transcribed ${collected.length} segment(s) locally.`);
+      if (mounted.current) setStatus(controller.signal.aborted ? "Transcription canceled. Completed segments retained." : `Transcribed ${collected.length} segment(s) locally.`);
     } catch (err) {
-      if (!controller.signal.aborted) setError(err instanceof Error ? err.message : "Transcription failed.");
+      if (controller.signal.aborted && mounted.current) setStatus("Transcription canceled. Completed segments retained.");
+      if (!controller.signal.aborted && mounted.current) setError(err instanceof Error ? err.message : "Transcription failed.");
     } finally {
       abortRef.current = null;
-      setBusy(false);
-      setProgress(null);
+      if (mounted.current) { setBusy(false); setProgress(null); }
     }
   };
 
@@ -67,23 +85,37 @@ export function TranscriptionStudio() {
     if (recording && mediaRef.current) {
       mediaRef.current.stop();
       setRecording(false);
+      setBusy(true);
       return;
     }
+    if (requesting.current || busy) return;
+    requesting.current = true;
+    setRequestingMic(true);
+    setError("");
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (!mounted.current) { stream.getTracks().forEach(track => track.stop()); return; }
+      streamRef.current = stream;
       const rec = new MediaRecorder(stream);
       const chunks: BlobPart[] = [];
       rec.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
       rec.onstop = () => {
         stream.getTracks().forEach(t => t.stop());
-        void runTranscription(new Blob(chunks, { type: rec.mimeType || "audio/webm" }), "voice recording");
+        streamRef.current = null;
+        mediaRef.current = null;
+        if (mounted.current) void runTranscription(new Blob(chunks, { type: rec.mimeType || "audio/webm" }), "voice recording");
       };
       mediaRef.current = rec;
       rec.start();
       setRecording(true);
       setStatus("Recording microphone… click Stop to transcribe.");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Microphone access was denied.");
+      streamRef.current?.getTracks().forEach(track => track.stop());
+      streamRef.current = null;
+      if (mounted.current) setError(err instanceof Error ? err.message : "Microphone access was denied.");
+    } finally {
+      requesting.current = false;
+      if (mounted.current) setRequestingMic(false);
     }
   };
 
@@ -133,13 +165,13 @@ export function TranscriptionStudio() {
         <div className="utility-row-actions">
           <label className="utility-chem-action" style={{ display: "inline-flex", alignItems: "center", gap: 6, cursor: "pointer" }}>
             <Upload size={15} /> Load audio file
-            <input type="file" accept="audio/*" hidden disabled={busy || recording} onChange={e => { const f = e.target.files?.[0]; if (f) void runTranscription(f, f.name); }} />
+            <input type="file" accept="audio/*" hidden disabled={busy || recording || requestingMic} onChange={e => { const f = e.target.files?.[0]; e.currentTarget.value = ""; if (f) void runTranscription(f, f.name); }} />
           </label>
-          <button type="button" className="utility-primary-button" disabled={busy} onClick={() => void toggleRecording()}>
-            {recording ? <><Square size={14} /> Stop recording</> : <><Mic size={14} /> Record voice note</>}
+          <button type="button" className="utility-primary-button" disabled={busy || requestingMic} onClick={() => void toggleRecording()}>
+            {requestingMic ? "Requesting microphone…" : recording ? <><Square size={14} /> Stop recording</> : <><Mic size={14} /> Record voice note</>}
           </button>
           {busy && <button type="button" className="utility-chip" onClick={() => abortRef.current?.abort()}>Cancel</button>}
-          {!busy && <button type="button" className="utility-chip" onClick={() => { unloadAsrModel(); setStatus("ASR worker unloaded."); }}>Unload model</button>}
+          {!busy && !recording && !requestingMic && <button type="button" className="utility-chip" onClick={() => { unloadAsrModel(); setStatus("ASR worker unloaded."); }}>Unload model</button>}
         </div>
 
         {progress && typeof progress.progress === "number" && (
@@ -155,7 +187,7 @@ export function TranscriptionStudio() {
               {segments.map((seg, i) => !seg.text.toLowerCase().includes(filter.toLowerCase()) ? null : (
                 <div key={i} className="utility-list-row" style={{ alignItems: "flex-start" }}>
                   <code style={{ flex: "0 0 auto" }}>{formatSrtTime(seg.startSec).slice(0, 8)}</code>
-                  <textarea aria-label={`Transcript segment ${i + 1}`} style={{ flex: 1 }} value={seg.text}
+                  <textarea aria-label={`Transcript segment ${i + 1}`} style={{ flex: 1 }} value={seg.text} disabled={busy}
                     onChange={e => setSegments(current => current.map((s, index) => index === i ? { ...s, text: e.target.value } : s))}/>
                 </div>
               ))}

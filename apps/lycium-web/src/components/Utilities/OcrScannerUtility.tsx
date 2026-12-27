@@ -20,10 +20,11 @@ export function OcrScannerUtility() {
   const [busy, setBusy] = useState(false);
   const workerRef = useRef<Worker | null>(null);
   const mounted = useRef(true);
+  const scanId = useRef(0);
 
   useEffect(() => {
     mounted.current = true;
-    return () => { mounted.current = false; void workerRef.current?.terminate(); workerRef.current = null; };
+    return () => { mounted.current = false; scanId.current++; void workerRef.current?.terminate().catch(() => undefined); workerRef.current = null; };
   }, []);
   useEffect(() => {
     if (!file) return;
@@ -37,6 +38,8 @@ export function OcrScannerUtility() {
     if (!next.type.startsWith("image/") || next.size > 20 * 1024 * 1024) {
       setStatus("Choose an image smaller than 20 MiB."); return;
     }
+    const id = ++scanId.current;
+    const active = () => mounted.current && scanId.current === id;
     setFile(next); setText(""); setConfidence(null); setStatus("Preparing local OCR"); setProgress(0); setBusy(true);
     let worker: Worker | undefined;
     try {
@@ -45,22 +48,30 @@ export function OcrScannerUtility() {
       worker = await createWorker("eng", 1, {
         workerPath: `${root}/worker.min.js`, corePath: root, langPath: root, workerBlobURL: false,
         logger: message => {
-          if (mounted.current) { setStatus(message.status); setProgress(Math.round(message.progress * 100)); }
+          if (active()) { setStatus(message.status); setProgress(Math.round(message.progress * 100)); }
         },
       });
-      if (!mounted.current) return;
+      if (!active()) return;
       workerRef.current = worker;
       const { data } = await worker.recognize(next);
-      if (!mounted.current) return;
+      if (!active()) return;
       setText(data.text); setConfidence(data.confidence);
       setStatus(data.text.trim() ? "Scan complete. Review and edit the text below." : "No text detected.");
     } catch (cause) {
-      if (mounted.current) setStatus(cause instanceof Error ? cause.message : "Local OCR could not complete.");
+      if (active()) setStatus(cause instanceof Error ? cause.message : "Local OCR could not complete.");
     } finally {
       if (worker) await worker.terminate().catch(() => undefined);
-      workerRef.current = null;
-      if (mounted.current) setBusy(false);
+      if (workerRef.current === worker) workerRef.current = null;
+      if (active()) setBusy(false);
     }
+  };
+
+  const cancel = () => {
+    scanId.current++;
+    const worker = workerRef.current;
+    workerRef.current = null;
+    void worker?.terminate().catch(() => undefined);
+    setBusy(false); setProgress(0); setStatus("Scan canceled. Select an image to retry.");
   };
 
   const copy = async () => {
@@ -69,7 +80,7 @@ export function OcrScannerUtility() {
   };
   const download = () => {
     const url = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
-    const link = document.createElement("a"); link.href = url; link.download = "scan.txt"; link.click();
+    const link = document.createElement("a"); link.href = url; link.download = file ? `${file.name.replace(/\.[^.]+$/, "")}.txt` : "scan.txt"; link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
@@ -80,13 +91,13 @@ export function OcrScannerUtility() {
       <input type="file" accept="image/*" disabled={busy} onChange={event => { const selected = event.currentTarget.files?.[0]; event.currentTarget.value = ""; void scan(selected); }}/>
     </label>
     {status && <p role="status" className="text-sm">{status}{busy && ` · ${progress}%`}</p>}
-    {busy && <progress aria-label="OCR progress" value={progress} max={100}/>}
+    {busy && <><progress aria-label="OCR progress" value={progress} max={100}/><button type="button" onClick={cancel}>Cancel scan</button></>}
     <div className="grid min-w-0 gap-4 md:grid-cols-2">
       {file && preview && <div className="rounded-xl border p-3"><p className="mb-2 truncate text-sm">{file.name}</p><img src={preview} alt="Image to transcribe" className="max-h-96 w-full object-contain"/></div>}
       <div className="grid min-w-0 gap-2">
         {confidence !== null && <p>Recognition confidence · {Math.round(confidence)}%</p>}
         <label className="grid gap-2 text-sm font-medium">Extracted text
-          <textarea rows={12} value={text} onChange={event => setText(event.target.value)} placeholder="Text appears here after scanning." className="w-full rounded-xl border bg-transparent p-3 font-mono text-sm"/>
+          <textarea rows={12} disabled={busy} value={text} onChange={event => setText(event.target.value)} placeholder="Text appears here after scanning." className="w-full rounded-xl border bg-transparent p-3 font-mono text-sm"/>
         </label>
         <div className="flex flex-wrap gap-3">
           <button type="button" disabled={!text} onClick={() => void copy()}><Copy size={15}/> Copy</button>

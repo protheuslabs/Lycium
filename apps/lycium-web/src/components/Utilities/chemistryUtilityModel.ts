@@ -50,3 +50,22 @@ export function reactionAtomCountComparison(equation: string, coefficients: numb
     return {element, enteredReactants:sideCount(0,split,false),enteredProducts:sideCount(split,species.length,false),balancedReactants:sideCount(0,split,true),balancedProducts:sideCount(split,species.length,true)};
   });
 }
+
+/** Accept formatted formula subscripts without changing shared parser semantics. */
+export function parseMolarMassFormula(formula: string) {
+  const parsed = parseFormula(formula.replace(/[₀₁₂₃₄₅₆₇₈₉]/g, digit => String("₀₁₂₃₄₅₆₇₈₉".indexOf(digit))));
+  if (!parsed.counts.size || !Number.isFinite(parsed.molarMass) || parsed.molarMass <= 0 || [...parsed.counts.values()].some(count => !Number.isSafeInteger(count))) throw new Error("The formula is outside the supported numeric range.");
+  return parsed;
+}
+
+/** Keep charge and phase visible; clipboard uses an editable parser-compatible representation. */
+export function formatBalancedEquation(equation: string, coefficients: number[], pretty: boolean) {
+  const document = parseReactionText(equation);
+  const phases = {solid: "(s)", liquid: "(l)", gas: "(g)", aqueous: "(aq)", unspecified: ""} as const;
+  const side = (entries: typeof document.reactants, offset: number) => entries.map((item, i) => {
+    const formula = pretty ? item.formula.replace(/\d/g, digit => "₀₁₂₃₄₅₆₇₈₉"[Number(digit)]!) : item.formula;
+    const charge = item.charge ? `^${Math.abs(item.charge) === 1 ? "" : Math.abs(item.charge)}${item.charge > 0 ? "+" : "-"}` : "";
+    return `${coefficients[offset + i] === 1 ? "" : coefficients[offset + i]}${formula}${charge}${phases[item.phase]}`;
+  }).join(" + ");
+  return `${side(document.reactants, 0)} ${pretty ? "→" : "->"} ${side(document.products, document.reactants.length)}`;
+}

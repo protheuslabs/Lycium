@@ -31,6 +31,8 @@ export function RelationshipManagerUtility() {
   const [name, setName] = useState("");
   const [relation, setRelation] = useState("Friend");
   const [notes, setNotes] = useState("");
+  const [lastContact, setLastContact] = useState(todayIso);
+  const [oldestFirst, setOldestFirst] = useState(false);
   const [hydrated, setHydrated] = useState(false);
   const [editing, setEditing] = useState<Contact | null>(null);
 
@@ -58,13 +60,14 @@ export function RelationshipManagerUtility() {
 
   const addContact = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) return;
+    if (!name.trim() || !lastContact || lastContact > todayIso()) return;
     setContacts((prev) => [
-      { id: crypto.randomUUID(), name: name.trim(), relation: relation.trim() || "Contact", lastContact: todayIso(), notes: notes.trim() },
+      { id: crypto.randomUUID(), name: name.trim(), relation: relation.trim() || "Contact", lastContact, notes: notes.trim() },
       ...prev,
     ]);
     setName("");
     setNotes("");
+    setLastContact(todayIso());
   };
 
   const markContactedToday = (id: string) => {
@@ -81,6 +84,9 @@ export function RelationshipManagerUtility() {
     link.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 0);
   };
+
+  const visibleContacts = contacts.filter(item => matchesUtilitySearch(listQuery, item.name, item.relation, item.notes));
+  if (oldestFirst) visibleContacts.sort((a, b) => a.lastContact.localeCompare(b.lastContact));
 
   return (
     <div className="utility-chemistry relationship-manager" inert={!hydrated}>
@@ -106,7 +112,8 @@ export function RelationshipManagerUtility() {
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
         />
-        <button type="submit" className="utility-primary-button" disabled={!name.trim()}>
+        <label className="utility-chem-field"><span>Last check-in</span><input type="date" aria-label="Last check-in date" required max={todayIso()} value={lastContact} onChange={e => setLastContact(e.target.value)}/></label>
+        <button type="submit" className="utility-primary-button" disabled={!name.trim() || !lastContact || lastContact > todayIso()}>
           Add
         </button>
       </form>
@@ -114,7 +121,8 @@ export function RelationshipManagerUtility() {
       <section className="relationship-ledger">
         <header><div><h3>Contacts</h3><span>{contacts.length} saved</span></div><button type="button" className="utility-chip" onClick={exportContacts} disabled={!contacts.length}><Download size={14} /> Export CSV</button></header>
         <UtilityListSearch value={listQuery} onChange={setListQuery} count={contacts.filter(item => matchesUtilitySearch(listQuery, item.name, item.relation, item.notes)).length} label="Contacts search"/>
-          {contacts.filter(item => matchesUtilitySearch(listQuery, item.name, item.relation, item.notes)).map((c) => (
+          <button type="button" className="utility-chip" aria-pressed={oldestFirst} onClick={() => setOldestFirst(!oldestFirst)}>Oldest check-in first</button>
+          {visibleContacts.map((c) => (
           <article key={c.id} className="relationship-card">
             <div className="relationship-info">
               <div><strong>{c.name}</strong><span>{c.relation}</span></div>
@@ -125,7 +133,7 @@ export function RelationshipManagerUtility() {
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={() => markContactedToday(c.id)}
+                onClick={() => { markContactedToday(c.id); if (editing?.id === c.id) setEditing({ ...editing, lastContact: todayIso() }); }}
                 className="utility-chip"
               >
                 Checked In Today
@@ -141,10 +149,11 @@ export function RelationshipManagerUtility() {
               </button>
             </div>
             {editing?.id === c.id && <form className="planner-inline-edit" onSubmit={event => {
-              event.preventDefault(); if (!editing.name.trim()) return;
+              event.preventDefault(); if (!editing.name.trim() || !editing.lastContact || editing.lastContact > todayIso()) return;
               setContacts(current => current.map(contact => contact.id === editing.id ? { ...editing, name: editing.name.trim(), relation: editing.relation.trim() || "Contact" } : contact)); setEditing(null);
             }}><label>Name<input required value={editing.name} onChange={event => setEditing({ ...editing, name: event.target.value })}/></label>
               <label>Relationship<input value={editing.relation} onChange={event => setEditing({ ...editing, relation: event.target.value })}/></label>
+              <label>Last check-in<input required type="date" max={todayIso()} value={editing.lastContact} onChange={event => setEditing({ ...editing, lastContact: event.target.value })}/></label>
               <label>Notes<input value={editing.notes} onChange={event => setEditing({ ...editing, notes: event.target.value })}/></label>
               <button type="submit">Save contact</button><button type="button" onClick={() => setEditing(null)}>Cancel</button>
             </form>}

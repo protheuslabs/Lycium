@@ -6,7 +6,7 @@ subject: "Business & Finance"
 route: /utilities/sop-builder
 priority: standard
 review_status: implementation-audited-partial-browser-review-pending
-last_substantive_review: 2026-12-16
+last_substantive_review: 2026-12-27
 ---
 
 # SOP Builder
@@ -20,3 +20,12 @@ last_substantive_review: 2026-12-16
 Added editable and reorderable steps, completion progress and hydration-safe local saving.
 
 TypeScript and targeted tests checked. Scenario creation and KPI editing verified in the local browser; other interactions remain pending.
+
+
+## 2026-12-27 scoped workflow improvement
+
+Reference review (first-party docs, not hands-on competitor testing, 2026-12-27): [Process Street](https://www.process.st/help/docs/getting-started-10-minute-workflow-run/) — repeatable checklist runs; [Checkvist](https://checkvist.com/pricing) — Markdown and export workflow reference.
+
+Reset completion without clearing procedure text, and download Markdown independently of clipboard permission. No multi-run history, shared assignment, or sync. Test checked Markdown download, reset, reload.
+
+Implementation decision: small corrections to existing browser-local state, date fields, and export patterns; no upstream code or dependency reused. No rating changes. Acceptance: `e2e/dec27-workflow.spec.ts`; local combined browser verification pending.

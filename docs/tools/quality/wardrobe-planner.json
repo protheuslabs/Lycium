@@ -1,0 +1,10 @@
+{
+  "schemaVersion": "1.0.0",
+  "toolId": "wardrobe-planner",
+  "tier": "simple-utility",
+  "referenceDoc": "docs/tools/metadata/wardrobe-planner.md",
+  "status": "unevaluated",
+  "current": null,
+  "findings": [],
+  "history": []
+}

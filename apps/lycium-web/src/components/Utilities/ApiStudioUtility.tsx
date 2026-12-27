@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Copy, X } from "lucide-react";
 import "./apiStudioRefinements.css";
+import { parseApiHeaders } from "./apiStudioRequest";
 
 export function ApiStudioUtility() {
   const [method, setMethod] = useState<"GET" | "HEAD" | "POST" | "PUT" | "PATCH" | "DELETE">("GET");
@@ -12,6 +13,7 @@ export function ApiStudioUtility() {
   const [status, setStatus] = useState<string | null>(null);
   const [durationMs, setDurationMs] = useState<number | null>(null);
   const [response, setResponse] = useState("");
+  const [rawResponse, setRawResponse] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [responseHeaders, setResponseHeaders] = useState<[string, string][]>([]);
   const [copyMessage, setCopyMessage] = useState("");
@@ -21,8 +23,12 @@ export function ApiStudioUtility() {
 
   const sendRequest = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (controllerRef.current) return;
     setBusy(true);
     setStatus(null);
+    setDurationMs(null);
+    setRawResponse(null);
+    setCopyMessage("");
     setResponse("");
     setResponseHeaders([]);
     setResponseTab("body");
@@ -31,8 +37,7 @@ export function ApiStudioUtility() {
     try {
       const target = new URL(url);
       if (target.protocol !== "https:" && target.protocol !== "http:") throw new Error("Use an HTTP or HTTPS endpoint.");
-      const headers = headersText.trim() ? JSON.parse(headersText) : {};
-      if (!headers || typeof headers !== "object" || Array.isArray(headers)) throw new Error("Headers must be a JSON object.");
+      const headers = parseApiHeaders(headersText);
       const controller = new AbortController();
       controllerRef.current = controller;
       const res = await fetch(url, {
@@ -44,6 +49,7 @@ export function ApiStudioUtility() {
       setStatus(`${res.status} ${res.statusText}`);
       setResponseHeaders(Array.from(res.headers.entries()));
       const text = await res.text();
+      setRawResponse(text);
       setDurationMs(Math.round(performance.now() - start));
       try {
         setResponse(JSON.stringify(JSON.parse(text), null, 2));
@@ -62,7 +68,7 @@ export function ApiStudioUtility() {
   };
 
   const copyResponse = async () => {
-    try { await navigator.clipboard.writeText(response); setCopyMessage("Copied response"); } catch { setCopyMessage("Clipboard unavailable"); }
+    try { await navigator.clipboard.writeText(rawResponse ?? ""); setCopyMessage("Copied response"); } catch { setCopyMessage("Clipboard unavailable"); }
     window.setTimeout(() => setCopyMessage(""), 1800);
   };
 
@@ -131,7 +137,7 @@ export function ApiStudioUtility() {
             <span className={status.startsWith("2") ? "is-success" : "is-error"}>{status}</span>
             {durationMs !== null && <span>{durationMs} ms</span>}
             {copyMessage && <span role="status">{copyMessage}</span>}
-            <button type="button" onClick={copyResponse} disabled={!response}><Copy size={14} /> Copy body</button>
+            <button type="button" onClick={copyResponse} disabled={rawResponse === null || !rawResponse.length}><Copy size={14} /> Copy raw body</button>
           </div>
           <div className="api-studio-response-tabs" role="group" aria-label="Response view">
             <button type="button" aria-pressed={responseTab === "body"} onClick={() => setResponseTab("body")}>Body</button>

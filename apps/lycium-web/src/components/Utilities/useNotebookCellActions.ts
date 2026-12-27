@@ -1,6 +1,6 @@
 import { useCallback, type Dispatch, type DragEvent, type KeyboardEvent, type SetStateAction } from "react";
 import { createCell, type NotebookCell, type NotebookCellType, type NotebookDocument } from "./notebookModel";
-import { NOTEBOOK_MAX_CELLS } from "./notebookModel";
+import { NOTEBOOK_MAX_CELLS, restoreNotebookStructure } from "./notebookModel";
 
 type Options = {
   documentRef: { current: NotebookDocument | null };
@@ -81,14 +81,18 @@ export function useNotebookCellActions({
   }, [documentRef, replaceCurrent, setNotice, setSelectedCellId]);
 
   const undoStructure = useCallback(() => {
-    const prior = structuralHistoryRef.current.pop();
-    if (!prior) return;
-    documentRef.current = prior;
-    setNotebook(prior);
+    const current = documentRef.current;
+    if (!current) return;
+    const index = structuralHistoryRef.current.map(entry => entry.id).lastIndexOf(current.id);
+    if (index < 0) return;
+    const prior = structuralHistoryRef.current.splice(index, 1)[0]!;
+    const next = restoreNotebookStructure(current, prior);
+    documentRef.current = next;
+    setNotebook(next);
     revisionRef.current += 1;
     dirtyRef.current = true;
     setSaveState("dirty");
-    setSelectedCellId(prior.cells[0]?.id ?? "");
+    setSelectedCellId(next.cells[0]?.id ?? "");
   }, [dirtyRef, documentRef, revisionRef, setNotebook, setSaveState, setSelectedCellId, structuralHistoryRef]);
 
   const insertCellRelative = useCallback((cellId: string, direction: "above" | "below", type: NotebookCellType) => {

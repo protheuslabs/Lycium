@@ -30,11 +30,12 @@ export function ImageToPdfUtility() {
   const addFiles = (files: FileList | null) => {
     if (!files) return;
     const incoming = Array.from(files);
-    if (incoming.some((file) => !["image/png", "image/jpeg"].includes(file.type))) {
-      setError("Choose PNG or JPEG images."); return;
-    }
-    setError(""); setDownloadUrl(null);
-    const entries = incoming.map((file) => ({ id: crypto.randomUUID(), file }));
+    const supported = incoming.filter(file => ["image/png", "image/jpeg"].includes(file.type));
+    const rejected = incoming.length - supported.length;
+    setError(rejected ? `Skipped ${rejected} unsupported file(s). Choose PNG or JPEG images.` : "");
+    if (!supported.length) return;
+    setDownloadUrl(null);
+    const entries = supported.map((file) => ({ id: crypto.randomUUID(), file }));
     setImages((previous) => [...previous, ...entries]);
   };
 
@@ -82,6 +83,7 @@ export function ImageToPdfUtility() {
         </div>
       </article>)}
     </div>
+    {images.length > 0 && <div className="flex items-center justify-between"><span>{images.length} page(s)</span><button type="button" disabled={busy} onClick={() => { setImages([]); setDownloadUrl(null); setError(""); }}>Clear pages</button></div>}
     {images.length > 0 && <fieldset className="grid gap-3 rounded-lg border p-3">
       <legend className="px-1 text-sm font-medium">PDF page layout</legend>
       <div className="utility-subgrid">

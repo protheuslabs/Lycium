@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Copy, Plus, Trash2 } from "lucide-react";
-import { weightedScenarioOutcome } from "./scenarioPlannerModel";
+import { weightedScenarioOutcome, scenarioRisk } from "./scenarioPlannerModel";
 import "./studentUtilities.css";
 
 type Scenario = { id: string; name: string; probability: string; outcome: string; notes: string };
@@ -14,10 +14,20 @@ const INITIAL: Scenario[] = [
 
 export function ScenarioPlannerUtility() {
   const [scenarios, setScenarios] = useState(INITIAL);
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    try {
+      const stored: unknown = JSON.parse(localStorage.getItem("lycium-scenarios-v1") || "null");
+      if (Array.isArray(stored) && stored.every(s => s && ["id", "name", "probability", "outcome", "notes"].every(key => typeof s[key] === "string")) && new Set(stored.map(s => s.id)).size === stored.length) setScenarios(stored);
+    } catch { /* optional storage */ }
+    setReady(true);
+  }, []);
+  useEffect(() => { if (ready) try { localStorage.setItem("lycium-scenarios-v1", JSON.stringify(scenarios)); } catch { /* optional storage */ } }, [ready, scenarios]);
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState("");
   const valid = scenarios.every(s => s.probability.trim() && s.outcome.trim());
   const result = valid ? weightedScenarioOutcome(scenarios.map(s => ({ probability: Number(s.probability), outcome: Number(s.outcome) }))) : null;
+  const risk = result ? scenarioRisk(scenarios.map(s => ({ probability: Number(s.probability), outcome: Number(s.outcome) }))) : null;
   const update = (id: string, patch: Partial<Scenario>) => setScenarios(items => items.map(item => item.id === id ? { ...item, ...patch } : item));
   const copy = async () => {
     try {
@@ -30,6 +40,7 @@ export function ScenarioPlannerUtility() {
       <small>Probability-weighted outcome</small>
       <strong className="text-2xl">{result ? result.expected.toLocaleString("en-US", { maximumFractionDigits: 2 }) : "—"}</strong>
       <p role="status">{result ? `Total weight: ${result.total}%. ${result.total === 100 ? "Weights sum to 100%." : "Weights are normalized for the estimate."}` : "Enter valid weights and outcomes with at least one positive weight."}</p>
+      {risk && <p>Possible outcome range: {risk.minimum.toLocaleString("en-US")} to {risk.maximum.toLocaleString("en-US")} · Probability of loss: {risk.lossProbability.toFixed(1)}%</p>}
     </div>
     <div className="utility-row-actions" style={{ flexWrap: "wrap" }}>
       <button type="button" className="utility-chip" onClick={() => setScenarios(items => [...items, { id: crypto.randomUUID(), name: `Scenario ${items.length + 1}`, probability: "0", outcome: "0", notes: "" }])}><Plus size={14}/> Add scenario</button>

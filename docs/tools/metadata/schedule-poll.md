@@ -6,7 +6,7 @@ subject: "Study & Teaching"
 route: /utilities/schedule-poll
 priority: standard
 review_status: implementation-audited-partial-browser-review-pending
-last_substantive_review: 2026-12-15
+last_substantive_review: 2026-12-27
 ---
 
 # Schedule Poll
@@ -28,3 +28,12 @@ Inline time-option editing preserves votes.
 [Polly](https://github.com/manfredsteger/polly/tree/77613683a1240a9ede126d97fa5f8be87c27544b) (MIT) is a reference for scheduling polls. Reference only, with no upstream code copied.
 
 Verification: targeted desktop/mobile browser workflow and TypeScript checks.
+
+
+## 2026-12-27 scoped workflow improvement
+
+Reference review (first-party docs, not hands-on competitor testing, 2026-12-27): [Rallly](https://support.rallly.co/polls/create) — competitive workflow reference for independent time choices; [Doodle](https://help.doodle.com/en/articles/9457279-how-do-i-participate-in-a-group-poll) — participant-level voting across multiple options.
+
+Prevent duplicate normalized time options when adding or editing; report distinct voting participants even across multiple options. Does not infer non-voters, normalize timezone labels, or support remote voting. Test duplicate add/edit and multi-slot voting.
+
+Implementation decision: small corrections to existing browser-local state, date fields, and export patterns; no upstream code or dependency reused. No rating changes. Acceptance: `e2e/dec27-workflow.spec.ts`; local combined browser verification pending.

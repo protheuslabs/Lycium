@@ -6,7 +6,7 @@ subject: "General"
 route: /utilities/floor-plan-designer
 priority: expanded
 review_status: reviewed
-last_substantive_review: 2026-12-15
+last_substantive_review: 2026-12-27
 maturity: unassessed
 ---
 
@@ -77,3 +77,9 @@ Deterministic tests cover unit conversion, room area, snap placement, containmen
 ## 2026-12-17 portfolio consolidation
 
 Added orthogonal wall segments, enclosed-region detection and area calculation. Segment entry uses coordinates in meters.
+
+## 2026-12-27 focused workflow improvements
+
+Room changes now validate furniture/opening/partition containment before updating the document, moving furniture only where existing dimensions fit. SVG export always includes the entire plan rather than the current zoom or pan crop. Existing typed model and SVG projection retained.
+
+Quality dimensions: Reliability, data integrity, interoperability. Rotated footprint checks and arbitrary connected-room geometry remain open. All processing remains browser-local except the previewed site itself. Candidate deterministic and actual-route browser regression coverage: `dec27-design.test.ts` (model cases) and `e2e/dec27-design.spec.ts`. No score or maturity promotion; integrated verification pending.

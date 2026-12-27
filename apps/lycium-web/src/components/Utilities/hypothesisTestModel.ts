@@ -234,11 +234,13 @@ export function runHypothesisTest(input: HypothesisTestInput): HypothesisTestRes
     if (obs.length < 2 || obs.length !== exp.length) throw new Error("Enter at least 2 matching observed and expected categories.");
     let stat = 0;
     for (let i = 0; i < obs.length; i += 1) {
-      if (!Number.isFinite(obs[i]) || obs[i]! < 0) throw new Error("Observed counts must be non-negative.");
+      if (!Number.isSafeInteger(obs[i]) || obs[i]! < 0) throw new Error("Observed counts must be non-negative whole numbers.");
       if (!Number.isFinite(exp[i]) || exp[i]! <= 0) throw new Error("Expected counts must be positive.");
       const diff = obs[i]! - exp[i]!;
       stat += (diff * diff) / exp[i]!;
     }
+    const observedTotal = obs.reduce((sum, item) => sum + item, 0), expectedTotal = exp.reduce((sum, item) => sum + item, 0);
+    if (!Number.isFinite(expectedTotal) || !Number.isSafeInteger(observedTotal) || observedTotal <= 0 || Math.abs(observedTotal - expectedTotal) > 1e-8 * Math.max(1, observedTotal)) throw new Error("Observed and expected counts must have the same positive total.");
     const df = obs.length - 1;
     const pValue = chiSquareUpperP(stat, df);
     const critHigh = inverseChiSquareUpper(alpha, df);
@@ -274,7 +276,7 @@ export function runHypothesisTest(input: HypothesisTestInput): HypothesisTestRes
     const mu0 = reqFinite(input.nullMean, "null mean");
     const sd = reqFinite(input.sampleSd, kind === "one-sample-z" ? "population σ" : "sample SD");
     const n = reqFinite(input.sampleSize, "sample size");
-    if (sd <= 0 || n < (kind === "one-sample-z" ? 1 : 2)) throw new Error("Standard deviation must be positive and sample size ≥ 2 (or ≥ 1 for z).");
+    if (sd <= 0 || !Number.isSafeInteger(n) || n < (kind === "one-sample-z" ? 1 : 2)) throw new Error("Standard deviation must be positive and sample size a whole number ≥ 2 (or ≥ 1 for z).");
     se = sd / Math.sqrt(n);
     estimate = xBar;
     stat = (xBar - mu0) / se;
@@ -287,7 +289,7 @@ export function runHypothesisTest(input: HypothesisTestInput): HypothesisTestRes
     const m2 = reqFinite(input.mean2, "group 2 mean");
     const s2 = reqFinite(input.sd2, "group 2 SD");
     const n2 = reqFinite(input.n2, "group 2 size");
-    if (s1 <= 0 || s2 <= 0 || n1 < 2 || n2 < 2) throw new Error("Both groups require positive SD and size ≥ 2.");
+    if (s1 <= 0 || s2 <= 0 || !Number.isSafeInteger(n1) || !Number.isSafeInteger(n2) || n1 < 2 || n2 < 2) throw new Error("Both groups require positive SD and a whole-number size ≥ 2.");
     const v1 = (s1 * s1) / n1;
     const v2 = (s2 * s2) / n2;
     se = Math.sqrt(v1 + v2);
@@ -298,7 +300,7 @@ export function runHypothesisTest(input: HypothesisTestInput): HypothesisTestRes
     const x = reqFinite(input.successes, "success count");
     const n = reqFinite(input.trials, "trial count");
     const p0 = reqFinite(input.nullProportion, "null proportion p₀");
-    if (n < 1 || x < 0 || x > n) throw new Error("Successes must satisfy 0 ≤ x ≤ n with n ≥ 1.");
+    if (!Number.isSafeInteger(n) || !Number.isSafeInteger(x) || n < 1 || x < 0 || x > n) throw new Error("Successes and trials must be whole numbers with 0 ≤ x ≤ n and n ≥ 1.");
     if (!(p0 > 0 && p0 < 1)) throw new Error("Null proportion p₀ must be between 0 and 1.");
     const pHat = x / n;
     estimate = pHat;

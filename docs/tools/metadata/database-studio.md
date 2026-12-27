@@ -6,7 +6,7 @@ subject: "Data & Analysis"
 route: /utilities/database-studio
 priority: expanded
 review_status: reviewed
-last_substantive_review: 2026-12-12
+last_substantive_review: 2026-12-27
 ---
 
 # Database Studio
@@ -62,3 +62,9 @@ Build and inspect browser-local relational databases using actual PostgreSQL thr
 ## 2026-12-17 portfolio consolidation
 
 Visual schema generation now validates and emits complete composite foreign keys. Existing schema alterations remain SQL-driven.
+
+### Dec 27, 2026 — safe query context
+- Source audit showed ordinary SQL edited in an explorer-generated table tab could retain the old table identity and incorrectly expose edit/delete operations when another table returned identically named columns. Editing switches the tab to ordinary read-only result presentation; opening an object in the explorer remains the path to genuine table operations.
+- Closing the active tab now clears prior result/error/row dialog; selecting another tab clears stale errors and restores its own filter fields. This prevents state bleed across queries and preserves the existing local PGlite database data and persisted query schema.
+- Existing references: DBeaver editor, PGlite, React Flow above. Additional workflow comparisons reviewed today: [pgAdmin Query Tool](https://www.pgadmin.org/docs/pgadmin4/9.19/query_tool.html) (competitive/workflow, separate tabs and result sets) and [DB Browser for SQLite](https://sqlitebrowser.org/) (competitive workflow, browse/edit data distinct from SQL query facility). No upstream code used or dependency changes; pinned PGlite engine retained.
+- Targeted real database workflow in `dec27-studios.spec.ts` opens source and targets another table with same column layout, checks editing is unavailable for ordinary SQL, closes tab and checks stale rows disappear. Integrated verification pending. Next: result provenance across asynchronous runs; no maturity or score promotion.

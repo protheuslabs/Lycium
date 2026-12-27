@@ -6,7 +6,7 @@ subject: "Data & Analysis"
 route: /utilities/spreadsheet-studio
 priority: studio
 review_status: reviewed
-last_substantive_review: 2026-12-16
+last_substantive_review: 2026-12-27
 maturity: unassessed
 ---
 
@@ -76,3 +76,8 @@ The present scope needs only a small, non-executable expression grammar over Lyc
 Added CSV and XLSX interchange with SheetJS CE 0.20.3, including supported formulas. Formatting and unsupported formulas are not preserved.
 
 SheetJS CE 0.20.3 is Apache-2.0, pinned to the official release tarball. The browser loads it only for interchange.
+
+### Dec 27, 2026 — keyboard navigation and direct cell addressing
+- Reproduced by source: the name box rejected intermediate text while typing; it now keeps a draft and commits valid references, with Enter jumping focus to the actual target. Enter/Tab in cells now focus the next actual editable cell instead of only changing selection on paper. Multicell paste anchors to the real focused cell.
+- Uses existing grid, no new workbook dependency. Existing Excel and Google Sheets keyboard workflow references above inform the design; prior pinned open-source formula implementation review remains applicable, with no source reuse. Browser-local storage and existing formats unchanged.
+- Added standalone workflow covering C4 direct addressing, adjacent keyboard navigation and independent cell content in `dec27-studios.spec.ts`; integrated desktop/mobile verification pending. Next: multi-cell range selection with explicit clipboard semantics; no parity or rating promotion.

@@ -6,7 +6,7 @@ subject: "Audio"
 route: /tools/transcribe
 priority: flagship-candidate
 review_status: implementation-audited-partial-browser-review-pending
-last_substantive_review: 2026-12-09
+last_substantive_review: 2026-12-27
 maturity: unassessed
 ---
 
@@ -36,3 +36,10 @@ Benchmark real lecture recordings across Chrome, Safari, and Firefox and wire `S
 ## 2026-12-17 portfolio consolidation
 
 Added searchable, editable timestamped segments and notebook/flashcard file exports.
+
+## 2026-12-27 workflow pass
+
+- Correct canceled status during both decode and ASR; keep completed segments, prevent edits while active from being overwritten, reset old filters on a new transcription, and bound fallback segment time to decoded duration. Reselecting the same file retries.
+- Serial microphone permission request; stop capture and suppress callbacks on unmount, including delayed permission resolution; stop tracks on construction failure. Disable competing upload/unload actions during capture.
+- First-party workflow references reviewed: [Adobe Premiere individual source transcription](https://helpx.adobe.com/in/premiere/desktop/edit-projects/edit-video-using-text-based-editing/transcribe-individual-source-files.html) shows source-specific setup and completion; [Adobe transcript editing](https://helpx.adobe.com/premiere/desktop/edit-projects/edit-video-using-text-based-editing/edit-transcripts-using-text-based-editing.html) shows correction and export. No hands-on competitor test. Existing SVC-02 and SVC-03 retained; no new implementation dependency.
+- E2E uses delayed synthetic browser decode to confirm cancellation, not real speech recognition/microphone.

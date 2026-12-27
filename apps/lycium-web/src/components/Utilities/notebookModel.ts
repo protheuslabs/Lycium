@@ -272,3 +272,10 @@ export function createStarterNotebook(template: "blank" | "python" | "numpy" | "
   notebook.cells = selected.cells.map(([type, source]) => createCell(type, source));
   return notebook;
 }
+
+/** Undo cell ordering/insertion/deletion without discarding subsequent content or metadata edits. */
+export function restoreNotebookStructure(current: NotebookDocument, prior: NotebookDocument): NotebookDocument {
+  if (current.id !== prior.id) return current;
+  const cells = new Map(current.cells.map(cell => [cell.id, cell]));
+  return { ...current, cells: prior.cells.map(cell => cells.get(cell.id) ?? cell) };
+}

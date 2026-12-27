@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Download, Plus, Trash2 } from "lucide-react";
+import { budgetTotals, usdCents } from "./businessAmounts";
 import "./studentUtilities.css";
 import "./weeklyBudgetRefinements.css";
 
@@ -37,9 +38,13 @@ export function WeeklyBudgetUtility() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ income, savingsGoal, expenses })); } catch { /* Optional */ }
   }, [income, savingsGoal, expenses, hydrated]);
 
-  const totalSpent = expenses.reduce((s, e) => s + e.amount, 0);
-  const remaining = (Number(income) || 0) - (Number(savingsGoal) || 0) - totalSpent;
-  const spendable = Math.max(0, (Number(income) || 0) - (Number(savingsGoal) || 0));
+  const [editing, setEditing] = useState<string | null>(null);
+  const [editLabel, setEditLabel] = useState("");
+  const [editAmount, setEditAmount] = useState("");
+  const totals = budgetTotals(income, savingsGoal, expenses.map(e => e.amount));
+  const totalSpent = totals?.spent ?? 0;
+  const remaining = totals?.remaining ?? 0;
+  const spendable = totals?.available ?? 0;
   const budgetUsePercent = spendable ? Math.min(100, Math.round((totalSpent / spendable) * 100)) : totalSpent > 0 ? 100 : 0;
 
   const exportBudget = () => {
@@ -64,15 +69,15 @@ export function WeeklyBudgetUtility() {
   return (
     <div className="utility-chemistry">
       <div className="utility-subgrid">
-        <label className="utility-chem-field"><span>Weekly Income ($)</span><input type="number" min={0} value={income} onChange={(e) => setIncome(e.target.value)} /></label>
-        <label className="utility-chem-field"><span>Savings Goal ($)</span><input type="number" min={0} value={savingsGoal} onChange={(e) => setSavingsGoal(e.target.value)} /></label>
+        <label className="utility-chem-field"><span>Weekly Income ($)</span><input type="number" min={0} step="0.01" value={income} onChange={(e) => setIncome(e.target.value)} /></label>
+        <label className="utility-chem-field"><span>Savings Goal ($)</span><input type="number" min={0} step="0.01" value={savingsGoal} onChange={(e) => setSavingsGoal(e.target.value)} /></label>
       </div>
 
       <form
         onSubmit={(e) => {
           e.preventDefault();
           const val = Number(amount);
-          if (!label.trim() || !(val > 0)) return;
+          if (!label.trim() || usdCents(amount) === null || !(val > 0)) return;
           setExpenses((curr) => [...curr, { id: crypto.randomUUID(), label: label.trim(), amount: val }]);
           setLabel("");
           setAmount("");
@@ -86,22 +91,30 @@ export function WeeklyBudgetUtility() {
       </form>
 
       <section className="weekly-budget-summary">
-        <header><div><h3>Weekly snapshot</h3><span>{budgetUsePercent}% of spendable budget used</span></div><button type="button" className="utility-chip" onClick={exportBudget}><Download size={14} /> Export CSV</button></header>
-        <div className="weekly-budget-track" role="progressbar" aria-label="Weekly spending against income after savings goal" aria-valuemin={0} aria-valuemax={100} aria-valuenow={budgetUsePercent}><span className={remaining < 0 ? "is-over" : ""} style={{ width: `${budgetUsePercent}%` }} /></div>
+        <header><div><h3>Weekly snapshot</h3><span>{totals ? `${budgetUsePercent}% of spendable budget used` : "Complete the budget inputs"}</span></div><button type="button" className="utility-chip" disabled={!totals} onClick={exportBudget}><Download size={14} /> Export CSV</button></header>
+        {!totals && <p role="alert">Enter nonnegative income and savings with no more than two decimal places.</p>}
+        {totals && <><div className="weekly-budget-track" role="progressbar" aria-label="Weekly spending against income after savings goal" aria-valuemin={0} aria-valuemax={100} aria-valuenow={budgetUsePercent}><span className={remaining < 0 ? "is-over" : ""} style={{ width: `${budgetUsePercent}%` }} /></div>
         <div className="weekly-budget-metrics">
           <div><span>Expenses</span><strong>${totalSpent.toFixed(2)}</strong></div>
           <div><span>Remaining after savings</span><strong className={remaining >= 0 ? "is-positive" : "is-negative"}>${remaining.toFixed(2)}</strong></div>
           <div><span>Income available after goal</span><strong>${spendable.toFixed(2)}</strong></div>
-        </div>
+        </div></>}
       </section>
 
       {expenses.length > 0 && (
         <section className="weekly-expense-ledger">
           <h3>Expenses <span>{expenses.length}</span></h3>
           {expenses.map((e) => (
-            <div key={e.id} className="utility-list-row">
-              <span>{e.label}</span>
+            <div key={e.id} className={`utility-list-row${editing === e.id ? " is-editing" : ""}`}>
+              {editing === e.id ? <form className="grid gap-2" onSubmit={event => {
+                event.preventDefault();
+                const cents = usdCents(editAmount);
+                if (cents === null || cents <= 0 || !editLabel.trim()) return;
+                setExpenses(old => old.map(item => item.id === e.id ? { ...item, label: editLabel.trim(), amount: cents / 100 } : item));
+                setEditing(null);
+              }}><label className="utility-chem-field">Edit expense label<input value={editLabel} onChange={event => setEditLabel(event.target.value)}/></label><label className="utility-chem-field">Edit expense amount<input type="number" min="0.01" step="0.01" value={editAmount} onChange={event => setEditAmount(event.target.value)}/></label><button type="submit" className="utility-chip">Save expense</button><button type="button" className="utility-chip" onClick={() => setEditing(null)}>Cancel</button></form> : <span>{e.label}</span>}
               <strong>${e.amount.toFixed(2)}</strong>
+              {editing !== e.id && <button type="button" className="utility-chip" aria-label={`Edit ${e.label}`} onClick={() => { setEditing(e.id); setEditLabel(e.label); setEditAmount(String(e.amount)); }}>Edit</button>}
               <button type="button" className="utility-chip" aria-label={`Remove ${e.label}`} onClick={() => setExpenses((curr) => curr.filter((i) => i.id !== e.id))}>
                 <Trash2 size={12} />
               </button>
