@@ -65,72 +65,69 @@ export function RecipeStudioUtility() {
 
   const visible = recipes.filter(recipe => [recipe.name, recipe.ingredients].some(value => value.toLowerCase().includes(query.trim().toLowerCase())));
   return (
-    <div className="space-y-6">
-      <form onSubmit={addRecipe} className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-        <div className="flex flex-wrap gap-2">
-          <input
+    <div className="utility-chemistry">
+      <form onSubmit={addRecipe} className="utility-chemistry">
+        <div className="utility-subgrid">
+          <label className="utility-chem-field"><span>Recipe name</span><input
             type="text"
             aria-label="Recipe name" placeholder="Recipe name..."
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="flex-1 rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
-          />
-          <input
+          /></label>
+          <label className="utility-chem-field"><span>Servings</span><input
             type="number"
             min={1}
             max={50}
             value={servings}
             onChange={(e) => setServings(e.target.value)}
-            className="w-28 rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
             aria-label="Servings" placeholder="Servings"
-          />
+          /></label>
         </div>
-        <textarea
+        <label className="utility-chem-field"><span>Ingredients</span><textarea
           rows={3}
           aria-label="Ingredients" placeholder="Ingredients (one per line)..."
           value={ingredients}
           onChange={(e) => setIngredients(e.target.value)}
-          className="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
-        />
-        <textarea
+        /></label>
+        <label className="utility-chem-field"><span>Instructions</span><textarea
           rows={3}
           aria-label="Instructions" placeholder="Instructions..."
           value={steps}
           onChange={(e) => setSteps(e.target.value)}
-          className="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
-        />
-        <button type="submit" disabled={!ready || !name.trim()} className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">
+        /></label>
+        <div className="utility-row-actions"><button type="submit" disabled={!ready || !name.trim()} className="utility-primary-button">
           {editing ? "Save changes" : "Save Recipe"}
         </button>
-        {editing && <button type="button" onClick={() => { setEditing(null); setName(""); setServings("2"); setIngredients(""); setSteps(""); }}>Cancel edit</button>}
+        {editing && <button type="button" className="utility-chip" onClick={() => { setEditing(null); setName(""); setServings("2"); setIngredients(""); setSteps(""); }}>Cancel edit</button>}
+        </div>
       </form>
       <label className="utility-chem-field"><span>Search recipes and ingredients</span><input value={query} onChange={e => setQuery(e.target.value)} /></label>
       <p role="status">{visible.length} of {recipes.length} recipes</p>
       {visible.length === 0 && <p>No matching recipes.</p>}
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="utility-list-card">
         {visible.map((r) => (
-          <div key={r.id} className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-              <h3 className="font-semibold text-slate-900 dark:text-white">{r.name}</h3>
-              <div className="flex flex-wrap items-center gap-2">
-                <button type="button" disabled={!ready} aria-label={`Edit ${r.name}`} onClick={() => { setEditing(r.id); setName(r.name); setServings(String(r.servings)); setIngredients(r.ingredients); setSteps(r.steps); }}>Edit</button>
+          <div key={r.id} style={{padding:".8rem",borderBottom:"1px solid var(--lycium-color-border)",overflowWrap:"anywhere"}}>
+            <div className="utility-row-actions">
+              <h3 style={{flex:1,fontSize:"1rem",margin:0}}>{r.name}</h3>
+              <div className="utility-row-actions">
+                <button type="button" className="utility-chip" disabled={!ready} aria-label={`Edit ${r.name}`} onClick={() => { setEditing(r.id); setName(r.name); setServings(String(r.servings)); setIngredients(r.ingredients); setSteps(r.steps); }}>Edit</button>
                 <span className="text-xs text-slate-500">{r.servings} servings</span>
                 <button
                   type="button"
                   aria-label={`Remove ${r.name}`} disabled={!ready} onClick={() => { setRecipes((prev) => prev.filter((x) => x.id !== r.id)); if (editing === r.id) { setEditing(null); setName(""); setIngredients(""); setSteps(""); } }}
-                  className="text-xs text-slate-400 hover:text-rose-500"
+                  className="utility-chip"
                 >
                   Remove
                 </button>
               </div>
             </div>
             {r.ingredients && (
-              <pre className="mb-2 whitespace-pre-wrap rounded bg-slate-50 p-2 text-xs text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+              <pre style={{whiteSpace:"pre-wrap",fontFamily:"inherit",padding:".65rem",background:"var(--lycium-color-surface)",borderRadius:8,overflowWrap:"anywhere"}}>
                 {r.ingredients}
               </pre>
             )}
-            {r.steps && <p className="whitespace-pre-wrap text-xs text-slate-600 dark:text-slate-400">{r.steps}</p>}
+            {r.steps && <p style={{whiteSpace:"pre-wrap",fontSize:".85rem",lineHeight:1.5}}>{r.steps}</p>}
           </div>
         ))}
       </div>
