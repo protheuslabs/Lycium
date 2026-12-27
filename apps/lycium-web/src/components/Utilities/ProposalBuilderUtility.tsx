@@ -2,23 +2,24 @@
 
 import { useState } from "react";
 import { Copy, Download, Plus, Trash2 } from "lucide-react";
+import { proposalTotal, usdCents } from "./businessAmounts";
 import "./studentUtilities.css";
 
-type LineItem = { id: string; label: string; amount: number };
+type LineItem = { id: string; label: string; amount: string; quantity: string };
 const money = (amount: number) => amount.toLocaleString("en-US", { style: "currency", currency: "USD" });
 
 export function ProposalBuilderUtility() {
   const [client, setClient] = useState("Acme Corp"), [title, setTitle] = useState("Website Redesign Proposal"), [summary, setSummary] = useState("Modernize the marketing site and improve conversion.");
-  const [items, setItems] = useState<LineItem[]>([{ id: "1", label: "Discovery & Architecture", amount: 1500 }, { id: "2", label: "UI Design & Development", amount: 3500 }]);
+  const [items, setItems] = useState<LineItem[]>([{ id: "1", label: "Discovery & Architecture", amount: "1500", quantity: "1" }, { id: "2", label: "UI Design & Development", amount: "3500", quantity: "1" }]);
   const [label, setLabel] = useState(""), [amount, setAmount] = useState("1000");
   const [status, setStatus] = useState("");
-  const total = items.reduce((sum, item) => sum + item.amount, 0);
-  const valid = !!label.trim() && !!amount.trim() && Number.isFinite(Number(amount)) && Number(amount) >= 0;
+  const total = proposalTotal(items);
+  const valid = !!label.trim() && usdCents(amount) !== null;
   const add = (event: React.FormEvent) => {
     event.preventDefault(); if (!valid) return;
-    setItems(old => [...old, { id: crypto.randomUUID(), label: label.trim(), amount: Number(amount) }]); setLabel("");
+    setItems(old => [...old, { id: crypto.randomUUID(), label: label.trim(), amount, quantity: "1" }]); setLabel("");
   };
-  const markdown = `# ${title}\n**Prepared for:** ${client}\n\n## Summary\n${summary}\n\n## Investment\n${items.map(item => `- ${item.label}: ${money(item.amount)}`).join("\n")}\n\n**Total:** ${money(total)}`;
+  const markdown = `# ${title}\n**Prepared for:** ${client}\n\n## Summary\n${summary}\n\n## Investment\n${items.map(item => `- ${item.label}: ${item.quantity} × ${money(Number(item.amount))} = ${money(proposalTotal([item]) ?? 0)}`).join("\n")}\n\n**Total:** ${total === null ? "Invalid amounts" : money(total)}`;
   const copy = async () => {
     try { await navigator.clipboard.writeText(markdown); setStatus("Markdown copied."); }
     catch { setStatus("Clipboard unavailable. Download the proposal instead."); }
@@ -36,16 +37,18 @@ export function ProposalBuilderUtility() {
     </div>
     <form className="utility-row-actions" style={{ flexWrap: "wrap" }} onSubmit={add}>
       <label className="utility-chem-field"><span>Deliverable</span><input value={label} onChange={e => setLabel(e.target.value)} required/></label>
-      <label className="utility-chem-field"><span>Amount (USD)</span><input type="number" min={0} step="any" value={amount} onChange={e => setAmount(e.target.value)} required/></label>
+      <label className="utility-chem-field"><span>Amount (USD)</span><input type="number" min={0} step="0.01" value={amount} onChange={e => setAmount(e.target.value)} required/></label>
       <button className="utility-primary-button" disabled={!valid}><Plus size={14}/> Add</button>
     </form>
     <div className="utility-list-card grid gap-3"><strong>Investment</strong>
-      {items.map(item => <div key={item.id} className="grid items-end gap-2 sm:grid-cols-[1fr_8rem_auto]">
+      {items.map(item => <div key={item.id} className="grid items-end gap-2 sm:grid-cols-[1fr_6rem_7rem_auto]">
         <label className="utility-chem-field"><span>Deliverable</span><input value={item.label} onChange={e => setItems(old => old.map(x => x.id === item.id ? { ...x, label: e.target.value } : x))}/></label>
-        <label className="utility-chem-field"><span>Amount (USD)</span><input type="number" min={0} step="any" value={item.amount} onChange={e => { const value = e.target.valueAsNumber; if (Number.isFinite(value) && value >= 0) setItems(old => old.map(x => x.id === item.id ? { ...x, amount: value } : x)); }}/></label>
+        <label className="utility-chem-field"><span>Amount (USD)</span><input type="number" min={0} step="0.01" value={item.amount} onChange={e => setItems(old => old.map(x => x.id === item.id ? { ...x, amount: e.target.value } : x))}/></label>
+        <label className="utility-chem-field"><span>Quantity</span><input type="number" min={1} step={1} value={item.quantity} onChange={e => setItems(old => old.map(x => x.id === item.id ? { ...x, quantity: e.target.value } : x))}/></label>
         <button type="button" className="utility-chip" aria-label={`Remove ${item.label}`} onClick={() => setItems(old => old.filter(x => x.id !== item.id))}><Trash2 size={14}/></button>
       </div>)}
-      <div className="utility-row-actions" style={{ justifyContent: "space-between" }}><strong>Total: {money(total)}</strong><div className="utility-chip-row"><button type="button" className="utility-chip" onClick={copy}><Copy size={14}/> Copy</button><button type="button" className="utility-chip" onClick={download}><Download size={14}/> Download</button></div></div>
+      <div className="utility-row-actions" style={{ justifyContent: "space-between" }}><strong>Total: {total === null ? "—" : money(total)}</strong><div className="utility-chip-row"><button type="button" className="utility-chip" disabled={total === null} onClick={copy}><Copy size={14}/> Copy</button><button type="button" className="utility-chip" disabled={total === null} onClick={download}><Download size={14}/> Download</button></div></div>
+      {total === null && <p role="alert">Enter valid USD amounts (up to two decimal places) and positive whole quantities.</p>}
       {status && <small role="status">{status}</small>}
     </div>
   </section>;

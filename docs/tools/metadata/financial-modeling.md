@@ -7,7 +7,7 @@ route: /utilities/financial-modeling
 priority: expanded
 review_status: reviewed
 maturity: unassessed
-last_substantive_review: 2026-12-15
+last_substantive_review: 2026-12-27
 ---
 
 # Financial Modeling Studio
@@ -67,3 +67,11 @@ No new runtime dependency or service was introduced. The project supports 1–36
 ## 2026-12-17 portfolio consolidation
 
 Added fixed-rate loan amortization and funding/debt service in cash projections.
+
+## 2026-12-27 reference-driven workflow pass
+
+- Existing Excel Scenario Manager and Lucanet references already cover changing assumptions and forecasting. No new dependency or borrowed source: reuse existing scenario capitalMultiplier and projection engine.
+- Expose previously hidden capital spending multiplier for each scenario, so users can forecast a capital-intensive case without editing underlying baseline values.
+- Display net cash flow next to operating cash and ending cash; first scenario summary identifies its actual name and calculation reuse avoids recalculating the same model. Not accounting, independent finance review or mature parity claims.
+
+Verification: targeted deterministic tests in dec27-business.test.ts and existing pricing/scenario model tests pass (10 total across three files); exact browser cases in dec27-business.spec.ts awaiting combined run. No score or maturity promotion.

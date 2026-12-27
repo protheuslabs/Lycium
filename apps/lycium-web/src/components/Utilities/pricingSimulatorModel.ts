@@ -10,3 +10,13 @@ export function calculatePricing(price: string, cost: string, customers: string,
   if ([mrr, profit, margin, ltv, retained, nextRevenue].some(value => value !== null && !Number.isFinite(value))) return null;
   return { mrr, profit, margin, ltv, retained, nextRevenue };
 }
+
+/** Acquisition metrics are optional; no positive gross profit means no payback. */
+export function calculateAcquisition(price: string, cost: string, churn: string, acquisition: string) {
+  const p = Number(price), c = Number(cost), cac = Number(acquisition), rate = Number(churn);
+  if ([price, cost, churn, acquisition].some(v => !v.trim()) || [p, c, cac, rate].some(v => !Number.isFinite(v) || v < 0) || rate > 100) return null;
+  const unitProfit = p - c;
+  const payback = unitProfit > 0 ? cac / unitProfit : null;
+  const ratio = cac > 0 && rate > 0 ? unitProfit / (rate / 100) / cac : null;
+  return { payback: payback !== null && Number.isFinite(payback) ? payback : null, ratio: ratio !== null && Number.isFinite(ratio) ? ratio : null };
+}

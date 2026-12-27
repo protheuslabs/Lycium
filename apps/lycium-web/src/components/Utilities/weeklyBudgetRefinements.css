@@ -104,3 +104,15 @@
     align-items: flex-start;
   }
 }
+
+.weekly-expense-ledger .utility-list-row.is-editing {
+  flex-wrap: wrap;
+}
+.weekly-expense-ledger .utility-list-row.is-editing > form {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+.weekly-expense-ledger .utility-list-row.is-editing input {
+  min-width: 0;
+  width: 100%;
+}

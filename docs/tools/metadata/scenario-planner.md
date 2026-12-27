@@ -6,7 +6,7 @@ subject: "Business & Finance"
 route: /utilities/scenario-planner
 priority: standard
 review_status: implementation-audited-partial-browser-review-pending
-last_substantive_review: 2026-12-16
+last_substantive_review: 2026-12-27
 ---
 
 # Scenario Planner
@@ -20,3 +20,11 @@ last_substantive_review: 2026-12-16
 Added scenario creation and removal, explicit normalized weighting, responsive cards and copyable summaries.
 
 TypeScript and targeted tests checked. Scenario creation and KPI editing verified in the local browser; other interactions remain pending.
+
+## 2026-12-27 reference-driven workflow pass
+
+- Workflow reference: [Excel Scenario Manager](https://support.microsoft.com/en-us/excel/switch-between-various-sets-of-values-by-using-scenarios), reviewed 2026-12-27; saving and returning to named assumption sets. No external source copied.
+- Added normalized loss probability and range of positive-weight outcomes; zero-weight estimates do not inflate risk; probability refers to negative outcomes, not every outcome below expected value.
+- Browser-local editable scenario drafts now survive reload. No imported datasets or probability distributions.
+
+Verification: targeted deterministic tests in dec27-business.test.ts and existing pricing/scenario model tests pass (10 total across three files); exact browser cases in dec27-business.spec.ts awaiting combined run. No score or maturity promotion.

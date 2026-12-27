@@ -6,7 +6,7 @@ subject: "Business & Finance"
 route: /utilities/proposal-builder
 priority: standard
 review_status: implementation-audited-partial-browser-review-pending
-last_substantive_review: 2026-12-16
+last_substantive_review: 2026-12-27
 ---
 
 # Proposal Builder
@@ -20,3 +20,11 @@ last_substantive_review: 2026-12-16
 Added editable line items, labeled responsive fields and Markdown download with clipboard error feedback.
 
 TypeScript and targeted tests checked. Scenario creation and KPI editing verified in the local browser; other interactions remain pending.
+
+## 2026-12-27 reference-driven workflow pass
+
+- Workflow reference: [PandaDoc quote builder migration](https://support.pandadoc.com/en/articles/14019817-pricing-tables-are-moving-to-quote-builder-at-no-cost), reviewed 2026-12-27; item quantities and price totals are standard quote fields. No external source copied.
+- Added whole positive quantities to line items, included in download/copy.
+- Exact cents accounting, invalid empty or fractional-cent amounts block totals/exports rather than silently rounding individual prices. Flat dollar items remain supported (quantity defaults to one). No tax or signature workflow.
+
+Verification: targeted deterministic tests in dec27-business.test.ts and existing pricing/scenario model tests pass (10 total across three files); exact browser cases in dec27-business.spec.ts awaiting combined run. No score or maturity promotion.
