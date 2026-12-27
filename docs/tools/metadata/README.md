@@ -231,6 +231,10 @@ Reference links are starting points, not endorsement or permission to reuse code
 - Flow, Pomofocus, and Flocus document phase/cycle, configurable modes, task integration, and focus presentation. Study their information hierarchy; do not claim equivalent operating-system alarms in the browser.
 - MolView/Avogadro document molecule sketching and editing; separate 2D/3D depiction from energetics or validated prediction.
 - Noisli documents independent sound layers and saved combinations; compare the workflow while keeping Lycium audio procedurally generated and local.
+| [Recipe Studio](recipe-studio.md) | utility | General | standard | provisional review |
+| [Wardrobe Planner](wardrobe-planner.md) | utility | General | standard | provisional review |
+| [Interactive Chart Builder](chart-builder.md) | utility | Data & Analysis | standard | provisional review |
+| [Argument Mapper](argument-mapper.md) | utility | Study & Teaching | standard | provisional review |
 
 ## Audit state
 
