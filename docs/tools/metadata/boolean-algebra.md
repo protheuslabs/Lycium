@@ -17,6 +17,9 @@ Helps CS and digital-logic students parse boolean expressions into truth tables,
 
 ## External references
 
+- [Academo logic gate simulator](https://academo.org/demos/logic-gate-simulator/) (competitive/workflow; first-party page reviewed 2026-12-27, not executed). Interactive gate inputs illustrate outputs; compare synchronized input toggles and output truth values for expression debugging.
+- [GeoGebra compound statements](https://www.geogebra.org/m/WdSGVuyq) (workflow; first-party page reviewed 2026-12-27, not executed). Explore compound statement truth values; compare explicit intermediate expressions and truth-table interpretation.
+
 - [MDN Web Docs: Logical Operators](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Logical_AND) — Operator precedence conventions adapted alongside standard hardware boolean notation.
 
 ## Verified baseline

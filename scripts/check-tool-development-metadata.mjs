@@ -51,7 +51,24 @@ for (const entry of entries) {
     "implementation-and-rendered-review-complete-acoustic-review-pending",
   ]);
   if (!reviewStatus || !allowedReviewStatuses.has(reviewStatus)) failures.push(`${entry.id}: review status is missing or invalid`);
-  if (!/^## External references\n\n- \[[^\]]+\]\(https?:\/\//m.test(text)) failures.push(`${entry.id}: no external reference link`);
+  // The URL floor is a mechanical safeguard, not proof of distinct products,
+  // competitive maturity, reference relevance, or permission to reuse code.
+  const external = text.match(/^## External references\s*\n([\s\S]*?)(?=^## |$(?![\s\S]))/m)?.[1] ?? "";
+  const urls = new Set([...external.matchAll(/\[[^\]]+\]\((https?:\/\/[^)]+)\)/g)].map(match => match[1].replace(/#.*$/, "").replace(/\/$/, "")));
+  const profilePath = path.join(root, "docs/tools/quality", `${entry.id}.json`);
+  let tier;
+  if (existsSync(profilePath)) {
+    try { tier = JSON.parse(readFileSync(profilePath, "utf8")).tier; }
+    catch { failures.push(`${entry.id}: invalid quality profile JSON`); }
+  }
+  const tierMinimum = entry.classification === "studio" || tier === "studio" || tier === "flagship-studio" ? 5 : tier === "advanced-utility" ? 3 : 2;
+  const override = text.match(/^reference_minimum:\s*(\d+)$/m)?.[1];
+  const minimum = override === undefined ? tierMinimum : Number(override);
+  if (![2, 3, 5].includes(minimum) || minimum < tierMinimum) failures.push(`${entry.id}: reference_minimum cannot lower tier coverage (${tierMinimum})`);
+  if (urls.size < minimum) failures.push(`${entry.id}: ${urls.size}/${minimum} distinct external reference URLs`);
+  const lifecycle = text.match(/^lifecycle:\s*([^\n]+)$/m)?.[1];
+  const autodev = text.match(/^autodev:\s*([^\n]+)$/m)?.[1];
+  if (lifecycle === "deprecated" && autodev !== "frozen") failures.push(`${entry.id}: deprecated tools must exclude routine AutoDev`);
 }
 
 if (!existsSync(metadataRoot)) failures.push(`Metadata directory is missing: ${metadataRoot}`);

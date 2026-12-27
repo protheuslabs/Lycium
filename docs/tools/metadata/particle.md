@@ -23,6 +23,13 @@ Flagship candidate. This is a provisional initiative priority, not an adoption r
 
 - [PhET chemistry simulations](https://phet.colorado.edu/en/simulations/filter?subjects=chemistry&type=html) — Study concept-centered controls, model assumptions, inclusive features, and instructional prompts; use as a teaching reference, not a source of copied assets.
 
+- [Falstad Gas](https://www.falstad.com/gas/gas.html) — **competitive; reviewed 2026-12-27.** Visual gas particle model; prioritize observable collision and thermal-motion relationships.
+- [ExploreLearning Diffusion Gizmo](https://gizmos.explorelearning.com/find-gizmos/launch-gizmo?resourceId=417) — **workflow; reviewed 2026-12-27.** Diffusion simulation; distinguish particle trajectories and collective mixing with a guided reset.
+- [NetLogo GasLab Free Gas](https://ccl.northwestern.edu/netlogo/models/GasLabFreeGas) — **technical, reference only; reviewed 2026-12-27.** Moving/colliding particles against walls or one another; state model assumptions and deterministic controls.
+- [Molecular Workbench](https://mw.concord.org/modeler/molecular.html) — **technical, reference only; reviewed 2026-12-27.** Interaction-force-driven molecular dynamics; distinguish Lycium's intended idealized particle behavior from molecular-force models and validate trends.
+
+Reference evidence: first-party public documentation or tool page, reviewed 2026-12-27; no account-based testing or source-code/license review for new references. Reference only; no copying or dependencies adopted.
+
 ## Verified baseline
 
 - Registered as a studio with a direct route and discoverable metadata in the shared tool catalog.

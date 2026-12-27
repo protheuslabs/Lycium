@@ -23,6 +23,11 @@ Standard. This is a provisional initiative priority, not an adoption ranking. Re
 
 - [Calculator.net](https://www.calculator.net/) — Study a broad, free calculator directory; compare focused task entry, explanatory assumptions, results, and related-tool navigation. Do not copy its code or descriptive text.
 
+- [Omni ROI](https://www.omnicalculator.com/finance/roi) — **competitive; reviewed 2026-12-27.** Investment cost, proceeds and annualized option; separate simple and duration-dependent returns.
+- [Calculator.net ROI](https://www.calculator.net/roi-calculator.html) — **competitive; reviewed 2026-12-27.** Investment time and annualized comparative result; retain negative and zero outcomes and explicit assumptions.
+
+Reference evidence: first-party public documentation or tool page, reviewed 2026-12-27; no account-based testing or source-code/license review for new references. Reference only; no copying or dependencies adopted.
+
 ## Verified baseline
 
 - Registered as a utility with a direct route and discoverable metadata in the shared tool catalog.

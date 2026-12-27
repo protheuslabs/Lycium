@@ -8,6 +8,7 @@ priority: studio
 review_status: reviewed
 last_substantive_review: 2026-12-27
 maturity: unassessed
+reference_minimum: 5
 ---
 
 # Vector Studio
@@ -62,6 +63,9 @@ Fabric was selected over custom canvas selection/transform code because the requ
 - [Fabric.js 7.4.0 source](https://github.com/fabricjs/fabric.js/tree/ce64f450bad811750cb5a75aa749fc1502c644be/src) — MIT browser canvas editing implementation, imported as a pinned dependency.
 - [W3C SVG 2 specification](https://www.w3.org/TR/SVG2/) — vector import/export interoperability reference.
 
+- [Adobe Illustrator paths](https://helpx.adobe.com/illustrator/desktop/draw-shapes-and-paths/modify-paths/adjust-path-segments.html) — **competitive/interaction, reviewed 2026-12-27 via first-party documentation/public product page.** Direct Selection targets anchors and segments; evaluate precise keyboard nudging and clear anchor-versus-object selection.
+
+New references are documentation-based, not authenticated or hands-on comparative testing. No code reuse, license determination, or maturity promotion is implied.
 
 ## 2026-12-17 portfolio consolidation
 

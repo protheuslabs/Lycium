@@ -41,7 +41,8 @@ Verification: scoped model/browser regressions added in dec26-productivity; host
 
 - [Vikunja](https://github.com/go-vikunja/vikunja/tree/daedde34a64eed55ca6a398bfd4bf0d7a34decbb)
 - [TickTick habit editing](https://help.ticktick.com/articles/7055781878401335296)
-- [Microsoft To Do restore tasks](https://support.microsoft.com/en-us/todo/create-edit-delete-and-restore-tasks)
+- [Microsoft To Do restore tasks](https://support.microsoft.com/en-us/todo/create-edit-delete-and-restore-tasks) — historical recovery pattern only; [migration notice](https://support.microsoft.com/en-us/planner/to-do-to-planner) reviewed 2026-12-27 announces retirement of To Do apps. Do not select it as a future dependency.
+- [Routinery templates](https://www.routinery.app/routines) — competitive workflow; reviewed 2026-12-27. Timed ordered steps and reusable routines suggest clear step-duration and reset behavior. Reference only, no app/account test or source reuse.
 
 ## Open-Source Implementations
 

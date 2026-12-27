@@ -23,6 +23,11 @@ Standard. This is a provisional initiative priority, not an adoption ranking. Re
 
 - [All About Circuits: Voltage Divider](https://www.allaboutcircuits.com/textbook/direct-current/chpt-6/voltage-divider-circuits/) — Study worked derivations and circuit conditions; label ideal unloaded-divider assumptions.
 
+- [All About Circuits calculator](https://www.allaboutcircuits.com/tools/voltage-divider-calculator/) — **competitive/workflow, reviewed 2026-12-27 via first-party documentation/public product page.** Dedicated circuit calculation supplements the existing theoretical reference; benchmark clear resistor position and input/output labels.
+- [DigiKey divider calculator](https://www.digikey.com/en/resources/conversion-calculators/conversion-calculator-voltage-divider?msockid=216f93bf9b0d678e1c3f85029adb6639) — **competitive/workflow, reviewed 2026-12-27 via first-party documentation/public product page.** Computes output voltage from source and two resistors; compare circuit diagram and unambiguous resistor value units.
+
+New references are documentation-based, not authenticated or hands-on comparative testing. No code reuse, license determination, or maturity promotion is implied.
+
 ## Verified baseline
 
 - Registered as a utility with a direct route and discoverable metadata in the shared tool catalog.

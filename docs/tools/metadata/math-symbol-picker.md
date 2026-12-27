@@ -23,6 +23,11 @@ Standard. This is a provisional initiative priority, not an adoption ranking. Re
 
 - [Unicode code charts](https://www.unicode.org/charts/) — Use authoritative character names/code points and test search, copy, and screen-reader naming rather than relying on glyph appearance alone.
 
+- [Compart Unicode](https://www.compart.com/en/unicode/) — competitive/technical; Searches characters by named categories and code points; improve exact code-point and symbol-name search.
+- [SYMBL](https://symbl.cc/) — competitive/visual; Documents categories including math symbols and quick copy; improve keyboard-accessible category navigation and visible copy feedback.
+
+Reference review: 2026-12-27, first-party public descriptions/documentation only; no signed-in, hands-on desktop/mobile, source-license or output verification. New references are reference-only; no code, assets, data or dependencies adopted.
+
 ## Verified baseline
 
 - Registered as a utility with a direct route and discoverable metadata in the shared tool catalog.

@@ -23,9 +23,15 @@ Prefer mature, legally reusable, tested code over equivalent new code. If a lice
 
 Apply this retroactively during the normal tool rotation. Backfill a tool's record as it comes up; revisit inadequate or unnecessarily limited implementations for evidence-backed replacements, but do not rebuild working tools just to fill the section. Reuse recent evidence when the scope and upstream version still match. If no credible candidate fits, record what you checked, the disqualifying constraint, and why keeping or building the local implementation is preferable. See the [repository-wide open-source-first policy](../../open-source-first-development.md).
 
+## Reference adequacy and lifecycle
+
+For each registered tool maintain meaningful, distinct software references under **External references**: at least two for simple utilities, three for advanced utilities, and five for professional/flagship Studios. Where relevant, distinguish competitive, visual, workflow and technical implementation references; several documentation pages for one product count as one benchmark. Standards/data remain useful supplements, not substitutes for competitive software. The structural checker verifies a minimum number of distinct URLs, not relevance or independent workflow verification; the dated per-tool review is essential. Flagship research should continue to deepen on rotation. Avoid counting irrelevant products, or claiming implementation rights based on documentation.
+
+Lifecycle and disposition are separate from maturity. A tool marked `lifecycle: deprecated` and `autodev: frozen` in its metadata is excluded from routine feature development, redesign and maturity promotion; preserve project data, routes, tests, and shared primitives. Code Studio (`code-playground`) is frozen in favor of [Runium](https://github.com/jakerslam/Runium) by the Dec 27 portfolio decision. Routine maintenance may only address critical correctness, data preservation and shared release blockers; security-sensitive or destructive changes require approval. No retirement or migration is implied.
+
 ## Daily rotation record
 
-Use the live Studio and Utility registries for eligibility and each tool's metadata as the persistent record. The latest dated substantive review and successfully merged user-facing improvement are separate rotation signals. Keep previous history; if a date or count cannot be reconstructed from dated metadata or commit history, mark it unknown rather than inventing it. Drafts and pending checks do not reset the successful-improvement date. Keep reprioritization, verification limits, and the next candidate in the tool's own file.
+Use the live Studio and Utility registries and each tool’s lifecycle/AutoDev eligibility for selection and each tool's metadata as the persistent record. The latest dated substantive review and successfully merged user-facing improvement are separate rotation signals. Keep previous history; if a date or count cannot be reconstructed from dated metadata or commit history, mark it unknown rather than inventing it. Drafts and pending checks do not reset the successful-improvement date. Keep reprioritization, verification limits, and the next candidate in the tool's own file.
 
 ## Capability review convention
 
@@ -52,13 +58,12 @@ For a substantial redesign, add a concise `Design reference review` to the exist
 | [Diagram Studio](diagram-studio.md) | utility | General | High | structured diagram editing, local documents, JSON interchange reviewed |
 | [Architecture Designer](architecture-designer.md) | utility | Engineering | High | typed architecture components, local documents, JSON interchange reviewed |
 | [Database Studio](database-studio.md) | utility | Data & Analysis | Expanded | implemented; static browser verification complete |
-| [Code Studio](code-playground.md) | utility | General | Flagship candidate | dockable workbench and compact panels; responsive browser verification in progress |
+| [Code Studio](code-playground.md) | utility | General | Maintenance-only | Deprecated / frozen; IDE development moved to Runium |
 | [Reaction Studio](reaction.md) | studio | Chemistry | Flagship candidate | cataloged; implementation audit pending |
 | [Particle Studio](particle.md) | studio | Chemistry | Flagship candidate | cataloged; implementation audit pending |
 | [Blackboard](blackboard.md) | studio | Creative | Flagship candidate | cataloged; implementation audit pending |
 | [Slideshow](slideshow.md) | studio | Creative | Flagship candidate | cataloged; implementation audit pending |
 | [Practice Studio](practice.md) | studio | Learning | Flagship candidate | cataloged; implementation audit pending |
-| [Assessments](assessments.md) | utility | Study & Teaching | Flagship candidate | nonadaptive SAT and ACT core preview forms available in the public bank; browser acceptance and deployment pending |
 | [Scientific Calculator](scientific-calculator.md) | utility | Mathematics | Standard | cataloged; implementation audit pending |
 | [Unit Converter](unit-converter.md) | utility | Science | Standard | cataloged; implementation audit pending |
 | [Element Lookup](element-lookup.md) | utility | Chemistry | Standard | cataloged; implementation audit pending |
@@ -215,6 +220,17 @@ For a substantial redesign, add a concise `Design reference review` to the exist
 | [Scenario Planner](scenario-planner.md) | utility | Business & Finance | Standard | scoped refinement; partial browser verification |
 | [Proposal Builder](proposal-builder.md) | utility | Business & Finance | Standard | scoped refinement; partial browser verification |
 | [SOP Builder](sop-builder.md) | utility | Business & Finance | Standard | scoped refinement; partial browser verification |
+| [Recipe Studio](recipe-studio.md) | utility | General | standard | provisional review |
+| [Wardrobe Planner](wardrobe-planner.md) | utility | General | standard | provisional review |
+| [Interactive Chart Builder](chart-builder.md) | utility | Data & Analysis | standard | provisional review |
+| [Argument Mapper](argument-mapper.md) | utility | Study & Teaching | standard | provisional review |
+| [Planner](planner.md) | studio | Study | Standard | metadata reference audit; maturity unassessed |
+| [Image Compressor & Converter](image-converter.md) | utility | General | Standard | metadata reference audit; maturity unassessed |
+| [PDF to Image & Image to PDF](pdf-image-converter.md) | utility | Study & Teaching | Standard | metadata reference audit; maturity unassessed |
+| [Favicon Generator](favicon-generator.md) | utility | General | Standard | metadata reference audit; maturity unassessed |
+| [Algorithm Visualizer](algorithm-visualizer.md) | utility | Engineering | Standard | metadata reference audit; maturity unassessed |
+| [Database Designer](database-designer.md) | utility | General | Standard | metadata reference audit; maturity unassessed |
+| [Family Organizer](family-organizer.md) | utility | General | Standard | metadata reference audit; maturity unassessed |
 
 ## Reference research notes
 
@@ -231,12 +247,10 @@ Reference links are starting points, not endorsement or permission to reuse code
 - Flow, Pomofocus, and Flocus document phase/cycle, configurable modes, task integration, and focus presentation. Study their information hierarchy; do not claim equivalent operating-system alarms in the browser.
 - MolView/Avogadro document molecule sketching and editing; separate 2D/3D depiction from energetics or validated prediction.
 - Noisli documents independent sound layers and saved combinations; compare the workflow while keeping Lycium audio procedurally generated and local.
-| [Recipe Studio](recipe-studio.md) | utility | General | standard | provisional review |
-| [Wardrobe Planner](wardrobe-planner.md) | utility | General | standard | provisional review |
-| [Interactive Chart Builder](chart-builder.md) | utility | Data & Analysis | standard | provisional review |
-| [Argument Mapper](argument-mapper.md) | utility | Study & Teaching | standard | provisional review |
 
 ## Audit state
+
+The registered tool inventory has 186 entries (13 Studios, 173 utilities) as of 2026-12-27. The Dec 27 reference audit reviewed every registry record, created six missing metadata/profile pairs, normalized five invalid profile tiers without changing any scores, and updated 155 tool records. Standard External references coverage increased from 374 to 695 distinct per-tool URLs (116 tools were below the current numerical floor; zero remain below it). The audit uses 100 simple, 58 advanced and 28 professional/flagship reference floors (including advanced-classified full workspaces). These are documentation references and coverage checks, not independent competitive evaluations, proof of license suitability, or product maturity promotions. [Assessment platform metadata](../../assessments/tool-metadata.md) is preserved separately because it is a platform system rather than a tool-registry entry.
 
 ## Competitive maturity records
 

@@ -26,6 +26,12 @@ Flagship candidate. This is a provisional initiative priority, not an adoption r
 - [Avogadro molecule editor docs](https://avogadro.cc/docs/getting-started/drawing-molecules.html) — Study molecular construction operations and document editing; distinguish visualization from validated computational chemistry.
 - [PhET chemistry simulations](https://phet.colorado.edu/en/simulations/filter?subjects=chemistry&type=html) — Study concept-centered controls, model assumptions, inclusive features, and instructional prompts; use as a teaching reference, not a source of copied assets.
 
+- [Ketcher](https://github.com/epam/ketcher/) — competitive / technical / reference only; Documents atom/bond/template editing, SVG rendering and stereochemistry; prioritize explicit geometry manipulation and robust structure roundtrip tests. No code adoption or license review in this pass.
+- [ChemDoodle](https://www.chemdoodle.com/) — competitive/visual; Documents 2D chemical drawing and separate 3D modeling; benchmark distinguishable representations, accessible editor tools and correct chemical artifacts.
+- [RCSB PDB Mol* viewer](https://www.rcsb.org/3d-view/1CRN) — adjacent visual/workflow; Public molecular 3D view links annotations and coordinates; distinguish geometry viewing from certified structure calculations and expose provenance for imported data.
+
+Reference review: 2026-12-27, first-party public descriptions/documentation only; no signed-in, hands-on desktop/mobile, source-license or output verification. New references are reference-only; no code, assets, data or dependencies adopted.
+
 ## Verified baseline
 
 - Registered as a studio with a direct route and discoverable metadata in the shared tool catalog.

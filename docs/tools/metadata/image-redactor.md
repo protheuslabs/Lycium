@@ -19,6 +19,11 @@ Lets students load screenshots locally on HTML5 2D Canvas, draw blackout or pixe
 
 - [MDN Web Docs: HTMLCanvasElement.toBlob()](https://developer.mozilla.org/en-US/docs/Web/API/HTMLCanvasElement/toBlob) — Client-side canvas re-encoding and image format export without EXIF preservation.
 
+- [iLoveIMG Face Blur](https://www.iloveimg.com/blur-face) — competitive; Provides image anonymization controls; benchmark repositionable coverage regions and export preview, but keep images local and prefer opaque irreversible covering for sensitive content.
+- [GIMP Pixelize](https://docs.gimp.org/3.0/en/gimp-filter-pixelize.html) — workflow / reference only; Documents adjustable pixel block size and linked dimensions; offer a clearly labeled visual-obscuring option separate from reliable solid-redaction output.
+
+Reference review: 2026-12-27, first-party public descriptions/documentation only; no signed-in, hands-on desktop/mobile, source-license or output verification. New references are reference-only; no code, assets, data or dependencies adopted.
+
 ## Verified baseline
 
 - Implemented normalized crop/aspect geometry and drag-box normalization in `apps/lycium-web/src/components/Utilities/imageRedactorModel.ts`.

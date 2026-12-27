@@ -22,6 +22,10 @@ Flagship candidate. This is a provisional initiative priority, not an adoption r
 
 ## External references
 
+- [Miro](https://help.miro.com/hc/en-us/articles/360017572054-Sticky-notes) (workflow; first-party page reviewed 2026-12-27, not executed). Create and edit sticky notes by drag or toolbar, with bulk editing; consider grouped selection and predictable note color/text contrast.
+- [Microsoft Whiteboard](https://support.microsoft.com/en-us/whiteboard/draw-and-ink-in-whiteboard) (competitive; first-party page reviewed 2026-12-27, not executed). Freehand ink and drawing controls; compare discoverability of pen, eraser and stroke width for teaching.
+- [FigJam](https://help.figma.com/hc/en-us/articles/1500004414542-Create-diagrams-and-flows-with-connectors-in-FigJam) (visual/workflow; first-party page reviewed 2026-12-27, not executed). Connect shapes directly on a canvas; compare straightforward connectors and editable labels for live explanation.
+
 - [Excalidraw getting started](https://plus.excalidraw.com/how-to-start) — Study shortcut discoverability, fast canvas creation, and low-friction export/share; do not copy visual assets or conflate collaboration with local documents.
 - [tldraw editor docs](https://tldraw.dev/sdk-features/editor) — Study semantic editor operations, selection/history, and document APIs before building custom canvas behavior.
 

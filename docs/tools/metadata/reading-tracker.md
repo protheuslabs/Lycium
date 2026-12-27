@@ -46,6 +46,10 @@ Keep a browser-local list of books, update the current page, and review completi
 
 - [Bookly developer listing](https://apps.apple.com/us/app/bookly-book-tracker/id1085047737) (direct benchmark): page number, finish goals and progress. [BookLore EPUB reader docs](https://github.com/booklore-app/booklore-docs/blob/master/docs/readers/epub-reader.md) (workflow reference): progress stays attached to a book. Lycium remains manual and local; no reader import or tracking integration.
 
+- [Goodreads Reading Challenge](https://www.goodreads.com/blog/show/3233-your-reading-challenge-goes-social?content_type=books) — **workflow; reviewed 2026-12-27.** Reading goals and progress; provide private completion milestones and retain book-specific progress.
+- [StoryGraph](https://www.thestorygraph.com/) — **competitive; reviewed 2026-12-27.** Book tracking; compare progress and reading-history summaries rather than adding social features.
+
+Reference evidence: first-party public documentation or tool page, reviewed 2026-12-27; no account-based testing or source-code/license review for new references. Reference only; no copying or dependencies adopted.
 
 ## 2026-12-25 bounded development pass
 

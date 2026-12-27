@@ -22,3 +22,10 @@ last_substantive_review: 2026-12-16
 Sorting or reversing newline-terminated input previously moved the terminator to a blank starting line. Reordering now keeps it at the end while preserving intentional blank records. Case-insensitive sorting still distinguishes accents.
 
 [GNU Coreutils, tac and sort](https://gnu.org/software/coreutils/manual/coreutils.pdf) is a workflow reference for newline-delimited records and sorting. [ECMA-402, Collator](https://tc39.es/ecma402/#collator-objects) is the technical reference for locale collation and accent sensitivity. Existing local models and UI primitives retained, no new dependencies or remote processing. This does not reassess maturity.
+
+## External references
+
+- [Text Mechanic](https://textmechanic.com/text-tools/basic-text-tools/sort-text-lines/) — **competitive/workflow, reviewed 2026-12-27 via first-party documentation/public product page.** Sort direction and delimiter/column inputs are explicit; evaluate visible sort options and deterministic line-order behavior.
+- [TextFixer](https://www.textfixer.com/tools/remove-duplicate-lines-online.php) — **competitive/interaction, reviewed 2026-12-27 via first-party documentation/public product page.** Input stays intact after deduplication and result can be recopied; benchmark reversible reruns and visible retention of line order.
+
+New references are documentation-based, not authenticated or hands-on comparative testing. No code reuse, license determination, or maturity promotion is implied.

@@ -8,6 +8,7 @@ priority: high
 review_status: reviewed
 maturity: unassessed
 last_substantive_review: 2026-12-27
+reference_minimum: 5
 ---
 
 # Diagram Studio
@@ -45,6 +46,9 @@ Reuse existing React Flow rather than implement pointer geometry, pan/zoom, node
 - Evaluate screen-reader graph navigation and additional file-format import only when user evidence warrants it.
 
 ## External references
+
+- [FigJam](https://help.figma.com/hc/en-us/articles/1500004414542-Create-diagrams-and-flows-with-connectors-in-FigJam) (workflow; first-party page reviewed 2026-12-27, not executed). Attach and label connectors directly; compare keyboard and touch-friendly edge construction.
+- [Lucidchart](https://help.lucid.co/hc/en-us/articles/15927090927508-Create-a-process-diagram-from-CSV-import) (workflow; first-party page reviewed 2026-12-27, not executed). Build process diagrams from CSV; investigate deterministic table-to-diagram import while preserving typed graph constraints.
 
 - [React Flow examples](https://reactflow.dev/examples) — implementation and interaction documentation; package is already installed under MIT.
 - [Excalidraw source](https://github.com/excalidraw/excalidraw) — MIT product and open-format benchmark; not adopted.

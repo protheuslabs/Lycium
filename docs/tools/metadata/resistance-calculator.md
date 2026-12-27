@@ -23,6 +23,11 @@ Standard. This is a provisional initiative priority, not an adoption ranking. Re
 
 - [All About Circuits: Ohm’s Law](https://www.allaboutcircuits.com/textbook/direct-current/chpt-2/voltage-current-resistance-relate/) — Study explicit assumptions, variable relationships, and worked examples; keep circuit quantities tied to the same reference points.
 
+- [All About Circuits Parallel Calculator](https://www.allaboutcircuits.com/tools/parallel-resistance-calculator) — **competitive; reviewed 2026-12-27.** Multiple parallel inputs and calculation examples; show open/short handling and source unit choices.
+- [Calculator.net Resistor Calculator](https://www.calculator.net/resistor-calculator.html) — **competitive; reviewed 2026-12-27.** Series/parallel grouping; keep mode and total equivalent resistance explicit.
+
+Reference evidence: first-party public documentation or tool page, reviewed 2026-12-27; no account-based testing or source-code/license review for new references. Reference only; no copying or dependencies adopted.
+
 ## Verified baseline
 
 - Registered as a utility with a direct route and discoverable metadata in the shared tool catalog.

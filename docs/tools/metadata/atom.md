@@ -21,6 +21,11 @@ Flagship candidate. This is a provisional initiative priority, not an adoption r
 
 ## External references
 
+- [Ptable](https://ptable.com/about/) (workflow; first-party page reviewed 2026-12-27, not executed). Interactive periodic-table property and isotope information; connect atom/isotope selection to electron configuration and charge explanations.
+- [Falstad hydrogen orbital viewer](https://falstad.com/qmatom/directions.html) (competitive/workflow; first-party page reviewed 2026-12-27, not executed). Hydrogen orbital visualization coordinates quantum-state controls and visual representations; show orbital model assumptions and views separately from simplified shell diagrams.
+- [OpenSciEd Atom and Ion Builder](https://openscied.org/simulation/c-2-l5-atom-and-ion-builder/) (workflow; first-party page reviewed 2026-12-27, not executed). Build atoms and ions in an instructional simulation; compare charge feedback when changing proton and electron counts.
+- [Hostos CUNY Atomic Structure Simulation](https://commons.hostos.cuny.edu/edtech/ai/atomic-structure-elements-simulation/) (workflow; first-party page reviewed 2026-12-27, not executed). Adjust proton, neutron, and electron counts with live mass-number feedback and downloadable PNG; benchmark independent student exercises and portable evidence, but the CC BY-NC material is reference only and not suitable for commercial reuse.
+
 - [PhET chemistry simulations](https://phet.colorado.edu/en/simulations/filter?subjects=chemistry&type=html) — Study concept-centered controls, model assumptions, inclusive features, and instructional prompts; use as a teaching reference, not a source of copied assets.
 - [NIST Fundamental Physical Constants](https://pml.nist.gov/cuu/Constants/index.html) — Use as an authoritative reference for constants, units, uncertainty, and adjustment/version dates; never silently present stale values as current.
 

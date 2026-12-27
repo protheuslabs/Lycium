@@ -35,3 +35,7 @@ Sources reviewed via first-party documentation; no direct competitor interface t
 - [Obsidian Backlinks](https://obsidian.md/help/plugins/backlinks)
 - [Logseq linked references](https://blog.logseq.com/how-to-get-started-with-networked-thinking-and-logseq/)
 - [Logseq repository](https://github.com/logseq/logseq/tree/637288608264a4dcbea33530b8094e57f721fcb7)
+
+- [Notion Wikis](https://www.notion.com/help/wikis-and-verified-pages) — **competitive; reviewed 2026-12-27.** Page-based wiki organization and verification; make page relationships easy to navigate while keeping local editing.
+
+Reference evidence: first-party public documentation or tool page, reviewed 2026-12-27; no account-based testing or source-code/license review for new references. Reference only; no copying or dependencies adopted.

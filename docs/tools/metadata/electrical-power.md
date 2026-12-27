@@ -23,6 +23,11 @@ Standard. This is a provisional initiative priority, not an adoption ranking. Re
 
 - [All About Circuits: Ohm’s Law](https://www.allaboutcircuits.com/textbook/direct-current/chpt-2/voltage-current-resistance-relate/) — Study explicit assumptions, variable relationships, and worked examples; keep circuit quantities tied to the same reference points.
 
+- [DigiKey Ohm’s Law calculator](https://www.digikey.com/en/resources/conversion-calculators/conversion-calculator-ohms) (competitive, 2026-12-27): solves voltage, current, resistance and power together; allow users to select a known pair and derive the remaining quantities without changing circuit assumptions.
+- [EEPower Electrical Power Calculator](https://eepower.com/tools/electrical-power-calculator/) (competitive, 2026-12-27): offers units for each of the four quantities and computes two missing values; preserve explicit unit conversions and DC resistive-load caveats.
+
+First-party public documentation reviewed 2026-12-27; reference only. No authenticated workflow, independent product tests, source reuse, or licensing clearance inferred.
+
 ## Verified baseline
 
 - Registered as a utility with a direct route and discoverable metadata in the shared tool catalog.

@@ -17,6 +17,8 @@ Create portable charts from local two-column CSV.
 
 ## External references
 
+- [Flourish](https://helpcenter.flourish.studio/hc/en-us/articles/8761545383183-Adding-data-to-a-template) (competitive/workflow; first-party page reviewed 2026-12-27, not executed). Assign table columns to visualization templates; guide users through explicit field mapping and chart-type suitability.
+
 - [Datawrapper first chart](https://www.datawrapper.de/docs/how-to-create-your-first-datawrapper-chart)
 - [Observable Plot bar mark](https://old.observablehq.com/plot/marks/bar)
 

@@ -33,3 +33,11 @@ Verification: targeted ESLint exited 0 with the existing storage-hydration `setS
 - Exact cents totals, incomplete/negative inputs show actionable feedback and disable CSV; no fictitious zero when input is blank. Existing local storage schema retained, no bank integration.
 
 Verification: targeted deterministic tests in dec27-business.test.ts and existing pricing/scenario model tests pass (10 total across three files); exact browser cases in dec27-business.spec.ts awaiting combined run. No score or maturity promotion.
+
+## External references
+
+- [Goodbudget](https://goodbudget.com/help/customize-your-goodbudget/weekly-and-more/) — **competitive/workflow, reviewed 2026-12-27 via first-party documentation/public product page.** Supports weekly and monthly envelope periods; benchmark independently named weekly allocations with a clear period boundary.
+- [YNAB](https://support.ynab.com/en_us/getting-started-categories-in-ynab-rkWG3rp6x) — **competitive/workflow, reviewed 2026-12-27 via first-party documentation/public product page.** Budget categories organize available funds; compare editable category totals and cash allocation without introducing bank integration.
+- [EveryDollar](https://everydollar.help.ramseysolutions.com/hc/en-us/articles/22368992992397-Differences-Between-Planned-Spent-and-Remaining) — **competitive/interaction, reviewed 2026-12-27 via first-party documentation/public product page.** Distinguishes planned, spent and remaining values; compare visible summary labels and actual expense reconciliation.
+
+New references are documentation-based, not authenticated or hands-on comparative testing. No code reuse, license determination, or maturity promotion is implied.

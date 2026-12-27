@@ -18,6 +18,10 @@ last_substantive_review: 2026-12-15
 
 Sources checked 2026-12-11 through first-party documentation or public pages. Competitor accessibility, mobile experience, privacy, and relative performance were not independently evaluated.
 
+- [Harvest](https://support.getharvest.com/hc/en-us/articles/360048181892-Tracking-time-Day-view) — **competitive/workflow, reviewed 2026-12-27 via first-party documentation/public product page.** Day view supports running timer or retroactive entries with task notes; benchmark later corrections and active versus recorded time labels.
+
+New references are documentation-based, not authenticated or hands-on comparative testing. No code reuse, license determination, or maturity promotion is implied.
+
 ## Improvement history
 
 - 2026-12-11: The timer counted interval callbacks rather than elapsed time, and a reload discarded it. Use a saved start timestamp for elapsed time and restore the running session with its labels; completed log format remains browser-local.

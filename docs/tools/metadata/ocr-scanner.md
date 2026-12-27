@@ -22,6 +22,10 @@ last_substantive_review: 2026-12-27
 
 - [Reference implementation or product documentation](https://github.com/naptha/tesseract.js)
 
+- [OCR.space](https://ocr.space/) — **competitive; reviewed 2026-12-27.** Image/PDF intake and editable recognized text; give users a clear recognition state and correction/export path without uploading documents.
+- [Adobe Acrobat OCR correction](https://helpx.adobe.com/acrobat/desktop/create-documents/scan-documents-to-pdfs/fix-scanned-text.html) — **workflow; reviewed 2026-12-27.** Review uncertain recognition and correct words; make manual correction and source image comparison explicit.
+
+Reference evidence: first-party public documentation or tool page, reviewed 2026-12-27; no account-based testing or source-code/license review for new references. Reference only; no copying or dependencies adopted.
 
 ## 2026-12-17 portfolio consolidation
 

@@ -49,3 +49,7 @@ Reject animation markers in APNG and animated WebP before decoding to a single f
 - [GIMP metadata submenu](https://docs.gimp.org/3.0/en_GB/gimp-image-metadata.html)
 - [ImageMagick formats](https://imagemagick.org/script/formats.php/)
 - [W3C PNG third edition](https://www.w3.org/TR/2025/REC-png-3-20250624/)
+
+- [ExifTool](https://github.com/exiftool/exiftool) — technical / reference only; Metadata reader/writer; use supported tag families as a benchmark for distinguishing removable metadata from unsupported formats. Review licenses and runtime before adoption.
+
+Reference review: 2026-12-27, first-party public descriptions/documentation only; no signed-in, hands-on desktop/mobile, source-license or output verification. New references are reference-only; no code, assets, data or dependencies adopted.

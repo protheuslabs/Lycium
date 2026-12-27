@@ -24,6 +24,10 @@ Standard. This is a provisional initiative priority, not an adoption ranking. Re
 - [Ptable](https://ptable.com/about/) — Study responsive property layouts, trend visualization, deep links, keyboard/touch parity, and source-data caveats. Its interface and branding are copyrighted.
 - [NIST Fundamental Physical Constants](https://pml.nist.gov/cuu/Constants/index.html) — Use as an authoritative reference for constants, units, uncertainty, and adjustment/version dates; never silently present stale values as current.
 
+- [Royal Society of Chemistry periodic table](https://periodic-table.rsc.org/) (competitive/workflow, 2026-12-27): select an element to reveal structured properties including isotopes and ionization energy; improve direct lookup result grouping and data-context links.
+
+First-party public documentation reviewed 2026-12-27; reference only. No authenticated workflow, independent product tests, source reuse, or licensing clearance inferred.
+
 ## Verified baseline
 
 - Registered as a utility with a direct route and discoverable metadata in the shared tool catalog.

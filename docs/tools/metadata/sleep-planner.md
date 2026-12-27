@@ -11,6 +11,11 @@ last_substantive_review: 2026-12-15
 
 # Sleep Cycle Planner
 
+## External references
+
+- [Sleep Foundation Sleep Calculator](https://www.sleepfoundation.org/sleep-calculator) — competitive/workflow reference (reviewed 2026-12-27, first-party documentation/product description; no hands-on parity claim). Switch between intended bedtime and wake time, show duration and cycle assumptions; label results as estimates rather than medical recommendations.
+- [Sleepopolis Sleep Calculator](https://sleepopolis.com/calculators/sleep/) — competitive/workflow reference (reviewed 2026-12-27, first-party documentation/product description; no hands-on parity claim). Estimate times in either direction from a selected schedule; distinguish next-day versus previous-day results and configurable asleep delay.
+
 ## Purpose and users
 
 Estimate bedtimes from a target wake time or wake times from a bedtime, accounting for an asleep buffer.

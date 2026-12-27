@@ -23,6 +23,10 @@ Standard. This is a provisional initiative priority, not an adoption ranking. Re
 
 - [GeoGebra Graphing Calculator guide](https://help.geogebra.org/hc/en-us/articles/8379920754717-Graphing-Calculator) — Study coordinated algebra, graph, tools, and table views; preserve simple entry for first-time learners.
 
+- [Desmos Matrix Calculator](https://help.desmos.com/hc/en-us/articles/4404851938445-Matrix-Calculator) — competitive/interaction; Documents editable matrix dimensions, supported transforms and mismatch warnings; make shape errors explicit before evaluating and preserve editable matrices.
+
+Reference review: 2026-12-27, first-party public descriptions/documentation only; no signed-in, hands-on desktop/mobile, source-license or output verification. New references are reference-only; no code, assets, data or dependencies adopted.
+
 ## Verified baseline
 
 - Registered as a utility with a direct route and discoverable metadata in the shared tool catalog.

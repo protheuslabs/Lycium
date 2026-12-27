@@ -23,6 +23,12 @@ High. This is a provisional initiative priority, not an adoption ranking. Review
 
 - [Calculator.net](https://www.calculator.net/) — Study a broad, free calculator directory; compare focused task entry, explanatory assumptions, results, and related-tool navigation. Do not copy its code or descriptive text.
 
+- [CalculatorSoup GPA Calculator](https://www.calculatorsoup.com/calculators/statistics/gpa-calculator.php) (competitive, 2026-12-27): selects standard or weighted scale and calculates assigned grade points; expose scale selection and grade-point mapping.
+- [Pearson GPA Calculator](https://www.pearson.com/channels/calculators/gpa-calculator) (competitive/workflow, 2026-12-27): distinguishes semester, cumulative, target and grade replacement modes with quality points; retain earlier GPA hours separately from total earned credits.
+- [GPA Calculator college workflow](https://gpacalculator.net/college-gpa-calculator/) (competitive, 2026-12-27): uses grade and credits and optional prior GPA hours; show credit-weighted aggregation clearly before displaying a rounded result.
+
+First-party public documentation reviewed 2026-12-27; reference only. No authenticated workflow, independent product tests, source reuse, or licensing clearance inferred.
+
 ## Verified baseline
 
 - Registered as a utility with a direct route and discoverable metadata in the shared tool catalog.

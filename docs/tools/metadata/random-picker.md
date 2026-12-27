@@ -26,6 +26,10 @@ High. This is a provisional initiative priority, not an adoption ranking. Review
 
 - [Calculator.net](https://www.calculator.net/) — Study a broad, free calculator directory; compare focused task entry, explanatory assumptions, results, and related-tool navigation. Do not copy its code or descriptive text.
 
+- [MiniWebtool Random Name Picker](https://miniwebtool.com/embedded/random-name-picker/) — **competitive; reviewed 2026-12-27.** List and wheel draws; make no-repeat behavior and participant count visible.
+
+Reference evidence: first-party public documentation or tool page, reviewed 2026-12-27; no account-based testing or source-code/license review for new references. Reference only; no copying or dependencies adopted.
+
 ## Verified baseline
 
 - Registered as a utility with a direct route and discoverable metadata in the shared tool catalog.

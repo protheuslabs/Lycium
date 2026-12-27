@@ -17,6 +17,8 @@ Helps students, creators, and deck authors verify WCAG 2.1 AA/AAA color contrast
 
 ## External references
 
+- [Figma design system](https://help.figma.com/hc/en-us/articles/14548865734679-Lesson-3-Build-your-design-system) (visual/workflow; first-party page reviewed 2026-12-27, not executed). Reusable styles organize color tokens; consider saving and naming inspected foreground/background pairs, not a substitute for WCAG checks.
+
 - [W3C WCAG 2.1 Contrast (Minimum)](https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum.html) — Exact relative luminance and contrast-ratio formula and threshold criteria.
 
 - [WebAIM Contrast Checker](https://webaim.org/resources/contrastchecker/) (direct benchmark, 2026-12-14): checks valid foreground/background inputs and reports normal and large text separately at both AA and AAA. Preserve the existing local palette generator; report both AAA results instead of only normal text.

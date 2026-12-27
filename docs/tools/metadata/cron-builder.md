@@ -24,3 +24,9 @@ References reviewed Dec 23: [Crontab.guru examples](https://crontab.guru/example
 Open-Source Implementations (reference only): [Cronie e082df2](https://github.com/cronie-crond/cronie/tree/e082df2a1bf06baae8100fc641da14a4403b4a40), [src/entry.c](https://github.com/cronie-crond/cronie/blob/e082df2a1bf06baae8100fc641da14a4403b4a40/src/entry.c) parser and [COPYING](https://github.com/cronie-crond/cronie/blob/e082df2a1bf06baae8100fc641da14a4403b4a40/COPYING) reviewed: ISC and BSD notices, per-file provenance. Native daemon and OS dependencies unsuitable for direct browser use; no code copied, no dependency or obligations introduced. Local existing deterministic parser retained.
 
 Verification: exact refreshed production build/typecheck succeeded, 68 targeted model tests and 30 desktop/mobile browser cases across this and the carried-over batch passed, including dark Quick Tools for selected flows. No maturity or quality score change. Hosted CI and production deployment/behavior verification remain pending.
+
+## External references
+
+- [Crontab.guru](https://crontab.guru/) (competitive; first-party page reviewed 2026-12-27, not executed). Five-field schedule editor shows natural-language description and next execution; compare immediate validation, field-specific help and explicit timezone.
+- [Cron Helper](https://cron.help/examples) (workflow; first-party page reviewed 2026-12-27, not executed). Common schedules grouped as reusable examples; benchmark loading an example without overwriting an invalid current expression.
+- [cron.express](https://www.cron.express/) — competitive/workflow; visual builder, expression mode and next UTC runs shown in its first-party interface description (2026-12-27). Compare mode switching without losing a valid expression and show the next runs in an explicit timezone; not executed.

@@ -19,6 +19,11 @@ Supports students and instructors running intro/intermediate statistical tests (
 
 - [NIST/SEMATECH e-Handbook of Statistical Methods](https://www.itl.nist.gov/div898/handbook/prc/section2/prc2.htm) — Reference equations for hypothesis testing, Student-t, normal, and chi-square procedures.
 
+- [GraphPad QuickCalcs](https://www.graphpad.com/quickcalcs/) (competitive, 2026-12-27): offers t tests, confidence intervals and P-value conversion across distributions; expose tail choice, statistic and degrees of freedom separately from decision.
+- [Pearson Hypothesis Testing Calculator](https://www.pearson.com/channels/calculators/hypothesis-testing-calculator) (competitive/workflow, 2026-12-27): documents summary-statistic or raw data inputs, assumptions and plain-language conclusion; show assumptions and reject invalid expected counts with actionable explanation.
+
+First-party public documentation reviewed 2026-12-27; reference only. No authenticated workflow, independent product tests, source reuse, or licensing clearance inferred.
+
 ## Verified baseline
 
 - Implemented UI-independent statistical approximations (`normalCdf`, `inverseNormalCdf`, `studentTCdf`, `inverseStudentT`, `chiSquareUpperP`, `runHypothesisTest`) in `apps/lycium-web/src/components/Utilities/hypothesisTestModel.ts`.

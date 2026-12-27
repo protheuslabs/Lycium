@@ -32,6 +32,10 @@ Verification: targeted ESLint and `git diff --check` passed. No tests or rendere
 
 - [JSON Schema validation draft 7](https://json-schema.org/draft-07/json-schema-validation) (standard) and [JSON Schema type documentation](https://json-schema.org/understanding-json-schema/reference/type) (workflow). [Ajv](https://github.com/ajv-validator/ajv) (competitive implementation): schema validation and all-errors mode.
 
+- [Hyperjump JSON Schema](https://github.com/hyperjump-io/json-schema) — technical / reference only; Documents multiple versions and structured validation; compare draft detection and clear unsupported-keyword feedback against the existing validator. No dependency decision.
+- [Python jsonschema](https://python-jsonschema.readthedocs.io/en/stable/) — technical / reference only; Documents iteration over validation errors and failing property paths; use independent fixtures for errors, locations, and draft-specific behavior (not a browser dependency).
+
+Reference review: 2026-12-27, first-party public descriptions/documentation only; no signed-in, hands-on desktop/mobile, source-license or output verification. New references are reference-only; no code, assets, data or dependencies adopted.
 
 ## 2026-12-25 bounded development pass
 

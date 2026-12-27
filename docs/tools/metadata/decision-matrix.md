@@ -13,6 +13,9 @@ last_substantive_review: 2026-12-15
 
 ## External references
 
+- [Smartsheet decision matrix templates](https://www.smartsheet.com/decision-matrix-templates) (competitive/workflow; first-party page reviewed 2026-12-27, not executed). Templates expose criteria, alternative columns and weighted variants; consider editable criteria labels, clear weights and a visible comparison table.
+- [Miro weighted decision matrix](https://miro.com/templates/weighted-decision-matrix/) (workflow; first-party hosted template reviewed 2026-12-27, not executed). Define options, criteria, weights, ratings and evidence; compare explicit score-scale guidance and sensitivity to weights.
+
 - [ASQ weighted decision matrix](https://asq.org/quality-resources/decision-matrix) (workflow reference): weighted criteria and ratings precede interpretation; avoid declaring a winner without any criteria.
 - [Excel SUMPRODUCT](https://support.microsoft.com/en-us/excel/functions/sumproduct-function) (reusable technical pattern): multiply corresponding criteria weights and ratings before summing; compare unrounded weighted totals, not rounded percentages.
 

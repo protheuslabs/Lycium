@@ -24,6 +24,10 @@ Standard. This is a provisional initiative priority, not an adoption ranking. Re
 - [MathLive](https://mathlive.io/mathfield/) — Study accessible math-field editing and keyboard input; preserve semantic LaTeX and verify output against the existing computation path.
 - [GeoGebra Graphing Calculator guide](https://help.geogebra.org/hc/en-us/articles/8379920754717-Graphing-Calculator) — Study coordinated algebra, graph, tools, and table views; preserve simple entry for first-time learners.
 
+- [CodeCogs fxEditor](https://fxeditor.codecogs.com/) — competitive/visual; Documents synchronized visual and LaTeX editing, keyboard navigation and MathML/image exports; preserve semantic markup, accessible math and explicit export formats.
+
+Reference review: 2026-12-27, first-party public descriptions/documentation only; no signed-in, hands-on desktop/mobile, source-license or output verification. New references are reference-only; no code, assets, data or dependencies adopted.
+
 ## Verified baseline
 
 - Registered as a utility with a direct route and discoverable metadata in the shared tool catalog.

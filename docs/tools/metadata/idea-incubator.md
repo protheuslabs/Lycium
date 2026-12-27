@@ -33,6 +33,10 @@ Sources reviewed via first-party documentation; no direct competitor interface t
 - [Jira Product Discovery fields](https://support.atlassian.com/jira-product-discovery/docs/jira-product-discovery-fields-reference/)
 - [Productboard prioritization](https://www.productboard.com/product/prioritization/)
 
+- [ProductPlan prioritization board](https://support.productplan.com/prioritizing-in-productplan-1) — competitive/workflow; Scores and ranks initiatives by weighted benefit and cost categories; expose score components and let users compare assumptions before promoting ideas.
+
+Reference review: 2026-12-27, first-party public descriptions/documentation only; no signed-in, hands-on desktop/mobile, source-license or output verification. New references are reference-only; no code, assets, data or dependencies adopted.
+
 ## Open-Source Implementations
 
 [Vikunja pinned revision](https://github.com/go-vikunja/vikunja/tree/daedde34a64eed55ca6a398bfd4bf0d7a34decbb), [actual AGPL-3.0 license](https://github.com/go-vikunja/vikunja/blob/daedde34a64eed55ca6a398bfd4bf0d7a34decbb/LICENSE), [task model](https://github.com/go-vikunja/vikunja/blob/daedde34a64eed55ca6a398bfd4bf0d7a34decbb/pkg/models/tasks.go), checked December 26. Reference only: task identity, completion and query concepts apply to the local checklist/planner; adopting the backend and its network services would be disproportionate and copyleft obligations would need review. No copied code, dependencies or upstream sync obligations.

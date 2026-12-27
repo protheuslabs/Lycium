@@ -37,6 +37,10 @@ Build and inspect browser-local relational databases using actual PostgreSQL thr
 
 ## External references
 
+- [DB Browser for SQLite](https://sqlitebrowser.org/index.html) (competitive; first-party page reviewed 2026-12-27, not executed). Spreadsheet-like table browsing and SQL queries; benchmark clear separation of editable records and SQL result views. Different database backend; no source reuse.
+- [TablePlus](https://tableplus.com/docs/query-editor/working-with-query-results) (competitive/workflow; first-party page reviewed 2026-12-27, not executed). Dedicated query result workflow; compare readable, selectable query result grids and copy/export semantics.
+- [dbdiagram.io](https://dbdiagram.io/) (workflow; first-party page reviewed 2026-12-27, not executed). Schema definition and ER diagrams; benchmark table relationship presentation and schema documentation export.
+
 - [PGlite](https://github.com/electric-sql/pglite) (Apache-2.0), [filesystem guidance](https://pglite.dev/docs/filesystems), and [worker guidance](https://pglite.dev/docs/multi-tab-worker) — actual PostgreSQL WASM runtime with browser IndexedDB persistence and worker isolation.
 - [DBeaver Data Editor](https://dbeaver.com/docs/dbeaver/Data-Editor/) and [SQL Editor](https://dbeaver.com/docs/dbeaver/SQL-Editor/) — reference for table explorer, query tabs, and result-grid workflows.
 - [React Flow](https://reactflow.dev/) — existing Lycium dependency reused for ERD display.

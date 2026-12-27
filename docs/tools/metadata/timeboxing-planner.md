@@ -15,6 +15,12 @@ last_substantive_review: 2026-12-26
 
 - [MDN: `<input type="time">`](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input/time) — Native local time input semantics and browser behavior.
 
+- [Sunsama](https://help.sunsama.com/docs/usage-guides/timeboxing/) — **competitive/workflow, reviewed 2026-12-27 via first-party documentation/public product page.** Planned duration creates calendar working sessions, including multiple blocks per task; compare editing and moving saved blocks without implying external calendar sync.
+- [Akiflow](https://product.akiflow.com/help/articles/3677363-time-blocking-101) — **competitive/interaction, reviewed 2026-12-27 via first-party documentation/public product page.** Time slots identify activity periods and colors; benchmark readable block labels and overdue handling.
+- [TickTick](https://blog.ticktick.com/2020/11/30/ticktick-calendar-quickstart/) — **competitive/workflow, reviewed 2026-12-27 via first-party documentation/public product page.** Calendar supports scheduling tasks and working hours; compare daily capacity visibility and distinguishing unscheduled tasks.
+
+New references are documentation-based, not authenticated or hands-on comparative testing. No code reuse, license determination, or maturity promotion is implied.
+
 ## Existing capability audit
 
 - Lycium has a Pomodoro timer and session scoped focus tasks, but no calendar integration or automatic task scheduling.

@@ -17,6 +17,12 @@ last_substantive_review: 2026-12-07
 - [Cornell Note Taking System — Cornell Learning Strategies Center](https://lsc.cornell.edu/how-to-study/taking-notes/cornell-note-taking-system/) — Reference for Cornell note structure and review prompts.
 - [Studying with the Feynman Technique — Western University Learning](https://learning.uwo.ca/pdfs/FeynmanTechnique.pdf) — Reference for explaining a concept simply and revisiting gaps in understanding.
 
+- [OneNote](https://support.microsoft.com/en-us/onenote/organize-your-notes) — **competitive; reviewed 2026-12-27.** Notebook/section/page organization; add predictable section navigation and preserve page-local edits.
+- [Notion](https://www.notion.com/help/wikis-and-verified-pages) — **workflow; reviewed 2026-12-27.** Page-based knowledge organization; investigate note status and source context without adopting team verification.
+- [Obsidian notes](https://obsidian.md/help/create-note) — **workflow; reviewed 2026-12-27.** Local Markdown notes with titles, links and heading formatting; keep capture simple and retain portable text.
+
+Reference evidence: first-party public documentation or tool page, reviewed 2026-12-27; no account-based testing or source-code/license review for new references. Reference only; no copying or dependencies adopted.
+
 ## Existing capability audit
 
 - Course Reader already stores one browser-local text note per course section through the shared data-access repository.

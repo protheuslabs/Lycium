@@ -15,6 +15,11 @@ last_substantive_review: 2026-12-26
 
 - [Zotero bibliography guide](https://www.zotero.org/support/creating_bibliographies) — Reference for saved bibliographic records, style selection, and formatted bibliography workflows; Lycium's first version remains local and intentionally smaller.
 
+- [Paperpile](https://paperpile.com/features/reference-manager/) — **competitive; reviewed 2026-12-27.** Multiple reference types and library organization; improve type-specific metadata fields and duplicate discovery.
+- [Mendeley](https://www.mendeley.com/download-reference-manager/windows?prompted=true) — **competitive workflow; reviewed 2026-12-27.** Reference library organization and migration; keep user-controlled import/export and clear merge behavior.
+
+Reference evidence: first-party public documentation or tool page, reviewed 2026-12-27; no account-based testing or source-code/license review for new references. Reference only; no copying or dependencies adopted.
+
 ## Existing capability audit
 
 - The tool previously stored local records and reused a limited hand-built `formatCitation` template, with no collection organization, external identifier lookup, or selected bibliography export.

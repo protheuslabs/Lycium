@@ -26,3 +26,11 @@ Verification at that checkpoint: targeted ESLint and `git diff --check` passed. 
 - Structure search now traverses the entire parsed document and limits returned matches to 300, so values beyond the initial preview remain discoverable. The root pointer is the empty JSON Pointer, distinct from an empty property name (`/`).
 - Reworked inspector rows to show key, type, value preview, and path on separate readable lines. Editor and search controls wait for hydration before accepting input.
 - Verification: model tests (3), TypeScript, targeted ESLint, and desktop/mobile Chromium E2E (4) passed, including a match beyond 300 entries and escaped pointer search.
+
+## External references
+
+- [JSON Editor](https://github.com/josdejong/jsoneditor) — competitive / technical / reference only; Tree, code and text modes allow field manipulation; benchmark synchronized views and keyboard-safe node editing, not source reuse.
+- [JSONFormatter](https://jsonformatter.org/) — competitive; Documents tree view, syntax validation and conversions; provide parse locations and explicit transform/download controls without uploading user JSON.
+- [JSONLint](https://jsonlint.com/) — competitive; Validates and reformats JSON; highlight actionable error location and preserve original draft when invalid.
+
+Reference review: 2026-12-27, first-party public descriptions/documentation only; no signed-in, hands-on desktop/mobile, source-license or output verification. New references are reference-only; no code, assets, data or dependencies adopted.

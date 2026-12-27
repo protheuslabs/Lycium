@@ -23,6 +23,11 @@ Standard. This is a provisional initiative priority, not an adoption ranking. Re
 
 - [NIST Fundamental Physical Constants](https://pml.nist.gov/cuu/Constants/index.html) — Use as an authoritative reference for constants, units, uncertainty, and adjustment/version dates; never silently present stale values as current.
 
+- [SciPy constants](https://docs.scipy.org/doc/scipy/reference/constants.html) — **technical, reference only; reviewed 2026-12-27.** CODATA dataset and key lookup; present units, uncertainty and dataset edition.
+- [Wolfram|Alpha Physical Constants](https://www.wolframalpha.com/examples/science-and-technology/physics/physical-constants/) — **workflow; reviewed 2026-12-27.** Named physical constant queries; make names and symbols searchable with exact unit labels.
+
+Reference evidence: first-party public documentation or tool page, reviewed 2026-12-27; no account-based testing or source-code/license review for new references. Reference only; no copying or dependencies adopted.
+
 ## Verified baseline
 
 - Registered as a utility with a direct route and discoverable metadata in the shared tool catalog.

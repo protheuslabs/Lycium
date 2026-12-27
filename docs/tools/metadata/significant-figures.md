@@ -21,6 +21,9 @@ Standard. This is a provisional initiative priority, not an adoption ranking. Re
 
 ## External references
 
+- [CalculatorSoup Significant Figures](https://www.calculatorsoup.com/calculators/math/significant-figures.php) — competitive reference (reviewed 2026-12-27, first-party documentation/product description; no hands-on parity claim). Arithmetic precision and operation-specific rounding rules; clearly distinguish decimal places from significant digits.
+- [Pearson Significant Figures Calculator](https://www.pearson.com/channels/calculators/significant-figures-calculator) — competitive/visual reference (reviewed 2026-12-27, first-party documentation/product description; no hands-on parity claim). Color-coded digits, target precision, arithmetic and step explanation; preserve ambiguity for trailing zeros and explain precision rather than merely returning a number.
+
 - [Calculator.net](https://www.calculator.net/) — Study a broad, free calculator directory; compare focused task entry, explanatory assumptions, results, and related-tool navigation. Do not copy its code or descriptive text.
 
 ## Verified baseline
