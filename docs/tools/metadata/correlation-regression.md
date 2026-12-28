@@ -58,3 +58,8 @@ Inspect the actual desktop and mobile tool, light and dark themes, primary inter
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
 - [x] Display paired observations with a fitted least-squares line in an accessible responsive scatter plot; the existing result panel supplies the equation and R². Browser review verified desktop/mobile layout, responsive width, new points, fit line, equation and R². Plot is not interactive and regression assumptions remain untested.
+
+### 2026-12-28 — Pearson numerical range
+- Reproduced perfectly correlated pairs with magnitudes 1e100 and 1e-100 returning zero or Infinity despite R² = 1. Divide by each centered norm separately rather than multiplying variances; clamp floating-point roundoff to the mathematically valid interval. Reuses the existing graph regression implementation, no dependency needed.
+- Existing Desmos and GeoGebra references support numeric/graph agreement. Scoped source read, revision-checked edit, and ZIP export completed through Runium's local MCP; full repository verification remains native.
+- Added deterministic regression cases for both magnitudes and a standalone browser flow. No maturity promotion; remaining opportunity: more robust regression for spreads outside representable squared variance.

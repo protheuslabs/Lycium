@@ -31,3 +31,7 @@ Verification: targeted desktop/mobile browser workflow and TypeScript checks.
 ## 2026-12-25 scoped acceptance
 
 Clock interval calculation and a complete local follow-up lifecycle (add, edit, complete, reload, export) are separate workflows. Existing notes and reorder behavior preserved. The five new model cases across Meeting Planner and KPI Dashboard passed; the two meeting workflows passed in both clean desktop and Pixel 7 Chromium production-mode component fixtures using actual UI, persistence and download. Native Next.js route, Quick Tools and deployment remain to be verified by normal gates. Next: compare Quick Tools compact layout and keyboard action editing against native routes before considering a broader meeting workspace.
+
+## 2026-12-28 persistence of meeting title
+
+Clearing the meeting title intentionally previously restored the starter title on reload (truthiness check). Treat a saved string, including empty text, as the user's actual draft; retain original default only if no title was saved. Existing SessionLab/MeetingKing/OpenProject workflow references suffice. Route regression in `e2e/dec28-life.spec.ts` covers saved clear and reload. No implementation adoption or score change. Next: compare action item organization.

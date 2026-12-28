@@ -61,3 +61,9 @@ Inspect the actual desktop and mobile tool, light and dark themes, primary inter
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
 - [x] Add common pressure, volume and temperature unit selectors with automatic conversion to consistent calculation units.
+
+## 2026-12-28 scoped correctness pass
+
+A finite consistent-unit result could overflow when converted to Pa; reject an unrepresentable final value instead of displaying nonnumeric output.
+
+Existing references (Omni Ideal Gas Law) retained; Dec 27 reference adequacy review sufficient for this model-only defect correction. No new code/dependency adoption. All ten new regression cases failed before the changes; 49 focused model tests passed afterward. Standalone route browser cases added in `dec28-math.spec.ts`; browser execution and production verification are part of the combined batch. Quality dimensions: functional correctness and reliability; no maturity or score change. Next: verify normal and boundary inputs across desktop/mobile and reassess wider common workflows.

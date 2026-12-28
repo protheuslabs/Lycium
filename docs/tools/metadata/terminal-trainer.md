@@ -25,3 +25,7 @@ New references are documentation-based, not authenticated or hands-on comparativ
 Reuses the browser filesystem command service for an isolated practice workspace with command recall and reset. The terminal is not an operating-system shell.
 
 Verification covers targeted automated checks and TypeScript. Terminal filesystem operations and pricing zero-churn behavior were checked in the local browser. Other visual interactions remain unverified.
+
+## 2026-12-28 improvement pass
+
+Existing GNU Coreutils, Webminal and JSLinux references establish command-history workflow for bounded shell training. Source reproduced ArrowUp/Down discarding an unfinished command and focus remaining on clicked command controls instead of prompt. Restore original draft after history navigation and return focus after run/reset. Existing browser filesystem reused; no dependency. Tests: dec28-text.spec.ts. Next: compare supported command semantics; no claim of real OS shell parity.

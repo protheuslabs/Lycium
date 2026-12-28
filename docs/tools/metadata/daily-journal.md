@@ -39,3 +39,7 @@ First-party documentation reviewed 2026-12-25; no signed-in reference session or
 **Restore local journal backup with existing dates protected.** Previously export had no recovery path. Import the existing Lycium date-to-text JSON format, validate every date and text before offering a preview, and add only missing dates after user confirmation. All existing entries, even blank records, remain unchanged; malformed input is rejected atomically. Uses existing local storage/export format; browser-local only, max 2 MB, not compatible with other apps’ file formats.
 
 Verification: scoped minified React production-mode component workflows on Desktop Chromium and Pixel 7; route regression added in `apps/lycium-web/e2e/dec25-planning-parity.spec.ts`. Focused model tests and strict scoped TypeScript pass. Full app CI, standalone/Quick Tools integration and production deployment checks remain pending; maturity unchanged. Next: verify actual deployed workflow on both profiles.
+
+## 2026-12-28 recorded-days consistency
+
+The empty-entry date was counted as a recorded day but omitted from the jump-to-entry list. Count and enable navigation only for actual text, while preserving blank backup records and the existing import-conflict policy (Day One/Joplin references remain relevant). Route regression in `e2e/dec28-life.spec.ts` exercises writing, clearing, reload and backup availability. No external dependency or maturity promotion. Next: inspect search navigation when many entries exist.

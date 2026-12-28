@@ -81,3 +81,9 @@ Negative results formatted with a Unicode minus did not paste back, and finite d
 Pasted fraction glyphs such as ½ and −1½ now normalize to their exact ordinary/mixed fraction equivalents. Invalid mixed text remains rejected.
 
 Existing Calculator.net, math.js and Fraction.js references retained. The scoped input normalization uses native Unicode NFKC and does not change arithmetic or adopt a parser. Existing local models and UI primitives retained, no new dependencies or remote processing. This does not reassess maturity.
+
+## 2026-12-28 scoped correctness pass
+
+Typing or pasting a whole decimal with a trailing point (12.) showed an error; it now parses exactly, while a bare point is rejected.
+
+Existing references (Calculator.net and math.js fraction references) retained; Dec 27 reference adequacy review sufficient for this model-only defect correction. No new code/dependency adoption. All ten new regression cases failed before the changes; 49 focused model tests passed afterward. Standalone route browser cases added in `dec28-math.spec.ts`; browser execution and production verification are part of the combined batch. Quality dimensions: functional correctness and reliability; no maturity or score change. Next: verify normal and boundary inputs across desktop/mobile and reassess wider common workflows.

@@ -46,6 +46,7 @@
 }
 .invoice-editor textarea { resize:vertical; }
 .invoice-line { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,.8fr) minmax(0,1fr) auto; align-items:end; gap:.45rem; margin-bottom:.7rem; }
+.invoice-line-actions { display:flex; gap:.3rem; }
 .invoice-remove { min-width:2.6rem; padding:0; }
 .invoice-add-row { display:grid; grid-template-columns:1fr minmax(4.2rem,7rem); align-items:end; gap:.6rem; }
 .invoice-add-row button { justify-self:start; }

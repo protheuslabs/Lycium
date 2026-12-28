@@ -44,11 +44,24 @@ export function FormBuilderUtility() {
     if (!loaded) return;
     try { localStorage.setItem(KEY, JSON.stringify({ title, fields, submissions })); } catch { setMessage("Browser storage is unavailable."); }
   }, [title, fields, submissions, loaded]);
-  const update = (id: string, patch: Partial<FormField>) => setFields(current => current.map(field => field.id === id ? { ...field, ...patch } : field));
+  const update = (id: string, patch: Partial<FormField>) => {
+    setFields(current => current.map(field => field.id === id ? { ...field, ...patch } : field));
+    if (patch.type !== undefined) {
+      setFields(current => current.map(field => field.id === id ? { ...field, min: undefined, max: undefined } : field));
+      setValues(current => { const next = { ...current }; delete next[id]; return next; });
+      setErrors(current => { const next = { ...current }; delete next[id]; return next; });
+    }
+  };
+  const canMove = (index: number, delta: number) => {
+    const target = index + delta;
+    if (target < 0 || target >= fields.length) return false;
+    const next = [...fields]; [next[index], next[target]] = [next[target], next[index]];
+    return !next.some((field, i) => field.condition && !next.slice(0, i).some(f => f.id === field.condition?.fieldId));
+  };
   const move = (index: number, delta: number) => setFields(current => {
     const target = index + delta; if (target < 0 || target >= current.length) return current;
     const next = [...current]; [next[index], next[target]] = [next[target], next[index]];
-    return next.map((field, i) => field.condition && !next.slice(0, i).some(f => f.id === field.condition?.fieldId) ? { ...field, condition: undefined } : field);
+    return next.some((field, i) => field.condition && !next.slice(0, i).some(f => f.id === field.condition?.fieldId)) ? current : next;
   });
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -81,8 +94,8 @@ export function FormBuilderUtility() {
         <label>Show when<select value={field.condition?.fieldId ?? ""} onChange={e => update(field.id, { condition: e.target.value ? { fieldId: e.target.value, equals: "" } : undefined })}>
           <option value="">Always</option>{fields.slice(0, index).map(f => <option key={f.id} value={f.id}>{f.label}</option>)}</select></label>
         {field.condition && <label>Equals<input value={field.condition.equals} onChange={e => update(field.id, { condition: { ...field.condition!, equals: e.target.value } })}/></label>}
-        <div className="form-builder-field-actions"><button type="button" aria-label="Move up" disabled={!index} onClick={() => move(index, -1)}><ArrowUp size={14}/></button>
-          <button type="button" aria-label="Move down" disabled={index === fields.length - 1} onClick={() => move(index, 1)}><ArrowDown size={14}/></button>
+        <div className="form-builder-field-actions"><button type="button" aria-label="Move up" disabled={!canMove(index, -1)} onClick={() => move(index, -1)}><ArrowUp size={14}/></button>
+          <button type="button" aria-label="Move down" disabled={!canMove(index, 1)} onClick={() => move(index, 1)}><ArrowDown size={14}/></button>
           <button type="button" aria-label="Delete field" onClick={() => setFields(current => current.filter(f => f.id !== field.id).map(f => f.condition?.fieldId === field.id ? { ...f, condition: undefined } : f))}><Trash2 size={14}/></button></div>
       </div>)}
     </section>

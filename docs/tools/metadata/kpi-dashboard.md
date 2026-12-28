@@ -40,3 +40,8 @@ TypeScript and targeted tests checked. Scenario creation and KPI editing verifie
 ## 2026-12-25 scoped acceptance
 
 Direction is editable per KPI, defaults to the existing higher-is-better mode and handles zero for at-most targets. A 15-minute wait against a 10-minute maximum is unmet, while lowering current and maximum to zero is met. Snapshot CSV uses the same goal calculation and neutralizes spreadsheet formula-like text. The KPI model tests and desktop/Pixel 7 scoped component route test passed, including actual downloaded CSV and reload. Full app build, native route/Quick Tools and production checks pending. Next: support historical data only as a distinct, bounded dashboard workflow after reviewing persistence/privacy.
+
+
+## 2026-12-28 scoped workflow refinement
+
+Existing Geckoboard/Databox documented goal workflows support editable metric definitions; source review found names/units immutable after creation and tiny nonzero gaps rendered as zero. Added explicit name/unit edit/save/cancel retaining values and goal direction, and scientific display for sub-millithreshold gaps. Existing KPI model and local CSV primitives reused, no dependency or external code. New model and route coverage test small nonzero gaps and persistence. Independent production verification pending.

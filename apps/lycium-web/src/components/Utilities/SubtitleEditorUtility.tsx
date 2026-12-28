@@ -49,7 +49,7 @@ export function SubtitleEditorUtility() {
     finally { setImporting(false); }
   }
 
-  const hasPendingCue = Boolean(editing) || draft.text.trim().length > 0;
+  const hasPendingCue = Boolean(editing) || draft.text !== empty.text || draft.start !== empty.start || draft.end !== empty.end;
 
   function download() {
     const url = URL.createObjectURL(new Blob([writeSubRip(cues)], { type: "application/x-subrip;charset=utf-8" }));
@@ -86,8 +86,8 @@ export function SubtitleEditorUtility() {
       {[...cues].sort((a, b) => a.start - b.start).map((cue, i) => <li key={cue.id} className="subtitle-row" style={{ flexWrap: "wrap" }}>
         <div style={{ minWidth: 0, overflowWrap: "anywhere" }}><strong>{formatSubtitleTime(cue.start)} → {formatSubtitleTime(cue.end)}</strong><p style={{ whiteSpace: "pre-wrap" }}>{cue.text}</p></div>
         <div className="subtitle-actions">
-          <button type="button" className="subtitle-chip" aria-label={`Edit cue ${i + 1}`} onClick={() => { setEditing(cue.id); setError(""); setMessage(""); setDraft({ start: formatSubtitleTime(cue.start), end: formatSubtitleTime(cue.end), text: cue.text }); input.current?.focus(); }}>Edit</button>
-          <button type="button" className="subtitle-chip" aria-label={`Remove cue ${i + 1}`} onClick={() => { setCues(current => current.filter(item => item.id !== cue.id)); if (editing === cue.id) { setEditing(null); setDraft(empty); } setMessage("Cue removed."); setError(""); }}>Remove</button>
+          <button type="button" className="subtitle-chip" aria-label={`Edit cue ${i + 1}`} disabled={hasPendingCue} onClick={() => { setEditing(cue.id); setError(""); setMessage(""); setDraft({ start: formatSubtitleTime(cue.start), end: formatSubtitleTime(cue.end), text: cue.text }); input.current?.focus(); }}>Edit</button>
+          <button type="button" className="subtitle-chip" aria-label={`Remove cue ${i + 1}`} disabled={editing === cue.id} onClick={() => { setCues(current => current.filter(item => item.id !== cue.id)); if (editing === cue.id) { setEditing(null); setDraft(empty); } setMessage("Cue removed."); setError(""); }}>Remove</button>
         </div>
       </li>)}
     </ol>

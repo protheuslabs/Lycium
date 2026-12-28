@@ -113,17 +113,42 @@ export function extractSyllabusSchedule(rawText: string, defaultYear = new Date(
   return { items, totalWeightPercent, weeklyLoad };
 }
 
-export function buildSyllabusIcs(items: readonly SyllabusItem[], courseName = "Course Schedule"): string {
+export function validSyllabusItem(item: Pick<SyllabusItem, "title" | "dateIso">): boolean {
+  const match = /^([1-9]\d{3})-(\d{2})-(\d{2})$/.exec(item.dateIso);
+  return Boolean(item.title.trim() && match && formatIso(Number(match[1]), Number(match[2]), Number(match[3])) === item.dateIso);
+}
+
+function escapeCalendarText(value: string): string {
+  return value.replace(/\\/g, "\\\\").replace(/\r\n?|\n/g, "\\n").replace(/;/g, "\\;").replace(/,/g, "\\,");
+}
+
+function foldCalendarLine(line: string): string {
+  const encoder = new TextEncoder();
+  let folded = "";
+  let octets = 0;
+  for (const character of line) {
+    const size = encoder.encode(character).length;
+    if (octets + size > 75) { folded += "\r\n "; octets = 1; }
+    folded += character;
+    octets += size;
+  }
+  return folded;
+}
+
+export function buildSyllabusIcs(items: readonly SyllabusItem[], courseName = "Course Schedule", now = new Date()): string {
+  const stamp = now.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
   const events = items.map(item => {
+    if (!validSyllabusItem(item)) throw new Error("Each selected milestone requires a valid date and title.");
     const compactDate = item.dateIso.replace(/-/g, "");
-    const summary = `${courseName}: ${item.title}${item.weightPercent !== null ? ` (${item.weightPercent}%)` : ""}`.replace(/[,\n;]/g, " ");
+    const summary = escapeCalendarText(`${courseName}: ${item.title}${item.weightPercent !== null ? ` (${item.weightPercent}%)` : ""}`);
     return [
       "BEGIN:VEVENT",
-      `UID:${item.id}@lycium.local`,
+      `UID:${encodeURIComponent(courseName)}-${encodeURIComponent(item.id)}@lycium.local`,
+      `DTSTAMP:${stamp}`,
       `DTSTART;VALUE=DATE:${compactDate}`,
       `SUMMARY:${summary}`,
       "END:VEVENT",
-    ].join("\r\n");
+    ].map(foldCalendarLine).join("\r\n");
   });
-  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Lycium//Syllabus Extractor//EN", ...events, "END:VCALENDAR"].join("\r\n");
+  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Lycium//Syllabus Extractor//EN", ...events, "END:VCALENDAR", ""].join("\r\n");
 }

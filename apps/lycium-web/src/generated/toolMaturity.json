@@ -135,7 +135,7 @@
   },
   "database-designer": {
     "maturity": "unassessed",
-    "reviewDate": null,
+    "reviewDate": "2026-12-28",
     "priority": "standard"
   },
   "database-studio": {
@@ -270,7 +270,7 @@
   },
   "form-builder": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-16",
+    "reviewDate": "2026-12-28",
     "priority": "standard"
   },
   "fraction-calculator": {
@@ -890,7 +890,7 @@
   },
   "website-builder": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-14",
+    "reviewDate": "2026-12-28",
     "priority": "studio"
   },
   "weekly-budget": {

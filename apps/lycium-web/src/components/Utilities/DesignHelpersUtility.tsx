@@ -23,7 +23,8 @@ export function DesignHelpersUtility() {
   const [offset, setOffset] = useState(10);
   const [shadowColor, setShadowColor] = useState("#0f172a");
   const [opacity, setOpacity] = useState(0.18);
-  const [copied, setCopied] = useState(false);
+  const [copiedCss, setCopiedCss] = useState("");
+  const [copyError, setCopyError] = useState(false);
 
   const w = Math.max(1, Math.round(width));
   const h = Math.max(1, Math.round(height));
@@ -31,6 +32,7 @@ export function DesignHelpersUtility() {
   const rgb = [1, 3, 5].map(index => parseInt(shadowColor.slice(index, index + 2), 16)).join(", ");
   const shadowValue = `${inset ? "inset " : ""}${horizontal}px ${offset}px ${blur}px ${spread}px rgba(${rgb}, ${opacity})`;
   const shadowCss = `box-shadow: ${shadowValue};`;
+  const copied = copiedCss === shadowCss;
 
   const changeDimension = (axis: "width" | "height", value: string) => {
     const amount = dimension(value);
@@ -62,7 +64,7 @@ export function DesignHelpersUtility() {
 
       <div className="utility-subgrid">
         <label className="utility-chem-field"><span>Shadow blur ({blur}px)</span><input type="range" min={0} max={64} value={blur} onChange={(e) => setBlur(Number(e.target.value))} /></label>
-        <label className="utility-chem-field"><span>Opacity ({opacity})</span><input type="range" min={0.02} max={0.6} step={0.02} value={opacity} onChange={(e) => setOpacity(Number(e.target.value))} /></label>
+        <label className="utility-chem-field"><span>Opacity ({opacity})</span><input type="range" min={0} max={1} step={0.02} value={opacity} onChange={(e) => setOpacity(Number(e.target.value))} /></label>
         <label className="utility-chem-field"><span>Horizontal offset ({horizontal}px)</span><input aria-label="Horizontal shadow offset" type="range" min={-64} max={64} value={horizontal} onChange={e => setHorizontal(Number(e.target.value))}/></label>
         <label className="utility-chem-field"><span>Vertical offset ({offset}px)</span><input type="range" min={-32} max={64} value={offset} onChange={e => setOffset(Number(e.target.value))}/></label>
         <label className="utility-chem-field"><span>Spread ({spread}px)</span><input type="range" min={-32} max={64} value={spread} onChange={e => setSpread(Number(e.target.value))}/></label>
@@ -84,14 +86,15 @@ export function DesignHelpersUtility() {
           onClick={async () => {
             try {
               await navigator.clipboard.writeText(shadowCss);
-              setCopied(true);
-              window.setTimeout(() => setCopied(false), 1400);
-            } catch { setCopied(false); }
+              setCopiedCss(shadowCss);
+              setCopyError(false);
+            } catch { setCopiedCss(""); setCopyError(true); }
           }}
         >
           {copied ? <Check size={13} /> : <Copy size={13} />} {copied ? "Copied" : "Copy CSS"}
         </button>
       </div>
+      {copyError && <small role="status">Clipboard unavailable. Select and copy the CSS field instead.</small>}
     </div>
   );
 }
