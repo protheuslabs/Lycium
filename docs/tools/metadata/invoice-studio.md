@@ -46,6 +46,36 @@ A freelancer should be able to create a real invoice, put it down, return to the
 
 Reference review: 2026-12-27, first-party public descriptions/documentation only; no signed-in, hands-on desktop/mobile, source-license or output verification. New references are reference-only; no code, assets, data or dependencies adopted.
 
+### Additional benchmarks — 2026-12-28
+
+- [QuickBooks Online invoice creation](https://quickbooks.intuit.com/learn-support/en-us/help-article/invoicing/create-invoices-quickbooks-online/L7gSzvCld_US_en_US) — competitive/adjacent workflow; small-business accounting users choose a customer and products, customize the document and revisit invoice status. Benchmark a compact client/item selection affordance and a clear saved-invoice list; actual payments, email delivery and accounting-ledger integration are outside this local utility.
+- [Holded invoice generator](https://www.holded.com/en-us/invoice-generator) and [invoice management guide](https://help.holded.com/en/articles/6877413-manage-your-invoices) — direct/visual workflow; independent professionals choose templates and enter issuer/recipient details beside a document preview; the management workflow duplicates a document with a new number. Benchmark a discoverable edit-to-preview loop and explicit duplication; financial reporting, fiscal certification and regional tax obligations are not transferable to a generic browser tool.
+
+## Reference depth and comparative workflow review (2026-12-28)
+
+Additional benchmarks are recorded above under External references; first-party documentation only, not authenticated or hands-on evaluations.
+
+
+Source-reviewed functional comparison at Lycium `26d690e` (not scored or independently verified here):
+
+| Workflow | Reference expectation | Lycium source state / gap |
+|---|---|---|
+| Create and export a single correct invoice | Invoice Generator / Holded: document identity, item entry and direct PDF | `InvoiceStudioUtility.tsx`, `invoiceStudioModel.ts`, `invoiceStudioPdf.ts`: implemented; verify downloaded artifact against preview including decimal rounding and page breaks. |
+| Reuse a client's details and issue a new document | Wave / QuickBooks: reusable contacts/items, explicit invoice selection | Local clients, sequence and templates exist; one draft storage key is not a browsable collection of issued documents. |
+| Review balance and payment status | Stripe / Invoice Ninja: outstanding-status workflow | Local manual per-number status only; do not suggest payment collection or reconciliation. |
+| Recover and hand off a document | Holded: saved documents and PDF re-export | Local draft restore and PDF are present; draft/session recovery and international text need more evidence. |
+
+Ranked backlog and acceptance criteria (not completed in this audit):
+
+1. **P1 — recoverable invoice history:** reuse existing local-storage/IndexedDB patterns, keep draft identity separate from printed number; create two invoices to different clients, independently edit and reload either, export each, and verify manual status never changes the other invoice. Add model tests for duplicate IDs, corrupted imports and number conflicts, and a mobile/browser round trip; make clear that storage is device-local.
+2. **P1 — trustworthy multilingual PDF:** preserve entered accents and non-Latin issuer details in preview and export, or present an actionable supported-script error without losing the draft. Compare rendered/downloaded page contents and test long descriptions, empty items, pagination and rounded totals; do not silently substitute glyphs.
+3. **P2 — clearer document editor:** make number/date, parties and line entries distinct groups; show synchronized running totals and preview, visible validation and download state. At narrow viewport, verify the keyboard reaches every action and a user can create, correct and export a two-line invoice without scrolling sideways.
+4. **P2 — durable repeat workflow:** duplicate a saved invoice into a fresh number without reusing its status; distinguish draft from sent/paid manual bookkeeping; no scheduled sending or payment UI until genuine integration exists.
+
+### Additional upstream implementation evidence
+
+Existing direct dependency [pdf-lib 1.17.1, exact commit](https://github.com/Hopding/pdf-lib/tree/4beebbef7a261ed0be089bb1d63a5b6e28cc488a) retains its [MIT notice](https://github.com/Hopding/pdf-lib/blob/4beebbef7a261ed0be089bb1d63a5b6e28cc488a/LICENSE.md). Upstream [PDFDocument tests](https://github.com/Hopding/pdf-lib/blob/4beebbef7a261ed0be089bb1d63a5b6e28cc488a/tests/api/PDFDocument.spec.ts) use fontkit for font-dependent scenarios, and [PDFPage tests](https://github.com/Hopding/pdf-lib/blob/4beebbef7a261ed0be089bb1d63a5b6e28cc488a/tests/api/PDFPage.spec.ts) exercise page geometry. The reviewed source/test files establish an implementation path for testing paginated Unicode documents, not proof that Lycium already supports them. Continue existing PDF generation, investigate font embedding only after verifying fontkit, transitive dependencies and actual embedded font redistribution license. No new dependency, upstream source copy, font or package adoption. InvoicePlane remains a complete-app reference-only alternative; no invoice-specific tests found in its pinned repository tree during this review, its server deployment and Composer dependency license/security review are not resolved, and no fork is recommended. Upstream security and release changes should be checked before any adoption or upgrade.
+
 ## 2026-12-17 portfolio consolidation
 
 Added local clients, invoice sequence, payment status and templates. Status is stored by invoice number on this device.

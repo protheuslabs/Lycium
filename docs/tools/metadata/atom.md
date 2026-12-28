@@ -29,6 +29,36 @@ Flagship candidate. This is a provisional initiative priority, not an adoption r
 - [PhET chemistry simulations](https://phet.colorado.edu/en/simulations/filter?subjects=chemistry&type=html) — Study concept-centered controls, model assumptions, inclusive features, and instructional prompts; use as a teaching reference, not a source of copied assets.
 - [NIST Fundamental Physical Constants](https://pml.nist.gov/cuu/Constants/index.html) — Use as an authoritative reference for constants, units, uncertainty, and adjustment/version dates; never silently present stale values as current.
 
+### Flagship workflow benchmarks — 2026-12-28
+
+First-party public documentation and source review, not hands-on comparison:
+
+- [PhET Build an Atom](https://phet.colorado.edu/en/simulations/build-an-atom/about) — direct educational workflow for introducing element identity, charge and mass number; each particle operation should update physical and symbolic views together. Specific scenario within the existing PhET reference, not a second product.
+- [PhET Isotopes and Atomic Mass](https://phet.colorado.edu/en/simulations/isotopes-and-atomic-mass) — educational interaction; distinguishes isotope identity from abundance-weighted atomic mass. If adopted as a lesson workflow, separate isotope mass number, measured isotope mass and population average, and use normalized abundance inputs. No implication these capabilities already exist.
+- [PhET Models of the Hydrogen Atom](https://phet.colorado.edu/en/simulations/models-of-the-hydrogen-atom/about) — adjacent visual / educational reference: compare models and observations; explain assumptions when switching between shell and orbital views. Avoid depicting the simplified shell diagram as physically measured electron trajectories.
+- [NIST Atomic Spectra Database](https://physics.nist.gov/PhysRefData/ASD/ionEnergy.html) — technical data and scientific workflow; provides critically evaluated ground states and ionization energies for atoms/ions, with explicit charge selection. Use neutral and ionic ground-state cases for independently checking the current model, not a remote requirement for every edit.
+- [mendeleev](https://github.com/lmmentel/mendeleev/tree/b6c56166f019b0671c137d1794d804705b9bbfe8) — open-source technical comparator; element, isotope, ion and electronic-configuration data models. Consider a build-time verification dataset and explicit unsupported cases rather than increasing the runtime simulation scope.
+
+Existing Falstad is an orbital visual comparator, OpenSciEd and Hostos directly benchmark introductory particle/ion manipulation, Ptable provides element context, and NIST constants establish units and precision. Distinguish introductory learning from research-grade quantum modeling.
+
+## Source-reviewed workflow matrix and acceptance candidates
+
+Reviewed Lycium commit `26d690e1` source; quality record still unevaluated, no tests run.
+
+| Workflow | Lycium source evidence / limitation | Next acceptance check |
+| --- | --- | --- |
+| Particle construction (essential) | `AtomicConstruction.tsx` exposes canvas and count controls, isotope selector; `atomicModel.ts` derives properties. | Build carbon-12, carbon-13 and C⁺; verify atomic number remains six, mass changes with neutron count, charge changes with electron count; check undo/redo and readonly/assessment cue suppression. |
+| Electron configurations (essential) | `ElectronConfiguration.tsx`, `atomicValidation.ts` support occupancy and Pauli/Hund checks; `groundStateOrbitals` explicitly rejects unverified irregular elements, applies Cr/Cu exceptions and simplified ion filling. | Compare Cr, Cu, Fe²⁺ and an unsupported irregular element against NIST; unsupported ions must not be presented as verified configurations. Manual occupancy changes should report reasoned validation without confusing manual and generated values. |
+| Model literacy and isotope provenance (common) | `atomicModel.ts` supports isotope presets and integer mass numbers, while current workflow has no abundance mixture editor in the source inspected. | Add explanatory labels/preset provenance only when authoritative data checked; distinguish integer mass number from atomic weight. A future mixture workflow must sum fractions to 100% and match an independently calculated weighted mean. |
+| Access and resilience (common) | Shared viewport, document history and keyboard/touch controls are available in source. | Exercise count controls with keyboard, canvas on touch, configuration switching and JSON round-trip; preserve atom state when switching views and expose a readable summary without interpreting SVG. |
+
+## Open-Source Implementations — 2026-12-28
+
+- **mendeleev**, repository revision above. Root `LICENSE` actually read: MIT (commercial reuse permitted with copyright and permission notice). Checked `mendeleev/models.py` (element/isotope database classes), `mendeleev/econf.py` (typed subshell/electron configuration objects), `tests/test_ion.py` and `tests/test_isotope.py` (atom/ion and isotope lookup cases). Reference-only today; candidate build-time offline comparison and bounded fixture generation, not direct Python dependency in the browser or a fork. Database/source data rights and Python dependencies, security and pinned-release suitability not adjudicated; MIT for code is not a blanket license assurance for embedded data. Before selective code adaptation or generated data reuse, verify source rights, notice requirements and provenance for every adopted artifact. Keep existing TypeScript atomic model and shared chemistry-core interfaces; record upstream version/dataset date and review source changes if an integration is adopted.
+- PhET applications above are workflow references only. Source and asset license/dependency chain not verified in this pass, and no code or assets adopted; do not conflate access to a public simulation with reuse rights.
+
+Do not load a Python runtime or replace the current educational state model simply to use an upstream package; coordinate any verified reusable isotope/configuration data through chemistry-core and the shared primitive catalog.
+
 ## Verified baseline
 
 - Registered as a studio with a direct route and discoverable metadata in the shared tool catalog.

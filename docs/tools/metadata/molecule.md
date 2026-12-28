@@ -32,6 +32,37 @@ Flagship candidate. This is a provisional initiative priority, not an adoption r
 
 Reference review: 2026-12-27, first-party public descriptions/documentation only; no signed-in, hands-on desktop/mobile, source-license or output verification. New references are reference-only; no code, assets, data or dependencies adopted.
 
+### Flagship workflow benchmarks — 2026-12-28
+
+First-party documentation and checked upstream source locations; no interactive product comparison or browser tests were executed in this metadata pass.
+
+- [PubChem Sketcher](https://pubchem.ncbi.nlm.nih.gov/docs/sketcher-help) — competitive / interoperability; for chemistry students and researchers constructing a query. Tool modes, editable structure text, import/export of SMILES and MOL/SDF, and return from drawing to structured search demonstrate a complete artifact workflow. Separate exact structure identity from formula matches (including isomers); provide an import preview and explicit unsupported-feature errors rather than silently simplifying.
+- [PhET Build a Molecule](https://phet.colorado.edu/en/simulations/build-a-molecule) — educational workflow; for introductory learners assembling molecules from atom parts and connecting models to formulas. Use progressive task prompts, constrained atom choices and explicit feedback without exposing solution cues in assessment mode. This is a specific scenario within the existing PhET reference, not a second product.
+- [PhET Molecule Shapes](https://phet.colorado.edu/en/simulations/molecule-shapes-basics/about) — educational / visual; distinguish molecular geometry from two-dimensional connectivity, and explain that predicted versus measured geometry differs. Scope any future VSEPR lesson mode separately from chemical identity; do not imply that the current diagram computes real spatial geometry.
+- [RDKit.js](https://github.com/rdkit/rdkit/tree/5d02c270e43ee4ed26cb16a37e06096587a721b4/Code/MinimalLib) — technical / browser-local implementation; compare parsing, sanitization, molecule depiction and exchange formats in a bounded interoperability spike instead of rebuilding all cheminformatics primitives.
+
+Existing references remain complementary: MolView and Avogadro establish sketch/inspect and construction workflows, ChemDoodle and Ketcher benchmark editing, and Mol* is a visual provenance benchmark for coordinate data rather than an expectation of biomolecular modeling parity. Prioritize chemistry education and accurate small-molecule structures, not professional computational chemistry features by default.
+
+## Source-reviewed workflow matrix and acceptance candidates
+
+Source inspection at Lycium commit `26d690e1` (not run; quality record still unevaluated):
+
+| Workflow | Lycium source evidence / limitation | Next acceptance check |
+| --- | --- | --- |
+| Build and edit a molecule (essential) | `MoleculeStudio.tsx`, `moleculeModel.ts`: atom/bond selection, bond order, charge and lone-pair edits, undo/redo, layout cleanup, formula and mass | Construct H₂O, CO₂ and ammonium via normal controls; change order, delete, undo and redo without losing atom identities or charges; verify formula, molar mass and charge. |
+| Validation and model switching (essential) | `moleculeChemistry.ts`: electron-count and valence assistance; existing validation overlay and hydrogen visibility. A clean warning panel is not proof of chemically stable geometry. | Toggle overlay and hydrogen display in normal and assessment modes; ensure connectivity remains unchanged; distinguish inconsistent and unsupported configurations. |
+| Save/open and exchange (common) | `MoleculeStudio.tsx`: versioned Lycium JSON import/export, no interoperable SMILES/MOL route in these file actions. | Round-trip a charged molecule preserving atoms, bonds and formal charges; invalid or unsupported import must leave the document intact. Compare a later bounded SMILES/MOL adapter against PubChem/RDKit using stereochemistry and disconnected-fragment rejection fixtures. |
+| Geometry and accessibility (common/advanced) | Current canvas/layout and diagram source provide 2D geometry; no claim of 3D energy minimization. | Check keyboard-only selection/editing, touch drag versus pan, viewport fit on mobile; validate any future VSEPR model against known geometries and label predicted angles. |
+
+Reuse existing chemistry-core element data, Sandbox document history and viewport primitives, the existing periodic picker and molecule model tests. Do not duplicate these just to adopt an external reference.
+
+## Open-Source Implementations — 2026-12-28
+
+- **Ketcher**, existing benchmark; reviewed [repository revision 22bfd333cd99b997b8e13ac4d3d615c82d6f5f77](https://github.com/epam/ketcher/tree/22bfd333cd99b997b8e13ac4d3d615c82d6f5f77). Checked root `LICENSE` (Apache-2.0) and `packages/ketcher-core/package.json` (3.24.0-dev.2, Apache-2.0), `packages/ketcher-core/src/domain/entities/struct.ts` (atom/bond graph), `ketcher-autotests/README.md` (Playwright suite setup). Reference-only now; evaluate dependency integration for mature sketcher interchange versus selective adapter implementation, not an entire app fork. Apache-2.0 permits commercial use with license retention, change notices and applicable NOTICE/attribution; subdependency and optional engine licenses, security/maintenance release suitability and bundle size are unverified. Prefer no direct integration until pinned released version and dependency/browser/assessment-mode checks pass.
+- **RDKit** revision above; read root `license.txt` (BSD-3-Clause), `Code/MinimalLib/minilib.cpp` and README (browser JS/WASM interface), `Code/GraphMol/SmilesParse/SmilesParse.cpp`, `Code/GraphMol/FileParsers/MolFileParser.cpp`, `Code/GraphMol/FileParsers/testMolWriter.cpp`. Candidate direct dependency isolated in a worker for import validation, not source copy or fork. BSD-3-Clause permits commercial use subject to copyright, conditions, disclaimer and non-endorsement; compiled WASM transitive licensing/security, browser CSP, initialization latency and mobile memory are unverified. No package adopted or test executed. Compare with existing lightweight local parser before choosing an implementation.
+
+No upstream code or assets copied. If an integration is later chosen, record the pinned artifact/version, per-dependency license review, source and notice provenance, security/update owner, browser smoke checks and shared primitive catalog entry.
+
 ## Verified baseline
 
 - Registered as a studio with a direct route and discoverable metadata in the shared tool catalog.

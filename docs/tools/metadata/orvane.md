@@ -31,6 +31,27 @@ Flagship candidate. This is a provisional initiative priority, not an adoption r
 
 Reference evidence: first-party public documentation or tool page, reviewed 2026-12-27; no account-based testing or source-code/license review for new references. Reference only; no copying or dependencies adopted.
 
+### Deeper flagship benchmark (2026-12-28)
+
+- [TI-Nspire CX II](https://education.ti.com/en/products/calculators/graphing-calculators/ti-nspire-cx-ii-cx-ii-cas/) — **competitive/workflow**, students and teachers: linked equation, graph and numerical table views; regression from entered lists. Use its synchronized representations as a target for editing parameters without losing the learner's place. Dedicated calculator/CAS hardware and its wider symbolic facilities are not required scope.
+- [GraphSketch](https://www.graphsketch.com/) — **competitive/visual**, users needing a quick function or parametric graph: explicit axis ranges, tick spacing, grid, image sizing and direct download. Benchmark minimal input-to-artifact effort; no need to emulate its separate static settings page.
+- [SymPy plotting](https://docs.sympy.org/latest/modules/plotting.html) — **technical**, Python math users: Cartesian/parametric curves, explicit domains and multiple plots; useful for independently checking sample coordinates and distinguishing symbolic math from numerical approximation. Python runtime is not a browser plotting replacement.
+- [JSXGraph](https://github.com/jsxgraph/jsxgraph/tree/v1.10.1) — **technical/interaction**, web math and geometry authors: dynamic function graphs with slider-linked updates and bounded domains; evaluate as a plotting/hit-testing benchmark, not a new dependency by default.
+
+## Open-Source Implementations
+
+- JSXGraph, tag `v1.10.1`, commit `36e6b14fcbcad73f5adc6bfc02d22783bc37ade8`: reviewed [curve implementation](https://github.com/jsxgraph/jsxgraph/blob/36e6b14fcbcad73f5adc6bfc02d22783bc37ade8/src/base/curve.js), [slider-driven sine-curve example](https://github.com/jsxgraph/jsxgraph/blob/36e6b14fcbcad73f5adc6bfc02d22783bc37ade8/examples/curve.html) and [MIT license](https://github.com/jsxgraph/jsxgraph/blob/36e6b14fcbcad73f5adc6bfc02d22783bc37ade8/LICENSE.MIT); the header and README offer MIT or LGPL-3.0. Prefer MIT if future reuse is justified (retain copyright and license); third-party and dependency licenses, current maintenance/security, bundle cost and browser compatibility remain unverified. **Reference-only:** no fork, source copying or dependency integration. The browser-native JavaScript curve sampling/interaction is relevant, but first measure current `function-plot` behavior and preserve `graphDocument`, expression identity and agent/embedding contracts. Compare domain clipping with independent tests before any adapter prototype; no code adopted and no upstream sync commitment.
+
+## Prioritized workflow evidence backlog
+
+Source inspected at main `26d690e`; current quality record is unevaluated, and these are proposed acceptance checks, not confirmed gaps or promotions. Reuse the shared visualization/canvas catalog (`SVC-08`), existing graph models and workspace instead of inventing a second plotting system.
+
+1. **Essential correctness (Desmos/SymPy/JSXGraph):** In `graphDomain.ts`, `graphIntersections.ts` and `graphCalculus.ts`, exercise a bounded parabola and a rational function with an excluded pole. Assert the graph and analysis markers respect domain limits, no false root/intersection at a discontinuity, and undefined table samples are distinguished from zero. Add model checks to the matching graph tests and browser coverage in `graphing-studio.spec.ts`.
+2. **Common workflow (TI/Desmos):** In `GraphingStudio.tsx`, `GraphCanvas.tsx` and `graphDataset.ts`, import a small labeled CSV (including a blank row), confirm the plotted points and regression coefficients, then edit a datum and confirm fit/table/graph state is synchronized without a stale result. Check singular and nonpositive exponential inputs; show explicit diagnostic rather than silently fitting invalid data.
+3. **Competitive polish (GraphSketch/GeoGebra):** Test desktop/phone graph framing, keyboard-operated expression controls and coordinate inspection. Configure bounds, create a graph artifact using the existing export workflow if present, and reload the saved document; verify identical expressions, viewport and labels. Report unavailable export separately before implementing it. Compare the number of steps and readable output with references.
+
+Reference review evidence (2026-12-28): first-party documentation and pinned source/license files only; neither comparative hands-on testing nor new Lycium functional or production verification was performed. No maturity, score or lifecycle changes.
+
 ## Verified baseline
 
 - Registered as a studio with a direct route and discoverable metadata in the shared tool catalog.

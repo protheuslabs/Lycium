@@ -42,3 +42,29 @@ Verification at that checkpoint: targeted ESLint and `git diff --check` passed. 
 - [Hoppscotch](https://hoppscotch.io/) (competitive; first-party page reviewed 2026-12-27, not executed). Browser API client emphasizes quick requests and analysis; benchmark low-friction request and response panes while making CORS limitations explicit.
 - [curl](https://curl.se/docs/httpscripting.html) (technical reference only; first-party page reviewed 2026-12-27, not executed). Documented method/body/header request recipes; consider a reviewable export of nonsecret request parameters; no code or license evaluated.
 - [Postman response structure](https://learning.postman.com/docs/use/send-requests/response-data/responses) (workflow; first-party page reviewed 2026-12-27, not executed). Body and headers are separate; preserve raw response independently of formatted presentation.
+
+### Additional benchmarks — 2026-12-28
+
+- [Insomnia request builder](https://developer.konghq.com/insomnia/requests/) — competitive/workflow (API developers). Its separate path parameters, headers, request-body formats and response settings encourage editing the structured request without manual URL concatenation; its collection/import flow also demonstrates how to preserve reusable requests. Desktop capabilities and non-HTTP protocols are outside current Lycium scope.
+- [VS Code REST Client](https://marketplace.visualstudio.com/items?itemName=Humao.rest-client) — workflow/interoperability (developers working alongside source code). Plain-text HTTP files and named variable placeholders make requests repeatable and reviewable; add a deliberately redacted request export rather than exporting live credentials. Editor-extension networking is not equivalent to browser Fetch.
+- [Swagger UI](https://swagger.io/open-source/swagger-ui/) — competitive/technical reference (consumers of documented APIs). Parameters, examples, execution and the returned response are colocated within each API operation. Consider a future local OpenAPI import that prepares a request only, with explicit confirmation before network execution; see [documented CORS limitations](https://swagger.io/docs/open-source-tools/swagger-ui/usage/cors/). No spec import or execution runner is claimed today.
+
+## Reference enrichment — 2026-12-28
+
+Reviewed first-party documentation/public product descriptions, not authenticated or hands-on testing. The primary benchmark is a browser-local HTTP debugging client, not an enterprise API design, mock-server, or monitoring suite.
+
+
+### Scope-based workflow comparison and next acceptance checks
+
+Source audit at Lycium commit `26d690e1`: `ApiStudioUtility.tsx` uses Fetch, supported method and body rules, cancellable requests and a separate raw response; `apiStudioRequest.ts` checks string-only header JSON; `apiStudioRequest.test.ts` contains deterministic regressions. The associated quality record remains unevaluated; no live endpoint was contacted during this review.
+
+| Rank | Workflow and benchmark | Lycium source state / acceptance check |
+| --- | --- | --- |
+| 1 | Compose repeated/encoded query parameters (Insomnia, Postman) | Raw URL entry works; no structured query editor. Edit a URL containing duplicate keys, empty values, Unicode and a fragment; intercepted request must preserve semantics and must not double-encode. |
+| 2 | Save and reproduce a request (Bruno, HTTPie, VS Code REST Client) | Request component state is ephemeral. Save/reopen a named request and export a reviewable recipe; authorization/cookie/API-key-like fields and explicit secret substitutions excluded by default; no automatic replay. |
+| 3 | Distinguish HTTP status from network/CORS failure (Swagger UI, Postman) | Status, duration, headers and raw body exist. Test success, non-2xx, empty body, abort and Fetch rejection; clearly explain inaccessible headers/CORS without implying an HTTP response arrived. Test desktop/mobile and keyboard-only. |
+| 4 | Local contract-driven parameter setup (Swagger UI) | Missing; only consider after core request workflow. Import a bounded synthetic specification without executing it; explicitly select operation, inspect generated URL/body, then send once. |
+
+## Open-Source Implementations
+
+- **Swagger UI 5.36.0**, [repository at acef15d194213cf3be83c5f0dbed5036b6544eda](https://github.com/swagger-api/swagger-ui/tree/acef15d194213cf3be83c5f0dbed5036b6544eda) (upstream commit 2026-12-21; source and license reviewed 2026-12-28). [Actual Apache-2.0 license](https://github.com/swagger-api/swagger-ui/blob/acef15d194213cf3be83c5f0dbed5036b6544eda/LICENSE) and NOTICE require preservation of appropriate notices and attribution, marking modified files, and observing patent/trademark terms on redistribution. Inspect `src/core/components/execute.jsx`, `src/core/plugins/request-snippets/fn.js`, and `test/e2e-playwright/features/oas3-user-edit-request-body-flows.spec.ts` for sent-versus-displayed request fidelity and body editing. React/browser-oriented; still CORS-limited. Reference-only complete application candidate: no installation, fork, copied code or dependency adoption. The exact dependency tree (including swagger-client, DOMPurify, React and telemetry-related @scarf/scarf), transitive licenses, security advisories and static-install footprint have not been cleared. Retain built-in Fetch and validated local helper until spec-driven workflow justifies an isolated integration experiment; never use this comparison to bypass browser network safeguards.
