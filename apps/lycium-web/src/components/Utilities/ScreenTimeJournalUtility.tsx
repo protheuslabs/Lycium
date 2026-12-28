@@ -28,7 +28,7 @@ export function ScreenTimeJournalUtility() {
   const [app, setApp] = useState("");
   const [category, setCategory] = useState<ScreenLog["category"]>("Social");
   const [minutes, setMinutes] = useState("30");
-  const [date, setDate] = useState(localDate);
+  const [date, setDate] = useState('');
   const [range, setRange] = useState<"7" | "30" | "all">("7");
   const [hydrated, setHydrated] = useState(false);
   const [editing, setEditing] = useState<ScreenLog | null>(null);
@@ -43,6 +43,8 @@ export function ScreenTimeJournalUtility() {
     } catch {
       // ignore
     }
+    // Read the browser-local calendar day only after hydration.
+    setDate(localDate());
     setHydrated(true);
   }, []);
 
@@ -91,7 +93,7 @@ export function ScreenTimeJournalUtility() {
       </section>
 
       <form onSubmit={addLog} className="screen-time-form">
-        <label className="utility-chem-field"><span>Usage date</span><input type="date" required max={localDate()} value={date} onChange={e => setDate(e.target.value)}/></label>
+        <label className="utility-chem-field"><span>Usage date</span><input type="date" required max={hydrated ? localDate() : undefined} value={date} onChange={e => setDate(e.target.value)}/></label>
         <input
           type="text"
           disabled={!hydrated}
