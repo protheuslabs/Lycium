@@ -62,3 +62,15 @@ test("Quick Tools supports the same pasted-text workflow", async ({ page }) => {
   await panel.getByRole("textbox", { name: /Text to estimate/ }).fill("Four words are here.");
   await expect(panel.getByText("4 words · Pasted text is not saved.")).toBeVisible();
 });
+
+
+test("unrepresentable durations show a specific error while the other estimate works", async ({ page }) => {
+  await page.goto("/Lycium/utilities/reading-time-estimator");
+  await page.getByRole("spinbutton", {name:"Reading rate (words/min)"}).fill("1e-320");
+  await expect(page.getByText("The reading duration is outside the supported numeric range.")).toBeVisible();
+  await expect(page.getByText("7 min 42 sec",{exact:true})).toBeVisible();
+  await expect(page.getByText(/Infinity min|NaN sec/)).toHaveCount(0);
+  await page.getByRole("spinbutton",{name:"Reading rate (words/min)"}).fill("220");
+  await expect(page.getByText("4 min 33 sec",{exact:true})).toBeVisible();
+  await expect(page.getByText("The reading duration is outside the supported numeric range.")).toHaveCount(0);
+});

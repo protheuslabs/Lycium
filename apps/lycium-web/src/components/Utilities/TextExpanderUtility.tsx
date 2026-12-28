@@ -12,6 +12,7 @@ export function TextExpanderUtility() {
   const [snippets, setSnippets] = useState<Snippet[]>([
     { id: "s1", shortcut: ";email", title: "Polite Professor Email", body: "Dear Professor,\n\nI hope this message finds you well. I am writing regarding..." },
   ]);
+  const [deleted, setDeleted] = useState<Snippet | null>(null);
   const [query, setQuery] = useState("");
   const [shortcut, setShortcut] = useState("");
   const [title, setTitle] = useState("");
@@ -42,7 +43,7 @@ export function TextExpanderUtility() {
     const unique = uniqueSnippetShortcut(shortcut, snippets, editingId ?? undefined);
     const value = { shortcut: unique, title: title.trim(), body };
     setSnippets(curr => editingId
-      ? curr.map(item => item.id === editingId ? { ...item, ...value } : item)
+      ? curr.map(item => item.id === editingId ? { ...item, ...value, importedFromShortcut: undefined } : item)
       : [{ id: crypto.randomUUID(), ...value }, ...curr]);
     setStatus(editingId ? "Snippet updated." : "Snippet saved.");
     resetDraft();
@@ -81,6 +82,11 @@ export function TextExpanderUtility() {
       </div>
 
       <p className="text-expander-status" role="status" aria-live="polite">{status}</p>
+      {deleted && <button type="button" className="utility-chip" onClick={() => {
+        const restored = { ...deleted, shortcut: uniqueSnippetShortcut(deleted.shortcut, snippets) };
+        setSnippets(curr => [restored, ...curr]);
+        setDeleted(null); setStatus("Snippet restored.");
+      }}>Undo delete {deleted.title}</button>}
       <form onSubmit={addSnippet} className="text-expander-form">
         <div className="utility-subgrid">
           <input aria-label="Shortcut" placeholder="Shortcut (e.g. ;sig)" value={shortcut} onChange={(e) => setShortcut(e.target.value)} />
@@ -116,7 +122,7 @@ export function TextExpanderUtility() {
                 {copiedId === s.id ? <Check size={12} /> : <Copy size={12} />} {copiedId === s.id ? "Copied" : "Copy"}
               </button>
               <button type="button" className="utility-chip" aria-label={`Edit ${s.title}`} onClick={() => { setEditingId(s.id); setShortcut(s.shortcut); setTitle(s.title); setBody(s.body); }}><Pencil size={12}/> Edit</button>
-              <button type="button" className="utility-chip" aria-label={`Delete ${s.title}`} onClick={() => { if (editingId === s.id) resetDraft(); setSnippets(curr => curr.filter(item => item.id !== s.id)); }}>
+              <button type="button" className="utility-chip" aria-label={`Delete ${s.title}`} onClick={() => { if (editingId === s.id) resetDraft(); setDeleted(s); setSnippets(curr => curr.filter(item => item.id !== s.id)); setStatus("Snippet deleted."); }}>
                 <Trash2 size={12} />
               </button>
             </div>

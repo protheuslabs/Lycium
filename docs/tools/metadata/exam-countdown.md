@@ -56,3 +56,8 @@ The earliest permitted date now uses local wall-clock time rather than UTC, so a
 - **Two gaps closed in the candidate:** an existing exam could only be deleted/re-created, and passed dates displaced genuinely upcoming dates from the five-row timeline. The inline editor now changes name/date while preserving identity, original creation timestamp and the separate add draft; the agenda derives the five nearest future dates before slicing. Passed exam records remain visible and editable.
 - **Acceptance:** deterministic update/sort/invalid input and future-agenda model cases; production-minified component browser tests in Desktop Chrome and Pixel 7 reschedule a date in Los Angeles, preserve the existing ID and unsaved add draft, ignore six expired dates in the agenda, verify a single persisted record after reload, and check viewport fit. New route test: `e2e/dec25-study-parity.spec.ts`. Full hosted CI, actual Pages replay, and comparative reference UI inspection remain pending.
 - Existing local date model and native inputs were reused; no third-party code, assets or dependency adopted, no quality score changed. Calendar synchronization and reminders remain outside this slice.
+
+
+## 2026-12-28 scoped workflow refinement
+
+Existing Google Calendar/MyStudyLife documented planning workflows remain relevant. Added undo for the most recently deleted exam, restoring original identifier/date and preserving other records; no notifications or new dependency. Existing date model reused. Route test exercises delete, undo, reload and original local wall-clock date; production verification pending.

@@ -33,7 +33,7 @@ export function parseFraction(input: string): Fraction {
     return simplifyFraction(sign * (whole * denominator + part), denominator);
   }
   if (fraction) return simplifyFraction(BigInt(fraction[1]!), BigInt(fraction[2]!));
-  if (integer) return simplifyFraction(BigInt(value), 1n);
+  if (integer || /^[+-]?\d+\.$/.test(value)) return simplifyFraction(BigInt(value.replace(/\.$/, "")), 1n);
   const decimal = /^([+-]?)(\d*)\.(\d+)$/.exec(value);
   if (decimal) {
     const [, sign, whole, places] = decimal;

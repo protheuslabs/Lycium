@@ -8,6 +8,7 @@ export function solveKinematics(equation: KinematicsEquation, unknown: Kinematic
   if (!needed.includes(unknown)) throw new Error("That value is not part of the selected equation.");
   if (values[unknown] !== null || needed.some(key => key !== unknown && values[key] === null)) throw new Error("Leave the selected unknown blank and enter the other values.");
   if (needed.some(key => key !== unknown && !Number.isFinite(values[key]))) throw new Error("Known values must be finite numbers.");
+  if (unknown !== "time" && values.time! < 0) throw new Error("Elapsed time must be nonnegative.");
   const value = (key: KinematicsUnknown) => values[key]!;
   let result: number;
   if (equation === "velocity") {
@@ -21,7 +22,16 @@ export function solveKinematics(equation: KinematicsEquation, unknown: Kinematic
   else {
     const u = value("initialVelocity"), a = value("acceleration"), s = value("displacement");
     if (a === 0) { if (u === 0) throw new Error("A nonzero velocity or acceleration is required to solve for time."); result = s / u; }
-    else { const d = u * u + 2 * a * s; if (d < 0) throw new Error("These values have no real time solution."); const roots = [(-u + Math.sqrt(d)) / a, (-u - Math.sqrt(d)) / a].filter(t => t >= 0); if (!roots.length) throw new Error("These values have no nonnegative time solution."); result = Math.min(...roots); }
+    else {
+      const d = u * u + 2 * a * s;
+      if (!Number.isFinite(d)) throw new Error("The result is outside the supported numeric range.");
+      if (d < 0) throw new Error("These values have no real time solution.");
+      // Recover the second root from the product of roots, avoiding cancellation.
+      const q = -u - (u < 0 ? -1 : 1) * Math.sqrt(d);
+      const roots = (q === 0 ? [0] : [q / a, (-s / q) * 2]).filter(t => t >= 0 && Number.isFinite(t));
+      if (!roots.length) throw new Error("These values have no nonnegative time solution.");
+      result = Math.min(...roots);
+    }
   }
   if (!Number.isFinite(result)) throw new Error("The result is outside the supported numeric range.");
   if (unknown === "time" && result < 0) throw new Error("These values have no nonnegative time solution.");
@@ -61,19 +71,25 @@ export function solveKinematicsProfile(
 
 export function calculateTorque(forceN: number, leverArmM: number, angleDegrees: number) {
   if (![forceN, leverArmM, angleDegrees].every(Number.isFinite) || forceN < 0 || leverArmM < 0 || angleDegrees < 0 || angleDegrees > 180) throw new Error("Enter nonnegative force and lever arm, and an angle from 0° to 180°.");
-  return forceN * leverArmM * Math.sin(angleDegrees * Math.PI / 180);
+  if (angleDegrees === 0 || angleDegrees === 180 || forceN === 0 || leverArmM === 0) return 0;
+  const torque = forceN * (leverArmM * Math.sin(angleDegrees * Math.PI / 180));
+  if (!Number.isFinite(torque)) throw new Error("The result is outside the supported numeric range.");
+  return torque;
 }
 
 export function calculateStressStrain(forceN: number, areaM2: number, originalLengthM: number, extensionM: number) {
   if (![forceN, areaM2, originalLengthM, extensionM].every(Number.isFinite) || forceN < 0 || areaM2 <= 0 || originalLengthM <= 0 || extensionM < 0) throw new Error("Use nonnegative load and extension with positive area and original length.");
   const stressPa = forceN / areaM2;
   const strain = extensionM / originalLengthM;
-  return { stressPa, strain, youngsModulusPa: strain === 0 ? null : stressPa / strain };
+  const youngsModulusPa = strain === 0 ? null : stressPa / strain;
+  if (!Number.isFinite(stressPa) || !Number.isFinite(strain) || (youngsModulusPa !== null && !Number.isFinite(youngsModulusPa))) throw new Error("The result is outside the supported numeric range.");
+  return { stressPa, strain, youngsModulusPa };
 }
 
 export function calculatePipeReynolds(densityKgM3: number, velocityMs: number, diameterM: number, dynamicViscosityPaS: number) {
   if (![densityKgM3, velocityMs, diameterM, dynamicViscosityPaS].every(Number.isFinite) || densityKgM3 <= 0 || velocityMs < 0 || diameterM <= 0 || dynamicViscosityPaS <= 0) throw new Error("Density, diameter, and viscosity must be positive; velocity must be nonnegative.");
   const reynoldsNumber = densityKgM3 * velocityMs * diameterM / dynamicViscosityPaS;
+  if (!Number.isFinite(reynoldsNumber)) throw new Error("The result is outside the supported numeric range.");
   return { reynoldsNumber, regime: reynoldsNumber < 2300 ? "Laminar" : reynoldsNumber <= 4000 ? "Transitional" : "Turbulent" } as const;
 }
 

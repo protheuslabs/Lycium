@@ -16,6 +16,7 @@ export function KpiDashboardUtility() {
   const [loaded, setLoaded] = useState(false);
   const [direction, setDirection] = useState<KpiDirection>("increase");
   const [exportError, setExportError] = useState("");
+  const [editing, setEditing] = useState<{ id: string; name: string; unit: string } | null>(null);
   const [name, setName] = useState(""), [current, setCurrent] = useState("0"), [target, setTarget] = useState("100"), [unit, setUnit] = useState("");
   useEffect(() => {
     try {
@@ -47,7 +48,17 @@ export function KpiDashboardUtility() {
     <div className="grid gap-3 sm:grid-cols-2">{kpis.map(k => {
       const { met, percentText, progress, gapLabel } = kpiStatus(k);
       return <article key={k.id} className="utility-list-card" aria-label={k.name}>
-        <div className="utility-row-actions" style={{ justifyContent: "space-between" }}><strong>{k.name}</strong><button className="utility-chip" type="button" aria-label={`Remove ${k.name}`} onClick={() => setKpis(items => items.filter(item => item.id !== k.id))}><Trash2 size={14}/></button></div>
+        <div className="utility-row-actions" style={{ justifyContent: "space-between" }}><strong>{k.name}</strong><button type="button" className="utility-chip" onClick={() => setEditing({ id: k.id, name: k.name, unit: k.unit })}>Edit metric details</button><button className="utility-chip" type="button" aria-label={`Remove ${k.name}`} onClick={() => setKpis(items => items.filter(item => item.id !== k.id))}><Trash2 size={14}/></button></div>
+        {editing?.id === k.id && <form className="grid gap-2" onSubmit={event => {
+          event.preventDefault();
+          if (!editing.name.trim()) return;
+          setKpis(items => items.map(item => item.id === k.id ? { ...item, name: editing.name.trim(), unit: editing.unit.trim() } : item));
+          setEditing(null);
+        }}>
+          <label className="utility-chem-field"><span>Edit metric name</span><input value={editing.name} required onChange={event => setEditing({ ...editing, name: event.target.value })}/></label>
+          <label className="utility-chem-field"><span>Edit metric unit</span><input value={editing.unit} onChange={event => setEditing({ ...editing, unit: event.target.value })}/></label>
+          <div className="utility-row-actions"><button className="utility-chip" disabled={!editing.name.trim()}>Save metric details</button><button className="utility-chip" type="button" onClick={() => setEditing(null)}>Cancel</button></div>
+        </form>}
         <div className="utility-row-actions"><strong>{k.current} / {k.target} {k.unit}</strong><small>{percentText} · {met ? "Goal met" : "Goal not met"}</small></div>
         <small>{gapLabel}</small>
         <progress aria-label={`${k.name} progress`} value={progress} max={100}/>

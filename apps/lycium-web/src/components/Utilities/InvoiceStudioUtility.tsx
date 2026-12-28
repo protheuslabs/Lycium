@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { Download, FileText, Plus, Save, Trash2 } from "lucide-react";
+import { Copy, Download, FileText, Plus, Save, Trash2 } from "lucide-react";
 import { blankInvoice, blankInvoiceItem, invoiceCurrencies, invoiceDraftStorageKey, invoiceFields,
   invoiceFilename, invoiceMoney, invoiceRateMinor, maxInvoiceItems, readInvoiceDraft, summarizeInvoice,
   type InvoiceDraft, type InvoiceItem } from "./invoiceStudioModel";
@@ -163,7 +163,11 @@ export function InvoiceStudioUtility() {
                 <label className="invoice-line-name"><span>Description</span><input required value={item.description} placeholder="e.g. Website design" maxLength={200} onChange={e => editItem(item.id, "description", e.target.value)}/></label>
                 <label><span>Quantity</span><input inputMode="decimal" required value={item.quantity} maxLength={10} onChange={e => editItem(item.id, "quantity", e.target.value)}/></label>
                 <label><span>Rate</span><input inputMode="decimal" required value={item.rate} placeholder="0.00" maxLength={10} onChange={e => editItem(item.id, "rate", e.target.value)}/></label>
-                <button type="button" className="invoice-button invoice-remove" disabled={draft.items.length === 1} aria-label={`Remove line ${i + 1}`} onClick={() => revise(current => ({ ...current, items: current.items.filter(line => line.id !== item.id) }))}><Trash2 size={15} aria-hidden="true"/></button>
+                <div className="invoice-line-actions"><button type="button" className="invoice-button invoice-remove" disabled={draft.items.length >= maxInvoiceItems} aria-label={`Duplicate line ${i + 1}`} onClick={() => {
+                  const id = crypto.randomUUID();
+                  revise(current => ({ ...current, items: current.items.flatMap(line => line.id === item.id ? [line, { ...line, id }] : [line]) }));
+                }}><Copy size={15} aria-hidden="true"/></button>
+                <button type="button" className="invoice-button invoice-remove" disabled={draft.items.length === 1} aria-label={`Remove line ${i + 1}`} onClick={() => revise(current => ({ ...current, items: current.items.filter(line => line.id !== item.id) }))}><Trash2 size={15} aria-hidden="true"/></button></div>
               </div>
             ))}
             <div className="invoice-add-row">

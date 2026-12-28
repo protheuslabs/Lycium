@@ -26,8 +26,22 @@ export function InvoiceResources({ draft, apply }: { draft: InvoiceDraft; apply:
     try { localStorage.setItem(key, JSON.stringify(next)); setData(next); setMessage("Saved on this device."); return true; }
     catch { setMessage("Could not save invoice resources on this device."); return false; }
   }
+  function matchingStatusKey(number: string) {
+    const trimmed = number.trim();
+    if (Object.hasOwn(data.status, trimmed)) return trimmed;
+    const matches = Object.keys(data.status).filter(key => key.trim() === trimmed);
+    return matches.length === 1 ? matches[0] : undefined;
+  }
+  const statusKey = matchingStatusKey(draft.number);
   function number() {
-    const sequence = data.sequence + 1;
+    let sequence = data.sequence + 1;
+    const currentNumber = draft.number.trim();
+    const used = (candidate: number) => {
+      const formatted = `INV-${String(candidate).padStart(4, "0")}`;
+      return formatted === currentNumber || Object.keys(data.status).some(key => key.trim() === formatted);
+    };
+    while (Number.isSafeInteger(sequence) && used(sequence)) sequence++;
+    if (!Number.isSafeInteger(sequence)) { setMessage("Cannot assign another invoice number."); return; }
     if (persist({ ...data, sequence })) apply({ ...draft, number: `INV-${String(sequence).padStart(4, "0")}` });
   }
   return <details className="invoice-resources">
@@ -35,8 +49,8 @@ export function InvoiceResources({ draft, apply }: { draft: InvoiceDraft; apply:
     <fieldset disabled={!ready}>
       <div className="invoice-add-row">
         <button type="button" className="invoice-button" onClick={number}>Assign next number</button>
-        <label><span>Payment status</span><select disabled={!draft.number.trim()} value={data.status[draft.number] ?? "Draft"}
-          onChange={e => persist({ ...data, status: { ...data.status, [draft.number]: e.target.value } })}>
+        <label><span>Payment status</span><select disabled={!draft.number.trim()} value={statusKey ? data.status[statusKey] : "Draft"}
+          onChange={e => persist({ ...data, status: { ...data.status, [draft.number.trim()]: e.target.value } })}>
           {["Draft", "Sent", "Paid", "Overdue", "Void"].map(s => <option key={s}>{s}</option>)}
         </select></label>
       </div>

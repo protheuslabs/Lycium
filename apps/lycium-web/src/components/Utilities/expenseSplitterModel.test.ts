@@ -34,3 +34,12 @@ it("rounds decimal half-cents once and rejects unsafe ledger amounts", () => {
   }
   expect(() => calculateExpenseSettlement(people, [{ ...expense, amount: 6e9 }, { ...expense, amount: 6e9 }])).toThrow(/Group spending/);
 });
+
+it("rejects an unknown payer and missing, unknown or repeated split participants rather than changing a ledger silently", () => {
+  const people = [{ id: "a", name: "A" }, { id: "b", name: "B" }];
+  const expense = { id: "1", title: "Fee", payerId: "a", amount: 10, taxTipPercent: 0, splitAmongIds: ["a", "b"] };
+  expect(() => calculateExpenseSettlement(people, [{ ...expense, payerId: "missing" }])).toThrow(/payer/);
+  for (const splitAmongIds of [[], ["a", "missing"], ["a", "a"]]) {
+    expect(() => calculateExpenseSettlement(people, [{ ...expense, splitAmongIds }])).toThrow(/participants/);
+  }
+});

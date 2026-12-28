@@ -6,7 +6,7 @@ subject: "General"
 route: /utilities/website-builder
 priority: studio
 review_status: reviewed
-last_substantive_review: 2026-12-14
+last_substantive_review: 2026-12-28
 maturity: unassessed
 reference_minimum: 5
 ---
@@ -67,3 +67,10 @@ The editor uses a custom recursive `SiteNode` model with IndexedDB project persi
 ## 2026-12-17 portfolio consolidation
 
 Added mobile style overrides shared by canvas and exported CSS. Full nested drag/reparent parity remains unverified.
+
+
+## 2026-12-28 focused workflow repairs
+
+Existing Figma and Webflow references motivate stable page/document edits. An insertion target from a different page or removed node previously dropped the new element; selection and pending insertion reset on navigation, and invalid anchors fall back to a valid insertion. Added page rename without changing its stable export path. No new dependency, full responsive/nested interaction parity remains unverified.
+
+Reused adequate dated references from this record and existing local model/UI primitives; bounded repairs only, no external source or dependency adoption. No maturity/score change. Targeted regression cases in `dec28-studios.spec.ts` and model checks in `dec28-studios.test.ts`; production verification pending the combined release.

@@ -4,8 +4,15 @@ function escapeXml(value: string): string {
   return value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&apos;");
 }
 
+export function faviconGlyph(glyph: string): string {
+  const value = glyph.trim();
+  return typeof Intl.Segmenter === "function"
+    ? Array.from(new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(value), part => part.segment).slice(0, 2).join("")
+    : Array.from(value).slice(0, 2).join("");
+}
+
 export function createFaviconSvg(glyph: string, background: string, foreground: string, shape: FaviconShape): string {
-  const label = Array.from(glyph.trim()).slice(0, 2).join("");
+  const label = faviconGlyph(glyph);
   if (!label) throw new Error("Enter a letter or emoji for the icon.");
   if (!/^#[\da-f]{6}$/i.test(background) || !/^#[\da-f]{6}$/i.test(foreground)) throw new Error("Choose valid six-digit hex colors.");
   const shapeMarkup = shape === "circle" ? '<circle cx="32" cy="32" r="32"' : shape === "rounded" ? '<rect width="64" height="64" rx="14"' : '<rect width="64" height="64"';

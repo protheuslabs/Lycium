@@ -73,3 +73,12 @@ export function getHabitMonthSummary(habit: Habit, year: number, month: number, 
   const keys = [...priorMonthKeys, ...monthDays].slice(-windowSize);
   return keys.map(key => ({ date: key, weekday: new Date(`${key}T12:00:00`).getDay(), complete: completed.has(key) }));
 }
+
+/** Trailing calendar days, excluding future dates from completion history. */
+export function getHabitRecentSummary(habit: Habit, today: string, windowSize = 35) {
+  const completed = new Set(habit.completedDates);
+  return Array.from({ length: windowSize }, (_, index) => {
+    const date = addLocalDays(today, index - windowSize + 1);
+    return { date, weekday: new Date(`${date}T12:00:00`).getDay(), complete: completed.has(date) };
+  });
+}

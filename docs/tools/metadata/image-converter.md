@@ -27,3 +27,7 @@ Reviewed 2026-12-27 using first-party documentation or upstream descriptions; no
 ## Open-Source Implementations
 
 No implementation selected during this metadata-only audit. Reassess existing primitives and revision-pinned open-source candidates with actual repository/dependency licenses before a substantive implementation.
+
+## 2026-12-28 reliability and workflow pass
+
+Existing Squoosh/XnConvert/ImageMagick references cover explicit dimensions and output settings. Source showed blank widths coercing to 100, unbounded height/canvas and ignored decode failures (a stale image could be downloaded with the new filename). Bounded aspect-preserving integer sizing and 32 MP limits now prevent invalid canvas exports; processing state, explicit decode/encoder failure, stale-result invalidation and white JPEG background prevent misleading artifacts. Reused browser bitmap/canvas and established File Converter safeguards; no dependency adoption. Added sizing model and actual PNG byte/dimension and invalid-replacement workflow tests; hosted/production verification pending.

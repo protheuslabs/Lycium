@@ -78,15 +78,16 @@ export function countText(text: string) {
 }
 
 export function estimateDuration(words: number, wordsPerMinute: number) {
-  if (!Number.isFinite(words) || !Number.isInteger(words) || words < 0 || !Number.isFinite(wordsPerMinute) || wordsPerMinute <= 0) throw new Error("Word count must be a nonnegative whole number and rate must be positive.");
+  if (!Number.isSafeInteger(words) || words < 0 || !Number.isFinite(wordsPerMinute) || wordsPerMinute <= 0) throw new Error("Word count must be a nonnegative whole number and rate must be positive.");
   const minutes = words / wordsPerMinute;
   const seconds = Math.round(minutes * 60);
+  if (!Number.isSafeInteger(seconds)) throw new Error("Duration is outside the supported numeric range.");
   return { minutes, seconds: minutes * 60, display: `${Math.floor(seconds / 60)} min ${seconds % 60} sec` };
 }
 
 export function estimateReadingAndSpeaking(wordsInput: string, readingInput: string, speakingInput: string) {
   const words = Number(wordsInput);
-  if (!wordsInput.trim() || !Number.isInteger(words) || words < 0) {
+  if (!wordsInput.trim() || !Number.isSafeInteger(words) || words < 0) {
     return { reading: null, speaking: null, errors: ["Enter a nonnegative whole number for word count."] };
   }
 
@@ -97,7 +98,12 @@ export function estimateReadingAndSpeaking(wordsInput: string, readingInput: str
       errors.push(`Enter a positive ${label} rate.`);
       return null;
     }
-    return estimateDuration(words, rate).display;
+    try {
+      return estimateDuration(words, rate).display;
+    } catch {
+      errors.push(`The ${label} duration is outside the supported numeric range.`);
+      return null;
+    }
   }
   const reading = estimate(readingInput, "reading");
   const speaking = estimate(speakingInput, "speaking");

@@ -38,3 +38,8 @@ Verification covers targeted automated checks and TypeScript. Terminal filesyste
 ## 2026-12-25 scoped acceptance
 
 Wide canvas arranges the existing nine sections by their conceptual relationships; constrained containers render readable one/two-column form layout. Retains the existing keys, local edits and both exports. Desktop/Pixel 7 scoped production-mode component browser layout and reload checks passed. Rendered fixture inspection exposed the existing 500px standalone workspace cap; a scoped width override now makes the relational layout reachable (1,158px measured at 1,280px viewport, and 354px at 412px viewport; no document overflow). Native route/Quick Tools, deployment and hosted visual evidence remain pending. Next: review rendered native compact and wide layout and consider a dedicated shareable overview only after that review.
+
+
+## 2026-12-28 scoped workflow refinement
+
+Existing Strategyzer/Miro workflow references and prior source-only research suffice. Source review found blank canvas exports could not be imported, malformed mixed-type imports silently erased sections, and importing replaced the unsaved canvas without recovery. Canonical exports include all nine keys and reject type-invalid imports before modifying state; successful imports offer one-step undo until subsequent edits. Native file input, browser-local persistence and existing model reused; no source/dependency adoption. Route coverage attempts blank round-trip, invalid import preservation, undo and reload; production verification pending.

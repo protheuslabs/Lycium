@@ -7,7 +7,7 @@ export const FORM_TYPES: FormFieldType[] = ["text", "email", "number", "textarea
 export function visibleFormFields(fields: FormField[], values: FormValues) {
   const visible: FormField[] = [];
   for (const field of fields) {
-    if (!field.condition || (visible.some(f => f.id === field.condition?.fieldId) && values[field.condition.fieldId] === field.condition.equals)) visible.push(field);
+    if (!field.condition || (visible.some(f => f.id === field.condition?.fieldId) && (values[field.condition.fieldId] ?? (fields.find(f => f.id === field.condition?.fieldId)?.type === "checkbox" ? "false" : "")) === field.condition.equals)) visible.push(field);
   }
   return visible;
 }
@@ -17,7 +17,7 @@ export function validateFormValues(fields: FormField[], values: FormValues): Rec
   for (const field of visibleFormFields(fields, values)) {
     const value = (values[field.id] ?? "").trim();
     if (field.required && (!value || (field.type === "checkbox" && value !== "true"))) { errors[field.id] = "Required."; continue; }
-    if (!value) continue;
+    if (!value || field.type === "checkbox") continue;
     if (field.type === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) errors[field.id] = "Enter a valid email.";
     if (field.type === "number" && !Number.isFinite(Number(value))) errors[field.id] = "Enter a finite number.";
     const measured = field.type === "number" ? Number(value) : value.length;

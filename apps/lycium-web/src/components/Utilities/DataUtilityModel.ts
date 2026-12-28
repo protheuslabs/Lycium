@@ -167,5 +167,5 @@ export function analyzeLinearData(csv: string) {
   const covariance = points.reduce((sum, [x, y]) => sum + (x - meanX) * (y - meanY), 0);
   const spreadX = points.reduce((sum, [x]) => sum + (x - meanX) ** 2, 0), spreadY = points.reduce((sum, [, y]) => sum + (y - meanY) ** 2, 0);
   if (!(spreadY > 0)) throw new Error("Correlation is undefined when all y values are identical.");
-  return { ...fit, correlation: covariance / Math.sqrt(spreadX * spreadY), xLabel, yLabel, count: points.length };
+  return { ...fit, correlation: Math.max(-1, Math.min(1, covariance / Math.sqrt(spreadX) / Math.sqrt(spreadY))), xLabel, yLabel, count: points.length };
 }

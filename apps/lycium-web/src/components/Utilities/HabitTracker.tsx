@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Check, Flame, Pencil, Plus, Trash2 } from "lucide-react";
-import { addHabit, DEFAULT_HABIT_DATA, getHabitMonthSummary, getHabitStreak, localDateKey, removeHabit, renameHabit, toggleHabitDate } from "./habitModel";
+import { addHabit, DEFAULT_HABIT_DATA, getHabitRecentSummary, getHabitStreak, localDateKey, removeHabit, renameHabit, toggleHabitDate } from "./habitModel";
 import type { HabitData } from "./habitModel";
 import "./studyTrackerRefinements.css";
 
@@ -27,7 +27,7 @@ export function HabitTrackerUtility() {
   const today = localDateKey(now);
   const [weeksBack, setWeeksBack] = useState(0);
   const weekDays = useMemo(() => Array.from({ length: 7 }, (_, index) => shiftDate(now, index - 6 - weeksBack * 7)), [today, weeksBack]);
-  useEffect(() => { setData(readHabits()); setLoaded(true); }, []);
+  useEffect(() => { setData(readHabits()); setNow(new Date()); setLoaded(true); }, []);
   useEffect(() => { if (loaded) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch { /* Keep this tab usable if storage is unavailable. */ } } }, [data, loaded]);
   useEffect(() => { const timer = window.setInterval(() => setNow(new Date()), 60_000); return () => window.clearInterval(timer); }, []);
   useEffect(() => { const sync = (event: StorageEvent) => { if (event.key === STORAGE_KEY) setData(readHabits()); }; window.addEventListener("storage", sync); return () => window.removeEventListener("storage", sync); }, []);
@@ -45,7 +45,7 @@ export function HabitTrackerUtility() {
         <label>Habit name<input autoFocus value={editTitle} onChange={event => setEditTitle(event.target.value)} required maxLength={80}/></label>
         <div><button type="submit">Save habit</button><button type="button" onClick={() => setEditing(null)}>Cancel</button></div>
       </form>}</li>;
-    })}</ul><details className="habit-month-summary"><summary>Monthly heatmap</summary><div className="habit-month-grid" role="img" aria-label="Recent habit completion history">{data.habits.map(habit => {  const month = getHabitMonthSummary(habit, now.getFullYear(), now.getMonth()).slice(-35);  return <div key={habit.id} className="habit-month-row"><strong>{habit.title}</strong><div className="habit-month-weeks">{month.map(item => <span key={item.date} className={item.complete ? "is-complete" : ""}/>)}</div><small>{month.filter(item => item.complete).length}/35</small></div>;})}</div><small>Recent daily check-ins used for the heatmap.</small></details></>}
+    })}</ul><details className="habit-month-summary"><summary>Monthly heatmap</summary><div className="habit-month-grid" role="img" aria-label="Recent habit completion history">{data.habits.map(habit => {  const month = getHabitRecentSummary(habit, today);  return <div key={habit.id} className="habit-month-row"><strong>{habit.title}</strong><div className="habit-month-weeks">{month.map(item => <span key={item.date} title={`${item.date}: ${item.complete ? "Complete" : "Not checked in"}`} className={item.complete ? "is-complete" : ""}/>)}</div><small>{month.filter(item => item.complete).length}/35</small></div>;})}</div><small>Past 35 calendar days through today.</small></details></>}
     <footer>Daily streaks continue through today, or through yesterday if today’s check-in is still open. Goal minutes are tracked in Pomodoro.</footer>
   </section>;
 }

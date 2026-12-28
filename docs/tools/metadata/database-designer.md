@@ -8,6 +8,7 @@ priority: standard
 review_status: cataloged-implementation-review-pending
 maturity: unassessed
 last_reference_review: 2026-12-27
+last_substantive_review: 2026-12-28
 ---
 
 # Database Designer
@@ -27,3 +28,10 @@ Reviewed 2026-12-27 using first-party documentation or upstream descriptions; no
 ## Open-Source Implementations
 
 No implementation selected during this metadata-only audit. Reassess existing primitives and revision-pinned open-source candidates with actual repository/dependency licenses before a substantive implementation.
+
+
+## 2026-12-28 focused workflow repairs
+
+Existing dbdiagram.io/DB Designer workflow references support explicit DDL constraints and editable columns. The previous composer only added columns, silently accepted collisions and interpolated unsafe identifiers, and represented multiple primary keys as separate inline constraints. Added editable names/types/key/nullability and removal; PostgreSQL quoted identifiers, unique-name gating and a single composite key clause. Still single-table, no database connection; independent execution on PostgreSQL pending.
+
+Reused adequate dated references from this record and existing local model/UI primitives; bounded repairs only, no external source or dependency adoption. No maturity/score change. Targeted regression cases in `dec28-studios.spec.ts` and model checks in `dec28-studios.test.ts`; production verification pending the combined release.

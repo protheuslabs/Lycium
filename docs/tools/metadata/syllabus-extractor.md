@@ -45,3 +45,7 @@ Verification: targeted ESLint and `git diff --check` passed. Full typecheck and 
 ## 2026-12-17 portfolio consolidation
 
 Existing PDF extraction and confirmed ICS export cover the requested workflow.
+
+## 2026-12-28 improvement pass
+
+Existing Syllabus to Calendar/Calendar Vision references and RFC 5545 support review-before-export. Source reproduced acceptance of cleared dates/title and invalid calendar artifacts (missing DTSTAMP, stripped punctuation). Block all three exports/handoffs for invalid selected rows; encode calendar text, include UTC DTSTAMP and course-scoped UID, final CRLF. Existing local parser and calendar writer retained; no dependencies. Tests: syllabusExtractorModel.test.ts and dec28-text.spec.ts. Next: verify duplicate imports and PDF line extraction; parity and mobile experience require independent assessment.

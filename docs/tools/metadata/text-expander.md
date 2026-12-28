@@ -41,3 +41,7 @@ Acceptance: edit without duplication, exact preserved body, collision-safe non-o
 - [Text Blaze](https://blaze.today/guides/best-practices-for-shortcuts/) — **competitive/workflow, reviewed 2026-12-27 via first-party documentation/public product page.** Shortcut naming, organized folders and searchable snippet assistant; benchmark collision guidance and snippet search without OS-wide automation.
 
 New references are documentation-based, not authenticated or hands-on comparative testing. No code reuse, license determination, or maturity promotion is implied.
+
+## 2026-12-28 improvement pass
+
+Existing TextExpander/Espanso/Text Blaze references support reliable local snippet management. Source reproduced repeated colliding JSON import adding suffix variants, and removal provided no recovery. Preserve collision provenance to make same import idempotent; expose undo for last deletion with collision-safe restoration. Existing model and persistence retained, no new dependency. Tests: textExpanderModel.test.ts and dec28-text.spec.ts. Next: evaluate multi-delete recovery and shortcut expansion; no maturity change.

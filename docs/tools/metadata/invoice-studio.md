@@ -49,3 +49,8 @@ Reference review: 2026-12-27, first-party public descriptions/documentation only
 ## 2026-12-17 portfolio consolidation
 
 Added local clients, invoice sequence, payment status and templates. Status is stored by invoice number on this device.
+
+
+## 2026-12-28 scoped workflow refinement
+
+Wave and Invoice Generator documented repeatable invoice entry/number workflows remain relevant. Added line duplication with new identity and independent quantity/rate edits, and corrected manual payment-state keys to normalize surrounding whitespace and automatic numbering to skip both the current invoice number and recorded payment-state numbers. This is local bookkeeping, not globally unique or synchronized numbering. Existing draft/resources model reused with no dependencies or imported code. Route coverage verifies status, new number, independent copies and saved draft; independent production verification pending.
