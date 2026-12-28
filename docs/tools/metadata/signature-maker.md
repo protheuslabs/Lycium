@@ -13,6 +13,8 @@ last_substantive_review: 2026-12-26
 
 ## External references
 
+- [Adobe Acrobat Sign PDF](https://www.adobe.com/acrobat/online/sign-pdf.html) — **documentation reference, reviewed 2026-12-28.** workflow reference for placing a signature on a PDF. Lycium’s signature creation scope differs from document signing.
+
 - [SignWell signature maker](https://www.signwell.com/online-signature/) — competitive workflow reference (reviewed 2026-12-26), offers drawing, selecting ink color and transparent PNG export for document placement.
 - [Signature Pad](https://github.com/szimek/signature_pad) — technical/interaction reference (reviewed 2026-12-26); upstream README describes undo, drawing from point groups and removing empty margins. Opportunity: redo and tight transparent crop without relying on an external service.
 

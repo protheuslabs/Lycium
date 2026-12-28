@@ -27,6 +27,8 @@ Export PNG sizes 16, 32, 64 (existing default), 180, 192, and 512. Non-square SV
 
 ## External references
 
+- [Adobe Illustrator](https://www.adobe.com/products/illustrator.html) — **documentation reference, reviewed 2026-12-28.** vector workflow reference for reviewing SVG artwork before export. Compare export settings and visual fidelity.
+
 - [PixelTools SVG Optimizer](https://pixeltools.io/svg-optimizer) — competitive/visual reference (reviewed 2026-12-27, first-party documentation/product description; no hands-on parity claim). Compare original and optimized rendered SVGs and exact sizes; distinguish safe optimization retaining identifiers and viewBox from aggressive mode.
 
 - [SVGOMG](https://jakearchibald.github.io/svgomg/) — competing minifier interface (reviewed 2026-12-26) lists explicit optimization controls and byte comparison; browser interface observed through accessible page text, not hands-on export.

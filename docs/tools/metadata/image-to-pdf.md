@@ -19,6 +19,8 @@ last_substantive_review: 2026-12-27
 
 ## External references
 
+- [Adobe Acrobat JPG to PDF](https://www.adobe.com/acrobat/online/jpg-to-pdf.html) — **documentation reference, reviewed 2026-12-28.** competitive reference for converting photos into PDF documents. Compare image ordering and output preview.
+
 - [iLovePDF JPG to PDF](https://www.ilovepdf.com/jpg_to_pdf) (direct benchmark) displays independent paper size, orientation and margin options. [Smallpdf JPG2PDF](https://smallpdf.com/blog/jpg2pdf) (workflow reference) documents A4/US Letter, orientation and margins. Prior Lycium pages were always sized to their source pixels; the output could not be prepared for standard printing.
 - A single printable-page workflow now supports A4, US Letter or the existing fit-to-image format; portrait, landscape or source-aspect orientation on standard paper; and selected margins in points. Images are centered and proportionally fitted with no crop. Changing settings invalidates the old download. Fit-to-image preserves the previous default size at zero margin.
 - Reused the existing `pdf-lib@1.17.1` dependency and PDF workflow (see SVC-06B in shared primitives), keeping all source image handling local. No dependency, code fork, or external conversion service was added.

@@ -18,6 +18,8 @@ Resize, compress, and convert PNG, JPEG, and WebP images locally in your browser
 
 ## External references
 
+- [Adobe Photoshop](https://www.adobe.com/products/photoshop.html) — **documentation reference, reviewed 2026-12-28.** competitive reference for image editing and export. Compare format and quality controls for the conversion workflow.
+
 - [Squoosh](https://github.com/GoogleChromeLabs/squoosh) — Competitive/technical reference only; browser-local compression with several codecs and size comparison; compare original/output byte size and clear visual quality feedback.
 - [XnConvert](https://www.xnview.com/en/how-to-batch-convert-and-batch-process/) — Competitive/workflow; batch resize and format conversion via ordered actions and output settings; compare explicit dimension and format choices; batch scope optional.
 - [ImageMagick](https://imagemagick.org/command-line-processing/) — Technical reference only; documented geometry constraints and PNG-to-WebP encoding; benchmark aspect preservation, no unintended upscaling and exact artifact format.

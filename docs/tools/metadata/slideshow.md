@@ -22,6 +22,8 @@ Flagship candidate. This is a provisional initiative priority, not an adoption r
 
 ## External references
 
+- [Adobe Express](https://www.adobe.com/express/) — **documentation reference, reviewed 2026-12-28.** visual design reference for composing and exporting presentation graphics. Compare layout and asset controls.
+
 - [Microsoft PowerPoint views](https://support.microsoft.com/en-us/powerpoint/training/choose-the-right-view-for-the-task-in-powerpoint) — competitive/workflow reference (reviewed 2026-12-27, first-party documentation/product description; no hands-on parity claim). Slide thumbnails, sorter, notes and presenter display; benchmark rearrangement and separation of editing versus presenting.
 - [Google Slides presentation](https://support.google.com/docs/answer/1696787?hl=en-en) — competitive/workflow reference (reviewed 2026-12-27, first-party documentation/product description; no hands-on parity claim). Fullscreen, separate speaker notes and automatic advancement; benchmark playback controls and readable transcript without exposing authoring controls.
 - [Apple Keynote presenter notes](https://support.apple.com/guide/keynote/add-and-view-presenter-notes-tand1a4ee7c/mac) — competitive/workflow reference (reviewed 2026-12-27, first-party documentation/product description; no hands-on parity claim). Notes pane, formatting and slide indicators for notes; show script presence and convenient rehearsal.
