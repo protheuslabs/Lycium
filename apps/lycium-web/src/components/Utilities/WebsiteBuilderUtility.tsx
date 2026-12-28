@@ -165,13 +165,14 @@ export function WebsiteBuilderUtility() {
 
   const activePage = project.pages.find((p) => p.id === activePageId) ?? project.pages[0];
   const selectedNode = selectedId ? findNode(activePage.nodes, selectedId) : null;
+  useEffect(() => { setInsertAfterId(null); setInlineEditId(null); setSelectedId(null); }, [activePage.id]);
   const compiledHtml = useMemo(() => compilePageHtml(project, activePage), [project, activePage]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
       if (target?.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target?.tagName ?? "")) return;
-      if (event.key === "Escape") { setSelectedId(null); setInlineEditId(null); }
+      if (event.key === "Escape") { setSelectedId(null); setInlineEditId(null); setInsertAfterId(null); }
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "d" && selectedNode) {
         event.preventDefault();
         const copy = duplicateNode(selectedNode);
@@ -191,7 +192,7 @@ export function WebsiteBuilderUtility() {
   const addElement = (kind: NodeKind) => {
     const node = makeNode(kind);
     const targetParent = selectedNode && (selectedNode.kind === "section" || selectedNode.kind === "container" || selectedNode.kind === "grid") ? selectedNode.id : null;
-    const nextNodes = insertAfterId
+    const nextNodes = insertAfterId && findNode(activePage.nodes, insertAfterId)
       ? insertAfterNode(activePage.nodes, insertAfterId, node)
       : targetParent
       ? updateNodeInTree(activePage.nodes, targetParent, (p) => ({ ...p, children: [...(p.children ?? []), node] }))
@@ -354,6 +355,12 @@ export function WebsiteBuilderUtility() {
           <select aria-label="Current page" value={activePage.id} onChange={(e) => { setActivePageId(e.target.value); setSelectedId(null); }} className="ws-btn">
             {project.pages.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
           </select>
+          <button type="button" className="ws-btn" onClick={() => {
+            const name = window.prompt("Rename page:", activePage.name)?.trim();
+            if (!name || name === activePage.name) return;
+            if (name.length > 120) { setTransferMessage("Page name must be 120 characters or fewer."); return; }
+            commitProject({ ...project, pages: project.pages.map(p => p.id === activePage.id ? { ...p, name } : p) });
+          }}>Rename page</button>
           <button
             type="button"
             onClick={() => {

@@ -38,6 +38,7 @@ export function HomeMaintenanceUtility() {
   ]);
   const [name, setName] = useState("");
   const [intervalDays, setIntervalDays] = useState("90");
+  const [lastDone, setLastDone] = useState("");
   const [hydrated, setHydrated] = useState(false);
   const [editing, setEditing] = useState<MaintenanceTask | null>(null);
 
@@ -65,10 +66,11 @@ export function HomeMaintenanceUtility() {
 
   const addTask = (e: React.FormEvent) => {
     e.preventDefault();
-    const days = Math.max(1, parseInt(intervalDays, 10) || 30);
-    if (!name.trim()) return;
-    setTasks((prev) => [...prev, { id: crypto.randomUUID(), name: name.trim(), intervalDays: days, lastDone: todayIso() }]);
+    const days = Number(intervalDays);
+    if (!name.trim() || !Number.isSafeInteger(days) || days < 1 || days > 1825 || (lastDone && lastDone > todayIso())) return;
+    setTasks((prev) => [...prev, { id: crypto.randomUUID(), name: name.trim(), intervalDays: days, lastDone: lastDone || todayIso() }]);
     setName("");
+    setLastDone("");
   };
 
   const markDoneToday = (id: string) => {
@@ -110,10 +112,13 @@ export function HomeMaintenanceUtility() {
             aria-label="Repeat interval in days"
             min={1}
             max={1825}
+            step={1}
+            required
             value={intervalDays}
             onChange={(e) => setIntervalDays(e.target.value)}
             placeholder="Days"
           />
+          <label className="utility-chem-field"><span>Last completed (optional, defaults to today)</span><input type="date" value={lastDone} max={hydrated ? today : undefined} onChange={event => setLastDone(event.target.value)}/></label>
           <button
             type="submit"
             className="utility-primary-button"

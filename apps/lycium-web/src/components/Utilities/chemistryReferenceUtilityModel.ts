@@ -26,8 +26,9 @@ export function calculateEmpiricalFormulaSteps(symbolInput: string, values: numb
   const elements = symbols.map((symbol, index) => {
     const element = getElement(symbol);
     if (!element) throw new Error(`Unknown element symbol “${symbol}”.`);
-    return { symbol, atomicWeight: element.atomicWeight.value, inputValue: values[index]!, moles: values[index]! / element.atomicWeight.value };
+    return { symbol: element.symbol, atomicWeight: element.atomicWeight.value, inputValue: values[index]!, moles: values[index]! / element.atomicWeight.value };
   });
+  if (new Set(elements.map(item => item.symbol)).size !== elements.length) throw new Error("Enter each element symbol only once.");
   const minMoles = Math.min(...elements.map(item => item.moles));
   const ratios = elements.map(item => item.moles / minMoles);
   let counts: number[] | null = null;
@@ -43,7 +44,7 @@ export function calculateEmpiricalFormulaSteps(symbolInput: string, values: numb
     }
   }
   if (!counts) throw new Error("The mole ratio does not fit a small whole-number formula confidently. Check values or report additional composition precision.");
-  const formula = symbols.map((symbol, index) => `${symbol}${counts![index] === 1 ? "" : counts![index]}`).join("");
+  const formula = elements.map((item, index) => `${item.symbol}${counts![index] === 1 ? "" : counts![index]}`).join("");
   const rows = elements.map((item, index) => ({
     ...item,
     moleRatio: ratios[index]!,
@@ -128,6 +129,7 @@ export function solveGasLawWithUnits(unknown: GasVariable, values: Record<GasVar
       : unknown === "temperature"
         ? convertTemperature(solvedConsistent, "K", units.temperature)
         : solvedConsistent;
+  if (!Number.isFinite(solved) || (unknown !== "temperature" && solved <= 0)) throw new Error("The result is outside the supported numeric range.");
   return { value: solved, consistentValue: solvedConsistent, consistent };
 }
 
@@ -152,6 +154,7 @@ export function solvePHProfile(unknown: PHVariable, values: Record<PHVariable, n
   if (values.hydrogen !== null) { if (!Number.isFinite(values.hydrogen) || values.hydrogen <= 0) throw new Error("Hydrogen concentration must be greater than zero."); pHValues.push(-Math.log10(values.hydrogen)); }
   if (values.hydroxide !== null) { if (!Number.isFinite(values.hydroxide) || values.hydroxide <= 0) throw new Error("Hydroxide concentration must be greater than zero."); pHValues.push(14 + Math.log10(values.hydroxide)); }
   if (pHValues.length !== 1) throw new Error("Enter exactly one known pH, pOH, or ion concentration.");
+  if (values[unknown] !== null) throw new Error("Leave the selected unknown blank and enter one known value.");
   const ph = pHValues[0]!;
   const poh = 14 - ph;
   const hydrogen = 10 ** -ph;
@@ -167,6 +170,7 @@ export function solveHalfLife(unknown: HalfLifeVariable, values: Record<HalfLife
   const keys = Object.keys(values) as HalfLifeVariable[];
   if (keys.filter(key => key !== unknown).some(key => values[key] === null) || values[unknown] !== null) throw new Error("Enter exactly three known values and leave the selected unknown blank.");
   const known = Object.fromEntries(keys.map(key => [key, key === unknown ? null : values[key]])) as Record<HalfLifeVariable, number | null>;
+  if (keys.some(key => key !== unknown && !Number.isFinite(known[key]))) throw new Error("Known values must be finite numbers.");
   if (unknown !== "initial" && known.initial! <= 0 || unknown !== "remaining" && known.remaining! <= 0 || unknown !== "time" && known.time! < 0 || unknown !== "halfLife" && known.halfLife! <= 0) throw new Error("Quantities and half-life must be positive; elapsed time cannot be negative.");
   if (unknown !== "initial" && unknown !== "remaining" && known.remaining! > known.initial!) throw new Error("Remaining quantity cannot exceed the initial quantity in a decay model.");
   const fraction = unknown === "halfLife" ? known.remaining! / known.initial! : 0;

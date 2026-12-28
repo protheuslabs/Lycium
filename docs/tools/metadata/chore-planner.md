@@ -39,3 +39,7 @@ First-party documentation reviewed 2026-12-25; no signed-in reference session or
 **Reset only the visible cadence/search group.** Previously a user looking at daily chores could click Reset completed and inadvertently clear weekly/monthly records. Reset now is explicitly limited to the currently visible frequency and search results, disabled if none are complete. With no filters the existing all-completed reset remains available.
 
 Verification: scoped minified React production-mode component workflows on Desktop Chromium and Pixel 7; route regression added in `apps/lycium-web/e2e/dec25-planning-parity.spec.ts`. Focused model tests and strict scoped TypeScript pass. Full app CI, standalone/Quick Tools integration and production deployment checks remain pending; maturity unchanged. Next: verify actual deployed workflow on both profiles.
+
+## 2026-12-28 recover accidental removal
+
+Instant deletion previously removed both a chore and its completion state with no recovery. Add same-session undo restoring the original identity/frequency/check-in and avoiding duplicates, alongside existing completion and cadence controls. Reuse the established local checklist undo pattern; no dependency or source adoption. Existing reference coverage remains applicable. Route regression in `e2e/dec28-life.spec.ts` exercises a completed chore, removal, recovery and reload. Next: evaluate individual recurring due dates. Maturity unchanged.

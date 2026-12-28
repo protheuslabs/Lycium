@@ -27,6 +27,7 @@ export function ExamCountdownUtility() {
   const [startsAt, setStartsAt] = useState("");
   const [editing, setEditing] = useState<{ id: string; title: string; startsAt: string } | null>(null);
   const [error, setError] = useState("");
+  const [removed, setRemoved] = useState<ExamCountdownEntry | null>(null);
   const [now, setNow] = useState(Date.now());
   useEffect(() => { setData(readExams()); setLoaded(true); }, []);
   useEffect(() => { if (loaded) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch { /* Keep this session usable if browser storage is unavailable. */ } } }, [data, loaded]);
@@ -58,6 +59,7 @@ export function ExamCountdownUtility() {
       <button type="submit">Add exam</button>
     </form>
     {error && <p role="alert">{error}</p>}
+    {removed && <p role="status">Deleted {removed.title}. <button type="button" onClick={() => { setData(current => current.exams.some(exam => exam.id === removed.id) ? current : createExamCountdown(current, removed)); setRemoved(null); }}>Undo delete</button></p>}
     {upcoming.length > 0 && <ol className="exam-timeline" aria-label="Upcoming exam timeline">{upcoming.map((exam, index) => {
       const urgency = getExamUrgency(exam.startsAt, now);
       return <li key={exam.id} className={`exam-milestone is-${urgency}${index === 0 ? " is-next" : ""}`}><span className="exam-milestone-marker" aria-hidden="true"/><div><strong>{exam.title}</strong><small>{formatTarget(exam.startsAt)}</small></div><em>{urgency === "soon" ? "Under 24 hours" : urgency === "this-week" ? "This week" : urgency === "later" ? "Later" : "Passed"}</em></li>;
@@ -68,7 +70,7 @@ export function ExamCountdownUtility() {
       return <article key={exam.id} className={`exam-countdown-card is-${getExamUrgency(exam.startsAt, now)}`}><div><h3>{exam.title}</h3><p>{formatTarget(exam.startsAt)}</p></div><strong className={countdown.past ? "is-past" : ""}>{!countdown.valid ? "Check date" : countdown.past ? "Exam time passed" : <><span>{countdown.days}<small>d</small></span><span>{countdown.hours}<small>h</small></span><span>{countdown.minutes}<small>m</small></span><em>remaining</em></>}</strong><div className="exam-card-actions"><button type="button" aria-label={`Edit ${exam.title}`} onClick={() => {
         const timestamp = Date.parse(exam.startsAt);
         setEditing({ id: exam.id, title: exam.title, startsAt: Number.isFinite(timestamp) ? localExamInputValue(timestamp) : "" }); setError("");
-      }}><Pencil size={16}/></button><button type="button" aria-label={`Delete ${exam.title}`} onClick={() => { setData(current => removeExamCountdown(current, exam.id)); if (editing?.id === exam.id) setEditing(null); }}><Trash2 size={16}/></button></div>
+      }}><Pencil size={16}/></button><button type="button" aria-label={`Delete ${exam.title}`} onClick={() => { setRemoved(exam); setData(current => removeExamCountdown(current, exam.id)); if (editing?.id === exam.id) setEditing(null); }}><Trash2 size={16}/></button></div>
       {editing?.id === exam.id && <form className="exam-countdown-form exam-edit-form" onSubmit={saveExam}>
         <label><span>Edit exam name</span><input required maxLength={100} value={editing.title} onChange={event => setEditing({ ...editing, title: event.target.value })}/></label>
         <label><span>Edit exam date and time</span><input required type="datetime-local" value={editing.startsAt} onChange={event => setEditing({ ...editing, startsAt: event.target.value })}/></label>

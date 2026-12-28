@@ -1,4 +1,4 @@
-export type Snippet = { id: string; shortcut: string; title: string; body: string };
+export type Snippet = { id: string; shortcut: string; title: string; body: string; importedFromShortcut?: string };
 
 export function uniqueSnippetShortcut(value: string, snippets: Snippet[], editingId?: string) {
   const base = value.trim() || ";snippet";
@@ -21,8 +21,11 @@ export function importSnippetLibrary(text: string, existing: Snippet[], makeId: 
   });
   const snippets = [...existing];
   for (const value of normalized) {
-    if (snippets.some(item => item.shortcut.toLowerCase() === value.shortcut.toLowerCase() && item.title === value.title && item.body === value.body)) continue;
-    snippets.push({ ...value, shortcut: uniqueSnippetShortcut(value.shortcut, snippets), id: makeId() });
+    const existingShortcut = value.shortcut.toLowerCase();
+    if (snippets.some(item => (item.shortcut.toLowerCase() === existingShortcut || item.importedFromShortcut?.toLowerCase() === existingShortcut)
+      && item.title === value.title && item.body === value.body)) continue;
+    const shortcut = uniqueSnippetShortcut(value.shortcut, snippets);
+    snippets.push({ ...value, shortcut, ...(shortcut.toLowerCase() !== existingShortcut ? { importedFromShortcut: value.shortcut } : {}), id: makeId() });
   }
   return { snippets, added: snippets.length - existing.length };
 }

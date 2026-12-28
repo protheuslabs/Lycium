@@ -80,10 +80,9 @@ export function calculateExpenseSettlement(
   let totalCents = 0;
   for (const exp of expenses) {
     const cents = expenseTotalCents(exp.amount, exp.taxTipPercent);
-    if (!byId.has(exp.payerId)) continue;
-    const members = exp.splitAmongIds.filter(id => byId.has(id));
-    const splitTargets = members.length ? members : validParticipants.map(p => p.id);
-    if (!splitTargets.length) continue;
+    if (!byId.has(exp.payerId)) throw new Error("An expense has an unknown payer.");
+    const splitTargets = [...new Set(exp.splitAmongIds.filter(id => byId.has(id)))];
+    if (!splitTargets.length || splitTargets.length !== exp.splitAmongIds.length) throw new Error("An expense has missing or duplicate split participants.");
 
     if (totalCents + cents > MAX_LEDGER_CENTS) throw new Error("Group spending cannot exceed $10 billion.");
     totalCents += cents;

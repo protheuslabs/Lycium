@@ -58,3 +58,8 @@ Verification: targeted desktop/mobile browser workflow and TypeScript checks.
 Verified $1 with a 0.5% tax/tip previously totaled $1.00 instead of $1.01; malformed percentage was silently treated as zero. Existing settlement and CSV now share one decimal-ratio total, rounded once; finite and positive range checks reject unrepresentable or oversized ledger totals and invalid rates. An invalid saved ledger remains editable and does not display misleading settlement results. No payments or dependencies added. Next: unequal splits and independent full-route review.
 
 Verification: three new scoped production-mode component workflows failed on exact main a3c1c7c and passed on the candidate in Chromium desktop and Pixel 7 (6/6); 10 targeted model tests and scoped strict TypeScript passed. Full application build and standalone/Quick Tools hosted checks pending; no maturity promotion.
+
+
+## 2026-12-28 scoped workflow refinement
+
+Splitwise/Tricount documented payer and participants workflows remain relevant. Existing ledger could leave an invisible stale edit when its expense was deleted, and the settlement model silently omitted unknown payers or fell back to the full group with invalid split data. Active edit is canceled only when its own row is removed; model rejects invalid payer/participant assignments, and the repair form requires a valid payer and explicit split. Existing local settlement model and controls reused; no dependencies. Targeted model tests and route coverage; production verification pending.

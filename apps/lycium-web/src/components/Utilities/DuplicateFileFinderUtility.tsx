@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Files, Upload } from "lucide-react";
 import { formatByteSize } from "./fileChecksumModel";
 
@@ -16,6 +16,8 @@ export function DuplicateFileFinderUtility() {
   const [count, setCount] = useState(0);
   const [progress, setProgress] = useState<number | null>(null);
   const [error, setError] = useState("");
+  const generation = useRef(0);
+  const [cancelled, setCancelled] = useState(false);
 
   const redundantCopies = groups.reduce((total, group) => total + group.length - 1, 0);
   const redundantBytes = groups.reduce((total, group) => total + (group.length - 1) * group[0]!.size, 0);
@@ -30,7 +32,8 @@ export function DuplicateFileFinderUtility() {
   const scan = async (selection: FileList | null) => {
     const files = Array.from(selection ?? []);
     if (!files.length) return;
-    setGroups([]); setCount(files.length); setError(""); setProgress(0);
+    const run = ++generation.current;
+    setCancelled(false); setGroups([]); setCount(files.length); setError(""); setProgress(0);
     try {
       const sizeCounts = new Map<number, number>();
       files.forEach((file) => sizeCounts.set(file.size, (sizeCounts.get(file.size) ?? 0) + 1));
@@ -39,18 +42,20 @@ export function DuplicateFileFinderUtility() {
       }
       const byHash = new Map<string, FileEntry[]>();
       for (let index = 0; index < files.length; index++) {
+        if (run !== generation.current) return;
         const file = files[index]!;
         if ((sizeCounts.get(file.size) ?? 0) > 1) {
           const hash = await sha256Hex(file);
+          if (run !== generation.current) return;
           const key = `${file.size}:${hash}`;
           byHash.set(key, [...(byHash.get(key) ?? []), { name: file.name, relativePath: file.webkitRelativePath || file.name, size: file.size, hash }]);
         }
         setProgress(index + 1);
       }
-      setGroups(Array.from(byHash.values()).filter((group) => group.length > 1));
+      if (run === generation.current) setGroups(Array.from(byHash.values()).filter((group) => group.length > 1));
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Could not hash the selected files.");
-    } finally { setProgress(null); }
+      if (run === generation.current) setError(cause instanceof Error ? cause.message : "Could not hash the selected files.");
+    } finally { if (run === generation.current) setProgress(null); }
   };
 
   return <div className="grid gap-4">
@@ -64,7 +69,8 @@ export function DuplicateFileFinderUtility() {
       <small>Includes subfolders and displays their relative paths. No files are removed.</small>
       <input type="file" multiple aria-label="Choose folder to scan" ref={(element) => { if (element) element.setAttribute("webkitdirectory", ""); }} disabled={progress !== null} onChange={(event) => { void scan(event.target.files); event.currentTarget.value = ""; }}/>
     </label>
-    {progress !== null && <p role="status">Checking {progress} of {count} files…</p>}
+    {progress !== null && <div className="flex items-center gap-3"><p role="status">Checking {progress} of {count} files…</p><button type="button" className="utility-chip" onClick={() => { ++generation.current; setProgress(null); setCount(0); setGroups([]); setCancelled(true); }}>Cancel scan</button></div>}
+    {cancelled && <p role="status">Scan cancelled. No files were changed.</p>}
     {error && <p role="alert" className="text-sm text-rose-500">{error}</p>}
     {count > 0 && progress === null && !error && <div className="grid gap-2">
       <p role="status" className="text-sm">Scanned {count} files · {groups.length} duplicate groups · {redundantCopies} extra copies ({formatByteSize(redundantBytes)} if one copy per group is kept)</p>

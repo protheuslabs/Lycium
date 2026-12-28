@@ -32,7 +32,7 @@ export function MeetingPlannerUtility() {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw) as { title?: string; agenda?: AgendaItem[]; notes?: string; startTime?: string; actions?: MeetingAction[] };
-        if (parsed.title) setTitle(parsed.title);
+        if (typeof parsed.title === "string") setTitle(parsed.title);
         if (parsed.agenda) setAgenda(parsed.agenda);
         if (parsed.notes !== undefined) setNotes(parsed.notes);
         if (typeof parsed.startTime === "string") setStartTime(parsed.startTime);

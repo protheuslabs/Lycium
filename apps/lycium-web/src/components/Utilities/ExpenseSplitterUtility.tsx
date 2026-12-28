@@ -77,6 +77,7 @@ export function ExpenseSplitterUtility() {
     if (!title.trim() || !Number.isFinite(val) || val <= 0) {
       setExpenseError("Enter a description and a positive, finite amount."); return;
     }
+    if (!participants.some(p => p.id === payerId)) { setExpenseError("Select a valid payer for this expense."); return; }
     const validSplit = splitAmongIds.filter(id => participants.some(p => p.id === id));
     if (!validSplit.length) { setExpenseError("Select at least one person to split this expense."); return; }
     const taxRate = taxTip.trim() === "" ? 0 : Number(taxTip);
@@ -84,9 +85,9 @@ export function ExpenseSplitterUtility() {
       setExpenseError("Enter a nonnegative, finite tax or tip percentage."); return;
     }
     const nextExpense: SplitExpense = {
-      id: editingId ?? `e${Date.now()}`,
+      id: editingId ?? crypto.randomUUID(),
       title: title.trim(),
-      payerId: participants.some(p => p.id === payerId) ? payerId : participants[0]!.id,
+      payerId,
       amount: val,
       taxTipPercent: taxRate,
       splitAmongIds: validSplit,
@@ -110,7 +111,7 @@ export function ExpenseSplitterUtility() {
     setPayerId(exp.payerId);
     setAmount(String(exp.amount));
     setTaxTip(String(exp.taxTipPercent ?? 0));
-    setSplitAmongIds(exp.splitAmongIds.length ? exp.splitAmongIds : participants.map(p => p.id));
+    setSplitAmongIds(exp.splitAmongIds.filter(id => participants.some(person => person.id === id)));
   };
 
   const copySummary = async () => {
@@ -155,7 +156,7 @@ export function ExpenseSplitterUtility() {
         <strong style={{ fontSize: ".8rem" }}>{editingId ? "Edit shared expense" : "Add shared expense"}</strong>
         <div className="utility-subgrid">
           <label className="utility-chem-field"><span>Item</span><input aria-label="Expense description" value={title} onChange={e => setTitle(e.target.value)} placeholder="e.g. Airbnb, Uber, Utilities" /></label>
-          <label className="utility-chem-field"><span>Paid by</span><select aria-label="Paid by" value={payerId} onChange={e => setPayerId(e.target.value)}>{participants.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
+          <label className="utility-chem-field"><span>Paid by</span><select aria-label="Paid by" value={payerId} onChange={e => setPayerId(e.target.value)}>{!participants.some(p => p.id === payerId) && <option value={payerId}>Choose a payer</option>}{participants.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
           <label className="utility-chem-field"><span>Amount ($)</span><input aria-label="Expense amount" inputMode="decimal" value={amount} onChange={e => setAmount(e.target.value)} placeholder="45.00" /></label>
           <label className="utility-chem-field"><span>Tax/Tip (%)</span><input aria-label="Tax or tip percent" inputMode="decimal" value={taxTip} onChange={e => setTaxTip(e.target.value)} placeholder="0" /></label>
         </div>
@@ -193,7 +194,7 @@ export function ExpenseSplitterUtility() {
                 <div className="utility-row-actions">
                   <button type="button" className="utility-chip" onClick={() => startEdit(exp)}>Edit</button>
                   <button type="button" className="utility-chip" onClick={() => { startEdit(exp); setEditingId(null); setTitle(`${exp.title} copy`); }}>Duplicate</button>
-                  <button type="button" className="utility-chip" onClick={() => setExpenses(curr => curr.filter(item => item.id !== exp.id))}>Remove</button>
+                  <button type="button" className="utility-chip" onClick={() => { setExpenses(curr => curr.filter(item => item.id !== exp.id)); if (editingId === exp.id) { setEditingId(null); setTitle(""); setAmount(""); setTaxTip("0"); setExpenseError(""); setSplitAmongIds(participants.map(p => p.id)); } }}>Remove</button>
                 </div>
               </div>
             );

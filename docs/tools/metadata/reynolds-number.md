@@ -64,3 +64,9 @@ Inspect the actual desktop and mobile tool, light and dark themes, primary inter
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
 - [x] Add a flow-regime visualization showing laminar, transitional and turbulent regions under the relevant pipe-flow assumptions.
+
+## 2026-12-28 scoped correctness pass
+
+Overflow from finite inputs was classified as turbulent. Reject the unrepresentable Reynolds number instead of rendering an infinite result and regime.
+
+Existing references (Omni Reynolds Number and Engineering ToolBox) retained; Dec 27 reference adequacy review sufficient for this model-only defect correction. No new code/dependency adoption. All ten new regression cases failed before the changes; 49 focused model tests passed afterward. Standalone route browser cases added in `dec28-math.spec.ts`; browser execution and production verification are part of the combined batch. Quality dimensions: functional correctness and reliability; no maturity or score change. Next: verify normal and boundary inputs across desktop/mobile and reassess wider common workflows.

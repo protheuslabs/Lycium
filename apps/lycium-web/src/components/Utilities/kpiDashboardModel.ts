@@ -15,7 +15,8 @@ export function kpiStatus(kpi: Kpi) {
   const percent = Math.round(ratio * 100);
   const percentText = Number.isFinite(percent) ? `${percent}%` : ">100%";
   const progress = Math.min(100, percent);
-  const gapLabel = delta === 0 ? "Target met" : `${delta.toLocaleString()} ${kpi.unit} ${decrease ? (met ? "under limit" : "over limit") : (met ? "above target" : "remaining")}`.replace(/  +/g, " ");
+  const displayedDelta = delta > 0 && delta < 0.001 ? delta.toExponential(3) : delta.toLocaleString();
+  const gapLabel = delta === 0 ? "Target met" : `${displayedDelta} ${kpi.unit} ${decrease ? (met ? "under limit" : "over limit") : (met ? "above target" : "remaining")}`.replace(/  +/g, " ");
   return { met, percentText, progress, gapLabel };
 }
 

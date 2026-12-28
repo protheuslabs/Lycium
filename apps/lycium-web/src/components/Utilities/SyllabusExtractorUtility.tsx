@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { CalendarPlus, Download, FileUp } from "lucide-react";
-import { buildSyllabusIcs, extractSyllabusSchedule, type SyllabusItem } from "./syllabusExtractorModel";
+import { buildSyllabusIcs, extractSyllabusSchedule, validSyllabusItem, type SyllabusItem } from "./syllabusExtractorModel";
 import "./studentUtilities.css";
 import "./syllabusExtractorRefinements.css";
 
@@ -46,6 +46,7 @@ export function SyllabusExtractorUtility() {
   }, [summary.items]);
 
   const selectedRows = useMemo(() => rows.filter((r) => r.selected), [rows]);
+  const invalidSelected = selectedRows.some(row => !validSyllabusItem(row));
 
   const handlePdfUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -101,7 +102,7 @@ export function SyllabusExtractorUtility() {
   };
 
   const exportIcs = () => {
-    if (!selectedRows.length) return;
+    if (!selectedRows.length || invalidSelected) return;
     const ics = buildSyllabusIcs(selectedRows, courseName.trim() || "Course");
     const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
     const url = URL.createObjectURL(blob);
@@ -114,6 +115,7 @@ export function SyllabusExtractorUtility() {
   };
 
   const pushToExamCountdown = () => {
+    if (invalidSelected) return;
     const exams = selectedRows.filter((item) => item.kind === "exam");
     if (!exams.length) {
       setStatus("No selected exams found.");
@@ -143,7 +145,7 @@ export function SyllabusExtractorUtility() {
   };
 
   const pushToAcademicPlanner = () => {
-    if (!selectedRows.length) return;
+    if (!selectedRows.length || invalidSelected) return;
     try {
       const existing = JSON.parse(localStorage.getItem("lycium-academic-planner-v1") || '{"events":[]}');
       const events = Array.isArray(existing.events) ? existing.events : [];
@@ -269,14 +271,15 @@ export function SyllabusExtractorUtility() {
         <button type="submit" className="utility-secondary-btn"><CalendarPlus size={14} /> Add milestone</button>
       </form>
 
+      {invalidSelected && <p role="alert">Give each selected milestone a valid date and title before exporting.</p>}
       <div className="utility-actions-row">
-        <button type="button" className="utility-primary-btn" onClick={exportIcs} disabled={!selectedRows.length}>
+        <button type="button" className="utility-primary-btn" onClick={exportIcs} disabled={!selectedRows.length || invalidSelected}>
           <Download size={15} /> Export .ics ({selectedRows.length})
         </button>
-        <button type="button" className="utility-secondary-btn" onClick={pushToAcademicPlanner} disabled={!selectedRows.length}>
+        <button type="button" className="utility-secondary-btn" onClick={pushToAcademicPlanner} disabled={!selectedRows.length || invalidSelected}>
           <CalendarPlus size={15} /> Add to Academic Planner
         </button>
-        <button type="button" className="utility-secondary-btn" onClick={pushToExamCountdown} disabled={!selectedRows.some((r) => r.kind === "exam")}>
+        <button type="button" className="utility-secondary-btn" onClick={pushToExamCountdown} disabled={invalidSelected || !selectedRows.some((r) => r.kind === "exam")}>
           <CalendarPlus size={15} /> Add Exams to Countdown
         </button>
       </div>

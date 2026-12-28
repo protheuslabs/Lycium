@@ -63,3 +63,7 @@ Software references (first-party documentation reviewed 2026-12-25; no signed-in
 **Historical daily check-in editing and visible-range totals.** Previously only the last seven days were editable, and the visible rolling week did not match the calendar-week count. Navigate prior seven-day windows, return to today, and show the completion count for the displayed dates while retaining current streak semantics. Existing date-key model and storage reused. No future windows.
 
 Verification: scoped minified React production-mode component workflows on Desktop Chromium and Pixel 7; route regression added in `apps/lycium-web/e2e/dec25-planning-parity.spec.ts`. Focused model tests and strict scoped TypeScript pass. Full app CI, standalone/Quick Tools integration and production deployment checks remain pending; maturity unchanged. Next: verify actual deployed workflow on both profiles.
+
+## 2026-12-28 historical progress accuracy
+
+Existing Loop/Streaks references emphasize historical progress rather than future missed days. Source review found the 35-day heatmap ended at the end of the current month, omitting genuine previous check-ins early in the month and showing future dates. The heatmap now ends on today's local date, with dated tile descriptions and an unchanged 35-day trailing window. Deterministic model coverage and a clock-controlled route regression in `e2e/dec28-life.spec.ts` verify the early-month scenario. Browser-local only; no external code reuse. Next: evaluate flexible cadence. Maturity unchanged.
