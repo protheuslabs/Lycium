@@ -72,3 +72,7 @@ These user-supplied proposals are candidates, not verified gaps. Audit the curre
 ### Quality dimensions and limits
 
 Functionality, accessibility, and interoperability. The text-to-count handoff uses memory only, without tool-level network calls or persistence. Long scripts, clipboard privacy on other platforms and independent accessibility evaluation remain unverified. No competitive parity assigned.
+
+### Dec 27 numerical safety candidate
+
+Live reproduction on main 997cea4d: a reading rate of 1e-320 displayed Infinity min NaN sec while speaking remained valid. Guard unsafe integer inputs and unrepresentable rounded second counts; isolate reading and speaking numeric range errors. No new dependency or rating change. Native Dot edited the scoped source in Runium and independently verified the exported patch: 16 model tests, production-mode Next build and TypeScript, 8 desktop/mobile browser workflows including Quick Tools, and recovery after invalid input passed. Full repository import, build, Git and deployment require external fallback; no new dependency. Production release verification remains pending.
