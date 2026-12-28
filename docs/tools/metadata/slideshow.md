@@ -29,6 +29,28 @@ Flagship candidate. This is a provisional initiative priority, not an adoption r
 
 - [Excalidraw getting started](https://plus.excalidraw.com/how-to-start) — Study shortcut discoverability, fast canvas creation, and low-friction export/share; do not copy visual assets or conflate collaboration with local documents.
 
+- [reveal.js fragments](https://revealjs.com/fragments/) — Technical/workflow reference for stepwise web presentations: reveal items in a prescribed sequence with events at visibility changes; compare deterministic backward/forward cue navigation and transition state.
+- [Slidev interface](https://sli.dev/guide/ui) — Developer/educator workflow reference: separate play, presenter and overview views, direct slide URLs, next-step preview and batch notes editing. Benchmark cue preview and direct navigation without replacing the visual authoring surface with Markdown.
+- [H5P Course Presentation](https://h5p.org/presentation) — Competitive educational workflow: interactive slide content, multimedia and embedded question types assembled in a visual editor; compare lesson comprehension checks only where appropriate, not a requirement to clone interactive grading into a noninteractive lesson player.
+- [ClassPoint teaching workflow](https://www.classpoint.io/blog/classpoint-tutorial-getting-started) — Classroom interaction reference: pen annotations, movable slide objects and embedded questions. Benchmark educator-facing rehearsal and presentation workflows, without exposing author controls in a learner playback view.
+
+### Implementation-aware comparison (2026-12-28)
+
+Nine distinct product references, spanning general presentation editors, teaching workflow and web playback. Public first-party documentation/product descriptions reviewed, not hands-on executed. Quality profile remains unevaluated; no maturity promotion.
+
+| Workflow | Source observation (not runtime verification) | Benchmark and proposed acceptance |
+| --- | --- | --- |
+| P1: Reliable import/save/reopen | `Slideshow.tsx` invokes `presentationImport.ts` for JSON, PPTX and PDF; imports resolve conflicting IDs with rekeying; `slideshowStore.ts` manages saved decks | PowerPoint/Impress: import a mixed slide deck containing native text, images and a PDF page, verify warnings for conversion limitations, reorder, save, reopen and retain editability where supported. Extend slideshow-import.spec.ts and slideshowModel.test.ts. Do not imply PDF image import is editable native slide reconstruction. |
+| P1: Stepwise scientific lecture | `lectureScene.ts`, `lectureTimeline.ts`, `Slideshow.tsx` and `SlideObjectView.tsx` already model lecture sentences, cues and scientific visuals; history contains a desktop Atom embed issue to recheck | reveal.js/Slidev: seek ahead then backward to the same timestamp/cue in an Atom/Particle lecture; assert expected scientific state, caption/notes and playback location agree, including paused/resumed playback. Run lecture-timeline.spec.ts, slideshow-playback.spec.ts and slideshow-scientific-content.spec.ts on desktop/mobile. Retain learner player controls; no public scope expansion. |
+| P2: Authoring polish | Existing slide sorter, notes summary and contextual inspector in `SlideshowInspector.tsx`; native embeds use shared sandbox handoff | PowerPoint/Keynote: arrange three slides, select two, group/duplicate or reorder, then enter present and return with active slide and unsaved edit intact. Check keyboard-only operation, phone inspector, dark/light contrast and notes visibility. Extend slideshow-editing.spec.ts; evidence before/after screenshots. |
+
+Reuse first: shared primitive catalog entries for PDF viewing/import (pdfjs-dist), SVC-08 SVG/canvas, and SVC-09 cross-tool artifact handoff already support scientific decks. Keep existing model, native scene transitions and notes. Course-player and learner platform behaviors remain unchanged in this review.
+
+## Open-Source Implementations
+
+- **reveal.js** — [source repository](https://github.com/hakimel/reveal.js), reviewed tag 5.2.1 / commit `25e52e26af09933a98afb24cfdd3574e9055034d`. [Pinned MIT-style license](https://github.com/hakimel/reveal.js/blob/25e52e26af09933a98afb24cfdd3574e9055034d/LICENSE) permits commercial reuse with copyright and permission notice retained. Candidate locations: [fragment controller](https://github.com/hakimel/reveal.js/blob/25e52e26af09933a98afb24cfdd3574e9055034d/js/controllers/fragments.js), `js/controllers/notes.js`, `plugin/notes/speaker-view.html`; tests `test/test-state.html` and `test/test.html`. Study state restoration, ordered fragments and separation of private notes from audience.
+- **Integration decision:** reference-only. Selective reuse could be considered for an isolated state-machine or keyboard-control gap after tests; a replacement rendering library or fork would duplicate the existing typed scientific scene model, import semantics and slide history. Browser HTML/CSS/JS runtime broadly fits, but React embedding, static export, cross-frame focus, reduced motion, current maintenance, security, and dependency/plugin/theme licenses remain unverified. No code copied or dependency adopted. Pin provenance, retain notices and independently benchmark embedded scenes and playback; if later copied/forked, establish upstream change and vulnerability review.
+
 ## Verified baseline
 
 - Registered as a studio with a direct route and discoverable metadata in the shared tool catalog.

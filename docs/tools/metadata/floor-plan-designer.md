@@ -80,6 +80,13 @@ Deterministic tests cover unit conversion, room area, snap placement, containmen
 
 First-party public documentation reviewed 2026-12-27; reference only. No authenticated workflow, independent product tests, source reuse, or licensing clearance inferred.
 
+### Additional benchmarks — 2026-12-28
+
+- [magicplan room drawing](https://help.magicplan.app/create-a-room-with-the-define-corners-feature) — competitive/workflow (renovators and space planners): corner-by-corner drawing, adjustable dimensions after completion and touch-first controls. [Its wall dimension workflow](https://help.magicplan.app/change-dimensions-of-your-floor-plan) describes locking measurements before other edits. Opportunity: interactive endpoint handles and dimension constraints before premium scanning capabilities.
+- [LibreCAD](https://librecad.net/) — technical/workflow (precise 2D drafting): snaps, measured geometry, layers and dimension annotations with DXF/print/export. Benchmark exact geometry and readable dimensions, not the complete CAD editing feature set. Native desktop application; no source or assets reviewed here.
+- [SketchUp measurement controls](https://help.sketchup.com/en/managing-units-measurement) — interaction/visual (designers who require precision): explicit model units, display precision, length snapping and dynamic dimension labels. Opportunity: maintain one metric geometry representation and independently format annotation values; the 3D modeling engine is beyond this tool's scope.
+- [polygon-clipping](https://github.com/mfogel/polygon-clipping) — technical reference for footprint intersections and polygon union/difference (see pinned source review below); does not itself build a wall topology or enforce construction standards.
+
 ## 2026-12-17 portfolio consolidation
 
 Added orthogonal wall segments, enclosed-region detection and area calculation. Segment entry uses coordinates in meters.
@@ -89,3 +96,24 @@ Added orthogonal wall segments, enclosed-region detection and area calculation. 
 Room changes now validate furniture/opening/partition containment before updating the document, moving furniture only where existing dimensions fit. SVG export always includes the entire plan rather than the current zoom or pan crop. Existing typed model and SVG projection retained.
 
 Quality dimensions: Reliability, data integrity, interoperability. Rotated footprint checks and arbitrary connected-room geometry remain open. All processing remains browser-local except the previewed site itself. Candidate deterministic and actual-route browser regression coverage: `dec27-design.test.ts` (model cases) and `e2e/dec27-design.spec.ts`. No score or maturity promotion; integrated verification pending.
+
+## Reference enrichment — 2026-12-28
+
+First-party documentation/product pages reviewed; not hands-on or paid-product comparisons. Benchmark measured residential/interior 2D planning, not professional construction documents.
+
+
+### Scope-based workflow comparison and next acceptance checks
+
+Source audit at Lycium commit `26d690e1`: `floorPlanModel.ts`, `floorPlanRooms.ts` and `FloorPlanUtility.tsx` keep metric geometry separate from SVG projection. The December 17 orthogonal partition implementation uses bounded axis-aligned segments and coordinate-cell flood fill; it can calculate enclosed-region areas but does not create general connected wall topology. Tests are `floorPlanRooms.test.ts`, `floorPlanModel.test.ts`, and `e2e/dec27-design.spec.ts`; this source review did not rerun them. Quality record remains unevaluated.
+
+| Rank | Workflow and benchmark | Lycium source state / acceptance check |
+| --- | --- | --- |
+| 1 | Draw and revise measured connected rooms (Floorplanner, magicplan, RoomSketcher) | Orthogonal partitions and area detection partially address the former single-room limitation. Split a 6 m × 4 m outline with a connected partition, edit endpoint via canvas or keyboard, show separate areas whose sum equals the outline; reject accidental gaps/zero-length edges and preserve save/reopen. |
+| 2 | Precisely place and rotate objects/openings (magicplan, Sweet Home 3D) | Existing model has measured footprints and opening side/offset. Prove rotated corners and inter-object fit at non-right-angle rotations, reject invalid opening overlaps, show which measurement failed without destructive edits. |
+| 3 | Print/export the whole plan with readable dimensions (LibreCAD, SketchUp) | Entire-plan SVG export exists despite pan/zoom. Compare visible wall lengths, labels and area on screen, SVG in independent viewer, and printable page; test mobile keyboard and pointer navigation. |
+| 4 | Trace and calibrate an imported plan (magicplan) | Missing. Future local-only underlay; two known points establish scale, editable opacity/lock, export clearly separates the reference from measured geometry. No automatic measurement or engineering accuracy claim. |
+
+## Open-Source Implementations
+
+- **polygon-clipping 0.15.7**, [repository at 82b0ac2c35304bfea9cac24eabcbda32a808ee55](https://github.com/mfogel/polygon-clipping/tree/82b0ac2c35304bfea9cac24eabcbda32a808ee55) (upstream commit 2024-04-18, older maintenance snapshot; inspected 2026-12-28). [Actual MIT license](https://github.com/mfogel/polygon-clipping/blob/82b0ac2c35304bfea9cac24eabcbda32a808ee55/LICENSE.md) includes original Martinez author attribution; preserve both notices and license if redistributed. `src/operation.js`, `src/geom-in.js`, `src/geom-out.js` and `test/end-to-end.test.js` (including touching-boxes and vertical-intersection-rounding-error fixtures) illustrate polygon boolean operations. Browser-compatible JS, but robust-predicates/splaytree dependency and transitive license/security review, maintenance viability, numerical tolerances, worst-case geometry/performance remain unverified. Reference-only library candidate; do not use for open-line wall topology or claim it provides exact room semantics. Evaluate existing local model + SVC-08 first; no copy, fork, import or dependency adoption.
+- Existing **Fabric.js 7.4.0** review at ce64f450bad811750cb5a75aa749fc1502c644be and Sweet Home 3D GPL review remain recorded above; the currently adopted Fabric canvas infrastructure belongs to other tools, not this SVG floor-plan model. No new attribution or upstream synchronization needed for this documentation-only pass; require review before any new adoption.

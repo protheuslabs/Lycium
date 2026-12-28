@@ -34,6 +34,12 @@ These are product references, not claims of feature parity or an instruction to 
 
 New references are documentation-based, not authenticated or hands-on comparative testing. No code reuse, license determination, or maturity promotion is implied.
 
+### Additional benchmarks — 2026-12-28
+
+- [Framer responsive website builder](https://www.framer.com/solutions/responsive-website-builder/) — direct competitive/visual (designers and marketers): edit spacing, type and layout on a responsive canvas with desktop/tablet/phone breakpoints. Opportunity: inherited and overridden styles should be visibly distinct and previewed without changing the base layout. Hosted publishing/CMS are not current claims.
+- [WordPress block editor list view](https://wordpress.org/documentation/article/list-view/) — workflow/interaction (content creators): expandable nested blocks, named actions, drag/drop, grouping and keyboard navigation. Use a coherent editable tree with parent/child movement, visible drop target, and focus restoration after structural edits; do not copy WordPress UI or embed its CMS.
+- [Webstudio responsive design](https://docs.webstudio.is/university/foundations/responsive-design) — competitive/workflow (visual web designers): selectable breakpoints with inherited styles and simulated media conditions. [Documented static export](https://docs.webstudio.is/university/self-hosting/download) separates portable HTML/CSS/JS/images from hosted functionality; benchmark complete local asset and relative-link packaging. Documentation reviewed, no source or license reviewed for Webstudio.
+
 ## Architectural guardrails
 
 - Editing overlays, selection outlines, toolbars, and insertion targets must not participate in document layout or change exported output.
@@ -74,3 +80,23 @@ Added mobile style overrides shared by canvas and exported CSS. Full nested drag
 Existing Figma and Webflow references motivate stable page/document edits. An insertion target from a different page or removed node previously dropped the new element; selection and pending insertion reset on navigation, and invalid anchors fall back to a valid insertion. Added page rename without changing its stable export path. No new dependency, full responsive/nested interaction parity remains unverified.
 
 Reused adequate dated references from this record and existing local model/UI primitives; bounded repairs only, no external source or dependency adoption. No maturity/score change. Targeted regression cases in `dec28-studios.spec.ts` and model checks in `dec28-studios.test.ts`; production verification pending the combined release.
+
+## Reference enrichment — 2026-12-28
+
+Reviewed first-party documentation and public product descriptions, not authenticated builders or hands-on benchmarking.
+
+
+### Scope-based workflow comparison and next acceptance checks
+
+Source audit at Lycium commit `26d690e1`: `websiteStudioModel.ts` implements versioned SiteNode projects, `compilePageHtml`, `compileWebsiteArchive` and `moveWebsiteNode`; `WebsiteBuilderUtility.tsx` renders the editor and `websiteStudioStorage.ts` handles local persistence. Mobile overrides were added December 17; stable page path and insertion fallback December 28. Existing tests include `websiteStudioModel.test.ts`, `e2e/website-studio.spec.ts` and `e2e/dec28-studios.spec.ts`. No tests ran in this reference-only audit; the production asset/preview parity finding remains open and quality record unevaluated.
+
+| Rank | Workflow and benchmark | Lycium source state / acceptance check |
+| --- | --- | --- |
+| 1 | Edit responsive layout, then export (Framer, Webflow, Wix, Webstudio) | Mobile style overrides exist; prove desktop/mobile inheritance and override reset with a two-column page and text sizing. Compare editor, preview and extracted HTML at 390/768/1440 px, including no horizontal overflow and no editing overlays in export. |
+| 2 | Select/reparent/reorder nested structure (WordPress, Figma, GrapesJS) | Model supports move operations; browser workflow incomplete/unverified. Move a block across nested parents by keyboard and pointer, preserve text/styles, reject cycles and apply undo/redo; focus remains on the logical selection after move. |
+| 3 | Package a complete site locally (Webstudio, GrapesJS storage) | Multi-page archive and JSON already exist. Import a local image, use it on two nested page paths, export once, disconnect network, open all pages and verify image/link resolution; portable reimport preserves editability. |
+| 4 | Reviewable agent-driven change (Base44, Framer) | No operational AI feature; continue deterministic validated model-first approach. An eventual assistant proposal must preview structural diff, require explicit apply, run same validation as manual edit, and undo atomically. Don't add pretend controls. |
+
+## Open-Source Implementations
+
+- **GrapesJS core 0.23.9** ([repository at 01b5e5495cd5f68fbe861343f1340b79a6a8617c](https://github.com/GrapesJS/grapesjs/tree/01b5e5495cd5f68fbe861343f1340b79a6a8617c), upstream commit 2026-12-23; source and license inspected 2026-12-28): [actual BSD-3-Clause license](https://github.com/GrapesJS/grapesjs/blob/01b5e5495cd5f68fbe861343f1340b79a6a8617c/LICENSE) permits commercial reuse with source/binary notice and disclaimer preservation, no endorsement using upstream names. Inspect `packages/core/src/dom_components/index.ts`, `device_manager/index.ts`, `style_manager/index.ts` and `storage_manager/index.ts` under `packages/core/src/`; tests in `packages/core/test/specs/dom_components/index.ts`, `style_manager/index.ts`, `storage_manager/index.ts` (same test prefix). Complete browser editor library and project-model integration candidate, not a direct adoption: dependencies include Backbone, CodeMirror 5, Underscore; exact transitive licenses/security, runtime weight, browser integration, accessibility, and compatibility with React, stable exported HTML and existing SiteNode schema are unresolved. Reference only; no source, plugins, themes, or assets copied and no fork. Keep existing deterministic model, local storage and fflate ZIP archive until a bounded POC demonstrates that adoption improves those workflows without losing existing editable projects. If a future adoption is approved, register reusable editor infrastructure and track pinned upstream releases/security; no synchronization needed now.

@@ -30,6 +30,28 @@ Flagship candidate. This is a provisional initiative priority, not an adoption r
 
 Reference evidence: first-party public documentation or tool page, reviewed 2026-12-27; no account-based testing or source-code/license review for new references. Reference only; no copying or dependencies adopted.
 
+### Deeper flagship benchmark (2026-12-28)
+
+- [PhET Gas Properties](https://phet.colorado.edu/en/simulations/gas-properties) — **direct competitive/workflow refinement of the existing PhET reference**, chemistry and physics learners: independently vary gas properties, compare wall collisions and pressure, explore temperature/mass versus speed and diffusion. Benchmark controlled experiments that preserve independent variables and communicate model limits.
+- [Open Source Physics Singapore — Kinetic Theory of Gases](https://iwant2study.org/lookangejss/03thermalphysics_08kineticmodel/ejss_model_kinetictheoryofgases/index.html) — **competitive/visual**, learners: select individual particles to reveal motion trails, adjust conditions, reset experiment; candidate for a discoverable trajectory view that preserves aggregate readings.
+- [LAMMPS pressure computation](https://docs.lammps.org/compute_pressure.html) — **technical**, molecular-dynamics researchers: pressure includes kinetic and interaction terms; dimension and degrees of freedom matter. Use as a model-labeling benchmark; no equivalence between Lycium's reduced, 2D hard-disc estimator and calibrated 3D pressure.
+- [HOOMD-blue introduction](https://hoomd-blue.readthedocs.io/en/v6.1.0/tutorial/00-Introducing-HOOMD-blue/00-index.html) — **technical**, computational scientists: distinguish molecular dynamics integration from hard-particle Monte Carlo sampling. Study explicit state, reproducible seed and separation of integrator from observables, not full scientific package parity.
+- [Matter.js](https://github.com/liabru/matter-js/tree/0.20.0) — **technical**, browser simulation developers: separate broad-phase/pair detection, collision resolution and rendering; evaluate architecture and performance against current bounded hard-disc solver, not a drop-in thermo model.
+
+## Open-Source Implementations
+
+- Matter.js, tag `0.20.0`, commit `8a67787735585f02c4b46eabf7b9fcc1c7c321da`: reviewed [collision detection](https://github.com/liabru/matter-js/blob/8a67787735585f02c4b46eabf7b9fcc1c7c321da/src/collision/Collision.js), [velocity resolution](https://github.com/liabru/matter-js/blob/8a67787735585f02c4b46eabf7b9fcc1c7c321da/src/collision/Resolver.js), [browser integration tests](https://github.com/liabru/matter-js/blob/8a67787735585f02c4b46eabf7b9fcc1c7c321da/test/Browser.spec.js), and actual [MIT license](https://github.com/liabru/matter-js/blob/8a67787735585f02c4b46eabf7b9fcc1c7c321da/LICENSE) (include copyright/permission notice on reuse). Browser JavaScript is compatible in principle; current security/maintenance, dependency licenses and determinism across browsers not assessed. **Reference-only**, not direct dependency, selective copying or fork. Contact impulses and broad-phase strategy merit a benchmark if pairwise scaling becomes a bottleneck; Matter.js rigid-body friction, angular degrees of freedom and default solver behavior are inappropriate substitutes without conservation and reproducibility evidence. No code adopted.
+
+## Prioritized workflow evidence backlog
+
+Source inspected at main `26d690e`; quality record remains unevaluated. Existing simulation has seeded initial conditions, bounded substeps, pairwise collisions, pressure samples and a measurement history chart. These are acceptance targets, not a verified failure list. Extend current model and `SVC-08` visualization seams rather than building a second simulation engine.
+
+1. **Essential correctness (PhET/LAMMPS):** `particlePhysics.ts` states width is an immediate geometry edit, not a moving piston. Test wall pressure sampling under two container widths over a seeded observation interval, mass-dependent speeds at equal kinetic temperature, and conserved momentum/energy in isolated pair collision. Show pressure/temperature as reduced 2D quantities, not SI readings; avoid promising PV work. Extend `particlePhysics.test.ts` and verify labels in `particle-studio.spec.ts`.
+2. **Common experiment (PhET/Open Source Physics):** In `ParticleStudio.tsx`, `ParticleViewport.tsx` and `ParticleMeasurementChart.tsx`, run two colored populations with divider in place, remove divider, and pause/replay a fixed seed. Compare population counts and mixing over time, prove pause freezes elapsed time/history, and reset restores declared initial state. Test accessible population/metric descriptions and whether individual trajectory tracing adds explanatory value without hiding aggregate metrics.
+3. **Performance/reliability (Matter.js/HOOMD):** The existing pairwise loop in `advanceParticleSimulation` grows quadratically and caps substeps at 16. Benchmark representative maximum supported populations on desktop and phone, verify no nonfinite values or boundary crossings, and preserve repeatability across equal fixed-step trajectories. Consider spatial partitioning only if profiling demonstrates need; no import or new primitive until independent measurement.
+
+Reference review evidence (2026-12-28): first-party documentation and pinned source/license files only; neither comparative hands-on testing nor new Lycium functional or production verification was performed. No maturity, score or lifecycle changes.
+
 ## Verified baseline
 
 - Registered as a studio with a direct route and discoverable metadata in the shared tool catalog.

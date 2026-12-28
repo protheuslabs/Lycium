@@ -65,6 +65,19 @@ Fabric was selected over custom canvas selection/transform code because the requ
 
 - [Adobe Illustrator paths](https://helpx.adobe.com/illustrator/desktop/draw-shapes-and-paths/modify-paths/adjust-path-segments.html) — **competitive/interaction, reviewed 2026-12-27 via first-party documentation/public product page.** Direct Selection targets anchors and segments; evaluate precise keyboard nudging and clear anchor-versus-object selection.
 
+### Additional focused editor benchmarks — 2026-12-28
+
+- [Linearity Curve editing tools](https://www.linearity.io/academy/curve/mac/user-guide/vector-editing/editing-tools/) — **competitive/interaction**, vector illustrators: distinguish shape selection from anchor/node selection, visibly mark node types and handles, and explicitly change path closure. Its native desktop/tablet workflows are interaction references rather than browser capability proof.
+- [Vectr editor](https://vectr.com/about) — **direct competitive/workflow**, beginner and everyday vector creators: accessible shape, path and text creation, saving and portable SVG/PNG/JPG output. Compare the time and discoverability of creating a small logo, editing it, and exporting a clean artifact; cloud collaboration and AI functions are not mandatory for this local editor.
+
+### Prioritized comparative workflow checks
+
+Source inspection at main `26d690e`; December 17 history and current code expose path editing, path closure and grid spacing, superseding the initial December 14 inventory on those controls. Their presence is not verification of general Bézier support. Keep the existing pinned Fabric implementation and `SVC-08` shared canvas boundary; no additional dependency or source adoption warranted from this review.
+
+1. **Essential editable SVG workflow (Vectr/Inkscape/SVG 2):** Import a synthetic SVG with nested transforms, a curved path, editable text, safe fill/stroke and an unsupported feature. Use `VectorStudioUtility.tsx` import sanitizer and Fabric serializer; assert the sanitized supported shape is editable, external or unsafe content is never executed/fetched, and unsupported/skipped content is communicated rather than claiming full fidelity. Export SVG, reimport in a clean project and verify representative geometry, order and style. Validate downloaded PNG dimensions and bytes against declared 2× export. Extend `vectorStudioModel.test.ts` and `vector-studio.spec.ts`.
+2. **Common direct manipulation (Linearity/Illustrator):** Compare selecting a freehand/imported curve, entering node mode, moving one anchor, toggling closure and leaving node mode. Confirm transform handles return, untouched points retain position, and undo/reload recover the expected path geometry. At mobile widths verify the node versus object selection state and touch targets remain clear; test nested transforms before attempting generalized Bézier features.
+3. **Workflow polish (Penpot/Figma/Vectr):** Create three named objects, group, change order and grid spacing, drag/duplicate, save and reopen. Verify group/child identity and ordering, Ctrl/Cmd shortcuts only apply in canvas context, controls remain available at 390px and zoomed desktop, and SVG/PNG export reflects the authored composition rather than viewport zoom. Prioritize practical alignment/distribution or visible guides only after measuring friction.
+
 New references are documentation-based, not authenticated or hands-on comparative testing. No code reuse, license determination, or maturity promotion is implied.
 
 ## 2026-12-17 portfolio consolidation

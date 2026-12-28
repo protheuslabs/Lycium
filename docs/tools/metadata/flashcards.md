@@ -32,11 +32,25 @@ Flagship candidate. This is a provisional initiative priority, not an adoption r
 - [Brainscape study workflow](https://brainscape.zendesk.com/hc/en-us/articles/17773783760141-Everything-you-need-to-know-to-study-effectively-in-Brainscape) (competitive, 2026-12-27): reveals answer then records confidence on a five-point scale; benchmark concise review feedback and rating explanations against Lycium’s existing FSRS semantics.
 - [Mochi cards](https://www.mochi.cards/docs/cards/) (competitive/workflow, 2026-12-27): supports formatted Markdown, links, tags and multiple card sides; test rich card rendering and safe portable formats before extending authoring.
 
+### Additional flagship benchmarks — 2026-12-28
+
+- [Knowt spaced repetition](https://help.knowt.com/en/articles/10714645-how-do-i-use-spaced-repetition-mode) — **direct competitive/workflow**, students: configure daily new-card volume and select a study mode before starting; rate responses Again/Hard/Good/Easy. Benchmark how quickly learners reach a correctly scoped practice session and understand what will be reviewed. Do not replace FSRS with manual fixed intervals.
+- [Mnemosyne getting started](https://mnemosyne-proj.org/help/getting-started.php) — **competitive/workflow**, self-directed learners: scheduled-review counter, limited introductions of new cards, recovery after missed study days and correction of grading mistakes. Prioritize graceful overdue workload and clear distinction between new and scheduled cards. Desktop scheduler semantics need not match FSRS.
+- [StudySmarter flashcards](https://www.studysmarter.co.uk/features/flashcards/) — **competitive/workflow**, exam-focused learners: alternate recall modes, study plan and daily review workload tied to exam preparation. Compare date-focused planning and progress visibility without requiring cloud AI, account creation or unverified claims about retention.
+
 First-party public documentation reviewed 2026-12-27; reference only. No authenticated workflow, independent product tests, source reuse, or licensing clearance inferred.
 
 ## Open-Source Implementations
 
 - [Anki](https://github.com/ankitects/anki/tree/2f4046bf069d729c3ca9607769e57045b29647f1), reviewed Dec 14, reference only. [Repository license](https://github.com/ankitects/anki/blob/2f4046bf069d729c3ca9607769e57045b29647f1/LICENSE) is AGPL-3.0-or-later overall, with file-specific exceptions. The [Rust comparison module and embedded tests](https://github.com/ankitects/anki/blob/2f4046bf069d729c3ca9607769e57045b29647f1/rslib/src/typeanswer.rs) normalize text and return highlighted HTML. It's coupled to Anki's Rust text stack; reuse would add a browser port and require separate license and dependency review. No code, assets, or dependencies are reused. The existing React card and answer matcher cover the interaction without that port.
+
+## Prioritized comparative workflow checks — 2026-12-28
+
+Source inspection at main `26d690e` and new first-party documentation review, not live competitor testing. The quality record remains unevaluated. Retain scheduler and local deck identity; reuse shared speech service and existing flashcard storage/import models.
+
+1. **Essential daily review (Anki/Knowt/Mnemosyne):** in `spacedReview.ts`, `SpacedReviewPanel.tsx` and `spacedReview.test.ts`, seed overdue, future and new cards. Verify correct due counts, interval preview and selected grade update the intended card exactly once, and refresh preserves the recorded review. Check a missed-day scenario, distinguish typing practice/retries from actual FSRS grades, and compare daily review clarity at phone/desktop widths using `spaced-review.spec.ts`.
+2. **Essential data and recovery (Quizlet/Mochi):** create a multilingual, multiline deck; import a CSV with quoted delimiters; edit an existing answer and perform filtered bulk replacement, then export and restore a native backup. Verify deck/card IDs, review schedule and history remain intact (`flashcardImport.ts`, `flashcardBulkEdit.ts`, `flashcardBackup.ts`, `flashcardStorage.test.ts`). Make a distinct warning if a selected import/format cannot retain review metadata.
+3. **Common study workflow (StudySmarter/RemNote/Knowt):** use `FlashcardStudy.tsx`, `flashcardSession.ts` and `flashcards.spec.ts` to verify selected mode/filter, visible submitted-vs-expected response, deliberate reveal and targeted missed-card retry. Focus and mobile scrolling should not prevent answer grading, and completion summary must match actual cards reviewed. Only consider a date-based study planner after mapping it to existing spaced-review data and proving the existing session workflow.
 
 ## Verified baseline
 
