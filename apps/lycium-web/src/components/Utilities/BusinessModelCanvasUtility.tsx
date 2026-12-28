@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Download, Upload } from "lucide-react";
 import "./studentUtilities.css";
 import "./businessCanvasRefinements.css";
@@ -17,17 +17,33 @@ const SECTIONS = [
   { id: "revenue", label: "Revenue Streams" },
 ] as const;
 
+function normalizeCanvas(data: unknown): Record<string, string> {
+  if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("Expected a canvas JSON object.");
+  const record = data as Record<string, unknown>;
+  if (!SECTIONS.some(section => Object.hasOwn(record, section.id))) throw new Error("No canvas sections found.");
+  if (SECTIONS.some(section => Object.hasOwn(record, section.id) && typeof record[section.id] !== "string")) throw new Error("Canvas sections must contain text.");
+  return Object.fromEntries(SECTIONS.map(section => [section.id, typeof record[section.id] === "string" ? record[section.id] : ""])) as Record<string, string>;
+}
+
 const STORAGE_KEY = "lycium-bmc-v1";
 
 export function BusinessModelCanvasUtility() {
   const [blocks, setBlocks] = useState<Record<string, string>>({});
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState("");
+  const importRevision = useRef(0);
+  const [previous, setPrevious] = useState<Record<string, string> | null>(null);
 
   useEffect(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) setBlocks(JSON.parse(raw) as Record<string, string>);
+      if (raw) {
+        const saved: unknown = JSON.parse(raw);
+        if (saved && typeof saved === "object" && !Array.isArray(saved)) {
+          const record = saved as Record<string, unknown>;
+          setBlocks(Object.fromEntries(SECTIONS.filter(section => typeof record[section.id] === "string").map(section => [section.id, record[section.id]])) as Record<string, string>);
+        }
+      }
     } catch { /* Optional */ }
     finally { setLoaded(true); }
   }, []);
@@ -39,19 +55,19 @@ export function BusinessModelCanvasUtility() {
 
   const importCanvas = async (file: File | undefined) => {
     if (!file) return;
+    const revision = ++importRevision.current;
     try {
       if (file.size > 1024 * 1024) throw new Error("Choose a JSON file under 1 MiB.");
-      const data: unknown = JSON.parse(await file.text());
-      if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("Expected a canvas JSON object.");
-      const record = data as Record<string, unknown>;
-      if (!SECTIONS.some(section => typeof record[section.id] === "string")) throw new Error("No canvas sections found.");
-      setBlocks(Object.fromEntries(SECTIONS.map(section => [section.id, typeof record[section.id] === "string" ? record[section.id] : ""])) as Record<string, string>);
+      const next = normalizeCanvas(JSON.parse(await file.text()));
+      if (revision !== importRevision.current) return;
+      setPrevious(blocks);
+      setBlocks(next);
       setError("");
-    } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not import canvas."); }
+    } catch (cause) { if (revision === importRevision.current) setError(cause instanceof Error ? cause.message : "Could not import canvas."); }
   };
 
   const exportJson = () => {
-    const url = URL.createObjectURL(new Blob([JSON.stringify(blocks, null, 2)], { type: "application/json" }));
+    const url = URL.createObjectURL(new Blob([JSON.stringify(Object.fromEntries(SECTIONS.map(section => [section.id, blocks[section.id] ?? ""])), null, 2)], { type: "application/json" }));
     const link = document.createElement("a"); link.href = url; link.download = "business-model-canvas.json"; link.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
@@ -77,6 +93,7 @@ export function BusinessModelCanvasUtility() {
         </button>
       </div>
       {error && <p role="alert">{error}</p>}
+      {previous && <div role="status" className="utility-row-actions">Canvas imported. <button type="button" className="utility-chip" onClick={() => { importRevision.current++; setBlocks(previous); setPrevious(null); setError(""); }}>Undo import</button></div>}
       <div className="business-canvas-blocks" aria-label="Business model blocks">
         {SECTIONS.map((s) => (
           <label key={s.id} data-block={s.id} className="utility-chem-field">
@@ -85,7 +102,7 @@ export function BusinessModelCanvasUtility() {
               rows={3}
               placeholder={`Add ${s.label.toLowerCase()}…`}
               value={blocks[s.id] ?? ""}
-              onChange={(e) => setBlocks((curr) => ({ ...curr, [s.id]: e.target.value }))}
+              onChange={(e) => { const value = e.target.value; importRevision.current++; setPrevious(null); setBlocks((curr) => ({ ...curr, [s.id]: value })); }}
             />
           </label>
         ))}

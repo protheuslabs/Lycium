@@ -45,3 +45,13 @@ it("summarizes a bounded recent window across the prior month", () => {
   expect(summary.some(item=>item.date==="2026-01-31" && item.complete)).toBe(true);
   expect(summary.at(-1)).toEqual({ date: "2026-02-28", weekday: 6, complete: true });
 });
+
+it("counts the trailing 35 days through today instead of future days at the end of a month", async () => {
+  const { getHabitRecentSummary } = await import("./habitModel");
+  const habit = { id:"a", title:"Read", createdAt:1, completedDates:["2026-11-01","2026-12-05","2026-12-31"] };
+  const summary = getHabitRecentSummary(habit,"2026-12-05");
+  expect(summary).toHaveLength(35);
+  expect(summary[0]?.date).toBe("2026-11-01");
+  expect(summary.at(-1)).toEqual({date:"2026-12-05",weekday:6,complete:true});
+  expect(summary.filter(day=>day.complete)).toHaveLength(2);
+});

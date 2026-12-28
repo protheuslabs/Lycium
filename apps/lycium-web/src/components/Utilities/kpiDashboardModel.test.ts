@@ -19,3 +19,9 @@ describe("KPI goals and CSV", () => {
     expect(JSON.parse(csvToJson(csv))).toEqual([{ Metric: "'=example", Current: "15", Target: "10", Unit: 'min, "h"', Goal: "At most", Attainment: "67%", Status: "Not met" }]);
   });
 });
+
+it("does not round a nonzero small remaining gap down to zero", () => {
+  const result = kpiStatus({ ...kpi, current: 0.0001, target: 0.0002 });
+  expect(result.met).toBe(false);
+  expect(result.gapLabel).toContain("1.000e-4");
+});

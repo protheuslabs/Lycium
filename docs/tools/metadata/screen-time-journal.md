@@ -42,3 +42,7 @@ Reference review (first-party docs, not hands-on competitor testing, 2026-12-27)
 Log and correct retrospective usage dates with future-date and invalid-minute validation, and export only the selected date period. Select All for all records. Browser-local manual logging, not automatic interception. Test old/recent entries, actual CSV bytes and date correction.
 
 Implementation decision: small corrections to existing browser-local state, date fields, and export patterns; no upstream code or dependency reused. No rating changes. Acceptance: `e2e/dec27-workflow.spec.ts`; local combined browser verification pending.
+
+## 2026-12-28 static-build date constraint
+
+Reproduced on deployed main: once a browser moves to a later local day than the static HTML build, the date input displays today's value but retains the previous day's `max` attribute, so the native form silently rejects logging. Initialize the browser-local date on hydration and set the native maximum only after hydration; the future-date check and input validation remain intact. A regression forces the browser clock two days beyond the build, checks the value and maximum, logs a record, rejects a future date and verifies persistence. Scoped React SSR baseline regression failed on desktop and Pixel 7; corrected source passed all six affected screen-time cases across both profiles. Full hosted checks and live verification remain pending. No new dependency, catalog, data schema or maturity change.

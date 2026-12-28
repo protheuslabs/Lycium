@@ -26,3 +26,7 @@ Reviewed 2026-12-27 using first-party documentation or upstream descriptions; no
 ## Open-Source Implementations
 
 No implementation selected during this metadata-only audit. Reassess existing primitives and revision-pinned open-source candidates with actual repository/dependency licenses before a substantive implementation.
+
+## 2026-12-28 reliability and workflow pass
+
+Existing favicon.io and RealFaviconGenerator references establish glyph and format workflow expectations. Previously blank glyph triggered an SVG exception, and UTF-16 slicing differed between PNG, preview and SVG. Shared normalized grapheme selection now retains composed emoji across exports and preview; blank glyph disables both exports with guidance. Uses existing Intl.Segmenter/browser canvas, no new libraries. Added model tests and actual raster/SVG download browser case; hosted/production verification pending.

@@ -27,3 +27,7 @@ Reviewed 2026-12-27 using first-party documentation or upstream descriptions; no
 ## Open-Source Implementations
 
 No implementation selected during this metadata-only audit. Reassess existing primitives and revision-pinned open-source candidates with actual repository/dependency licenses before a substantive implementation.
+
+## 2026-12-28 reliability and workflow pass
+
+PDF24, iLovePDF and Acrobat references cover page selection and printable image layout. The old combined tool duplicated PDF processing but always rendered the first 20 pages and auto-downloaded fit-only image PDFs. The combined route now composes existing PdfToImageUtility and ImageToPdfUtility, exposing bounded selected-page rendering, per-page/ZIP results and resolution controls as well as image ordering, printable page-size/margin/orientation settings and intentional PDF download. Switching direction keeps each workspace state. No new dependency/adoption; shared existing primitives. Added browser case checks actual second-page PNG dimensions, selected PDF layout and mode-switch preservation; hosted/production verification pending.

@@ -3,9 +3,10 @@
 import { matchesUtilitySearch, UtilityListSearch } from "./UtilityListSearch";
 
 import React, { useEffect, useState } from "react";
-import { RotateCcw, Trash2 } from "lucide-react";
+import { Pencil, RotateCcw, Trash2 } from "lucide-react";
 import "./studentUtilities.css";
 import "./digitalDeclutterRefinements.css";
+import "./plannerEditing.css";
 
 interface DeclutterTask {
   id: string;
@@ -32,6 +33,7 @@ export function DigitalDeclutterUtility() {
   const [areaFilter, setAreaFilter] = useState<string | null>(null);
   const [statusFilter, setStatusFilter] = useState<"all" | "pending" | "done">("all");
   const [hydrated, setHydrated] = useState(false);
+  const [editing, setEditing] = useState<DeclutterTask | null>(null);
   const [removed, setRemoved] = useState<DeclutterTask[]>([]);
 
   useEffect(() => {
@@ -72,15 +74,16 @@ export function DigitalDeclutterUtility() {
     && (statusFilter === "all" || item.done === (statusFilter === "done"))
     && matchesUtilitySearch(listQuery, item.task, item.area));
   const visibleCompleted = visibleTasks.filter(item => item.done);
-  const removeVisibleCompleted = () => {
-    const ids = new Set(visibleCompleted.map(item => item.id));
-    setRemoved(current => [...current, ...visibleCompleted.filter(item => !current.some(previous => previous.id === item.id))]);
+  const removeTasks = (targets: DeclutterTask[]) => {
+    const ids = new Set(targets.map(item => item.id));
+    setRemoved(current => [...current, ...targets.filter(item => !current.some(previous => previous.id === item.id))]);
+    if (editing && ids.has(editing.id)) setEditing(null);
     setTasks(current => current.filter(item => !ids.has(item.id)));
   };
 
   return (
     <div className="utility-chemistry digital-declutter" inert={!hydrated}>
-      <section className="declutter-summary"><div><strong>Declutter progress</strong><span>{completed} of {tasks.length} tasks · {pct}%</span></div><div className="declutter-progress" role="progressbar" aria-label="Declutter progress" aria-valuemin={0} aria-valuemax={tasks.length || 1} aria-valuenow={completed}><span style={{ width: `${pct}%` }} /></div><button type="button" className="utility-chip" onClick={removeVisibleCompleted} disabled={!visibleCompleted.length}>{activeArea || listQuery.trim() || statusFilter !== "all" ? "Remove visible completed" : "Remove completed"}</button>{removed.length > 0 && <button type="button" className="utility-chip" onClick={() => { setTasks(current => [...current, ...removed.filter(item => !current.some(existing => existing.id === item.id))]); setRemoved([]); }}><RotateCcw size={14}/> Undo removal</button>}</section>
+      <section className="declutter-summary"><div><strong>Declutter progress</strong><span>{completed} of {tasks.length} tasks · {pct}%</span></div><div className="declutter-progress" role="progressbar" aria-label="Declutter progress" aria-valuemin={0} aria-valuemax={tasks.length || 1} aria-valuenow={completed}><span style={{ width: `${pct}%` }} /></div><button type="button" className="utility-chip" onClick={() => removeTasks(visibleCompleted)} disabled={!visibleCompleted.length}>{activeArea || listQuery.trim() || statusFilter !== "all" ? "Remove visible completed" : "Remove completed"}</button>{removed.length > 0 && <button type="button" className="utility-chip" onClick={() => { setTasks(current => [...current, ...removed.filter(item => !current.some(existing => existing.id === item.id))]); setRemoved([]); }}><RotateCcw size={14}/> Undo removal</button>}</section>
 
       <form onSubmit={addTask} className="declutter-add-form">
         <input
@@ -122,14 +125,20 @@ export function DigitalDeclutterUtility() {
               />
               <span className="declutter-area">{t.area}</span><span className="declutter-task-text">{t.task}</span>
             </label>
+            <button type="button" className="declutter-remove" aria-label={`Edit ${t.task}`} onClick={() => setEditing({ ...t })}><Pencil size={14}/></button>
             <button
               type="button"
               aria-label={`Remove ${t.task}`}
-              onClick={() => setTasks((prev) => prev.filter((x) => x.id !== t.id))}
+              onClick={() => removeTasks([t])}
               className="declutter-remove"
             >
               <Trash2 size={14} />
             </button>
+            {editing?.id === t.id && <form className="planner-inline-edit" onSubmit={event => {
+              event.preventDefault();
+              if (!editing.task.trim()) return;
+              setTasks(current => current.map(item => item.id === editing.id ? { ...item, area: editing.area.trim() || "General", task: editing.task.trim() } : item)); setEditing(null);
+            }}><label>Task name<input required value={editing.task} onChange={event => setEditing({ ...editing, task: event.target.value })}/></label><label>Area<input value={editing.area} onChange={event => setEditing({ ...editing, area: event.target.value })}/></label><button type="submit">Save task</button><button type="button" onClick={() => setEditing(null)}>Cancel</button></form>}
           </article>
         ))}
       </section>

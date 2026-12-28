@@ -145,3 +145,7 @@
     grid-row: auto;
   }
 }
+
+.declutter-task { flex-wrap: wrap; }
+.declutter-task > label { flex: 1 1 9rem; }
+.declutter-task > .planner-inline-edit { flex: 1 0 100%; min-width: 0; }

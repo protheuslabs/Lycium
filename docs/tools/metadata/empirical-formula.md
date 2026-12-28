@@ -63,3 +63,9 @@ Inspect the actual desktop and mobile tool, light and dark themes, primary inter
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
 - [x] Present the mass-to-moles, mole-ratio and whole-number conversion steps in a readable table.
+
+## 2026-12-28 scoped correctness pass
+
+Case-insensitive element and name lookup gave a malformed formula (h2oxygen); output now uses canonical H2O and rejects duplicate aliases such as H and hydrogen.
+
+Existing references (WebQC and Pearson formula workflows) retained; Dec 27 reference adequacy review sufficient for this model-only defect correction. No new code/dependency adoption. All ten new regression cases failed before the changes; 49 focused model tests passed afterward. Standalone route browser cases added in `dec28-math.spec.ts`; browser execution and production verification are part of the combined batch. Quality dimensions: functional correctness and reliability; no maturity or score change. Next: verify normal and boundary inputs across desktop/mobile and reassess wider common workflows.

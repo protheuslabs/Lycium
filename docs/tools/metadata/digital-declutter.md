@@ -44,3 +44,7 @@ Acceptance: completion view shows only done tasks; search/area scoped removal le
 ## Open-Source Implementations
 
 [Vikunja pinned revision](https://github.com/go-vikunja/vikunja/tree/daedde34a64eed55ca6a398bfd4bf0d7a34decbb), [actual AGPL-3.0 license](https://github.com/go-vikunja/vikunja/blob/daedde34a64eed55ca6a398bfd4bf0d7a34decbb/LICENSE), [task model](https://github.com/go-vikunja/vikunja/blob/daedde34a64eed55ca6a398bfd4bf0d7a34decbb/pkg/models/tasks.go), checked December 26. Reference only: task identity, completion and query concepts apply to the local checklist/planner; adopting the backend and its network services would be disproportionate and copyleft obligations would need review. No copied code, dependencies or upstream sync obligations.
+
+## 2026-12-28 corrective checklist workflows
+
+Existing Todoist/Vikunja completion and filter references remain adequate; no new dependency or source reuse. Source inspection showed no way to correct a task's name/area without deleting it and losing completion state; individual trash actions also bypassed the existing bulk removal recovery. Add inline editing preserving completion, and include individual deletes in the existing cumulative undo. `e2e/dec28-life.spec.ts` covers editing a completed task, individual removal, recovery and reload. Next: compare area management workflows. Maturity unchanged.

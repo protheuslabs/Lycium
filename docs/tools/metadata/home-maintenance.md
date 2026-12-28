@@ -41,3 +41,7 @@ First-party documentation reviewed 2026-12-25; no signed-in reference session or
 **Urgency-first maintenance schedule.** The schedule showed insertion order with no urgent-only view. Add Due now (overdue and today) and Upcoming views combined with existing search, sort earliest due first, and remove completed tasks from the urgent view when their next date advances. The full CSV still exports all tasks. Existing date arithmetic and list search reused.
 
 Verification: scoped minified React production-mode component workflows on Desktop Chromium and Pixel 7; route regression added in `apps/lycium-web/e2e/dec25-planning-parity.spec.ts`. Focused model tests and strict scoped TypeScript pass. Full app CI, standalone/Quick Tools integration and production deployment checks remain pending; maturity unchanged. Next: verify actual deployed workflow on both profiles.
+
+## 2026-12-28 maintenance input and calendar correctness
+
+The existing schedule always assumed a newly recorded task had been completed today, even when the last service was weeks ago; leaving the interval blank silently substituted 30 days. Following the existing Todoist overdue and Microsoft due-date references, accept an optional actual last-completed date and validate an explicit integer interval (1–1825 days). Tests in `e2e/dec28-life.spec.ts` cover rejection, historical due date, filtering and reload. Existing recurring local schedules remain unchanged. Next: assess reminders and multi-person coordination separately. No external code reuse or maturity promotion.

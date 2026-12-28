@@ -15,7 +15,7 @@ export function normalizeConceptMap(value: unknown): ConceptMapData {
   const ids = new Set<string>();
   const nodes: MapNode[] = [];
   for (const item of raw) {
-    if (typeof item.id !== "string" || !item.id || item.id.length > 100 || ids.has(item.id) || typeof item.text !== "string" || !item.text.trim()) continue;
+    if (typeof item.id !== "string" || !item.id || item.id.length > 100 || ids.has(item.id) || typeof item.text !== "string") continue;
     ids.add(item.id);
     nodes.push({ id: item.id, text: item.text.slice(0, 160), parentId: typeof item.parentId === "string" ? item.parentId : null, relation: typeof item.relation === "string" ? item.relation.slice(0, 100) : "", ...(typeof item.x === "number" && Number.isFinite(item.x) ? { x: item.x } : {}), ...(typeof item.y === "number" && Number.isFinite(item.y) ? { y: item.y } : {}) });
   }
@@ -23,17 +23,16 @@ export function normalizeConceptMap(value: unknown): ConceptMapData {
   const root = nodes.find(node => node.parentId === null) ?? nodes[0]!;
   const validIds = new Set(nodes.map(node => node.id));
   const repaired = nodes.map(node => node.id === root.id ? { ...node, parentId: null, relation: "" } : { ...node, parentId: validIds.has(node.parentId ?? "") && node.parentId !== node.id ? node.parentId : root.id });
-  const visited = new Set<string>([root.id]);
   const safe = repaired.map(node => {
     if (node.id === root.id) return node;
     let current = node.parentId;
     const chain = new Set([node.id]);
-    while (current && !visited.has(current)) {
-      if (chain.has(current)) { current = root.id; break; }
+    while (current && current !== root.id) {
+      if (chain.has(current)) return { ...node, parentId: root.id };
       chain.add(current);
       current = repaired.find(candidate => candidate.id === current)?.parentId ?? null;
     }
-    return { ...node, parentId: current ?? root.id };
+    return current === root.id ? node : { ...node, parentId: root.id };
   });
   const links = Array.isArray(value.links) ? value.links.filter(isRecord).filter((link): link is Record<string, unknown> & MapLink => typeof link.id === "string" && !!link.id && !ids.has(link.id) && typeof link.source === "string" && validIds.has(link.source) && typeof link.target === "string" && validIds.has(link.target) && link.source !== link.target && typeof link.label === "string").slice(0, 200).map(link => ({ id: link.id, source: link.source, target: link.target, label: link.label.slice(0, 100) })) : [];
   return { version: 1, kind, title, nodes: safe, links };
@@ -46,6 +45,7 @@ export function addMapNode(map: ConceptMapData, node: MapNode): ConceptMapData {
 }
 
 export function addMapLink(map: ConceptMapData, link: MapLink): ConceptMapData {
+  if (map.links.length >= 200) throw new Error("A map can contain up to 200 connections.");
   if (!map.nodes.some(node => node.id === link.source) || !map.nodes.some(node => node.id === link.target) || link.source === link.target || !link.label.trim()) throw new Error("Choose two different ideas and describe their relationship.");
   if (map.links.some(item => item.source === link.source && item.target === link.target)) throw new Error("These ideas are already connected.");
   return { ...map, links: [...map.links, { ...link, label: link.label.trim().slice(0, 100) }] };

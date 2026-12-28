@@ -30,3 +30,7 @@ Verification covers targeted automated checks and TypeScript. Terminal filesyste
 - [CSSmatic Box Shadow Generator](https://cssmatic.com/box-shadow) (interaction benchmark) documents independent X/Y offsets and inset shadows. Prior Lycium hardcoded X to zero and supported only an outer shadow; it now exposes a signed horizontal offset plus inset toggle, with one generated value used by both live preview and copyable CSS.
 - Reused the existing controlled fields, arithmetic, and CSS preview, no new runtime or code fork. Single shadow only; stacked shadows remain outside this change.
 - Evidence: reference pages and their documentation reviewed; competitor interactions were not run. Scoped production-mode Chromium desktop and Pixel 7 browser cases in `e2e/dec25-media-parity.spec.ts` passed two-way scaling, switching presets, unlocking, and matched computed shadow preview/CSS. Full app/hosted browser and production checks remain pending.
+
+## 2026-12-28 reliability and workflow pass
+
+Existing CSS Generator/CSSmatic and MDN references cover direct shadow controls. Old opacity slider only allowed 0.02–0.6, blocking fully transparent and opaque shadows; range now includes 0–1. Clipboard acknowledgement now belongs to the exact copied CSS, and clipboard failures offer manual field copying rather than silent failure. Existing controls and CSS remain; no new dependencies. Added browser endpoint workflow; hosted/production verification pending.

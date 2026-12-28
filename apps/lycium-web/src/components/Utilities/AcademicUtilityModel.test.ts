@@ -94,3 +94,11 @@ it("returns the same validated credits for GPA projection regardless of delimite
     expect(calculateGpaSummary("A B+ A-", credits, "4.0")).toEqual({ gpa: 3.63, gradedCredits: 10 });
   }
 });
+
+
+it("rejects unsafe duration counts without hiding a valid companion estimate", () => {
+  expect(() => estimateDuration(1000, 1e-320)).toThrow("supported numeric range");
+  expect(estimateReadingAndSpeaking("1000", "1e-320", "130")).toEqual({reading:null, speaking:"7 min 42 sec", errors:["The reading duration is outside the supported numeric range."]});
+  expect(estimateReadingAndSpeaking("1000", "220", "1e-20")).toEqual({reading:"4 min 33 sec", speaking:null, errors:["The speaking duration is outside the supported numeric range."]});
+  expect(estimateReadingAndSpeaking("9007199254740992", "220", "130")).toMatchObject({reading:null,speaking:null});
+});

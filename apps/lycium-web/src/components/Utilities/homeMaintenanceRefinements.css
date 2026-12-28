@@ -5,7 +5,7 @@
 
 .home-maintenance-form {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(7rem, 0.3fr) auto;
+  grid-template-columns: minmax(0, 1fr) minmax(7rem, 0.3fr);
   align-items: end;
   gap: 0.55rem;
   padding: 0.8rem;
@@ -142,4 +142,11 @@
   .maintenance-actions {
     flex-wrap: wrap;
   }
+}
+
+.home-maintenance-form > .utility-chem-field { grid-column: 1; min-width: 0; }
+.home-maintenance-form > .utility-primary-button { grid-column: 2; }
+@media (max-width: 620px) {
+  .home-maintenance-form > .utility-chem-field,
+  .home-maintenance-form > .utility-primary-button { grid-column: 1 / -1; }
 }
