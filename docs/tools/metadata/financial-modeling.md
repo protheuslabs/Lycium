@@ -64,6 +64,12 @@ No new runtime dependency or service was introduced. The project supports 1–36
 
 First-party public documentation reviewed 2026-12-27; reference only. No authenticated workflow, independent product tests, source reuse, or licensing clearance inferred.
 
+### Additional benchmarks — 2026-12-28
+
+- [Float cash flow forecasting](https://www.floatapp.com/product) — competitive/workflow (SMB finance teams). Toggle individual budget assumptions to see cash impacts; compare scenarios without changing the main forecast and switch planning horizons. Opportunity: visible assumption deltas and cash-threshold warnings; connected accounting/bank data remain explicitly outside scope.
+- [PlanGuru budgeting and forecasting](https://planguru.com/features/budgeting-forecasting/) — competitive/workflow (small businesses and finance professionals). Per-line projection choices, period-specific one-off values and collection timing demonstrate where cash forecasting differs from invoiced revenue. [Its cash flow documentation](https://planguru.com/features/cash-flow-forecasting/) also describes loan amortization flowing into cash projections; benchmark consistent principal/interest treatment, not its full financial statements.
+- [Formula.js](https://github.com/formulajs/formulajs) — technical implementation reference (spreadsheet-compatible deterministic calculation); compare the boundary behavior of loan and discount formulas with local primitives. No finance-expert validation is implied by an upstream test suite.
+
 ## Scoped improvement — 2026-12-15
 
 - **Functionality:** Added a multi-scenario monthly CSV export with safe label escaping, in addition to portable editable-model JSON.
@@ -82,3 +88,23 @@ Added fixed-rate loan amortization and funding/debt service in cash projections.
 - Display net cash flow next to operating cash and ending cash; first scenario summary identifies its actual name and calculation reuse avoids recalculating the same model. Not accounting, independent finance review or mature parity claims.
 
 Verification: targeted deterministic tests in dec27-business.test.ts and existing pricing/scenario model tests pass (10 total across three files); exact browser cases in dec27-business.spec.ts awaiting combined run. No score or maturity promotion.
+
+## Reference enrichment — 2026-12-28
+
+These first-party public documentation/product descriptions were reviewed, not products executed or accounts connected. Focus on transparent, monthly, founder/small-business cash planning and education, not an implicit accounting or enterprise FP&A promise.
+
+
+### Scope-based workflow comparison and next acceptance checks
+
+Source audit at Lycium commit `26d690e1`: `financialModelingModel.ts` projects via SVC-14 (`spreadsheetStudioModel.ts`), invokes `loanAmortization.ts`, and exports versioned local JSON and scenario CSV; SVC-08 supplies the chart. Scenario model has global revenue/expense/capital multipliers, not independent per-line overrides. The quality record remains unevaluated; the open financial-statement-coverage and independent-finance-review findings remain open. The December 17 loan work supersedes the earlier debt-schedule limitation only for fixed-rate loans; no other financial statement capability is inferred.
+
+| Rank | Workflow and benchmark | Lycium source state / acceptance check |
+| --- | --- | --- |
+| 1 | Compare base, downside and one specific decision (Float, Fathom, Jirav, Excel) | Global scenario factors exist. Override one named cost or revenue line without changing base inputs; compare three ending balances and the changed line, persist/import and reproduce CSV. |
+| 2 | Reconcile projection and financing event (PlanGuru) | Fixed-rate amortization and monthly cash projection exist. Verify zero-rate and positive-rate fixtures: payment equals principal plus interest, last outstanding balance is near zero, loan proceeds enter once and debt service leaves cash once; retain exact calculation conventions and visible limitations. |
+| 3 | Interpret liquidity and risk (Float, LivePlan) | Summary and cash chart exist. Identify first negative-cash month and minimum cash (including opening balance) for a known fixture; distinguish operating break-even from liquidity and expose assumptions beside scenario results. Validate keyboard/mobile/table CSV. |
+| 4 | Account for receipt/payment timing (PlanGuru) | Missing. First prove bounded explicit timing offsets using a simple receivable/payable cash example; no P&L or balance-sheet claim until linked statements reconcile and independent review passes. |
+
+## Open-Source Implementations
+
+- **Formula.js 4.6.1**, [repository at d2eb30701becbe1a2be8546180b56fbe5ca45e0b](https://github.com/formulajs/formulajs/tree/d2eb30701becbe1a2be8546180b56fbe5ca45e0b) (upstream commit 2026-11-17; source/license inspected 2026-12-28). [Actual MIT license](https://github.com/formulajs/formulajs/blob/d2eb30701becbe1a2be8546180b56fbe5ca45e0b/LICENSE) permits commercial use/modification/distribution with copyright and permission notices. `src/financial.js` implements FV, PMT, IPMT, PPMT and NPV; `test/financial.js` exercises formula behavior. Browser-compatible JavaScript package candidate for future shared formula additions; review bessel/jstat and all transitive license/security obligations, bundle impact, and Excel sign/timing conventions before adoption. Reference-only library review, no direct dependency, selective reuse, or fork. Keep existing SVC-14 and local amortization primitive authoritative; compare independently constructed test cases rather than copying code or replacing a working evaluator. No upstream test execution or licensing clearance of dependencies.

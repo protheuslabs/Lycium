@@ -17,6 +17,8 @@ Lets students load screenshots locally on HTML5 2D Canvas, draw blackout or pixe
 
 ## External references
 
+- [Adobe Photoshop Remove tool](https://helpx.adobe.com/ph_en/photoshop/desktop/repair-retouch/remove-objects-fill-space/remove-unwanted-objects-and-distractions.html) — **documentation reference, reviewed 2026-12-28.** interaction reference for selecting image regions and inspecting changes. Object removal is distinct from secure redaction.
+
 - [MDN Web Docs: HTMLCanvasElement.toBlob()](https://developer.mozilla.org/en-US/docs/Web/API/HTMLCanvasElement/toBlob) — Client-side canvas re-encoding and image format export without EXIF preservation.
 
 - [iLoveIMG Face Blur](https://www.iloveimg.com/blur-face) — competitive; Provides image anonymization controls; benchmark repositionable coverage regions and export preview, but keep images local and prefer opaque irreversible covering for sensitive content.

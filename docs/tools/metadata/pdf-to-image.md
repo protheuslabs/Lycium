@@ -29,6 +29,8 @@ Verification: dec26-pdf-workflows.spec.ts covers actual exported bytes and UI wo
 
 ## External references
 
+- [Adobe Acrobat PDF to JPG](https://www.adobe.com/acrobat/online/pdf-to-jpg.html) — **documentation reference, reviewed 2026-12-28.** competitive reference for exporting PDF pages as images. Compare page selection and download clarity.
+
 - [Smallpdf PDF to Image](https://smallpdf.com/blog/pdf2jpg)
 - [PDF.js](https://mozilla.github.io/pdf.js/)
 

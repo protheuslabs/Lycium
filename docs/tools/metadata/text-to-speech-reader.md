@@ -22,6 +22,8 @@ maturity: M2
 
 - [SpeechGen](https://speechgen.io/en/node/faq/) — **competitive/workflow, reviewed 2026-12-27 via first-party documentation/public product page.** Documents audio-format and sample-rate choices and sentence-level regeneration; benchmark explicit format settings, regeneration state and clear file naming without importing its cloud service.
 
+- [W3C SSML 1.1](https://www.w3.org/TR/speech-synthesis11/) — **technical standard, reviewed 2026-12-28.** Explicit distinctions between pronunciation, pause, language, rate and voice; use as a vocabulary for future supported setting contracts, not evidence that Kokoro accepts arbitrary markup.
+
 New references are documentation-based, not authenticated or hands-on comparative testing. No code reuse, license determination, or maturity promotion is implied.
 
 ## Open-source implementation research (reviewed 2026-12-08)
@@ -39,6 +41,10 @@ Repository code is not the same license as dependencies, model weights, voice as
 | [TTS Studio](https://github.com/opengptloop/tts-studio), `src/tts_studio/engines/`, routers, `frontend/src/pages/` | Multi-engine Kokoro/Kitten/Pocket/Piper dispatch, downloadable model/voice catalogs, load/unload, system telemetry, jobs, file exports, local OpenAI-compatible API. | `pyproject.toml` declares no license and repo root shows no LICENSE: application license UNVERIFIED. Model/package/voice licenses vary; README explicitly defers to upstream. Python/FastAPI runs inference locally on the host; the web UI is a frontend to that service, not browser-local inference. High integration/hosting mismatch. Next: inspect provider capability tables and model lifecycle patterns only; no dependency. |
 | [Handy](https://github.com/cjpais/Handy), Tauri/Rust backend and model setup | Offline speech-to-text desktop dictation; Whisper or Parakeet selection, Silero VAD, device acceleration, downloads and global shortcut insertion. | App MIT; Whisper.cpp MIT; model weights and Silero assets need their own pinned terms. Desktop OS integration, not browser inference. Medium/high porting effort. Next: reference model lifecycle/VAD separation for the future STT product, no code import. |
 | [Vibe](https://github.com/thewh1teagle/vibe), `server/`, local HTTP API and desktop app | Local audio/video transcription, batch jobs, timestamped/subtitle formats, model choice, diarization and optional local AI; a companion runner can load/unload models. | App MIT; bundled engine, models, diarization and optional AI/API components have separate licenses and privacy/cost behavior. Native desktop/server, not browser-local. Next: use as STT output/workflow reference; inspect artifact licenses before considering any runtime. |
+
+### Pinned browser worker follow-up — 2026-12-28
+
+- Textusound, commit `20a6a5e688b235743b4097112790178928ded395`: verified [worker source](https://github.com/mmacy/textusound/blob/20a6a5e688b235743b4097112790178928ded395/src/tts.worker.js), [package manifest](https://github.com/mmacy/textusound/blob/20a6a5e688b235743b4097112790178928ded395/package.json), and actual [CC0 1.0 Universal license](https://github.com/mmacy/textusound/blob/20a6a5e688b235743b4097112790178928ded395/LICENSE). The worker has explicit job IDs, cancellation checks, WebGPU-to-WASM loading and chunk-level message delivery. No upstream test file was identified in the repository tree; do not infer its test coverage. CC0 applies only to covered application code, not the Kokoro weights, voice data or packages; dependent rights, current maintenance/security, measured browser support and redistribution obligations remain unverified. **Reference-only:** not a dependency, copy or fork. Prefer testing the same job invalidation/resource lifecycle in our existing worker before considering any selective adaptation.
 
 ### Browser inference comparison with Lycium
 
@@ -60,6 +66,14 @@ Lycium already uses the same basic `kokoro-js` + worker + WebGPU/WASM architectu
 - “Text2Audio” is a generic product name with multiple unrelated services; no unique canonical source was established from the supplied name. Request a specific URL before evaluating it.
 - [DocsToAudio](https://docstoaudio.online/) is a document-to-audiobook web service with chapter/M4B workflows. Its [privacy policy](https://docstoaudio.online/privacy) says online text is sent to external speech providers and background conversion stores parsed chapter text; it is a hosted workflow reference, not a local/privacy implementation template.
 - [Wondercraft](https://www.wondercraft.ai/audiobook) is a hosted collaborative audio production workspace: PDF/EPUB import, voice assignment, timeline, music/SFX, sharing and paid credits/plans. It broadens the production benchmark beyond a single TTS output player; no open implementation is supplied.
+
+### Prioritized comparative workflow checks — 2026-12-28
+
+The product and implementation catalog is already extensive; avoid adding general readers to meet a count. Reviewed current source at main `26d690e` and first-party documentation, not a hands-on listening or comparison pass. Preserve existing quality scope/evidence, shared `speechService.ts` and educational text normalization primitive (`SVC-01C`).
+
+1. **Essential production reliability (ElevenLabs Studio/SpeechGen/Textusound):** `useSpeechStudioSession.ts`, `textToSpeechSections.ts` and matching model tests should exercise three paragraphs with distinct content, then edit one, cancel during its regeneration and retry. Completed unchanged sections stay playable and retain their identity, superseded worker messages never replace current audio, modified/pending sections are marked honestly, and a complete WAV/MP3 cannot silently omit stale or unfinished sections. Verify playback/export artifact in a real browser; use downloaded model/voice only under existing terms.
+2. **Common transport workflow (NaturalReader/Murf):** inspect `SpeechStudioTransport.tsx` and `speechStudioTimeline.ts` with variable section duration. Seek across paragraph boundaries during/after progressive generation; compare section indicator, elapsed/total duration, pause/resume and keyboard access. Distinguish generation speed from playback rate; check narrow screens and ensure script editor remains usable. Compare the workflow without copying another product's account UI.
+3. **Differentiation candidate (SSML/SVC-01C):** assemble an independent education sample covering chemical formulas, numerical units and equations, preserving written text separately from the spoken normalization. Listen to multiple voice/backend samples, report incorrect readings rather than inferring pronunciation from successful waveforms, and compare with device speech. Introduce per-token overrides or pause controls only after testing engine support; never imply complete SSML or cloud-free model/voice rights from documentation.
 
 ## Existing capability audit
 

@@ -13,6 +13,8 @@ last_substantive_review: 2026-12-27
 
 ## External references
 
+- [Adobe Express](https://www.adobe.com/express/) — **documentation reference, reviewed 2026-12-28.** design workflow reference for composing image layouts and downloading finished graphics.
+
 - [Screenshot.Rocks](https://screenshot.rocks/screenshot-mockup-generator/) — competitive/workflow reference (reviewed 2026-12-27, first-party documentation/product description; no hands-on parity claim). Screenshot paste/drop, framing, shadows and size-specific export; benchmark source-derived size and transparent output options.
 - [Ray.so](https://ray.so/) — visual/workflow reference (reviewed 2026-12-27, first-party documentation/product description; no hands-on parity claim). Padding and background controls for exported code imagery; benchmark the relationship between preview and exported canvas.
 - [SectionTools Screenshot Mockup](https://sectiontools.com/tools/screenshot-mockup) — competitive/workflow reference (reviewed 2026-12-27, first-party documentation/product description; no hands-on parity claim). Paste or upload, choose frame and aspect ratio, set backdrop and padding, export sharp PNG/WebP; compare output dimensions before save.

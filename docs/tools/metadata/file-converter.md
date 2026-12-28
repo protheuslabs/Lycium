@@ -23,6 +23,8 @@ Select a HEIC or HEIF photo to default to JPEG. The browser decodes the primary 
 
 ## External references
 
+- [Adobe Acrobat PDF to JPG](https://www.adobe.com/acrobat/online/pdf-to-jpg.html) — **documentation reference, reviewed 2026-12-28.** adjacent document conversion reference. Compare clear output format selection and download; PDF conversion belongs to Lycium’s PDF tools.
+
 - [FreeConvert HEIC to JPG](https://www.freeconvert.com/heic-to-jpg) — competitor workflow reference, reviewed 2026-12-23. Lycium processes files locally.
 
 - [CloudConvert file conversion](https://cloudconvert.com/docs/operations/convert-files) (competitive, 2026-12-27): documents a conversion operation with explicit format; make accepted input and destination format visible and reject unsupported pairs before processing.
