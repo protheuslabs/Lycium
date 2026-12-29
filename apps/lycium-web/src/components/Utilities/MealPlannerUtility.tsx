@@ -16,6 +16,7 @@ export function MealPlannerUtility() {
   const [itemDraft, setItemDraft] = useState("");
   const [hydrated, setHydrated] = useState(false);
   const [exportStatus, setExportStatus] = useState("");
+  const [removed, setRemoved] = useState<{ item: GroceryItem; index: number } | null>(null);
   const [cleared, setCleared] = useState<GroceryItem[]>([]);
   const [alphabetical, setAlphabetical] = useState(false);
   const [editing, setEditing] = useState<{ id: string; name: string } | null>(null);
@@ -88,7 +89,7 @@ export function MealPlannerUtility() {
               </button>
               <span>{g.name}</span>
               <button type="button" className="meal-grocery-remove" aria-label={`Edit ${g.name}`} onClick={() => setEditing({ id: g.id, name: g.name })}><Pencil size={12}/></button>
-              <button type="button" className="meal-grocery-remove" aria-label={`Remove ${g.name}`} onClick={() => setGroceries((curr) => curr.filter((i) => i.id !== g.id))}>
+              <button type="button" className="meal-grocery-remove" aria-label={`Remove ${g.name}`} onClick={() => { setRemoved({ item: g, index: groceries.findIndex(item => item.id === g.id) }); if (editing?.id === g.id) setEditing(null); setGroceries(curr => curr.filter(i => i.id !== g.id)); }}>
                 <Trash2 size={12} />
               </button>
               {editing?.id === g.id && <form className="planner-inline-edit" onSubmit={event => { event.preventDefault(); if (!editing.name.trim()) return; setGroceries(current => current.map(item => item.id === g.id ? { ...item, name: editing.name.trim() } : item)); setEditing(null); }}>
@@ -99,6 +100,7 @@ export function MealPlannerUtility() {
           ))}
         </section>
       )}
+      {removed && <button type="button" className="utility-chip" onClick={() => { setGroceries(current => { const next = [...current]; next.splice(Math.min(removed.index, next.length), 0, removed.item); return next; }); setRemoved(null); }}>Undo removal of {removed.item.name}</button>}
       {cleared.length > 0 && <button type="button" className="utility-chip" onClick={() => { setGroceries(current => [...current, ...cleared.filter(item => !current.some(existing => existing.id === item.id))]); setCleared([]); }}><RotateCcw size={14}/> Undo clearing groceries</button>}
       {exportStatus && <p role="status">{exportStatus}</p>}
     </div>

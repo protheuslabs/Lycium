@@ -86,3 +86,11 @@ describe("task recurrence", () => {
     expect(spawned?.done).toBe(false);
   });
 });
+
+it("rejects nonexistent due dates and nonintegral custom intervals rather than spawning shifted dates", () => {
+  expect(nextRecurrenceDate("2027-02-30","daily")).toBe("");
+  expect(nextRecurrenceDate("2027-02-28","custom",1.5)).toBe("");
+  expect(nextRecurrenceDate("2027-02-28","custom",181)).toBe("");
+  const input = { title:"Repeat", listId:"inbox", dueDate:"", priority:"medium" as const, urgent:false, important:false };
+  expect(createStudyTask(DEFAULT_STUDY_TASK_DATA,input,"t",1,{recurrence:"daily"})).toBe(DEFAULT_STUDY_TASK_DATA);
+});

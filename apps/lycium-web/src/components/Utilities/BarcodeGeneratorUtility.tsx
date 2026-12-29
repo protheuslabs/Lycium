@@ -29,7 +29,7 @@ export function BarcodeGeneratorUtility() {
     a.href = url;
     a.download = "barcode.svg";
     a.click();
-    URL.revokeObjectURL(url);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
   const downloadPng = async () => {
@@ -68,7 +68,7 @@ export function BarcodeGeneratorUtility() {
       {check && !error && <small role="status">Check character · {check}</small>}
       <small id="barcode-format-help">Code 39 · A–Z, 0–9, spaces, and - . $ / + % · Max 40 characters</small>
 
-      {error ? <p role="alert" className="utility-verdict is-fail">{error}</p> : <div className="barcode-preview"><svg ref={svgRef} role="img" aria-label={`Code 39 barcode for ${value}`} width={width} height="76" viewBox={`0 0 ${width} 76`}><rect width={width} height="76" fill="#fff" />{bars.filter(element => element.bar).map((bar, i) => <rect key={i} x={quietZone + bar.x} y="8" width={bar.width} height="44" fill="#0f172a" />)}<text x={width / 2} y="69" textAnchor="middle" fill="#0f172a" fontSize="10" fontFamily="monospace">{encoded}</text></svg></div>}
+      {error ? <p role="alert" className="utility-verdict is-fail">{error}</p> : <div className="barcode-preview"><svg xmlns="http://www.w3.org/2000/svg" ref={svgRef} role="img" aria-label={`Code 39 barcode for ${value}`} width={width} height="76" viewBox={`0 0 ${width} 76`}><rect width={width} height="76" fill="#fff" />{bars.filter(element => element.bar).map((bar, i) => <rect key={i} x={quietZone + bar.x} y="8" width={bar.width} height="44" fill="#0f172a" />)}<text x={width / 2} y="69" textAnchor="middle" fill="#0f172a" fontSize="10" fontFamily="monospace">{encoded}</text></svg></div>}
 
       <div className="barcode-export-actions"><button type="button" className="utility-primary-button" disabled={!!error} onClick={downloadSvg}><Download size={14} /> SVG</button><button type="button" className="utility-chip" disabled={!!error} onClick={() => void downloadPng()}><Download size={14} /> PNG</button></div>
       {exportError && <p role="alert">{exportError}</p>}

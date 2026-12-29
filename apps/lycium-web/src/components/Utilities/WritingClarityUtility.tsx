@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Check, Copy, Download } from "lucide-react";
-import { analyzeWritingClarity, type ClaritySpan } from "./writingClarityModel";
+import { analyzeWritingClarity, removeClarityFiller, type ClaritySpan } from "./writingClarityModel";
 import "./studentUtilities.css";
 
 const SAMPLE_ESSAY =
@@ -132,12 +132,7 @@ export function WritingClarityUtility() {
                 className="clarity-filler-action"
                 title="Remove this exact phrase"
                 aria-label={`Remove filler phrase: ${span.text}`}
-                onClick={() => setText((curr) => {
-                  const normalized = curr.replace(/\r\n?/g, "\n");
-                  const before = normalized.slice(0, span.start);
-                  const after = normalized.slice(span.end);
-                  return before + (/[ \t]$/.test(before) ? after.replace(/^[ \t]+/, "") : after);
-                })}
+                onClick={() => setText(curr => removeClarityFiller(curr, span.start, span.end, span.text))}
               >{span.text}</button>
             ) : span.kind ? (
               <mark key={i} className="is-warn" title={span.note}>{span.text}</mark>

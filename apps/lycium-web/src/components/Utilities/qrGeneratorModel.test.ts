@@ -28,3 +28,8 @@ describe("qr generator model", () => {
     expect(qr.matrix.every(row => row.slice(0, 4).every(cell => !cell) && row.slice(-4).every(cell => !cell))).toBe(true);
   });
 });
+
+it("encodes email body with CRLF and avoids injecting mailto query fields through recipient", () => {
+  expect(buildQrPayload({ mode: "email", text: "", emailAddress: "a+tag@b.edu", emailSubject: "A&B", emailBody: "Hello\nWorld?" })).toBe("mailto:a+tag@b.edu?subject=A%26B&body=Hello%0D%0AWorld%3F");
+  expect(() => buildQrPayload({ mode: "email", text: "", emailAddress: "a@b.edu?bcc=c@d.edu" })).toThrow(/recipient/);
+});

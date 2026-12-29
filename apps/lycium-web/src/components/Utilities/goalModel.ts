@@ -25,7 +25,7 @@ export function editStudyGoal(data: StudyGoalData, id: string, fields: Pick<Stud
 }
 
 export function studyGoalProgress(goal: StudyGoal) {
-  return Math.min(100, Math.round(goal.current / goal.target * 100));
+  return isStudyGoalComplete(goal) ? 100 : Math.min(99, Math.round(goal.current / goal.target * 100));
 }
 
 export function isStudyGoalComplete(goal: StudyGoal) {
@@ -49,4 +49,8 @@ export function removeGoalMilestone(data: StudyGoalData, goalId: string, milesto
 
 export function toggleGoalMilestone(data: StudyGoalData, goalId: string, milestoneId: string): StudyGoalData {
   return { goals: data.goals.map(goal => goal.id === goalId ? { ...goal, milestones: goal.milestones?.map(item => item.id === milestoneId ? { ...item, complete: !item.complete } : item) } : goal) };
+}
+
+export function setStudyGoalProgressInput(data: StudyGoalData, id: string, raw: string): StudyGoalData {
+  return raw.trim() ? setStudyGoalProgress(data, id, Number(raw)) : data;
 }

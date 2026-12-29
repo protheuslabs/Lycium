@@ -37,12 +37,13 @@ export function auditSubscriptions(
 ): SubscriptionAuditSummary {
   let totalAnnual = 0;
   let keptAnnual = 0;
+  let cutAnnualSavings = 0;
   for (const item of items) {
     const ann = annualizedSubscriptionCost(item.cost, item.cadence);
     totalAnnual += ann;
     if (item.keep) keptAnnual += ann;
+    else cutAnnualSavings += ann;
   }
-  const cutAnnualSavings = Math.max(0, totalAnnual - keptAnnual);
   const totalMonthly = totalAnnual / 12;
   const keptMonthly = keptAnnual / 12;
   const cutMonthlySavings = cutAnnualSavings / 12;

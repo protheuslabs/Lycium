@@ -88,11 +88,14 @@ export function StudyTaskManagerUtility() {
     return priorityOrder[a.priority] - priorityOrder[b.priority] || b.createdAt - a.createdAt;
   }), [data, listFilter, status, query]);
 
+  const [taskError, setTaskError] = useState("");
   const addTask = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!title.trim()) return;
     const selectedList = data.lists.some(list => list.id === taskListId) ? taskListId : data.lists[0]?.id ?? "inbox";
-    setData(current => createStudyTask(current, { title, listId: selectedList, dueDate, priority, urgent, important }, createId(), Date.now(), recurrence === "none" ? undefined : { recurrence, recurrenceIntervalDays: recurrence === "custom" ? Math.max(1, Number(recurrenceInterval) || 1) : undefined }));
+    const next = createStudyTask(data, { title, listId: selectedList, dueDate, priority, urgent, important }, createId(), Date.now(), recurrence === "none" ? undefined : { recurrence, recurrenceIntervalDays: recurrence === "custom" ? Number(recurrenceInterval) : undefined });
+    if (next === data) { setTaskError("Enter a valid due date and repeat interval (1–180 days)."); return; }
+    setData(next); setTaskError("");
     setTitle(""); setDueDate(""); setPriority("medium"); setUrgent(false); setImportant(false); setRecurrence("none"); setRecurrenceInterval("1");
   };
 
@@ -144,9 +147,9 @@ export function StudyTaskManagerUtility() {
       <label><span>Due date</span><input aria-label="Task due date" type="date" required={recurrence !== "none"} value={dueDate} onChange={event => setDueDate(event.target.value)}/></label>
       <label><span>Priority</span><select aria-label="Task priority" value={priority} onChange={event => setPriority(event.target.value as StudyTask["priority"])}><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select></label>
       <label><span>Recurrence</span><select aria-label="Task recurrence" value={recurrence} onChange={event => setRecurrence(event.target.value as StudyTaskRecurrence)}><option value="none">One-off</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="custom">Custom (every N days)</option></select></label>
-      {recurrence === "custom" && <label><span>Every N days</span><input aria-label="Custom recurrence interval (days)" type="number" min="1" max="180" value={recurrenceInterval} onChange={event => setRecurrenceInterval(event.target.value)}/></label>}
+      {recurrence === "custom" && <label><span>Every N days</span><input aria-label="Custom recurrence interval (days)" required type="number" min="1" max="180" value={recurrenceInterval} onChange={event => setRecurrenceInterval(event.target.value)}/></label>}
       <div className="study-task-flags"><label><input type="checkbox" checked={urgent} onChange={event => setUrgent(event.target.checked)}/> Urgent</label><label><input type="checkbox" checked={important} onChange={event => setImportant(event.target.checked)}/> Important</label></div>
-      <button type="submit">Add task</button>
+      <button type="submit">Add task</button>{taskError && <p role="alert">{taskError}</p>}
     </form>
 
     <div className="study-task-toolbar"><label className="study-task-search"><Search size={15}/><input aria-label="Search tasks" placeholder="Search tasks" value={query} onChange={event => setQuery(event.target.value)}/></label><label><span className="visually-hidden">Filter tasks</span><select aria-label="Task status" value={status} onChange={event => setStatus(event.target.value as TaskStatus)}><option value="open">Open</option><option value="done">Completed</option><option value="all">All tasks</option></select></label><label><span className="visually-hidden">Filter list</span><select aria-label="Filter by list" value={listFilter} onChange={event => setListFilter(event.target.value)}><option value="all">All lists</option>{data.lists.map(list => <option value={list.id} key={list.id}>{list.name}</option>)}</select></label></div>

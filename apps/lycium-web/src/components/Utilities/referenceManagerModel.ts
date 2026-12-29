@@ -33,7 +33,7 @@ export function removeReference(data: ReferenceManagerData, id: string): Referen
 
 export function searchReferences(data: ReferenceManagerData, query: string): SavedReference[] {
   const value = query.trim().toLocaleLowerCase();
-  return data.references.filter(reference => !value || `${reference.title} ${reference.authors} ${reference.year} ${reference.publisher} ${reference.tags} ${reference.notes}`.toLocaleLowerCase().includes(value));
+  return data.references.filter(reference => !value || `${reference.title} ${reference.authors} ${reference.year} ${reference.publisher} ${reference.tags} ${reference.notes} ${reference.doi} ${reference.isbn} ${reference.url} ${reference.containerTitle}`.toLocaleLowerCase().includes(value));
 }
 
 export function citationInputForReference(reference: SavedReference): CitationInput {

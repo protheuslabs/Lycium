@@ -12,3 +12,7 @@ describe("file checksum helpers", () => {
     expect(() => parseExpectedSha256Manifest("not a digest")).toThrow(/valid SHA-256/i);
   });
 });
+
+it("rejects malformed BSD checksum lines rather than accepting trailing fields", () => {
+  expect(() => parseExpectedSha256Manifest("SHA256 (archive.zip) = " + "a".repeat(64) + " garbage")).toThrow(/valid SHA-256/);
+});

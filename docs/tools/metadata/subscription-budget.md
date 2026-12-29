@@ -68,3 +68,9 @@ TypeScript and targeted tests checked. Picker grouping and checklist filtering w
 ## Open-Source Implementations
 
 Native Math.log1p/expm1 on existing calculation model; no source or library added.
+
+## 2026-12-29 bounded workflow correction
+
+Existing recurring-cost audit references retained. Expose remaining monthly spend after Cut decisions; compute cut savings directly rather than subtracting two potentially huge totals (which lost small cut costs). No bank access or financial recommendations.
+
+Implementation: native existing components and storage/model patterns; retained reference-only research, no upstream code copied, new dependency, or maturity/score change. Evidence: source inspection and dedicated browser regression in `e2e/dec29-business.spec.ts`; full integrated verification pending.

@@ -34,7 +34,7 @@ export function parseExpectedSha256Manifest(contents: string): string {
   const lines = trimmed.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
   if (lines.length !== 1) throw new Error("Use a one-file SHA-256 sidecar or a Lycium JSON checksum manifest.");
   const line = lines[0]!;
-  const standard = line.match(/^(?:SHA256\s*\([^\r\n]*\)\s*=\s*)?([\da-f]{64})(?:\s+\*?.*)?$/i);
+  const standard = line.match(/^SHA256\s*\([^\r\n]+\)\s*=\s*([\da-f]{64})$/i) ?? line.match(/^([\da-f]{64})(?:[ \t]+\*?.+)?$/i);
   if (!standard) throw new Error("No valid SHA-256 digest was found in the checksum file.");
   return standard[1]!.toLowerCase();
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addGoalMilestone, addStudyGoal, DEFAULT_STUDY_GOALS, editStudyGoal, isStudyGoalComplete, removeGoalMilestone, removeStudyGoal, setStudyGoalProgress, studyGoalProgress } from "./goalModel";
+import { addGoalMilestone, addStudyGoal, DEFAULT_STUDY_GOALS, editStudyGoal, isStudyGoalComplete, removeGoalMilestone, removeStudyGoal, setStudyGoalProgress, setStudyGoalProgressInput, studyGoalProgress } from "./goalModel";
 
 const goal = { id: "g1", title: " Finish chemistry ", current: 1, target: 5, unit: "chapters", dueDate: "2027-01-20", createdAt: 1 };
 
@@ -40,4 +40,13 @@ describe("study goal model", () => {
     const next = addGoalMilestone(removeGoalMilestone(data, "g1", "g1-0"), "g1", "C");
     expect(new Set(next.goals[0].milestones?.map(item => item.id)).size).toBe(2);
   });
+});
+
+it("does not show 100 percent before a goal is actually complete", () => {
+  expect(studyGoalProgress({ ...goal, target: 1000, current: 999 })).toBe(99);
+});
+it("does not erase progress when a numeric input is temporarily cleared", () => {
+  const data = addStudyGoal(DEFAULT_STUDY_GOALS, goal);
+  expect(setStudyGoalProgressInput(data, "g1", "")).toBe(data);
+  expect(setStudyGoalProgressInput(data, "g1", "0").goals[0].current).toBe(0);
 });

@@ -51,12 +51,12 @@ export function countWordSyllables(word: string): number {
 
 export function analyzeWritingClarity(text: string): WritingClarityReport {
   const normalized = text.replace(/\r\n?/g, "\n");
-  const words = normalized.match(/[A-Za-z0-9'’-]+/g) ?? [];
+  const words = normalized.match(/[A-Za-z0-9]+(?:['’-][A-Za-z0-9]+)*/g) ?? [];
   const wordCount = words.length;
   const rawSentences = normalized
     .split(/(?<=[.!?])\s+|\n+/)
     .map(s => s.trim())
-    .filter(Boolean);
+    .filter(s => /[A-Za-z0-9]/.test(s));
   const sentenceCount = Math.max(wordCount ? 1 : 0, rawSentences.length);
   const syllableCount = words.reduce((sum, w) => sum + countWordSyllables(w), 0);
 
@@ -70,7 +70,7 @@ export function analyzeWritingClarity(text: string): WritingClarityReport {
     : 0;
 
   const longSentences = rawSentences
-    .map(s => ({ preview: s.length > 90 ? `${s.slice(0, 87)}…` : s, words: (s.match(/[A-Za-z0-9'’-]+/g) ?? []).length }))
+    .map(s => ({ preview: s.length > 90 ? `${s.slice(0, 87)}…` : s, words: (s.match(/[A-Za-z0-9]+(?:['’-][A-Za-z0-9]+)*/g) ?? []).length }))
     .filter(item => item.words >= 28);
 
   const freq = new Map<string, number>();
@@ -120,4 +120,16 @@ export function analyzeWritingClarity(text: string): WritingClarityReport {
     repeatedWords,
     spans,
   };
+}
+
+/** Remove only the selected phrase and its redundant adjacent horizontal space. */
+export function removeClarityFiller(text: string, start: number, end: number, expected: string): string {
+  const normalized = text.replace(/\r\n?/g, "\n");
+  if (normalized.slice(start, end) !== expected) return text;
+  let before = normalized.slice(0, start);
+  let after = normalized.slice(end);
+  if (!before || before.endsWith("\n")) after = after.replace(/^[ \t]+/, "");
+  else if (!after || /^[.,!?;:)\n]/.test(after)) before = before.replace(/[ \t]+$/, "");
+  else if (/[ \t]$/.test(before)) after = after.replace(/^[ \t]+/, "");
+  return before + after;
 }

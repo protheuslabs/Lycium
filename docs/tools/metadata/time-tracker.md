@@ -46,3 +46,9 @@ Reliability, functionality, and mobile usability. Labels, history and active tim
 On the deployed build, desktop and mobile both kept yesterday's Today total after an idle tab crossed local midnight. The timer now refreshes the local date at midnight even when stopped, and on visibility/focus after suspension, without polling while idle. The all-time history stays unchanged and the CSV filename follows the current date. Existing timestamp/overlap and browser storage models are reused; no new dependency or shared timer is needed for this date-rollover repair. Clockify/Toggl references above remain the workflow benchmark. No maturity or rating change; simultaneous-tab writes remain outside this repair.
 
 Verification: idle-midnight regression reproduced against deployed `f6c87e08586bd196df70e81cfc5472fef5e8fb21` in both desktop and mobile Chromium. The local production-mode component build passed six browser cases across both profiles (local midnight, clock jump/focus, and existing suspended timer/reload/logging) and both existing time model unit tests. Full application CI and deployed verification remain required.
+
+## 2026-12-29 bounded workflow correction
+
+Clockify/Toggl existing references: access and correct historical time records; previously only the most recent 15 were editable and deletion was immediate. Added expandable history and same-session undo preserving record and original position. Local storage retained; no multi-tab reconciliation.
+
+Implementation: native existing components and storage/model patterns; retained reference-only research, no upstream code copied, new dependency, or maturity/score change. Evidence: source inspection and dedicated browser regression in `e2e/dec29-business.spec.ts`; full integrated verification pending.

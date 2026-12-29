@@ -6,7 +6,7 @@ subject: "General"
 route: /utilities/dev-encoding
 priority: standard
 review_status: reviewed
-last_substantive_review: 2026-12-16
+last_substantive_review: 2026-12-29
 ---
 
 # Developer Encoding
@@ -37,3 +37,10 @@ last_substantive_review: 2026-12-16
 ## Open-Source Implementations
 
 CyberChef reviewed [f35acd5](https://github.com/gchq/CyberChef/tree/f35acd51000e21f23c1381c4063173f241045a01), [Apache-2.0 license](https://github.com/gchq/CyberChef/blob/f35acd51000e21f23c1381c4063173f241045a01/LICENSE), [ToBase64 operation](https://github.com/gchq/CyberChef/blob/f35acd51000e21f23c1381c4063173f241045a01/src/core/operations/ToBase64.mjs). Reference only; native atob/btoa and TextEncoder/Decoder already cover bounded UTF-8 workflow. Full app/dependency licenses not evaluated for adoption; no copied code.
+
+## 2026-12-29 workflow pass
+
+- Existing Epoch Converter benchmark documents date-to-epoch and epoch-to-date conversion; implement the missing reverse direction using strict UTC ISO timestamps, including negative epochs and millisecond precision. Reject invalid calendar rollover rather than silently correcting it.
+- Existing CyberChef and RFC 4648 references motivate immediate reversible encoding: use the current output as the next input and toggle encode/decode, avoiding clipboard and manual re-entry. No new source copied or dependency; browser-local native primitives retained.
+- Source edits were made in a locally hosted Runium workspace through its actual MCP revision-scoped proposal, apply, read and export; exported bytes were reconciled against the exact source checkout. Targeted desktop/mobile scenarios in `e2e/dec29-encoding.spec.ts`; browser and release verification pending.
+- Functionality and workflow efficiency addressed; no independent quality score or maturity promotion. Remaining: broader timezone-offset formats and larger input behavior.

@@ -40,3 +40,17 @@ describe("recurring class events", () => {
     expect(biweekly.map(item => item.date)).toEqual(["2026-01-08", "2026-01-22", "2026-02-05"]);
   });
 });
+
+it("keeps recurring dates on calendar days across DST, exceeds 16 weeks when the semester requires it, and rejects outside-semester series", () => {
+  const template = event("x", "2027-01-04", 540);
+  const semester = { ...DEFAULT_ACADEMIC_PLANNER, semesterStart: "2027-01-04", semesterEnd: "2027-05-31" };
+  const dates = expandRecurringClass(semester, template, "weekly").map(e => e.date);
+  expect(dates).toHaveLength(22);
+  expect(dates.at(-1)).toBe("2027-05-31");
+  expect(expandRecurringClass(semester, { ...template, date: "2027-06-07" }, "weekly")).toEqual([]);
+  expect(expandRecurringClass(DEFAULT_ACADEMIC_PLANNER, template, "weekly")).toHaveLength(16);
+});
+it("rejects incomplete or nonfinite timed events", () => {
+  expect(addAcademicEvent(DEFAULT_ACADEMIC_PLANNER, { ...event("x", "2027-01-04"), endMinute: 60 })).toBe(DEFAULT_ACADEMIC_PLANNER);
+  expect(addAcademicEvent(DEFAULT_ACADEMIC_PLANNER, { ...event("x", "2027-01-04", 60), startMinute: NaN })).toBe(DEFAULT_ACADEMIC_PLANNER);
+});

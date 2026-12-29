@@ -136,6 +136,7 @@ export function SubscriptionBudgetUtility() {
 
       <div className="subscription-summary">
         <div><span>All subscriptions (monthly / annual)</span><strong><output aria-live="polite">${audit.totalMonthly.toFixed(2)}/mo · ${audit.totalAnnual.toFixed(2)}/yr</output></strong></div>
+        <div><span>Remaining monthly cost after cuts</span><strong>${audit.keptMonthly.toFixed(2)}/mo</strong></div>
         <div><span>Yearly savings from Cut items</span><strong>${audit.cutAnnualSavings.toFixed(2)}/yr (${audit.cutMonthlySavings.toFixed(2)}/mo)</strong></div>
         <div><span>5-yr compounded value if Cut saved ({returnPct}%/yr)</span><strong>{validReturn === null ? "Enter a valid return" : !Number.isFinite(audit.fiveYearInvestedCutSavings) ? "Projection out of range" : `$${audit.fiveYearInvestedCutSavings.toFixed(2)}`}</strong></div>
         {audit.workHoursPerYearTotal !== null && (

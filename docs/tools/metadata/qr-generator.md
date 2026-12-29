@@ -6,7 +6,7 @@ subject: "Study & Teaching"
 route: /utilities/qr-generator
 priority: standard
 review_status: implementation-audited-partial-browser-review-pending
-last_substantive_review: 2026-12-09
+last_substantive_review: 2026-12-29
 ---
 
 # QR Code and Card Generator
@@ -52,3 +52,10 @@ Verify PNG download, SVG scaling, and mobile QR readability in live Chromium.
 ## Open-Source Implementations
 
 Retain existing direct dependency uqr 0.1.3 from lockfile; installed MIT license checked (Project Nayuki and Anthony Fu), no dependencies in lockfile; use existing encode/renderSVG API, no copied code or new package. Device scanning is not yet independently verified.
+
+
+## 2026-12-29 scoped workflow pass
+
+Existing goQR/Wi-Fi benchmark and installed MIT uqr 0.1.3 retained: add optional email message (encoded with CRLF, escaped subject/body) and reject malformed multi-recipient or query-injected addresses before generating. No new dependency; actual phone email-app handoff remains unverified.
+
+Verification: related model suite passed (15 tests across QR, checksum, redaction, and Code 39); dec29-media.spec.ts added for representative UI/download, pointer and error paths. Browser and deployment verification pending; no score or maturity promotion.

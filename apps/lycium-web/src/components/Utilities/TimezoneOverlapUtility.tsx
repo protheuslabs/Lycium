@@ -36,9 +36,9 @@ export function TimezoneOverlapUtility() {
     setMembers(curr => curr.map(member => member.id === id ? { ...member, [field]: value } : member));
   };
 
-  const copyWindow = async (lines: string[]) => {
+  const copyWindow = async (lines: string[], start: number, end: number) => {
     try {
-      await navigator.clipboard.writeText(`Mutual meeting times (${dateIso} UTC; hourly start times):\n${lines.join("\n")}`);
+      await navigator.clipboard.writeText(`Mutual meeting times (${dateIso} UTC; hourly start times):\nUTC: ${String(start).padStart(2, "0")}:00–${String(end).padStart(2, "0")}:00\n${lines.join("\n")}`);
       setCopied("Copied meeting times!");
     } catch {
       setCopied("Clipboard unavailable in this context.");
@@ -81,8 +81,8 @@ export function TimezoneOverlapUtility() {
           <header><strong>{windows.length} mutual overlap window(s) found</strong><span>{dateIso} · UTC</span></header>
           {windows.map((w, idx) => (
             <div key={idx} className="timezone-window">
-              <div><strong>{w.durationHours} eligible hourly start time(s)</strong><span>{w.summaryLines.join(" · ")}</span></div>
-              <button type="button" className="utility-chip" onClick={() => void copyWindow(w.summaryLines)}><Copy size={13} /> Copy</button>
+              <div><strong>{String(w.startUtcHour).padStart(2, "0")}:00–{String(w.endUtcHour).padStart(2, "0")}:00 UTC · {w.durationHours} eligible hourly start time(s)</strong><span>{w.summaryLines.join(" · ")}</span></div>
+              <button type="button" className="utility-chip" onClick={() => void copyWindow(w.summaryLines, w.startUtcHour, w.endUtcHour)}><Copy size={13} /> Copy</button>
             </div>
           ))}
         </section>

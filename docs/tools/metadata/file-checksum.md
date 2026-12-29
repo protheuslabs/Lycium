@@ -6,7 +6,7 @@ subject: "General"
 route: /utilities/file-checksum
 priority: standard
 review_status: implementation-audited-partial-browser-review-pending
-last_substantive_review: 2026-12-16
+last_substantive_review: 2026-12-29
 ---
 
 # File Checksum Calculator
@@ -54,3 +54,10 @@ Evaluate a streaming hash path for files larger than the existing 64 MiB bound o
 ## Open-Source Implementations
 
 Routine correctness fix to browser-local native File.text and SubtleCrypto APIs, no external code or dependency. Preserve single-file manifest semantics.
+
+
+## 2026-12-29 scoped workflow pass
+
+Existing QuickHash/HashCheck verification workflow: require a well-formed BSD checksum line without trailing fields and clear the previous digest comparison immediately on selecting a new sidecar, including failed imports. Native crypto and file APIs only; no multi-file manifest support.
+
+Verification: related model suite passed (15 tests across QR, checksum, redaction, and Code 39); dec29-media.spec.ts added for representative UI/download, pointer and error paths. Browser and deployment verification pending; no score or maturity promotion.

@@ -20,6 +20,8 @@ export function MarkdownEditorUtility() {
   const [importError, setImportError] = useState("");
   const [activePane, setActivePane] = useState<"edit" | "preview">("edit");
   const editorRef = useRef<HTMLTextAreaElement>(null);
+  const editRevision = useRef(0);
+  const updateMd = (value: string) => { editRevision.current++; setMd(value); };
 
   const words = md.trim() ? md.trim().split(/\s+/).length : 0;
 
@@ -43,9 +45,10 @@ export function MarkdownEditorUtility() {
 
   const importFile = async (file: File | undefined) => {
     if (!file) return;
+    const revision = ++editRevision.current;
     if (file.size > 1024 * 1024) { setImportError("Choose a Markdown file under 1 MiB."); return; }
-    try { setMd(await file.text()); setFilename(file.name.replace(/\.(md|markdown|txt)$/i, "") + ".md"); setImportError(""); }
-    catch { setImportError("Could not read this file."); }
+    try { const content = await file.text(); if (editRevision.current !== revision) return; updateMd(content); setFilename(file.name.replace(/\.(md|markdown|txt)$/i, "") + ".md"); setImportError(""); }
+    catch { if (editRevision.current === revision) setImportError("Could not read this file."); }
   };
 
   const insertMarkdown = (prefix: string, suffix = "", placeholder = "text") => {
@@ -56,7 +59,7 @@ export function MarkdownEditorUtility() {
     const selected = md.slice(start, end);
     const inserted = `${prefix}${selected || placeholder}${suffix}`;
     const next = `${md.slice(0, start)}${inserted}${md.slice(end)}`;
-    setMd(next);
+    updateMd(next);
     window.requestAnimationFrame(() => {
       editor.focus();
       const selectionStart = start + prefix.length;
@@ -96,7 +99,7 @@ export function MarkdownEditorUtility() {
           aria-label="Markdown input"
           rows={12}
           value={md}
-          onChange={(e) => setMd(e.target.value)}
+          onChange={(e) => updateMd(e.target.value)}
           onKeyDown={e => {
             if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || e.nativeEvent.isComposing) return;
             const key = e.key.toLowerCase();

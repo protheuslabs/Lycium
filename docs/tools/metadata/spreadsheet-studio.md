@@ -109,3 +109,7 @@ SheetJS CE 0.20.3 is Apache-2.0, pinned to the official release tarball. The bro
 - Reproduced by source: the name box rejected intermediate text while typing; it now keeps a draft and commits valid references, with Enter jumping focus to the actual target. Enter/Tab in cells now focus the next actual editable cell instead of only changing selection on paper. Multicell paste anchors to the real focused cell.
 - Uses existing grid, no new workbook dependency. Existing Excel and Google Sheets keyboard workflow references above inform the design; prior pinned open-source formula implementation review remains applicable, with no source reuse. Browser-local storage and existing formats unchanged.
 - Added standalone workflow covering C4 direct addressing, adjacent keyboard navigation and independent cell content in `dec27-studios.spec.ts`; integrated desktop/mobile verification pending. Next: multi-cell range selection with explicit clipboard semantics; no parity or rating promotion.
+
+### Dec 29, 2026 — scoped workflow correction
+
+Formula correctness: the existing evaluator now accepts ABS for signed numeric values, and overflow is propagated as #NUM! to dependent comparisons rather than accepting Infinity as a sortable value. Formula.js pinned math-trig reference above remains reference-only; no code copied. Model tests cover arity, literal/aggregate overflow and dependent comparison; browser workflow prepared. Formula coverage remains limited to documented functions. No assessment score or maturity promotion.

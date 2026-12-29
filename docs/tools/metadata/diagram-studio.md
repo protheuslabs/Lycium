@@ -82,3 +82,7 @@ Current source shows `DiagramWorkspace` in `DiagramStudioUtility.tsx` and the ty
 Bounded feedback-loop arrangement and drag-free node linking. Previous arrangement assigned increasing layers to feedback cycles and spread unrelated roots across columns. Breadth-first layers put roots together, remain finite for loops; connection inspector now offers available targets and calls the existing validated edge operation. React Flow remains the established dependency; no new source or dependency. Architecture Designer shares this workspace and may inherit the fixes; not separately counted.
 
 Quality dimensions: Functionality, accessibility, responsiveness. Complex directed graphs remain manually editable; no optimizer or screen-reader audit. All processing remains browser-local except the previewed site itself. Candidate deterministic and actual-route browser regression coverage: `dec27-design.test.ts` (model cases) and `e2e/dec27-design.spec.ts`. No score or maturity promotion; integrated verification pending.
+
+### Dec 29, 2026 — scoped workflow correction
+
+Connection workflow: choosing another source clears the prior destination instead of allowing an accidental connection with stale inspector state. Existing React Flow integration and connection-workflow references retained; no new dependency. Browser test selects a target then adds a different source and verifies no target is selected. Shared architecture surface inherits the correction; counted once. No assessment score or maturity promotion.

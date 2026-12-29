@@ -95,7 +95,7 @@ export function ImageRedactorUtility() {
     if (!canvas || !imageEl) return;
     canvas.toBlob(
       blob => {
-        if (!blob) return;
+        if (!blob || blob.type !== format) { setStatus("The selected format could not be exported. Try PNG instead."); return; }
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
@@ -157,6 +157,7 @@ export function ImageRedactorUtility() {
         </label>
       </div>
 
+      <small>Output is resized proportionally to fit within 4096 pixels on either axis.</small>
       {mode === "pixelate" && <small>Pixelation can leave recognizable details. Use solid blackout for sensitive information.</small>}
       {imageEl ? (
         <>

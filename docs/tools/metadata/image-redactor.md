@@ -6,7 +6,7 @@ subject: "Study & Teaching"
 route: /utilities/image-redactor
 priority: standard
 review_status: implementation-audited-partial-browser-review-pending
-last_substantive_review: 2026-12-26
+last_substantive_review: 2026-12-29
 ---
 
 # Image Crop and Redactor
@@ -49,3 +49,10 @@ Inspect touch/pointer redaction accuracy and mobile canvas layout in a live Chro
 - Existing native Canvas and pure geometry reused; no external code/dependencies. Pixelation is not a secure substitute for blackout.
 
 Verification: dec26-pdf-workflows.spec.ts covers actual exported bytes and UI workflows; combined browser verification pending. Redaction geometry unit and shared PDF mutation tests passed (8 model cases across three suites). No maturity promotion.
+
+
+## 2026-12-29 scoped workflow pass
+
+Existing MDN canvas and ShareX/GIMP references retained: cap both canvas axes at 4096 pixels proportionally (including invalid max-width input), clamp tiny crop sizes, and refuse MIME fallback rather than naming unsupported PNG output WebP. Native canvas and existing pure geometry only. Pixelation is not secure redaction; physical touch/large-source decoding remain separate verification gaps.
+
+Verification: related model suite passed (15 tests across QR, checksum, redaction, and Code 39); dec29-media.spec.ts added for representative UI/download, pointer and error paths. Browser and deployment verification pending; no score or maturity promotion.

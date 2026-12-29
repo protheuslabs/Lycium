@@ -63,3 +63,10 @@ Software references (first-party documentation reviewed 2026-12-25; no signed-in
 **Active and achieved goal views.** Previously every goal crowded one list. Add All / Active / Complete filters using the existing exact completion model; re-opening a completed goal immediately moves it into the active view without removing milestones or past data. Default remains All.
 
 Verification: scoped minified React production-mode component workflows on Desktop Chromium and Pixel 7; route regression added in `apps/lycium-web/e2e/dec25-planning-parity.spec.ts`. Focused model tests and strict scoped TypeScript pass. Full app CI, standalone/Quick Tools integration and production deployment checks remain pending; maturity unchanged. Next: verify actual deployed workflow on both profiles.
+
+
+## 2026-12-29 workflow refinement
+
+A nearly achieved goal (999/1000) now displays 99% until truly complete; clearing the numeric progress field no longer silently resets saved progress, while explicit zero remains valid. Existing Asana/ClickUp measurable-target references inform accurate completion feedback. Existing model reused; no code copied/dependencies adopted. Unit acceptance in goalModel.test.ts; route acceptance in e2e/dec29-life.spec.ts. Remaining: progress history.
+
+Quality dimensions: functional completeness, reliability, UI/UX. Existing reference coverage and local-only storage/privacy retained; no maturity change. Integrated desktop/mobile and production verification pending.

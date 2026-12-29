@@ -422,7 +422,9 @@ export function VectorStudioUtility(props?: UtilityComponentProps & { variant?: 
     const fabric = await import("fabric");
     try {
       const parsed = await fabric.loadSVGFromString(safeSvg);
-      const group = fabric.util.groupSVGElements(parsed.objects.filter((object): object is FabricObject => object !== null), parsed.options);
+      const objects = parsed.objects.filter((object): object is FabricObject => object !== null);
+      if (!objects.length) throw new Error("No editable vector objects.");
+      const group = fabric.util.groupSVGElements(objects, parsed.options);
       group.set({ left: Math.max(0, (canvas.getWidth() - (group.width ?? 0)) / 2), top: Math.max(0, (canvas.getHeight() - (group.height ?? 0)) / 2), id: crypto.randomUUID(), name: file.name.replace(/\.svg$/i, "") });
       canvas.add(group); canvas.setActiveObject(group); canvas.requestRenderAll(); refreshSelection(); setNotice("SVG imported as editable vector objects.");
     } catch { setNotice("This SVG could not be imported. Check that it is a valid SVG document."); }
@@ -437,8 +439,8 @@ export function VectorStudioUtility(props?: UtilityComponentProps & { variant?: 
       const imported = { ...input, id: crypto.randomUUID(), title: `${input.title} copy`, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
       restoringRef.current = true; await canvas.loadFromJSON(imported.canvas); restoringRef.current = false;
       documentRef.current = { ...imported, canvas: canvas.toObject(["id", "name", "componentKey", "componentRole"]) }; setProject(documentRef.current);
-      await saveVectorDocument(documentRef.current); historyRef.current = [JSON.stringify(canvas.toObject(["id", "name", "componentKey", "componentRole"]))]; refreshSelection(); setSaveState("saved");
-    } catch (error) { setNotice(error instanceof Error ? error.message : "Could not open this vector project."); }
+      await saveVectorDocument(documentRef.current); historyRef.current = [JSON.stringify(canvas.toObject(["id", "name", "componentKey", "componentRole"]))]; futureRef.current = []; setProjects(current => [documentRef.current, ...current.filter(item => item.id !== documentRef.current.id)]); refreshSelection(); setSaveState("saved");
+    } catch (error) { setNotice(error instanceof Error ? error.message : "Could not open this vector project."); } finally { restoringRef.current = false; }
   };
 
   const exportDocument = () => downloadBlob(new Blob([JSON.stringify({ ...documentRef.current, canvas: canvasRef.current?.toObject(["id", "name", "componentKey", "componentRole"]) }, null, 2)], { type: "application/json" }), vectorFileName(project.title, "json"));
