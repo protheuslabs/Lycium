@@ -38,7 +38,7 @@ export type JobCrmNote = {
 };
 export type JobCrmDocument = {
   id: string; name: string; mimeType: string; size: number; applicationIds: string[]; companyId?: string; contactId?: string;
-  referenceUrl?: string; storage: "local" | "reference"; createdAt: string; provenance: JobCrmProvenance;
+  referenceUrl?: string; kind?: "resume"; originalFilename?: string; storage: "local" | "reference"; createdAt: string; provenance: JobCrmProvenance;
 };
 export type JobCrmOperationReceipt = { key: string; createdAt: string; value: unknown };
 export type JobCrmAuditEntry = { id: string; operation: string; targetType: string; targetId?: string; at: string; provenance: JobCrmProvenance };
