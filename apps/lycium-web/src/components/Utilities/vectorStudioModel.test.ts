@@ -27,3 +27,9 @@ describe("Vector Studio document contract", () => {
     expect(vectorFileName("  ", "json")).toBe("vector-design.json");
   });
 });
+
+it("rejects incomplete editable canvas snapshots rather than treating them as empty projects", () => {
+  const doc = createVectorDocument();
+  expect(() => parseVectorDocument({ ...doc, canvas: {} })).toThrow("canvas data is invalid");
+  expect(() => parseVectorDocument({ ...doc, canvas: { objects: "not an array" } })).toThrow("canvas data is invalid");
+});

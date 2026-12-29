@@ -1,8 +1,11 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 
-type Algo = "bubble" | "selection" | "insertion";
+import { sortingSteps, type SortingAlgorithm as Algo } from "./algorithmVisualizerModel";
+
+// A stable initial example prevents random server/client hydration mismatch. Shuffle stays random.
+const INITIAL_VALUES = [42, 77, 24, 65, 39, 92, 18, 56, 30, 84, 50, 21, 71, 45, 97, 33, 60, 26, 88, 15];
 
 function randomArray(len: number): number[] {
   return Array.from({ length: len }, () => Math.floor(Math.random() * 85) + 15);
@@ -10,84 +13,20 @@ function randomArray(len: number): number[] {
 
 export function AlgorithmVisualizerUtility() {
   const [algo, setAlgo] = useState<Algo>("bubble");
-  const [arr, setArr] = useState<number[]>(() => randomArray(20));
-  const [active, setActive] = useState<number[]>([]);
+  const [initial, setInitial] = useState<number[]>(() => [...INITIAL_VALUES]);
+  const [cursor, setCursor] = useState(0);
   const [running, setRunning] = useState(false);
-  const [comparisons, setComparisons] = useState(0);
-
-  const reset = () => {
-    setRunning(false);
-    setActive([]);
-    setComparisons(0);
-    setArr(randomArray(20));
-  };
+  const steps = useMemo(() => sortingSteps(initial, algo), [initial, algo]);
+  const { values: arr, active, comparisons } = steps[cursor] ?? steps[0]!;
+  const finished = cursor === steps.length - 1;
+  const reset = () => { setRunning(false); setCursor(0); setInitial(randomArray(20)); };
 
   useEffect(() => {
     if (!running) return;
-    let cancelled = false;
-    const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-
-    const run = async () => {
-      const a = [...arr];
-      let comps = 0;
-
-      if (algo === "bubble") {
-        for (let i = 0; i < a.length && !cancelled; i++) {
-          for (let j = 0; j < a.length - i - 1 && !cancelled; j++) {
-            setActive([j, j + 1]);
-            comps++;
-            setComparisons(comps);
-            if (a[j] > a[j + 1]) {
-              [a[j], a[j + 1]] = [a[j + 1], a[j]];
-              setArr([...a]);
-            }
-            await sleep(35);
-          }
-        }
-      } else if (algo === "selection") {
-        for (let i = 0; i < a.length && !cancelled; i++) {
-          let min = i;
-          for (let j = i + 1; j < a.length && !cancelled; j++) {
-            setActive([min, j]);
-            comps++;
-            setComparisons(comps);
-            if (a[j] < a[min]) min = j;
-            await sleep(35);
-          }
-          if (min !== i) {
-            [a[i], a[min]] = [a[min], a[i]];
-            setArr([...a]);
-          }
-        }
-      } else {
-        for (let i = 1; i < a.length && !cancelled; i++) {
-          const key = a[i];
-          let j = i - 1;
-          while (j >= 0 && a[j] > key && !cancelled) {
-            setActive([j, j + 1]);
-            comps++;
-            setComparisons(comps);
-            a[j + 1] = a[j];
-            j--;
-            setArr([...a]);
-            await sleep(35);
-          }
-          a[j + 1] = key;
-          setArr([...a]);
-        }
-      }
-
-      if (!cancelled) {
-        setActive([]);
-        setRunning(false);
-      }
-    };
-
-    run();
-    return () => {
-      cancelled = true;
-    };
-  }, [running, algo]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (finished) { setRunning(false); return; }
+    const timer = window.setTimeout(() => setCursor(index => Math.min(index + 1, steps.length - 1)), 35);
+    return () => window.clearTimeout(timer);
+  }, [running, cursor, finished, steps.length]);
 
   return (
     <div className="space-y-4">
@@ -96,7 +35,7 @@ export function AlgorithmVisualizerUtility() {
           <select
             value={algo}
             disabled={running}
-            onChange={(e) => setAlgo(e.target.value as Algo)}
+            onChange={(e) => { setAlgo(e.target.value as Algo); setCursor(0); }}
             className="rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-800"
           >
             <option value="bubble">Bubble Sort</option>
@@ -105,10 +44,10 @@ export function AlgorithmVisualizerUtility() {
           </select>
           <button
             type="button"
-            onClick={() => setRunning((r) => !r)}
+            onClick={() => { if (finished) setCursor(0); setRunning(r => !r); }}
             className="rounded-lg bg-indigo-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-indigo-700"
           >
-            {running ? "Pause" : "Sort"}
+            {running ? "Pause" : finished ? "Replay" : cursor ? "Resume" : "Sort"}
           </button>
           <button
             type="button"
@@ -118,7 +57,7 @@ export function AlgorithmVisualizerUtility() {
             Shuffle
           </button>
         </div>
-        <span className="text-xs text-slate-500">Comparisons: {comparisons}</span>
+        <span role="status" className="text-xs text-slate-500">Comparisons: {comparisons}</span>
       </div>
 
       <div className="flex h-64 items-end gap-1 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">

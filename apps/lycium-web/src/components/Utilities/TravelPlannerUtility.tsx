@@ -26,6 +26,7 @@ export function TravelPlannerUtility() {
   const [notes, setNotes] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [exportStatus, setExportStatus] = useState("");
+  const [removed, setRemoved] = useState<{ item: ItineraryItem; index: number } | null>(null);
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
@@ -97,14 +98,14 @@ export function TravelPlannerUtility() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `${(tripName.trim() || "trip-itinerary").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}.md`;
+    link.download = `${(tripName.trim().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "").slice(0, 100) || "trip-itinerary")}.md`;
     link.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 0);
     setExportStatus(`Exported ${items.length} itinerary stop${items.length === 1 ? "" : "s"}.`);
   };
 
   return (
-    <div className="utility-chemistry travel-planner">
+    <div className="utility-chemistry travel-planner" inert={!hydrated}>
         <div className="travel-trip-header">
           <label className="utility-chem-field"><span>Trip name</span>
           <input
@@ -159,6 +160,7 @@ export function TravelPlannerUtility() {
         <section className="travel-itinerary">
           <header><h3>Itinerary <span>{items.length} stop{items.length === 1 ? "" : "s"}</span></h3></header>
           {items.length === 0 && <p className="travel-empty">Add a stop to start your itinerary.</p>}
+          {removed && <button type="button" className="utility-chip" onClick={() => { setItems(current => { const next = [...current]; next.splice(Math.min(removed.index, next.length), 0, removed.item); return next; }); setRemoved(null); }}>Undo removal of {removed.item.title}</button>}
           {items.map((item, index) => (
             <article key={item.id} className="travel-stop">
               <span className="travel-day">{item.day}</span>
@@ -172,7 +174,7 @@ export function TravelPlannerUtility() {
                 <button type="button" className="travel-remove" aria-label={`Move ${item.title} down`} disabled={index === items.length - 1} onClick={() => moveItem(item.id, 1)}><ArrowDown size={14} /></button>
               <button
                 type="button"
-                onClick={() => { if (editingId === item.id) cancelEdit(); setItems((prev) => prev.filter((i) => i.id !== item.id)); }}
+                onClick={() => { if (editingId === item.id) cancelEdit(); setRemoved({ item, index }); setItems((prev) => prev.filter((i) => i.id !== item.id)); }}
                 className="travel-remove"
                 aria-label={`Remove ${item.title}`}
               >

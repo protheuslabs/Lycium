@@ -6,7 +6,7 @@ subject: "Study & Teaching"
 route: /utilities/writing-clarity
 priority: standard
 review_status: implementation-audited-partial-browser-review-pending
-last_substantive_review: 2026-12-15
+last_substantive_review: 2026-12-29
 ---
 
 # Writing Clarity Check
@@ -52,3 +52,7 @@ Inspect light/dark contrast on `<mark>` spans across desktop and mobile viewport
 ## Open-Source Implementations
 
 Routine correction to existing local report/annotation; no additional library or downloaded text is required. Existing model data is reused; no code copied.
+
+## 2026-12-29 focused workflow refinement
+
+Punctuation-only lines and tokens no longer inflate word and sentence totals; exact filler removal trims redundant spaces at starts/ends and before punctuation. Existing Grammarly reference supports precise, non-destructive editing; reuse local heuristic model rather than adding a grammar service. Model tests cover both edge cases; browser scenario exercises exact removal. Next: independently review sentence boundary and non-English support; readability remains English-oriented. Verification claims limited to tests actually executed in release validation; no competitive parity or maturity promotion.

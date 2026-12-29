@@ -6,7 +6,7 @@ subject: "General"
 route: /utilities/signature-maker
 priority: standard
 review_status: implementation-audited-partial-browser-review-pending
-last_substantive_review: 2026-12-26
+last_substantive_review: 2026-12-29
 ---
 
 # Signature Maker
@@ -33,3 +33,10 @@ Verification covers targeted automated checks and TypeScript. Terminal filesyste
 ## 2026-12-26 workflow pass
 
 Undo is reversible with Redo until a new stroke or Clear. Optional trim removes empty transparent outer pixels to make signature placement in another document easier, without changing the existing full-canvas default PNG. Browser test checks undo/redo and actual downloaded PNG dimensions. No storage or external transfer changes.
+
+
+## 2026-12-29 scoped workflow pass
+
+Existing Signature Pad MIT reference-only and SignWell workflow: commit the actual release coordinate even when no final pointer-move event is delivered; cancel/discard an interrupted active stroke without committing it or clearing redo history. Retain existing canvas/stroke implementation, no source copied; physical pen capture remains unverified.
+
+Verification: related model suite passed (15 tests across QR, checksum, redaction, and Code 39); dec29-media.spec.ts added for representative UI/download, pointer and error paths. Browser and deployment verification pending; no score or maturity promotion.

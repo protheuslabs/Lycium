@@ -63,3 +63,9 @@ Verification: scoped model/browser regressions added in dec26-productivity; host
 ## Open-Source Implementations
 
 [Vikunja pinned revision](https://github.com/go-vikunja/vikunja/tree/daedde34a64eed55ca6a398bfd4bf0d7a34decbb), [actual AGPL-3.0 license](https://github.com/go-vikunja/vikunja/blob/daedde34a64eed55ca6a398bfd4bf0d7a34decbb/LICENSE), [task model](https://github.com/go-vikunja/vikunja/blob/daedde34a64eed55ca6a398bfd4bf0d7a34decbb/pkg/models/tasks.go), checked December 26. Reference only: task identity, completion and query concepts apply to the local checklist/planner; adopting the backend and its network services would be disproportionate and copyleft obligations would need review. No copied code, dependencies or upstream sync obligations.
+
+## 2026-12-29 bounded workflow correction
+
+Sunsama/Google Calendar existing workflow references: editing/deleting calendar blocks. Deleting an edited block formerly left a stale save form that could silently create a replacement. Clear the edit draft when removed; guard against stale edit after storage synchronization.
+
+Implementation: native existing components and storage/model patterns; retained reference-only research, no upstream code copied, new dependency, or maturity/score change. Evidence: source inspection and dedicated browser regression in `e2e/dec29-business.spec.ts`; full integrated verification pending.

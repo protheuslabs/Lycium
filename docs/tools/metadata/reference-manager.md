@@ -6,7 +6,7 @@ subject: "Study & Teaching"
 route: /utilities/reference-manager
 priority: flagship-candidate
 review_status: reviewed
-last_substantive_review: 2026-12-26
+last_substantive_review: 2026-12-29
 ---
 
 # Reference Manager
@@ -68,3 +68,7 @@ These user-supplied proposals are candidates, not verified gaps. Audit the curre
 Implementation decision: Existing Citation.js and lookup contracts retained. No upstream code copied; bug fixes are native scheduling/selection state.
 
 Verification: scoped model/browser regressions added in dec26-productivity; hosted and production verification pending. Maturity unchanged.
+
+## 2026-12-29 focused workflow refinement
+
+Search now includes DOI, ISBN, source URL and journal/container title, enabling retrieval by identifier and publication. Existing Paperpile/Mendeley library references and bundled Citation.js are sufficient; no additional source reuse. Targeted test and browser scenario check retrieval; next assess duplicates and collection lifecycle. Verification claims limited to tests actually executed in release validation; no competitive parity or maturity promotion.

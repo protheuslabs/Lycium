@@ -6,7 +6,7 @@ import "./apiStudioRefinements.css";
 import { parseApiHeaders } from "./apiStudioRequest";
 
 export function ApiStudioUtility() {
-  const [method, setMethod] = useState<"GET" | "HEAD" | "POST" | "PUT" | "PATCH" | "DELETE">("GET");
+  const [method, setMethod] = useState<"GET" | "HEAD" | "OPTIONS" | "POST" | "PUT" | "PATCH" | "DELETE">("GET");
   const [url, setUrl] = useState("https://jsonplaceholder.typicode.com/todos/1");
   const [headersText, setHeadersText] = useState('{\n  "Content-Type": "application/json"\n}');
   const [bodyText, setBodyText] = useState("");
@@ -43,7 +43,7 @@ export function ApiStudioUtility() {
       const res = await fetch(url, {
         method,
         headers,
-        body: method === "GET" || method === "HEAD" || method === "DELETE" || !bodyText.trim() ? undefined : bodyText,
+        body: method === "GET" || method === "HEAD" || !bodyText.trim() ? undefined : bodyText,
         signal: controller.signal,
       });
       setStatus(`${res.status} ${res.statusText}`);
@@ -82,6 +82,7 @@ export function ApiStudioUtility() {
         >
           <option value="GET">GET</option>
           <option value="HEAD">HEAD</option>
+          <option value="OPTIONS">OPTIONS</option>
           <option value="POST">POST</option>
           <option value="PUT">PUT</option>
           <option value="PATCH">PATCH</option>
@@ -121,7 +122,7 @@ export function ApiStudioUtility() {
           <label htmlFor="api-studio-body" className="mb-1 block text-xs font-medium text-slate-500">Body (JSON / Text)</label>
           <textarea
             id="api-studio-body"
-            disabled={method === "GET" || method === "HEAD" || method === "DELETE"}
+            disabled={method === "GET" || method === "HEAD"}
             rows={4}
             value={bodyText}
             onChange={(e) => setBodyText(e.target.value)}

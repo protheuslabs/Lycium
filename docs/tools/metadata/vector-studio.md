@@ -89,3 +89,7 @@ Added path-node controls, closure and configurable snapping using existing Fabri
 Layer name inspector makes object names editable and persisted/exported through Fabric serialization; keyboard handler no longer consumes Space on focused buttons/links or shortcuts while editing a select. Existing Fabric dependency retained.
 
 Quality dimensions: Usability and accessibility. No new claims about path controls, multi-selection naming or external SVG fidelity. All processing remains browser-local except the previewed site itself. Candidate deterministic and actual-route browser regression coverage: `dec27-design.test.ts` (model cases) and `e2e/dec27-design.spec.ts`. No score or maturity promotion; integrated verification pending.
+
+### Dec 29, 2026 — scoped workflow correction
+
+Editable import integrity: reject malformed snapshots without object arrays and SVG without any editable objects, rather than reporting successful empty imports. Import also clears redo history so an edit from another document cannot be restored into the newly opened file, and the new project appears in the saved picker. Existing Fabric pinned source and Figma/Inkscape import/edit references retained; no dependency change. Deterministic validation tests passed; browser scenarios prepared for invalid files and cross-project redo. Broader Fabric unsupported SVG behavior remains unverified. No assessment score or maturity promotion.

@@ -7,7 +7,7 @@ route: /utilities/markdown-editor
 priority: standard
 review_status: reviewed
 maturity: unassessed
-last_substantive_review: 2026-12-25
+last_substantive_review: 2026-12-29
 ---
 
 # Markdown Editor
@@ -61,3 +61,7 @@ Review keyboard navigation and formatting-toolbar behavior with assistive techno
 ## 2026-12-25 scoped acceptance
 
 On a focused editor, Control/Command+B, I and K reuse the existing selection-preserving toolbar commands (without handling modified/IME keystrokes). Keyboard shortcut labels added. Desktop and Pixel 7 production-mode component fixtures verified selection retention and rendered bold/italic across preview and mobile pane switching. Full native route, Quick Tools and deployment gates remain. Next: native keyboard and assistive-technology review, including link insertion and editor undo.
+
+## 2026-12-29 focused workflow refinement
+
+Revision-checked asynchronous import prevents a slow file read from overwriting newer typed text or a newer import. Existing reference-only Zettlr review and shared Marked/DOMPurify renderer retained; no source copied and no dependency changes. Browser scenario resolves a delayed file read after editing; next: opt-in draft persistence and import undo. Verification claims limited to tests actually executed in release validation; no competitive parity or maturity promotion.

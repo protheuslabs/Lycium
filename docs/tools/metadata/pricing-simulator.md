@@ -33,3 +33,9 @@ Verification covers targeted automated checks and TypeScript. Terminal filesyste
 - Browser-local assumptions including empty CAC persist across reload; no external storage. Limitations: constant churn, no cohorts or actual cash acquisition tracking.
 
 Verification: targeted deterministic tests in dec27-business.test.ts and existing pricing/scenario model tests pass (10 total across three files); exact browser cases in dec27-business.spec.ts awaiting combined run. No score or maturity promotion.
+
+## 2026-12-29 bounded workflow correction
+
+Stripe CAC payback existing reference: consistent assumption validation. Do not present acquisition projections when the primary price/customer/churn form is invalid. CAC model preserved; no new forecasts or external data.
+
+Implementation: native existing components and storage/model patterns; retained reference-only research, no upstream code copied, new dependency, or maturity/score change. Evidence: source inspection and dedicated browser regression in `e2e/dec29-business.spec.ts`; full integrated verification pending.

@@ -63,3 +63,10 @@ Reference evidence: first-party public documentation or tool page, reviewed 2026
 ## Open-Source Implementations
 
 Reference-only workflow research; BookLore is a much larger reader/server system, not an appropriate dependency for a form-state repair. No adoption or rights claim; reuse current local tracker model.
+
+
+## 2026-12-29 workflow refinement
+
+Correct daily planning to include today and the target date as available reading days (90 pages over three dates now 30/day), and reject blank/fractional progress instead of silently recording zero or partial pages. Existing Goodreads and StoryGraph workflow references support goal/progress tracking; BookLore remains reference-only. Source-level review, not account-based comparison. No code reuse. Unit acceptance in readingTrackerModel.test.ts; route acceptance in e2e/dec29-life.spec.ts. Existing local data preserved. Remaining: reading session history.
+
+Quality dimensions: functional completeness, reliability, UI/UX. Existing reference coverage and local-only storage/privacy retained; no maturity change. Integrated desktop/mobile and production verification pending.

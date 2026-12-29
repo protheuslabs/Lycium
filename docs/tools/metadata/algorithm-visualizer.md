@@ -8,6 +8,7 @@ priority: standard
 review_status: cataloged-implementation-review-pending
 maturity: unassessed
 last_reference_review: 2026-12-27
+last_substantive_review: 2026-12-29
 ---
 
 # Algorithm Visualizer
@@ -27,3 +28,7 @@ Reviewed 2026-12-27 using first-party documentation or upstream descriptions; no
 ## Open-Source Implementations
 
 No implementation selected during this metadata-only audit. Reassess existing primitives and revision-pinned open-source candidates with actual repository/dependency licenses before a substantive implementation.
+
+## 2026-12-29 focused workflow refinement
+
+Precomputed deterministic sorting frames preserve the input multiset even when paused mid-insertion, retain cumulative comparisons during resume, and replay from identical input. Counts include terminating insertion comparisons. The initial example is stable across server and client hydration; Shuffle still selects random values. Existing VisuAlgo, Toptal and USFCA workflow references guide playback; no upstream implementation selected, native adjacent swaps are small and independently tested. Model tests cover all three algorithms, browser scenario pauses/resumes insertion. Next: editable input and single-step controls. Verification claims limited to tests actually executed in release validation; no competitive parity or maturity promotion.

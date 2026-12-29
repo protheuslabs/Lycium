@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { analyzeWritingClarity, countWordSyllables } from "./writingClarityModel";
+import { analyzeWritingClarity, countWordSyllables, removeClarityFiller } from "./writingClarityModel";
 
 describe("writing clarity model", () => {
   it("counts syllables and computes Flesch readability metrics", () => {
@@ -21,4 +21,15 @@ describe("writing clarity model", () => {
     expect(report.longSentenceCount).toBe(1);
     expect(report.repeatedWords.some(w => w.word === "basically" && w.count === 2)).toBe(false); // threshold >= 3
   });
+});
+
+it("does not count punctuation-only tokens as words or sentences", () => {
+  expect(analyzeWritingClarity("---\n...\n''")).toMatchObject({wordCount:0,sentenceCount:0});
+  expect(analyzeWritingClarity("One sentence.\n---")).toMatchObject({wordCount:2,sentenceCount:1});
+});
+it("removes selected filler cleanly at boundaries without altering other occurrences", () => {
+  expect(removeClarityFiller("really useful",0,6,"really")).toBe("useful");
+  expect(removeClarityFiller("Useful really.",7,13,"really")).toBe("Useful.");
+  expect(removeClarityFiller("really really useful",7,13,"really")).toBe("really useful");
+  expect(removeClarityFiller("changed",0,6,"really")).toBe("changed");
 });

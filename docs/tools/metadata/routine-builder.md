@@ -47,3 +47,10 @@ Verification: scoped model/browser regressions added in dec26-productivity; host
 ## Open-Source Implementations
 
 [Vikunja pinned revision](https://github.com/go-vikunja/vikunja/tree/daedde34a64eed55ca6a398bfd4bf0d7a34decbb), [actual AGPL-3.0 license](https://github.com/go-vikunja/vikunja/blob/daedde34a64eed55ca6a398bfd4bf0d7a34decbb/LICENSE), [task model](https://github.com/go-vikunja/vikunja/blob/daedde34a64eed55ca6a398bfd4bf0d7a34decbb/pkg/models/tasks.go), checked December 26. Reference only: task identity, completion and query concepts apply to the local checklist/planner; adopting the backend and its network services would be disproportionate and copyleft obligations would need review. No copied code, dependencies or upstream sync obligations.
+
+
+## 2026-12-29 workflow refinement
+
+Undo routine reset within the session while retaining subsequent explicit checkoffs, instead of irreversibly discarding progress. Existing Routinery routine and TickTick habit reference workflows inform reusable ordered steps and reset; pinned Vikunja remains reference-only. No code imported. Route acceptance in e2e/dec29-life.spec.ts. Remaining: running step timers.
+
+Quality dimensions: functional completeness, reliability, UI/UX. Existing reference coverage and local-only storage/privacy retained; no maturity change. Integrated desktop/mobile and production verification pending.

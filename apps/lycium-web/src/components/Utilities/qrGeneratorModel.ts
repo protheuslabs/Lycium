@@ -13,6 +13,7 @@ export type QrInput = {
   hiddenWifi?: boolean;
   emailAddress?: string;
   emailSubject?: string;
+  emailBody?: string;
 };
 
 function escapeWifiField(value: string): string {
@@ -30,8 +31,12 @@ export function buildQrPayload(input: QrInput): string {
   if (input.mode === "email") {
     const addr = (input.emailAddress ?? "").trim();
     if (!addr) throw new Error("Enter a recipient email address.");
-    const subj = (input.emailSubject ?? "").trim();
-    return subj ? `mailto:${addr}?subject=${encodeURIComponent(subj)}` : `mailto:${addr}`;
+    if (!/^[^\s@?,&#]+@[^\s@?,&#]+$/.test(addr)) throw new Error("Enter one valid recipient email address.");
+    const [local, domain] = addr.split("@");
+    const params = [];
+    if (input.emailSubject?.trim()) params.push(`subject=${encodeURIComponent(input.emailSubject.trim())}`);
+    if (input.emailBody) params.push(`body=${encodeURIComponent(input.emailBody.replace(/\r?\n/g, "\r\n"))}`);
+    return `mailto:${encodeURIComponent(local!).replace(/%2B/gi, "+")}@${encodeURIComponent(domain!)}${params.length ? `?${params.join("&")}` : ""}`;
   }
   const clean = input.text.trim();
   if (!clean) throw new Error("Enter a URL or text to encode.");

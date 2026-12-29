@@ -230,6 +230,7 @@ export function evaluateSpreadsheetWorkbook(sheets: readonly SpreadsheetSheet[])
     try {
       const ast = new FormulaParser(tokenize(raw.slice(1))).parse();
       value = evaluateNode(ast, sheet, nextStack);
+      if (typeof value === "number" && !Number.isFinite(value)) value = error("#NUM!");
     } catch (cause) {
       const message = cause instanceof Error ? cause.message : "Formula could not be evaluated.";
       value = error(message.startsWith("Unknown name") ? "#NAME?" : message.includes("Unsupported formula character") ? "#NAME?" : "#ERROR!");
@@ -245,7 +246,8 @@ export function evaluateSpreadsheetWorkbook(sheets: readonly SpreadsheetSheet[])
   };
 
   const evaluateNode = (node: Node, sheet: SpreadsheetSheet, stack: Set<string>): FormulaValue => {
-    if (node.kind === "number" || node.kind === "string" || node.kind === "boolean") return node.value;
+    if (node.kind === "number") return Number.isFinite(node.value) ? node.value : error("#NUM!");
+    if (node.kind === "string" || node.kind === "boolean") return node.value;
     if (node.kind === "reference") return resolveReference(node, sheet, stack);
     if (node.kind === "range") {
       const start = parseAddress(node.start.address); const end = parseAddress(node.end.address);
@@ -309,6 +311,11 @@ export function evaluateSpreadsheetWorkbook(sheets: readonly SpreadsheetSheet[])
     }
     if (node.name === "NOT") return values.length === 1 ? !truthy(values[0]) : error("#VALUE!");
     const numeric = values.filter((value) => typeof value === "number") as number[];
+    if (node.name === "ABS") {
+      if (args.length !== 1) return error("#VALUE!");
+      const number = coerceNumber(args[0]);
+      return isError(number) ? number : Math.abs(number);
+    }
     if (node.name === "COUNTA") return values.filter((value) => value !== null).length;
     if (node.name === "COUNT") return numeric.length;
     if (!["SUM", "AVG", "AVERAGE", "MIN", "MAX", "MEDIAN"].includes(node.name)) return error("#NAME?");

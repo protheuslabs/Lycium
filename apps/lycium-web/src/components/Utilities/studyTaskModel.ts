@@ -22,7 +22,8 @@ export type StudyTaskRecurrence = "none" | "daily" | "weekly" | "custom";
 export function nextRecurrenceDate(dueDate: string, recurrence: StudyTaskRecurrence, intervalDays = 1): string {
   if (recurrence === "none" || !dueDate) return "";
   const source = new Date(`${dueDate}T00:00:00`);
-  if (Number.isNaN(source.getTime())) return "";
+  if (Number.isNaN(source.getTime()) || !/^\d{4}-\d{2}-\d{2}$/.test(dueDate) || `${source.getFullYear()}-${String(source.getMonth()+1).padStart(2,"0")}-${String(source.getDate()).padStart(2,"0")}` !== dueDate) return "";
+  if (recurrence === "custom" && (!Number.isInteger(intervalDays) || intervalDays < 1 || intervalDays > 180)) return "";
   const next = new Date(source);
   if (recurrence === "daily") next.setDate(next.getDate() + 1);
   else if (recurrence === "weekly") next.setDate(next.getDate() + 7);
@@ -41,7 +42,7 @@ export type RecurrenceInput = { recurrence: StudyTaskRecurrence; recurrenceInter
 
 export function createStudyTask(data: StudyTaskData, input: NewStudyTask, id: string, createdAt: number, recurrence?: RecurrenceInput): StudyTaskData {
   const title = input.title.trim();
-  if (!title) return data;
+  if (!title || (recurrence && recurrence.recurrence !== "none" && !nextRecurrenceDate(input.dueDate, recurrence.recurrence, recurrence.recurrenceIntervalDays))) return data;
   return {
     ...data,
     tasks: [{

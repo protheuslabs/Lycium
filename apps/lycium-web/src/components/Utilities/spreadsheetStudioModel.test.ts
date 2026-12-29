@@ -109,3 +109,16 @@ describe("Spreadsheet Studio formula model", () => {
     expect(sheet.data.B4).toBe("=2+4");
   });
 });
+
+it("supports ABS for a signed formula result and checks its arity", () => {
+  const result = evaluateSpreadsheetWorkbook([{ id: "s", name: "Data", data: { A1: "-12", B1: "=ABS(A1)", B2: "=ABS(A1,2)" } }]);
+  expect(result.get(key("s", "B1"))).toBe("12");
+  expect(result.get(key("s", "B2"))).toBe("#VALUE!");
+});
+
+it("propagates numeric overflow even through aggregates and comparisons", () => {
+  const result = evaluateSpreadsheetWorkbook([{ id: "s", name: "Data", data: { A1: "=SUM(1e308,1e308)", B1: "=A1>0", C1: "=1e999>0" } }]);
+  expect(result.get(key("s", "A1"))).toBe("#NUM!");
+  expect(result.get(key("s", "B1"))).toBe("#NUM!");
+  expect(result.get(key("s", "C1"))).toBe("#NUM!");
+});
