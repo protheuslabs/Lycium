@@ -7,7 +7,7 @@ route: /utilities/task-manager
 priority: flagship-candidate
 review_status: reviewed
 maturity: unassessed
-last_substantive_review: 2026-12-26
+last_substantive_review: 2026-12-29
 ---
 
 # Task Manager
@@ -68,3 +68,7 @@ Verification: scoped model/browser regressions added in dec26-productivity; host
 ## Open-Source Implementations
 
 [Vikunja pinned revision](https://github.com/go-vikunja/vikunja/tree/daedde34a64eed55ca6a398bfd4bf0d7a34decbb), [actual AGPL-3.0 license](https://github.com/go-vikunja/vikunja/blob/daedde34a64eed55ca6a398bfd4bf0d7a34decbb/LICENSE), [task model](https://github.com/go-vikunja/vikunja/blob/daedde34a64eed55ca6a398bfd4bf0d7a34decbb/pkg/models/tasks.go), checked December 26. Reference only: task identity, completion and query concepts apply to the local checklist/planner; adopting the backend and its network services would be disproportionate and copyleft obligations would need review. No copied code, dependencies or upstream sync obligations.
+
+## 2026-12-29 focused workflow refinement
+
+Explicit valid recurring due date and whole-number interval from 1–180 days are required; blank custom interval no longer becomes daily silently and malformed saved dates cannot roll into another month. Reused local recurrence model, existing Vikunja reference-only assessment and Microsoft To Do recurring workflow. Model tests and browser scenario cover rejected blank and valid 3-day task. Next: per-series edit semantics. Verification claims limited to tests actually executed in release validation; no competitive parity or maturity promotion.

@@ -49,3 +49,10 @@ Acceptance: all 10 desktop/mobile cases in `e2e/dec26-household.spec.ts` passed 
 - [Mealie](https://github.com/mealie-recipes/mealie/tree/9e3aa31f5f162d00ee360d6e5e55394255f6343d)
 - [Bring item and list help](https://www.getbring.com/help-center-main-categories/items-lists)
 - [AnyList](https://www.anylist.com/lists)
+
+
+## 2026-12-29 workflow refinement
+
+Restore the most recently individually removed grocery at its original list position with gathered state intact, including when the list became empty; cancel a removed item editing draft. Existing Bring/AnyList documented checklist workflows and pinned Mealie reference support recovery of local list state. No code imported. Route acceptance in e2e/dec29-life.spec.ts. Remaining: quantities and meal-to-grocery associations.
+
+Quality dimensions: functional completeness, reliability, UI/UX. Existing reference coverage and local-only storage/privacy retained; no maturity change. Integrated desktop/mobile and production verification pending.

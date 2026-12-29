@@ -16,6 +16,7 @@ export function QrGeneratorUtility() {
   const [wifiSecurity, setWifiSecurity] = useState<WifiSecurity>("WPA");
   const [emailAddress, setEmailAddress] = useState("club@campus.edu");
   const [emailSubject, setEmailSubject] = useState("Club Sign-Up");
+  const [emailBody, setEmailBody] = useState("");
   const [ecc, setEcc] = useState<QrEccLevel>("M");
   const [fgColor, setFgColor] = useState("#0f172a");
   const [bgColor, setBgColor] = useState("#ffffff");
@@ -28,7 +29,7 @@ export function QrGeneratorUtility() {
   let qr: ReturnType<typeof generateQrArtifacts> | null = null;
   let error = "";
   try {
-    const payload = buildQrPayload({ mode, text, ssid, password, wifiSecurity, hiddenWifi, emailAddress, emailSubject });
+    const payload = buildQrPayload({ mode, text, ssid, password, wifiSecurity, hiddenWifi, emailAddress, emailSubject, emailBody });
     qr = generateQrArtifacts(payload, { ecc, fgColor: safeFg, bgColor: safeBg });
   } catch (err) {
     error = err instanceof Error ? err.message : "Could not encode QR data.";
@@ -100,6 +101,7 @@ export function QrGeneratorUtility() {
           <div className="utility-subgrid">
             <label className="utility-chem-field"><span>Email address</span><input value={emailAddress} onChange={e => setEmailAddress(e.target.value)} /></label>
             <label className="utility-chem-field"><span>Subject</span><input value={emailSubject} onChange={e => setEmailSubject(e.target.value)} /></label>
+            <label className="utility-chem-field"><span>Message (optional)</span><textarea value={emailBody} onChange={e => setEmailBody(e.target.value)} rows={3}/></label>
           </div>
         )}
 

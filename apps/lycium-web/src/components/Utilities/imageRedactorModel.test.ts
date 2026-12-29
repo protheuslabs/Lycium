@@ -14,3 +14,9 @@ describe("image redactor model", () => {
     expect(normalizeRect(0.8, 0.9, -0.2, 0.1)).toEqual({ x: 0, y: 0.1, width: 0.8, height: 0.8 });
   });
 });
+
+it("bounds both output axes while preserving narrow portrait crops", () => {
+  expect(computeCropAndScale(1000, 10000, "free", 1600)).toMatchObject({ outWidth: 410, outHeight: 4096 });
+  expect(computeCropAndScale(10000, 1000, "free", NaN)).toMatchObject({ outWidth: 4096, outHeight: 410 });
+  expect(computeCropAndScale(1, 10, "16:9", 1600)).toMatchObject({ sh: 1, outHeight: 1 });
+});

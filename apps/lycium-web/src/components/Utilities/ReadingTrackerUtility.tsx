@@ -6,20 +6,8 @@ import { useEffect, useState } from "react";
 import { BookOpen, Pencil, Plus, Trash2 } from "lucide-react";
 import "./studentUtilities.css";
 
-type BookProgress = { id: string; title: string; currentPage: number; totalPages: number; targetDate?: string };
+import { requiredDailyPages, updateReadingPage, type BookProgress } from "./readingTrackerModel";
 const STORAGE_KEY = "lycium-reading-tracker-v1";
-
-function requiredDailyPages(book: BookProgress): number | null {
-  if (!book.targetDate || book.currentPage >= book.totalPages) return null;
-  const target = Date.parse(`${book.targetDate}T00:00:00Z`);
-  const today = new Date();
-  const todayUtc = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
-  if (!Number.isFinite(target)) return null;
-  const days = Math.ceil((target - todayUtc) / 86_400_000);
-  if (days < 0) return null;
-  const remainingDays = Math.max(1, days);
-  return Math.ceil((book.totalPages - book.currentPage) / remainingDays);
-}
 
 export function ReadingTrackerUtility() {
   const [listQuery, setListQuery] = useState("");
@@ -66,7 +54,7 @@ export function ReadingTrackerUtility() {
         <div className="reading-tracker-list" aria-label="Reading list">
           <UtilityListSearch value={listQuery} onChange={setListQuery} count={books.filter(item => matchesUtilitySearch(listQuery, item.title)).length} label="Books search"/>
           {books.filter(item => matchesUtilitySearch(listQuery, item.title)).map((b) => {
-            const pct = Math.min(100, Math.round((b.currentPage / Math.max(1, b.totalPages)) * 100));
+            const pct = b.currentPage >= b.totalPages ? 100 : Math.min(99, Math.round((b.currentPage / Math.max(1, b.totalPages)) * 100));
             const pace = requiredDailyPages(b);
             const finishDate = b.targetDate ? new Date(`${b.targetDate}T00:00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric" }) : "";
             return (
@@ -82,9 +70,10 @@ export function ReadingTrackerUtility() {
                         type="number"
                         min={0}
                         max={b.totalPages}
+                        step={1}
                         aria-label={`Current page for ${b.title}`}
                         value={b.currentPage}
-                        onChange={(e) => setBooks((curr) => curr.map((item) => (item.id === b.id ? { ...item, currentPage: Math.min(item.totalPages, Math.max(0, Number(e.target.value) || 0)) } : item)))}
+                        onChange={(e) => setBooks((curr) => curr.map((item) => (item.id === b.id ? updateReadingPage(item, e.target.value) : item)))}
                       />
                       <span>of {b.totalPages}</span>
                     </span>

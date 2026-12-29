@@ -80,3 +80,7 @@ Source review revises the historical limitations above without replacing them: `
 ## 2026-12-17 portfolio consolidation
 
 Added reusable master/instance groups with explicit synchronization and horizontal/vertical arrangement. Nested frames remain limited to grouped objects.
+
+### Dec 29, 2026 — scoped workflow correction
+
+Shared vector editor inherits import validation and project-local redo reset; see Vector Studio Dec 29. No new count or maturity promotion. No assessment score or maturity promotion.

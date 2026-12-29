@@ -13,6 +13,8 @@ interface TimeSlot {
 }
 
 const STORAGE_KEY = "lycium_schedule_poll_v1";
+const normalizedLabel = (value: string) => value.trim().toLocaleLowerCase().replace(/\s+/g, " ");
+export const uniquePollVoters = (voters: string[]) => [...new Map(voters.map(voter => [normalizedLabel(voter), voter.trim()])).values()];
 
 export function SchedulePollUtility() {
   const [title, setTitle] = useState("Group Study Session");
@@ -31,7 +33,7 @@ export function SchedulePollUtility() {
       if (saved) {
         const p = JSON.parse(saved);
         if (typeof p.title === "string") setTitle(p.title);
-        if (Array.isArray(p.slots)) setSlots(p.slots);
+        if (Array.isArray(p.slots)) setSlots(p.slots.filter((slot: TimeSlot) => slot && typeof slot.id === "string" && typeof slot.label === "string" && Array.isArray(slot.voters) && slot.voters.every(voter => typeof voter === "string")).map((slot: TimeSlot) => ({ ...slot, voters: uniquePollVoters(slot.voters) })));
       }
     } catch {
       // ignore
@@ -48,7 +50,6 @@ export function SchedulePollUtility() {
     }
   }, [title, slots, hydrated]);
 
-  const normalizedLabel = (value: string) => value.trim().toLocaleLowerCase().replace(/\s+/g, " ");
   const duplicateSlot = (value: string, except?: string) => slots.some(slot => slot.id !== except && normalizedLabel(slot.label) === normalizedLabel(value));
   const participantCount = new Set(slots.flatMap(slot => slot.voters.map(voter => normalizedLabel(voter)))).size;
   const addSlot = (e: React.FormEvent) => {
@@ -60,12 +61,12 @@ export function SchedulePollUtility() {
 
   const toggleVote = (slotId: string) => {
     const name = voterName.trim() || "Me";
-    const normalizedName = name.toLocaleLowerCase();
+    const normalizedName = normalizedLabel(name);
     setSlots((prev) =>
       prev.map((s) => {
         if (s.id !== slotId) return s;
-        const exists = s.voters.some((voter) => voter.trim().toLocaleLowerCase() === normalizedName);
-        return { ...s, voters: exists ? s.voters.filter((voter) => voter.trim().toLocaleLowerCase() !== normalizedName) : [...s.voters, name] };
+        const exists = s.voters.some((voter) => normalizedLabel(voter) === normalizedName);
+        return { ...s, voters: exists ? s.voters.filter((voter) => normalizedLabel(voter) !== normalizedName) : [...s.voters, name] };
       })
     );
   };
@@ -130,13 +131,13 @@ export function SchedulePollUtility() {
                   type="button"
                   onClick={() => toggleVote(s.id)}
                   className="utility-chip"
-                  aria-pressed={s.voters.some((voter) => voter.trim().toLocaleLowerCase() === (voterName.trim() || "Me").toLocaleLowerCase())}
+                  aria-pressed={s.voters.some((voter) => normalizedLabel(voter) === normalizedLabel(voterName.trim() || "Me"))}
                 >
-                  {s.voters.some((voter) => voter.trim().toLocaleLowerCase() === (voterName.trim() || "Me").toLocaleLowerCase()) ? "Remove vote" : "Vote"}
+                  {s.voters.some((voter) => normalizedLabel(voter) === normalizedLabel(voterName.trim() || "Me")) ? "Remove vote" : "Vote"}
                 </button>
                 <button
                   type="button"
-                  onClick={() => setSlots((prev) => prev.filter((x) => x.id !== s.id))}
+                  onClick={() => { setSlots((prev) => prev.filter((x) => x.id !== s.id)); if (editing?.id === s.id) setEditing(null); }}
                   className="poll-remove"
                   aria-label={`Remove ${s.label}`}
                 >

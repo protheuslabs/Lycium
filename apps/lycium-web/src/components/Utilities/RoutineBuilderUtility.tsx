@@ -17,6 +17,7 @@ export function RoutineBuilderUtility() {
   const [title, setTitle] = useState("");
   const [minutes, setMinutes] = useState("10");
   const [hydrated, setHydrated] = useState(false);
+  const [resetIds, setResetIds] = useState<string[]>([]);
   const [deleted, setDeleted] = useState<{ step: RoutineStep; index: number } | null>(null);
   const [editing, setEditing] = useState<RoutineStep | null>(null);
 
@@ -58,17 +59,18 @@ export function RoutineBuilderUtility() {
         <button type="submit" className="utility-primary-button"><Plus size={14} /> Add</button>
       </form>
 
-      <section className="routine-summary"><div><span>Routine duration</span><strong>{totalMin} min</strong></div><div><span>Time remaining</span><strong>{steps.filter(step => !step.done).reduce((sum, step) => sum + step.minutes, 0)} min left</strong></div><div><span>Steps complete</span><strong>{doneCount} / {steps.length}</strong></div><div className="routine-progress" role="progressbar" aria-label="Routine completion" aria-valuemin={0} aria-valuemax={steps.length || 1} aria-valuenow={doneCount}><span style={{ width: `${steps.length ? (doneCount / steps.length) * 100 : 0}%` }} /></div><button type="button" className="utility-chip" onClick={() => setSteps((curr) => curr.map((s) => ({ ...s, done: false })))} disabled={!doneCount}>
+      <section className="routine-summary"><div><span>Routine duration</span><strong>{totalMin} min</strong></div><div><span>Time remaining</span><strong>{steps.filter(step => !step.done).reduce((sum, step) => sum + step.minutes, 0)} min left</strong></div><div><span>Steps complete</span><strong>{doneCount} / {steps.length}</strong></div><div className="routine-progress" role="progressbar" aria-label="Routine completion" aria-valuemin={0} aria-valuemax={steps.length || 1} aria-valuenow={doneCount}><span style={{ width: `${steps.length ? (doneCount / steps.length) * 100 : 0}%` }} /></div><button type="button" className="utility-chip" onClick={() => { setResetIds(current => [...new Set([...current, ...steps.filter(step => step.done).map(step => step.id)])]); setSteps(curr => curr.map(s => ({ ...s, done: false }))); }} disabled={!doneCount}>
           <RotateCcw size={12} /> Reset
         </button>
       </section>
 
+      {resetIds.length > 0 && <button type="button" className="utility-chip" onClick={() => { setSteps(current => current.map(step => resetIds.includes(step.id) ? { ...step, done: true } : step)); setResetIds([]); }}>Undo reset</button>}
       {deleted && <button type="button" className="utility-chip" onClick={() => { setSteps(current => { const next = [...current]; next.splice(Math.min(deleted.index, next.length), 0, deleted.step); return next; }); setDeleted(null); }}>Undo removal of {deleted.step.title}</button>}
       <section className="routine-steps" aria-label="Routine steps">
         {steps.map((s, index) => (
           <article key={s.id} className={`routine-step${s.done ? " is-done" : ""}`}>
             <span className="routine-step-index">{index + 1}</span>
-            <button type="button" className="routine-check" aria-label={`Mark ${s.title} ${s.done ? "incomplete" : "complete"}`} aria-pressed={s.done} onClick={() => setSteps((curr) => curr.map((i) => (i.id === s.id ? { ...i, done: !i.done } : i)))}>
+            <button type="button" className="routine-check" aria-label={`Mark ${s.title} ${s.done ? "incomplete" : "complete"}`} aria-pressed={s.done} onClick={() => { setResetIds(current => current.filter(id => id !== s.id)); setSteps(curr => curr.map(i => i.id === s.id ? { ...i, done: !i.done } : i)); }}>
               <Check size={12} />
             </button>
             <span className="routine-step-title">{s.title}</span>
@@ -78,7 +80,7 @@ export function RoutineBuilderUtility() {
               <Trash2 size={12} />
             </button></div>
             {editing?.id === s.id && <form className="planner-inline-edit" onSubmit={event => {
-              event.preventDefault(); if (!editing.title.trim() || !Number.isInteger(editing.minutes) || editing.minutes < 1) return;
+              event.preventDefault(); if (!editing.title.trim() || !Number.isSafeInteger(editing.minutes) || editing.minutes < 1) return;
               setSteps(current => current.map(step => step.id === editing.id ? { ...step, title: editing.title.trim(), minutes: editing.minutes } : step)); setEditing(null);
             }}><label>Step title<input required value={editing.title} onChange={event => setEditing({ ...editing, title: event.target.value })}/></label>
               <label>Minutes<input required type="number" min={1} step={1} value={editing.minutes} onChange={event => setEditing({ ...editing, minutes: Number(event.target.value) })}/></label>

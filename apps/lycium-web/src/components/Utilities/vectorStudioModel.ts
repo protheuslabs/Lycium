@@ -31,7 +31,7 @@ export function parseVectorDocument(input: unknown): VectorStudioDocument {
   if (value.schemaVersion !== VECTOR_DOCUMENT_SCHEMA_VERSION) throw new Error("This Vector Studio document version is not supported.");
   if (typeof value.id !== "string" || !value.id.trim()) throw new Error("The vector document is missing its ID.");
   if (typeof value.title !== "string" || typeof value.createdAt !== "string" || typeof value.updatedAt !== "string") throw new Error("The vector document metadata is incomplete.");
-  if (!value.canvas || typeof value.canvas !== "object" || Array.isArray(value.canvas)) throw new Error("The vector document canvas data is invalid.");
+  if (!value.canvas || typeof value.canvas !== "object" || Array.isArray(value.canvas) || !Array.isArray(value.canvas.objects)) throw new Error("The vector document canvas data is invalid.");
   if (value.kind !== undefined && value.kind !== "vector" && value.kind !== "ui") throw new Error("This design workspace type is not supported.");
   // Documents created before UI Designer reused the vector editor have no kind and remain Vector Studio projects.
   const document = { ...value, kind: value.kind ?? "vector" } as VectorStudioDocument;

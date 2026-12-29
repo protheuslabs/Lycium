@@ -30,7 +30,7 @@ export function PricingSimulatorUtility() {
     { label: "Monthly churn (%)", value: churn, set: setChurn, max: 100 },
   ];
   const result = calculatePricing(price, cost, customers, churn);
-  const acquisitionMetrics = calculateAcquisition(price, cost, churn, acquisition);
+  const acquisitionMetrics = result ? calculateAcquisition(price, cost, churn, acquisition) : null;
   const currency = (value: number) => value.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 2 });
   return <div className="grid gap-4">
     <div className="grid gap-3 sm:grid-cols-2">

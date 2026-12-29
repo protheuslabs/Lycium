@@ -6,12 +6,12 @@
   },
   "academic-planner": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-26",
+    "reviewDate": "2026-12-29",
     "priority": "medium"
   },
   "algorithm-visualizer": {
     "maturity": "unassessed",
-    "reviewDate": null,
+    "reviewDate": "2026-12-29",
     "priority": "standard"
   },
   "ambient-sound-mixer": {
@@ -46,7 +46,7 @@
   },
   "barcode-generator": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-15",
+    "reviewDate": "2026-12-29",
     "priority": "standard"
   },
   "batch-renamer": {
@@ -160,7 +160,7 @@
   },
   "dev-encoding": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-16",
+    "reviewDate": "2026-12-29",
     "priority": "standard"
   },
   "diagram-studio": {
@@ -240,7 +240,7 @@
   },
   "file-checksum": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-16",
+    "reviewDate": "2026-12-29",
     "priority": "standard"
   },
   "file-converter": {
@@ -340,7 +340,7 @@
   },
   "image-redactor": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-26",
+    "reviewDate": "2026-12-29",
     "priority": "standard"
   },
   "image-to-pdf": {
@@ -400,7 +400,7 @@
   },
   "markdown-editor": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-25",
+    "reviewDate": "2026-12-29",
     "priority": "standard"
   },
   "markdown-table": {
@@ -595,7 +595,7 @@
   },
   "qr-generator": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-09",
+    "reviewDate": "2026-12-29",
     "priority": "standard"
   },
   "qr-scanner": {
@@ -640,7 +640,7 @@
   },
   "reference-manager": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-26",
+    "reviewDate": "2026-12-29",
     "priority": "flagship-candidate"
   },
   "regex-tester": {
@@ -720,7 +720,7 @@
   },
   "signature-maker": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-26",
+    "reviewDate": "2026-12-29",
     "priority": "standard"
   },
   "significant-figures": {
@@ -795,7 +795,7 @@
   },
   "task-manager": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-26",
+    "reviewDate": "2026-12-29",
     "priority": "flagship-candidate"
   },
   "teleprompter": {
@@ -915,7 +915,7 @@
   },
   "writing-clarity": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-15",
+    "reviewDate": "2026-12-29",
     "priority": "standard"
   }
 }

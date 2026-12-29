@@ -37,7 +37,15 @@ export function SignatureMakerUtility() {
   };
   const finish = (event: React.PointerEvent<HTMLCanvasElement>) => {
     if (active.current?.pointer !== event.pointerId) return;
-    strokes.current.push(active.current.stroke); redoStrokes.current = []; setRedoCount(0); active.current = null; setCount(strokes.current.length);
+    const final = point(event);
+    const last = active.current.stroke.points.at(-1);
+    if (!last || last.x !== final.x || last.y !== final.y) active.current.stroke.points.push(final);
+    strokes.current.push(active.current.stroke); redoStrokes.current = []; setRedoCount(0); active.current = null; setCount(strokes.current.length); redraw();
+  };
+  const cancel = (event: React.PointerEvent<HTMLCanvasElement>) => {
+    if (active.current?.pointer !== event.pointerId) return;
+    active.current = null;
+    redraw();
   };
   const download = () => {
     let source = canvasRef.current;
@@ -83,7 +91,7 @@ export function SignatureMakerUtility() {
         if (active.current?.pointer !== event.pointerId) return;
         active.current.stroke.points.push(point(event)); redraw();
       }}
-      onPointerUp={finish} onPointerCancel={finish} onLostPointerCapture={finish}/>
+      onPointerUp={finish} onPointerCancel={cancel} onLostPointerCapture={cancel}/>
     <label className="inline-flex items-center gap-2 text-sm"><input type="checkbox" checked={crop} onChange={event => setCrop(event.target.checked)}/> Trim transparent margins on export</label>
     <small>Draw with a mouse, pen or touch. The PNG has a transparent background.</small>
   </div>;

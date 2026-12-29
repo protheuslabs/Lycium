@@ -45,15 +45,15 @@ export function computeCropAndScale(
     const target = ASPECT_RATIOS[preset];
     const current = naturalWidth / naturalHeight;
     if (current > target) {
-      sw = Math.round(naturalHeight * target);
+      sw = Math.max(1, Math.round(naturalHeight * target));
       sx = Math.round((naturalWidth - sw) / 2);
     } else if (current < target) {
-      sh = Math.round(naturalWidth / target);
+      sh = Math.max(1, Math.round(naturalWidth / target));
       sy = Math.round((naturalHeight - sh) / 2);
     }
   }
-  const safeMax = Number.isFinite(maxWidth) && maxWidth > 16 ? Math.min(4096, Math.round(maxWidth)) : sw;
-  const scale = sw > safeMax ? safeMax / sw : 1;
+  const safeMax = Number.isFinite(maxWidth) && maxWidth > 16 ? Math.min(4096, Math.round(maxWidth)) : Math.min(sw, 4096);
+  const scale = Math.min(1, safeMax / sw, 4096 / sh);
   return {
     sx,
     sy,

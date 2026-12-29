@@ -48,6 +48,8 @@ export function TimeTrackerUtility() {
   const [editing, setEditing] = useState<TimeEntry | null>(null);
   const [editSeconds, setEditSeconds] = useState("");
   const [ready, setReady] = useState(false);
+  const [showAll, setShowAll] = useState(false);
+  const [deleted, setDeleted] = useState<{ entry: TimeEntry; index: number } | null>(null);
 
   useEffect(() => {
     let loaded: TimeEntry[] = [];
@@ -181,15 +183,16 @@ export function TimeTrackerUtility() {
         <div><span>Sessions</span><strong>{entries.length}</strong></div>
       </div>
 
+      {deleted && <div className="utility-row-actions"><span role="status">Session deleted.</span><button className="utility-chip" type="button" onClick={() => { const next = [...entries]; next.splice(deleted.index, 0, deleted.entry); saveEntries(next); setDeleted(null); }}>Undo deletion</button></div>}
       {entries.length > 0 && (
         <section className="time-tracker-history" aria-label="Recent time entries">
-          <header><h3>Recent sessions</h3><button type="button" className="time-tracker-export" onClick={downloadCsv}><Download size={14} /> Export CSV</button></header>
-          {entries.slice(0, 15).map((e) => (
+          <header><h3>{showAll ? "All sessions" : "Recent sessions"}</h3><button type="button" className="time-tracker-export" onClick={downloadCsv}><Download size={14} /> Export CSV</button></header>
+          {(showAll ? entries : entries.slice(0, 15)).map((e) => (
             <div key={e.id} className="time-tracker-entry">
               <div><strong>{e.activity}</strong><span>{e.project} · {formatEndedAt(e.endedAt)}</span></div>
               <strong className="time-tracker-entry-duration">{fmtDuration(e.seconds)}</strong>
               <div className="time-entry-actions"><button type="button" className="utility-chip" aria-label={`Edit ${e.activity}`} onClick={() => { setEditing({ ...e }); setEditSeconds(String(e.seconds)); }}><Pencil size={12}/></button>
-              <button type="button" className="utility-chip" aria-label={`Delete ${e.activity}`} onClick={() => { saveEntries(entries.filter(item => item.id !== e.id)); if (editing?.id === e.id) setEditing(null); }}>
+              <button type="button" className="utility-chip" aria-label={`Delete ${e.activity}`} onClick={() => { setDeleted({ entry: e, index: entries.indexOf(e) }); saveEntries(entries.filter(item => item.id !== e.id)); if (editing?.id === e.id) setEditing(null); }}>
                   <Trash2 size={12} />
               </button></div>
               {editing?.id === e.id && <form className="study-tracker-edit" onSubmit={event => {
@@ -204,6 +207,7 @@ export function TimeTrackerUtility() {
               </form>}
             </div>
           ))}
+          {entries.length > 15 && <button className="utility-chip" type="button" onClick={() => setShowAll(current => !current)}>{showAll ? "Show recent 15" : `Show all ${entries.length} sessions`}</button>}
         </section>
       )}
     </div>

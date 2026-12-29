@@ -6,7 +6,7 @@ subject: "General"
 route: /utilities/barcode-generator
 priority: standard
 review_status: implementation-audited-partial-browser-review-pending
-last_substantive_review: 2026-12-15
+last_substantive_review: 2026-12-29
 ---
 
 # Barcode Generator
@@ -41,3 +41,10 @@ Verification: targeted ESLint and `git diff --check` passed. No tests or rendere
 ## Open-Source Implementations
 
 JsBarcode pinned [fbe17cb](https://github.com/lindell/JsBarcode/tree/fbe17cbff898ae6a4797b4489bd66034d2ae8e7e), [MIT license](https://github.com/lindell/JsBarcode/blob/fbe17cbff898ae6a4797b4489bd66034d2ae8e7e/MIT-LICENSE.txt), [Code39 implementation](https://github.com/lindell/JsBarcode/blob/fbe17cbff898ae6a4797b4489bd66034d2ae8e7e/src/barcodes/CODE39/index.js). Reference only; browser compatible, no code imported or dependency obligations incurred. Maintain the scoped encoder and tested export; multi-symbology adoption remains a separate decision.
+
+
+## 2026-12-29 scoped workflow pass
+
+Existing JsBarcode MIT reference and Code 39 model retained: exported SVG now carries the XML namespace, so standalone image readers can render it and PNG conversion can decode it. SVG object URL remains valid until the download starts. No new library; physical barcode scanner verification remains pending.
+
+Verification: related model suite passed (15 tests across QR, checksum, redaction, and Code 39); dec29-media.spec.ts added for representative UI/download, pointer and error paths. Browser and deployment verification pending; no score or maturity promotion.

@@ -6,7 +6,7 @@ subject: "Study & Teaching"
 route: /utilities/academic-planner
 priority: medium
 review_status: reviewed
-last_substantive_review: 2026-12-26
+last_substantive_review: 2026-12-29
 ---
 
 # Academic Planner
@@ -56,3 +56,7 @@ Verification: scoped model/browser regressions added in dec26-productivity; host
 ## Open-Source Implementations
 
 [Vikunja pinned revision](https://github.com/go-vikunja/vikunja/tree/daedde34a64eed55ca6a398bfd4bf0d7a34decbb), [actual AGPL-3.0 license](https://github.com/go-vikunja/vikunja/blob/daedde34a64eed55ca6a398bfd4bf0d7a34decbb/LICENSE), [task model](https://github.com/go-vikunja/vikunja/blob/daedde34a64eed55ca6a398bfd4bf0d7a34decbb/pkg/models/tasks.go), checked December 26. Reference only: task identity, completion and query concepts apply to the local checklist/planner; adopting the backend and its network services would be disproportionate and copyleft obligations would need review. No copied code, dependencies or upstream sync obligations.
+
+## 2026-12-29 focused workflow refinement
+
+Calendar recurrence uses UTC calendar-date arithmetic to prevent DST and timezone date drift; respects a supplied semester end (up to 104 occurrences, or 16 without an end date), rejects out-of-semester series rather than silently inserting a single event. Event model rejects incomplete and nonfinite time pairs. Existing MyStudyLife/myHomework and pinned Vikunja reference reviewed 2026-12-26 remain relevant; no new code or dependencies. Model tests cover long semester and incomplete times; browser scenario covers out-of-range input. Next: editing a whole recurring series. Verification claims limited to tests actually executed in release validation; no competitive parity or maturity promotion.

@@ -32,3 +32,8 @@ describe("local reference manager model", () => {
     expect(assignReferencesToCollection(withCollection, ["ref-1"], null).references[0]?.collectionIds).toEqual([]);
   });
 });
+
+it("finds saved sources using publisher identifiers, URLs and container titles", () => {
+  const saved = saveReference(DEFAULT_REFERENCE_MANAGER, { ...reference, doi:"10.1234/example", isbn:"9780140328721", containerTitle:"Review of Computing" });
+  for (const q of ["10.1234/EXAMPLE", "9780140328721", "example.org", "Review of Computing"]) expect(searchReferences(saved,q)).toHaveLength(1);
+});
