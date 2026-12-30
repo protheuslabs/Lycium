@@ -189,3 +189,42 @@
     padding: 0.65rem;
   }
 }
+
+/* The workspace is often constrained independently of the viewport (including
+   compact standalone utility surfaces and Quick Tools). */
+.event-planner {
+  container-type: inline-size;
+}
+
+@container (max-width: 600px) {
+  .event-panels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .event-settings {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .event-export {
+    justify-self: start;
+  }
+}
+
+.event-inline-form > input {
+  width: 0;
+}
+
+.event-list-row > label,
+.event-list-row > span {
+  flex: 1 1 auto;
+}
+
+.event-list-row > div {
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+
+@container (max-width: 260px) {
+  .event-panel > header,
+  .event-list-row {
+    flex-wrap: wrap;
+  }
+}

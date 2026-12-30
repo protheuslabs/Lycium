@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 
 test("line chart retains single observation, labels and signed axis", async ({page}) => {
   await page.goto("/Lycium/utilities/chart-builder");
-  await page.getByLabel("Type", { exact: true }).selectOption("line");
+  await page.getByRole("combobox", { name: "Type", exact: true }).selectOption("line");
   await page.getByLabel("Data (Label, Value per line)").fill("Only,-20");
   const plot = page.getByRole("img", {name:"Weekly Study Minutes"});
   await expect(plot.locator("circle")).toHaveAttribute("cx","262");
@@ -18,7 +18,7 @@ test("financial import rejects missing assumptions and shows opening liquidity",
   await page.locator('input[type=file]').setInputFiles({
     name:"invalid.json", mimeType:"application/json", buffer:Buffer.from(JSON.stringify({schemaVersion:1,id:"fixture",title:"Invalid",currency:"USD",horizonMonths:1,initialCash:1,revenueStreams:[],operatingExpenses:[],personnelExpenses:[],capitalExpenses:[],financing:[{id:"a",name:"Funding",month:1}],scenarios:[{id:"b",name:"Base",revenueMultiplier:1,growthAdjustmentPct:0,expenseMultiplier:1,capitalMultiplier:1}]}))
   });
-  await expect(page.getByRole("alert")).toContainText("finite numbers");
+  await expect(page.getByRole("region", {name:"Financial Modeling Studio"}).getByRole("alert")).toContainText("finite numbers");
   await page.getByLabel("Starting cash").fill("-1");
   await expect(page.getByLabel("Base scenario summary")).toContainText("Below zero at opening");
 });
