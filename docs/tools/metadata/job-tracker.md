@@ -6,7 +6,7 @@ subject: "Business & Finance"
 route: /utilities/job-tracker
 priority: standard
 review_status: implementation-audited-partial-browser-review-pending
-last_substantive_review: 2026-12-15
+last_substantive_review: 2026-12-29
 ---
 
 # Job Application Tracker
@@ -70,3 +70,17 @@ Evidence: both new synthetic regressions failed on main on desktop and Pixel 7 (
 Imported date-only applied and follow-up fields (for example, December 23) appeared one day early in a Pacific-time browser because the presentation treated them as UTC instants. Reproduced on exact deployed main in Chromium desktop and Pixel 7 using synthetic CSV. Preserve the imported calendar day in displayed labels while genuine timestamp records retain local date formatting. Related workflow references already reviewed: Teal job-grid and Huntr activity date triage above. No schema, underlying date, reminder scheduling, dependency or maturity change. Regression covers date-only and timestamp rows before and after reload; production verification of the fix remains pending.
 
 Scoped minified CRM browser replay passed 16/16 desktop/Pixel 7 cases (including this regression and the prior 14 workflow checks); 23/23 existing model/service tests and scoped strict TypeScript passed. Full application and hosted release gates are still required.
+
+## 2026-12-20 résumé versions and agent handoff
+
+Documents supports named browser-local résumé versions from uploads or pasted text, an optional application link, and a résumé-only filter. The user downloads one selected file for an agent chat, not the complete CRM backup. No background access, upload to an agent, server storage, or application submission is implied. Existing documents and backups remain supported; the optional document kind and original filename preserve categorization and file type without requiring a migration. [Teal's job tracking guide](https://help.tealhq.com/en/articles/14435727-how-to-track-your-job-applications) is a workflow reference for linking the specific résumé version to a job.
+
+### Open-Source Implementations
+
+- Reference only: [OpenResume](https://github.com/xitanggg/open-resume/tree/4f8255a2c763479837f69f1dccf2a3338730cd79) at `4f8255a2c763479837f69f1dccf2a3338730cd79`, AGPL-3.0 per repository LICENSE. Reviewed the README's browser PDF parsing and `parseResumeFromPdf` architecture. Parser adoption, dependency integration, and license obligations are out of scope: reuse Lycium's existing IndexedDB attachment and download primitives instead. No third-party code or new dependencies.
+
+## 2026-12-22 portable backup review
+
+A snapshot exported from a different browser may be older or contain independent changes; the local change counter is not a synchronization version. Before existing full replacement, review export/save timestamps, both record counts and matching-ID differences across applications, companies, contacts, activities, notes, documents and stages. Application details show both roles/stages or which copy has a record. Closing the review leaves storage unchanged; replacement still requires explicit confirmation. Backup filenames include revision and export time. This is metadata comparison, not a merge or a guarantee of attachment integrity; existing restore still validates the file. No network, schema or rating changes.
+
+Reference workflow: [Teal migration review](https://help.tealhq.com/en/articles/19026253-move-your-jobs-contacts-and-resume-information-from-teal-3-to-teal-4) displays incoming mapping; [Firefox profile recovery](https://support.mozilla.org/en-US/kb/restore-bookmarks-passwords-and-data-from-an-old-firefox-profile) recommends backing up current data before recovery; [Git diff --no-index](https://git-scm.com/docs/git-diff) compares independent snapshots without modifying them. Reviewed Dec 22. Reused the existing CRM parser, IndexedDB store and restore contract. Comparator is a scoped typed data comparison, not a new general diff engine; no pasted upstream code or dependencies. Follow-up: design safely reviewed per-record reconciliation, including attachments and independently created IDs, before offering additive import.
