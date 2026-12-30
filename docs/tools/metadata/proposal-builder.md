@@ -6,7 +6,7 @@ subject: "Business & Finance"
 route: /utilities/proposal-builder
 priority: standard
 review_status: implementation-audited-partial-browser-review-pending
-last_substantive_review: 2026-12-27
+last_substantive_review: 2026-12-30
 ---
 
 # Proposal Builder
@@ -33,3 +33,7 @@ TypeScript and targeted tests checked. Scenario creation and KPI editing verifie
 - Exact cents accounting, invalid empty or fractional-cent amounts block totals/exports rather than silently rounding individual prices. Flat dollar items remain supported (quantity defaults to one). No tax or signature workflow.
 
 Verification: targeted deterministic tests in dec27-business.test.ts and existing pricing/scenario model tests pass (10 total across three files); exact browser cases in dec27-business.spec.ts awaiting combined run. No score or maturity promotion.
+
+## 2026-12-30 scoped workflow pass
+
+Prevent exporting a nameless proposal, missing client, empty line-item list or unnamed deliverable even when prices are valid. PandaDoc itemized quote reference: visible named scope before exporting; numeric display remains independent. Existing internal download/state primitives reused; references reviewed previously via first-party documentation, no new competitor hands-on claim, new dependencies or upstream code copied. Added targeted desktop/mobile synthetic acceptance in `e2e/dec30-business.spec.ts`; shared model tests in `dec30BusinessModel.test.ts`. Integrated build and release verification pending; no rating or maturity promotion.

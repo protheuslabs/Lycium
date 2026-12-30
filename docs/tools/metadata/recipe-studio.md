@@ -6,7 +6,7 @@ subject: "General"
 route: /utilities/recipe-studio
 priority: standard
 review_status: implementation-audited-partial-browser-review-pending
-last_substantive_review: 2026-12-27
+last_substantive_review: 2026-12-30
 ---
 
 # Recipe Studio
@@ -39,3 +39,7 @@ Edit saved recipes without duplicates, with bounded whole servings; search title
 ## Remaining gaps
 
 Recipe scaling, units and collection export need assessment.
+
+## 2026-12-30 scoped workflow pass
+
+Download each recipe’s shopping list as UTF-8 plain text with original ingredients and serving count; independently undo last removed recipe preserving its details. Paprika ingredient/grocery workflow, Mealie existing pinned reference only. No automatic ingredient scaling. Existing internal download/state primitives reused; references reviewed previously via first-party documentation, no new competitor hands-on claim, new dependencies or upstream code copied. Added targeted desktop/mobile synthetic acceptance in `e2e/dec30-business.spec.ts`; shared model tests in `dec30BusinessModel.test.ts`. Integrated build and release verification pending; no rating or maturity promotion.

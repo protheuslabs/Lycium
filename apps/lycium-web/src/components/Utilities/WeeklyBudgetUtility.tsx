@@ -25,8 +25,8 @@ export function WeeklyBudgetUtility() {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw) as { income?: string; savingsGoal?: string; expenses?: BudgetExpense[] };
-        if (parsed.income) setIncome(parsed.income);
-        if (parsed.savingsGoal) setSavingsGoal(parsed.savingsGoal);
+        if (typeof parsed.income === "string") setIncome(parsed.income);
+        if (typeof parsed.savingsGoal === "string") setSavingsGoal(parsed.savingsGoal);
         if (parsed.expenses) setExpenses(parsed.expenses);
       }
     } catch { /* Optional */ }

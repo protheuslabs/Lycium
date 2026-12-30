@@ -40,3 +40,19 @@ describe("financial modeling projections", () => {
     expect(csv.split("\r\n")[0]).toContain("Ending cash");
   });
 });
+
+it("refuses omitted, null and string assumptions instead of silently forecasting zero", () => {
+  const model = createFinancialModel();
+  expect(() => validateFinancialModel({ ...model, revenueStreams: [{ ...model.revenueStreams[0], monthOneRevenue: "8000" }] })).toThrow(/finite numbers/);
+  expect(() => validateFinancialModel({ ...model, financing: [{ id: "f", name: "Funding", month: 1 }] })).toThrow(/finite numbers/);
+  expect(() => validateFinancialModel({ ...model, scenarios: [{ ...model.scenarios[0], capitalMultiplier: null }] })).toThrow(/finite numbers/);
+});
+it("includes the opening balance in liquidity and flags initial negative cash", () => {
+  const model = createFinancialModel();
+  model.initialCash = -10;
+  model.horizonMonths = 1;
+  model.financing = [{ id: "f", name: "Funding", amount: 100000, month: 1 }];
+  const rows = projectScenario(model, model.scenarios[0]!);
+  expect(scenarioSummary(rows, model.initialCash)).toMatchObject({ minimumCash: -10, cashExhaustionMonth: 0 });
+  expect(rows[0]!.endingCash).toBeGreaterThan(0);
+});

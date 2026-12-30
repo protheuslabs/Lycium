@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { Download } from "lucide-react";
 import "./personalWikiRefinements.css";
+import { extractWikiLinks } from "./personalWikiLinks";
 
 interface WikiPage {
   id: string;
@@ -68,6 +69,7 @@ export function PersonalWikiUtility() {
     const existing = pages.find((p) => p.title.toLowerCase() === newTitle.trim().toLowerCase());
     if (existing) {
       setActiveId(existing.id);
+      setSearch("");
       setNewTitle("");
       return;
     }
@@ -80,6 +82,7 @@ export function PersonalWikiUtility() {
     };
     setPages((prev) => [...prev, page]);
     setActiveId(id);
+    setSearch("");
     setNewTitle("");
   };
 
@@ -92,6 +95,7 @@ export function PersonalWikiUtility() {
   const openWikiLink = (title: string) => {
     title = title.trim();
     if (!title) return;
+    setSearch("");
     const match = pages.find((p) => p.title.toLowerCase() === title.toLowerCase());
     if (match) {
       setActiveId(match.id);
@@ -102,8 +106,8 @@ export function PersonalWikiUtility() {
     }
   };
 
-  const linksInPage = Array.from(activePage.content.matchAll(/\[\[([^\]]+)\]\]/g)).map((m) => m[1]);
-  const backlinks = pages.filter((page) => page.id !== activePage.id && Array.from(page.content.matchAll(/\[\[([^\]]+)\]\]/g)).some((match) => match[1].trim().toLowerCase() === activePage.title.toLowerCase()));
+  const linksInPage = extractWikiLinks(activePage.content);
+  const backlinks = pages.filter((page) => page.id !== activePage.id && extractWikiLinks(page.content).some((title) => title.toLowerCase() === activePage.title.toLowerCase()));
   const normalizedSearch = search.trim().toLowerCase();
   const filteredPages = pages.filter((p) => p.title.toLowerCase().includes(normalizedSearch) || p.content.toLowerCase().includes(normalizedSearch));
   const exportWiki = () => {
@@ -130,12 +134,12 @@ export function PersonalWikiUtility() {
         <form onSubmit={createPage} className="flex gap-1">
           <input
             type="text"
-            placeholder="New page..."
+            aria-label="New page title" placeholder="New page..."
             value={newTitle}
             onChange={(e) => setNewTitle(e.target.value)}
             className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-800"
           />
-          <button type="submit" className="rounded-lg bg-indigo-600 px-2.5 py-1.5 text-xs font-medium text-white">
+          <button type="submit" aria-label="Create page" className="rounded-lg bg-indigo-600 px-2.5 py-1.5 text-xs font-medium text-white">
             +
           </button>
         </form>

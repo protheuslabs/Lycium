@@ -1,6 +1,6 @@
 # Lycium Shared Primitive Catalog
 
-Updated: 2026-12-13
+Updated: 2026-12-30
 
 **Before implementing any new tool capability, check this catalog and [the Mini-SaaS shared capability registry](mini-saas-product-initiative.md#shared-capability-registry) so tools compose existing browser-native primitives rather than duplicating audio, PDF, ASR, data, or handoff stacks.**
 
@@ -157,6 +157,14 @@ Substantial shared primitives must remain:
 - **Known limits:** Not Excel-compatible in full; formula set and worksheet dimensions remain intentionally bounded, and no spreadsheet file import/export is provided by the evaluator.
 
 ---
+
+### Local list removal and recovery
+
+- **Location:** `apps/lycium-web/src/components/Utilities/localListUndo.ts`
+- **API:** `captureRemoval`, `restoreRemoval`, `restoreRemovals` preserve identity and neighboring-row order while restoring only explicitly removed records.
+- **Consumers:** Event Planner, Family Organizer, Packing List.
+- **Dependencies:** None; pure TypeScript, in-session recovery only; does not alter persistence or replace concurrent records.
+- **Tests:** `localListUndo.test.ts`, `e2e/dec30-life.spec.ts`.
 
 ## Approved & Queued Shared Primitives (Implementation Roadmap Order)
 

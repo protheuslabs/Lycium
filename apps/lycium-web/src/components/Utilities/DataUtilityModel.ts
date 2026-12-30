@@ -62,7 +62,8 @@ export function parseCsv(text: string): string[][] {
       }
       closed = false;
     } else {
-      if (closed && !/\s/.test(char)) throw new Error("Unexpected text after a quoted CSV cell.");
+      if (closed) throw new Error("Unexpected text after a quoted CSV cell.");
+      if (char === '"') throw new Error("Unexpected quote in an unquoted CSV cell.");
       cell += char;
     }
   }
@@ -90,7 +91,10 @@ function csvCell(value: unknown): string {
 
 export function jsonToCsv(text: string): string {
   checkTextSize(text);
-  const value: unknown = JSON.parse(text);
+  const value: unknown = JSON.parse(text, (_key, item: unknown) => {
+    if (typeof item === "number" && !Number.isFinite(item)) throw new Error("JSON number exceeds the supported numeric range.");
+    return item;
+  });
   if (!Array.isArray(value) || !value.length || value.length > MAX_ROWS || value.some(row => !row || typeof row !== "object" || Array.isArray(row))) throw new Error(`JSON must be an array of 1 to ${MAX_ROWS} objects.`);
   const keys = Object.keys(value[0] as Record<string, unknown>);
   if (!keys.length || keys.length > MAX_COLUMNS || value.some(row =>

@@ -71,3 +71,6 @@ These user-supplied proposals are candidates, not verified gaps. Audit the curre
 ## 2026-12-26 reliability pass
 
 Retained the two existing software references. Reviewed the Papa Parse import/export workflow and Miller's file conversion workflow as documented above; this pass does not change the parser or encoding. A slow asynchronous import previously overwrote newer manual edits, direction changes, or more recent files. Use a request revision counter so the latest action wins. Imported file downloads now retain the source basename and change only the format extension, helping distinguish multiple converted datasets. Tests exercise a deliberately delayed file read and real JSON download. No code or dependency reused; no maturity change.
+
+## 2026-12-30 reliability pass
+Existing Papa Parse and Miller format references support predictable strict interchange. Reject unexpected unquoted quotes and text after a closed quoted field rather than quietly changing values; retain quoted whitespace. JSON-to-CSV now detects out-of-range numeric values even inside nested data instead of silently emitting null/blank. Existing local parser and column semantics retained; no dependency or upstream code adopted. Model and desktop/mobile regression fixtures added.

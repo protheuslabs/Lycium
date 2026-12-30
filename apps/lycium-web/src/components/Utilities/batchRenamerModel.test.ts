@@ -37,3 +37,12 @@ it("uses literal search and replacement even when case is ignored, and keeps col
   expect(buildRenamePlan(["Ä-ä.txt"], "", "ä", "x", "original", 1, 1, false, {caseSensitive:false, allOccurrences:false})[0]?.nextName).toBe("x-ä.txt");
   expect(() => buildRenamePlan(["aB.txt","ab.txt"], "", "b", "x", "original", 1, 1, false, {caseSensitive:false})).toThrow(/duplicate/);
 });
+
+it("rejects nonportable names and byte limits before producing an archive", () => {
+  const rename = (name: string, prefix = "") => buildRenamePlan([name], prefix, "", "", "original", 1, 1, false);
+  expect(() => rename("CON.txt")).toThrow(/Windows/);
+  expect(() => rename("file?.txt")).toThrow(/Windows/);
+  expect(() => rename("file.txt ")).toThrow(/Windows/);
+  expect(() => rename("é".repeat(120) + ".txt", "long-prefix-12345")).toThrow(/255 UTF-8/);
+  expect(() => buildRenamePlan(["é.txt", "e\u0301.txt"], "", "", "", "original", 1, 1, false)).toThrow(/duplicate/);
+});

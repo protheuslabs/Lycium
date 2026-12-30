@@ -6,7 +6,7 @@ subject: "General"
 route: /utilities/gift-planner
 priority: standard
 review_status: implementation-audited-partial-browser-review-pending
-last_substantive_review: 2026-12-26
+last_substantive_review: 2026-12-30
 ---
 
 # Gift Planner
@@ -41,3 +41,10 @@ Acceptance: all 10 desktop/mobile cases in `e2e/dec26-household.spec.ts` passed 
 
 - [Giftster Shopping List](https://help.giftster.com/article/99-how-to-use-my-shopping-list)
 - [GiftTracker](https://gifttracker.net/)
+
+
+## 2026-12-30 workflow correction
+
+Add an explicit matching-gifts CSV export respecting recipient, status and search; retain the existing complete ledger export. Giftster and GiftTracker references distinguish recipient budgets and purchase progress.
+
+Reference coverage reviewed against the existing product documentation and source evidence; no new dependency, source adoption or license obligation. Local React state and existing portable export paths reused. Acceptance: targeted deterministic local-list tests and desktop/mobile cases in `e2e/dec30-life.spec.ts`; full combined and production verification pending. No score or maturity promotion. Next: inspect remaining workflows and independent accessibility evidence.

@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { Download, Pencil, Trash2 } from "lucide-react";
 import { editEventTask, renameGuest, type EventTask, type Guest } from "./plannerEdits";
+import { captureRemoval, eventPlanFilename, restoreRemoval, type RemovedRow } from "./localListUndo";
 import "./studentUtilities.css";
 import "./eventPlannerRefinements.css";
 import "./plannerEditing.css";
@@ -20,6 +21,7 @@ export function EventPlannerUtility() {
     { id: "1", name: "Alex", rsvp: "Going" },
     { id: "2", name: "Sam", rsvp: "Invited" },
   ]);
+  const [removed, setRemoved] = useState<{ kind: "task"; row: RemovedRow<EventTask> } | { kind: "guest"; row: RemovedRow<Guest> } | null>(null);
   const [newTask, setNewTask] = useState("");
   const [newGuest, setNewGuest] = useState("");
   const [rsvpFilter, setRsvpFilter] = useState<Guest["rsvp"] | "All">("All");
@@ -80,7 +82,7 @@ export function EventPlannerUtility() {
     const url = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" }));
     const link = document.createElement("a");
     link.href = url;
-    link.download = `${(eventName.trim() || "event-plan").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}.md`;
+    link.download = eventPlanFilename(eventName);
     link.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 0);
   };
@@ -109,6 +111,7 @@ export function EventPlannerUtility() {
 
       <div className="event-snapshot"><span>{tasks.filter((task) => task.done).length}/{tasks.length} tasks complete</span><span>{goingCount} going · {maybeCount} maybe · {guests.length} total</span></div>
 
+      {removed && <button type="button" className="utility-chip" onClick={() => { if (removed.kind === "task") setTasks(current => restoreRemoval(current, removed.row)); else setGuests(current => restoreRemoval(current, removed.row)); setRemoved(null); }}>Undo removal of {removed.kind === "task" ? removed.row.item.title : removed.row.item.name}</button>}
       <div className="event-panels">
         <section className="event-panel">
           <header><h3>Checklist</h3><span>{tasks.filter((task) => task.done).length} of {tasks.length} done</span></header>
@@ -138,7 +141,7 @@ export function EventPlannerUtility() {
                 <div className="planner-row-actions"><button type="button" className="event-remove" aria-label={`Edit task ${t.title}`} onClick={() => setEditing({ kind: "task", id: t.id, value: t.title })}><Pencil size={14}/></button><button
                   type="button"
                   aria-label={`Remove task ${t.title}`}
-                  onClick={() => setTasks((prev) => prev.filter((x) => x.id !== t.id))}
+                  onClick={() => { setRemoved({ kind: "task", row: captureRemoval(tasks, t) }); setTasks(prev => prev.filter(x => x.id !== t.id)); if (editing?.kind === "task" && editing.id === t.id) setEditing(null); }}
                   className="event-remove"
                 >
                   <Trash2 size={14} />
@@ -192,7 +195,7 @@ export function EventPlannerUtility() {
                   <button
                     type="button"
                     aria-label={`Remove guest ${g.name}`}
-                    onClick={() => setGuests((prev) => prev.filter((x) => x.id !== g.id))}
+                    onClick={() => { setRemoved({ kind: "guest", row: captureRemoval(guests, g) }); setGuests(prev => prev.filter(x => x.id !== g.id)); if (editing?.kind === "guest" && editing.id === g.id) setEditing(null); }}
                     className="event-remove"
                   >
                     <Trash2 size={14} />

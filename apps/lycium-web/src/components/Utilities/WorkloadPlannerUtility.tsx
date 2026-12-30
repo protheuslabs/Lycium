@@ -25,6 +25,8 @@ export function WorkloadPlannerUtility() {
   const [day, setDay] = useState("Mon");
   const [hours, setHours] = useState("2");
   const [hydrated, setHydrated] = useState(false);
+  const [editId, setEditId] = useState<string | null>(null);
+  const [editTitle, setEditTitle] = useState("");
 
   useEffect(() => {
     try {
@@ -60,6 +62,7 @@ export function WorkloadPlannerUtility() {
 
   const removeCommitment = (id: string) => {
     setItems((prev) => prev.filter((item) => item.id !== id));
+    if (editId === id) setEditId(null);
   };
 
   const updateCommitmentHours = (id: string, value: string) => {
@@ -169,7 +172,7 @@ export function WorkloadPlannerUtility() {
                   )}
                   {d.items.map((item) => (
                     <li key={item.id} className="flex items-center justify-between gap-2 text-xs text-slate-700 dark:text-slate-300">
-                      <span className="truncate">{item.title}</span>
+                      {editId === item.id ? <form className="min-w-0 flex flex-wrap gap-1" onSubmit={event => { event.preventDefault(); if (!editTitle.trim()) return; setItems(previous => previous.map(entry => entry.id === item.id ? { ...entry, title: editTitle.trim() } : entry)); setEditId(null); }}><input className="min-w-0 w-full" aria-label="Edit commitment name" value={editTitle} onChange={event => setEditTitle(event.target.value)} autoFocus/><button type="submit" disabled={!editTitle.trim()}>Save</button><button type="button" onClick={() => setEditId(null)}>Cancel</button></form> : <div className="flex min-w-0 w-full items-center gap-1"><span className="min-w-0 flex-1 break-words">{item.title}</span><button type="button" className="shrink-0" aria-label={`Rename ${item.title}`} onClick={() => { setEditId(item.id); setEditTitle(item.title); }}>Edit</button></div>}
                       <div className="flex items-center gap-1.5 shrink-0">
                         <select aria-label={`Day for ${item.title}`} value={item.day} onChange={(event) => { const day = event.target.value; setItems((previous) => previous.map((entry) => entry.id === item.id ? { ...entry, day } : entry)); }}>{DAYS.map((day) => <option key={day}>{day}</option>)}</select>
                         <label className="workload-hours"><input aria-label={`Hours for ${item.title}`} type="number" min={0.25} max={24} step={0.25} value={item.hours} onChange={(event) => updateCommitmentHours(item.id, event.target.value)} /></label>

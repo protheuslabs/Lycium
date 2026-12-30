@@ -6,7 +6,7 @@ subject: "General"
 route: /utilities/image-metadata
 priority: standard
 review_status: reviewed
-last_substantive_review: 2026-12-26
+last_substantive_review: 2026-12-30
 ---
 
 # Image Metadata Viewer & Stripper
@@ -53,3 +53,8 @@ Reject animation markers in APNG and animated WebP before decoding to a single f
 - [ExifTool](https://github.com/exiftool/exiftool) — technical / reference only; Metadata reader/writer; use supported tag families as a benchmark for distinguishing removable metadata from unsupported formats. Review licenses and runtime before adoption.
 
 Reference review: 2026-12-27, first-party public descriptions/documentation only; no signed-in, hands-on desktop/mobile, source-license or output verification. New references are reference-only; no code, assets, data or dependencies adopted.
+
+
+## 2026-12-30 scoped workflow refinement
+
+Existing ImageMagick/GIMP workflow references distinguish selected output from source. A hidden-extension input such as .png now produces a usable image-clean.png filename rather than an empty stem. Existing local metadata removal remains unchanged; dec30-media uses a real synthetic canvas PNG and verifies download filename. Verification: regression cases added; shared run pending. No maturity promotion.

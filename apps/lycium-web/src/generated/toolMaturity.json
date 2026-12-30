@@ -51,7 +51,7 @@
   },
   "batch-renamer": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-16",
+    "reviewDate": "2026-12-30",
     "priority": "standard"
   },
   "blackboard": {
@@ -81,7 +81,7 @@
   },
   "checklist-builder": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-15",
+    "reviewDate": "2026-12-30",
     "priority": "standard"
   },
   "chore-planner": {
@@ -160,7 +160,7 @@
   },
   "dev-encoding": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-29",
+    "reviewDate": "2026-12-30",
     "priority": "standard"
   },
   "diagram-studio": {
@@ -215,7 +215,7 @@
   },
   "event-planner": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-15",
+    "reviewDate": "2026-12-30",
     "priority": "standard"
   },
   "exam-countdown": {
@@ -230,7 +230,7 @@
   },
   "family-organizer": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-26",
+    "reviewDate": "2026-12-30",
     "priority": "standard"
   },
   "favicon-generator": {
@@ -280,7 +280,7 @@
   },
   "gift-planner": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-26",
+    "reviewDate": "2026-12-30",
     "priority": "standard"
   },
   "goal-tracker": {
@@ -330,12 +330,12 @@
   },
   "image-converter": {
     "maturity": "unassessed",
-    "reviewDate": null,
+    "reviewDate": "2026-12-30",
     "priority": "standard"
   },
   "image-metadata": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-26",
+    "reviewDate": "2026-12-30",
     "priority": "standard"
   },
   "image-redactor": {
@@ -485,7 +485,7 @@
   },
   "packing-list": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-26",
+    "reviewDate": "2026-12-30",
     "priority": "standard"
   },
   "particle": {
@@ -535,7 +535,7 @@
   },
   "personal-inventory": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-26",
+    "reviewDate": "2026-12-30",
     "priority": "standard"
   },
   "personal-wiki": {
@@ -575,7 +575,7 @@
   },
   "priority-matrix": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-15",
+    "reviewDate": "2026-12-30",
     "priority": "high"
   },
   "probability-distributions": {
@@ -590,7 +590,7 @@
   },
   "proposal-builder": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-27",
+    "reviewDate": "2026-12-30",
     "priority": "standard"
   },
   "qr-generator": {
@@ -600,7 +600,7 @@
   },
   "qr-scanner": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-26",
+    "reviewDate": "2026-12-30",
     "priority": "standard"
   },
   "quadratic-solver": {
@@ -635,7 +635,7 @@
   },
   "recipe-studio": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-27",
+    "reviewDate": "2026-12-30",
     "priority": "standard"
   },
   "reference-manager": {
@@ -650,7 +650,7 @@
   },
   "relationship-manager": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-27",
+    "reviewDate": "2026-12-30",
     "priority": "standard"
   },
   "resistance-calculator": {
@@ -685,7 +685,7 @@
   },
   "scenario-planner": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-27",
+    "reviewDate": "2026-12-30",
     "priority": "standard"
   },
   "schedule-poll": {
@@ -745,7 +745,7 @@
   },
   "sop-builder": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-27",
+    "reviewDate": "2026-12-30",
     "priority": "standard"
   },
   "speech-reader": {
@@ -785,7 +785,7 @@
   },
   "svg-optimizer": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-26",
+    "reviewDate": "2026-12-30",
     "priority": "standard"
   },
   "syllabus-extractor": {
@@ -895,7 +895,7 @@
   },
   "weekly-budget": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-27",
+    "reviewDate": "2026-12-30",
     "priority": "standard"
   },
   "weighted-grade-calculator": {
@@ -910,7 +910,7 @@
   },
   "workload-planner": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-26",
+    "reviewDate": "2026-12-30",
     "priority": "standard"
   },
   "writing-clarity": {

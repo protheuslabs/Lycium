@@ -49,3 +49,6 @@ Reference review: 2026-12-27, first-party public descriptions/documentation only
 ## Open-Source Implementations
 
 Ajv pinned [7631d52](https://github.com/ajv-validator/ajv/tree/7631d52e32ab0819186e2423c1acd4fd48cc84c0), [MIT license](https://github.com/ajv-validator/ajv/blob/7631d52e32ab0819186e2423c1acd4fd48cc84c0/LICENSE), [schema compile validation](https://github.com/ajv-validator/ajv/blob/7631d52e32ab0819186e2423c1acd4fd48cc84c0/lib/compile/validate/index.ts). Reference only; full draft compiler and code-generation/CSP/bundle review deferred, dependency licenses not assessed for adoption. Reuse existing bounded subset; no code copied or new dependency.
+
+## 2026-12-30 validation pass
+Existing draft-07/JSON Schema and pinned Ajv references inform array uniqueness and supported-keyword behavior. Added uniqueItems with deep structural equality (including object key order independence), typed declaration checks and duplicate item paths. Data containing numbers outside finite JavaScript range is rejected even for permissive schemas. Bound arbitrary document nesting before canonical traversal. Existing lightweight subset retained; no dependency or upstream code adopted. New deterministic and browser regressions.

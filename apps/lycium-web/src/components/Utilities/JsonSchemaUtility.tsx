@@ -57,7 +57,7 @@ export function JsonSchemaUtility() {
       {result.ok ? <div className="utility-verdict is-pass" role="status"><CheckCircle2 size={16}/> Valid against supported schema keywords</div> : <div className="utility-verdict is-fail" role="alert"><AlertCircle size={16}/> {result.errors.length} validation issue(s)</div>}
       {result.errors.length > 0 && <ol className="json-schema-issues">{result.errors.map((issue, index) => <li key={`${issue.path}-${index}`}><code>{issue.path}</code><span>{issue.message}</span></li>)}</ol>}
       {result.warnings.length > 0 && <div className="json-schema-warnings"><Info size={15}/><div><strong>Some schema keywords were not checked.</strong><ul>{result.warnings.map((issue, index) => <li key={index}><code>{issue.path}</code> {issue.message}</li>)}</ul></div></div>}
-      <small>Supported: types, required, properties, additionalProperties, enum, const, numeric bounds, string lengths, item counts, and nested item/property schemas. This lightweight validator does not implement every JSON Schema draft keyword.</small>
+      <small>Supported: types, required, properties, additionalProperties, enum, const, numeric bounds, string lengths, item counts, unique array items, and nested item/property schemas. This lightweight validator does not implement every JSON Schema draft keyword.</small>
     </div>
   );
 }

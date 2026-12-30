@@ -4,6 +4,7 @@ import { matchesUtilitySearch, UtilityListSearch } from "./UtilityListSearch";
 
 import { useEffect, useState } from "react";
 import { Check, Pencil, Plus, RotateCcw, Trash2 } from "lucide-react";
+import { captureRemoval, restoreRemoval, type RemovedRow } from "./localListUndo";
 import "./studentUtilities.css";
 import "./packingListRefinements.css";
 import "./plannerEditing.css";
@@ -18,6 +19,7 @@ const STORAGE_KEY = "lycium-packing-list-v1";
 export function PackingListUtility() {
   const [listQuery, setListQuery] = useState("");
   const [status, setStatus] = useState("All");
+  const [removed, setRemoved] = useState<RemovedRow<PackItem> | null>(null);
   const [resetIds, setResetIds] = useState<string[]>([]);
   const [items, setItems] = useState<PackItem[]>([]);
   const [draft, setDraft] = useState("");
@@ -67,6 +69,7 @@ export function PackingListUtility() {
         <button disabled={!hydrated} type="submit" className="utility-primary-button"><Plus size={14} /> Add</button>
       </form>
 
+      {removed && <button type="button" className="utility-chip" onClick={() => { setItems(current => restoreRemoval(current, removed)); setRemoved(null); }}>Undo removal of {removed.item.name}</button>}
       {items.length > 0 && (
         <section className="packing-checklist">
           <header className="packing-progress-header"><div><strong>Packing progress</strong><span>{packedCount} of {items.length} packed</span></div>
@@ -86,7 +89,7 @@ export function PackingListUtility() {
               </button>
               <span>{item.name}</span>
               <button type="button" className="packing-remove" aria-label={`Edit ${item.name}`} onClick={() => setEditing({ id: item.id, name: item.name })}><Pencil size={12}/></button>
-              <button type="button" className="packing-remove" aria-label={`Remove ${item.name}`} onClick={() => setItems((curr) => curr.filter((i) => i.id !== item.id))}>
+              <button type="button" className="packing-remove" aria-label={`Remove ${item.name}`} onClick={() => { setRemoved(captureRemoval(items, item)); setItems(curr => curr.filter(i => i.id !== item.id)); setResetIds(current => current.filter(id => id !== item.id)); if (editing?.id === item.id) setEditing(null); }}>
                 <Trash2 size={12} />
               </button>
               {editing?.id === item.id && <form className="planner-inline-edit" onSubmit={event => { event.preventDefault(); const name = editing.name.trim(); if (!name) return; setItems(current => current.map(entry => entry.id === item.id ? { ...entry, name } : entry)); setEditing(null); }}><label>Item name<input required maxLength={100} value={editing.name} onChange={event => setEditing({ ...editing, name: event.target.value })}/></label><button type="submit">Save item</button><button type="button" onClick={() => setEditing(null)}>Cancel</button></form>}

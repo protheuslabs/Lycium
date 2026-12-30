@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Download, Upload } from "lucide-react";
+import { rejectAnimatedImage, validateImageSelection } from "./imageMetadataModel";
 import { resizedImageDimensions } from "./imageConverterModel";
 import "./studentUtilities.css";
 
@@ -27,7 +28,8 @@ export function ImageConverterUtility() {
     setFile(null); setSource(null); setOutSize(null); setError(""); setBusy(true);
     let bitmap: ImageBitmap | undefined;
     try {
-      if (!["image/png", "image/jpeg", "image/webp"].includes(next.type)) throw new Error("Choose a PNG, JPEG or WebP image.");
+      validateImageSelection(next.type, next.size);
+      await rejectAnimatedImage(next);
       bitmap = await createImageBitmap(next);
       if (bitmap.width * bitmap.height > 32_000_000) throw new Error("Image exceeds the 32 megapixel conversion limit.");
       setFile(next); setSource({ width: bitmap.width, height: bitmap.height }); setWidth(String(Math.min(8000, bitmap.width)));
@@ -68,7 +70,7 @@ export function ImageConverterUtility() {
         <Upload size={15} /> Select PNG / JPEG / WebP image
         <input type="file" accept="image/png,image/jpeg,image/webp" aria-label="Select image" hidden disabled={busy} onChange={(e) => { void handleFile(e.target.files?.[0]); e.currentTarget.value = ""; }} />
       </label>
-      <small>Processed locally · up to 32 megapixels · exports a still image without source metadata.</small>
+      <small>Processed locally · still PNG, JPEG or WebP · up to 20 MiB and 32 megapixels · exports without source metadata.</small>
       {busy && <p role="status">Processing image…</p>}
       {file && source && (
         <>
