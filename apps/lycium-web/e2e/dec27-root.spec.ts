@@ -51,7 +51,7 @@ test("chart plots signed quoted CSV with valid exported SVG and rejects invalid 
 test("argument points edit in place and an empty thesis survives reload", async ({page}) => {
   await openUtility(page, "/Lycium/utilities/argument-mapper");
   await page.getByRole("button",{name:"Edit Reduces textbook costs for students by hundreds of dollars per semester."}).click();
-  await page.getByLabel("Argument point").fill("Reduces student spending");
+  await page.getByRole("textbox",{name:"Argument point",exact:true}).fill("Reduces student spending");
   await page.getByLabel("Argument node type").selectOption("objection");
   await page.getByRole("button",{name:"Save point"}).click();
   await expect(page.locator(".utility-list-row").filter({hasText:"Reduces student spending"})).toContainText("objection");

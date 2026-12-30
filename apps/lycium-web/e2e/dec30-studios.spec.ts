@@ -60,4 +60,15 @@ test("database query tabs isolate editor undo and ignore stale result after swit
   await page.getByRole("tab",{name:"Query 2.sql"}).click();
   await expect(page.getByText("Run a query to see real PostgreSQL results here.")).toBeVisible();
   await expect(page.locator(".database-studio-results-grid")).toHaveCount(0);
+  // Query results are tab-specific, but committed schema changes still belong
+  // to this database after switching away from the originating query.
+  await editor.click();
+  await editor.press("ControlOrMeta+a");
+  await page.keyboard.insertText("CREATE TABLE tab_switch_schema (id INTEGER PRIMARY KEY);");
+  await page.getByRole("button",{name:"Run",exact:true}).click();
+  await page.getByRole("tab",{name:"Query 1.sql"}).click();
+  const expand = page.getByRole("button",{name:"Expand database explorer"});
+  if (await expand.isVisible()) await expand.click();
+  await expect(page.getByRole("button",{name:"Open data from public.tab_switch_schema"})).toBeVisible({timeout:30000});
+  await expect(page.locator(".database-studio-results-grid")).toHaveCount(0);
 });

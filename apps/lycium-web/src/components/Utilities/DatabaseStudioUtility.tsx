@@ -51,6 +51,8 @@ function errorMessage(error: unknown): string {
 
 export function DatabaseStudioUtility() {
   const queryGeneration = useRef(0);
+  const projectGeneration = useRef(0);
+  const schemaGeneration = useRef(0);
   const readSqlRef = useRef<(() => string) | null>(null);
   const [projects, setProjects] = useState<DatabaseProject[]>([]);
   const [activeProjectId, setActiveProjectId] = useState("");
@@ -129,6 +131,7 @@ export function DatabaseStudioUtility() {
   }, []);
 
   useEffect(() => {
+    projectGeneration.current += 1;
     if (!projectIdToOpen) {
       setSession(null);
       setSchema(EMPTY_SCHEMA);
@@ -193,6 +196,8 @@ export function DatabaseStudioUtility() {
     try {
       const project = await createDatabaseProject(projectName);
       setProjects((current) => [project, ...current]);
+      projectGeneration.current += 1;
+      queryGeneration.current += 1;
       setActiveProjectId(project.id);
       setProjectName("");
       setCreateOpen(false);
@@ -211,6 +216,8 @@ export function DatabaseStudioUtility() {
       const restoredSession = await openPGliteDatabaseProject(restoredProject.id, file);
       await restoredSession.inspectSchema();
       setProjects((current) => [restoredProject!, ...current]);
+      projectGeneration.current += 1;
+      queryGeneration.current += 1;
       setActiveProjectId(restoredProject.id);
       setStatus(`Restored ${file.name} into a new local PostgreSQL database.`);
     } catch (error) {
@@ -248,6 +255,7 @@ export function DatabaseStudioUtility() {
     const project = projects.find((entry) => entry.id === projectId);
     if (!project) return;
     queryGeneration.current += 1;
+    projectGeneration.current += 1;
     setActiveProjectId(projectId);
     try {
       const opened = await markDatabaseProjectOpened(project);
@@ -280,12 +288,24 @@ export function DatabaseStudioUtility() {
     }));
   };
 
+  // SQL changes belong to the open project even when the editor moves to a new
+  // draft/tab. Only result presentation is scoped to the originating query.
+  const readProjectSchema = async (databaseSession: DatabaseRuntimeSession, project: number) => {
+    if (project !== projectGeneration.current) return false;
+    const request = ++schemaGeneration.current;
+    const nextSchema = await databaseSession.inspectSchema();
+    if (project !== projectGeneration.current || request !== schemaGeneration.current) return false;
+    setSchema(nextSchema);
+    return true;
+  };
+
   const runQuery = async (sql: string, parameters?: readonly unknown[], tableQuery = Boolean(activeQuery?.tableRef && activeQuery.sql === sql)) => {
     if (!session) {
       setQueryError("Wait for the selected database to finish opening.");
       return;
     }
     const generation = ++queryGeneration.current;
+    const project = projectGeneration.current;
     setBusy(true);
     setQueryError("");
     setExecution(null);
@@ -295,15 +315,16 @@ export function DatabaseStudioUtility() {
         ? [activeQuery.tableFilter.value]
         : undefined;
       const result = await session.execute(sql, { maxRows: 500, parameters: parameters ?? inheritedParameters });
-      if (generation !== queryGeneration.current) return;
-      setTableResult(tableQuery);
-      setExecution(result);
-      setResultIndex(Math.max(0, result.results.length - 1));
-      const lastResult = result.results.at(-1);
-      const count = lastResult?.totalRows ?? 0;
-      setStatus(`${lastResult?.command ?? "Script"} completed in ${result.durationMs} ms · ${count} row(s).`);
-      const nextSchema = await session.inspectSchema();
-      if (generation === queryGeneration.current) setSchema(nextSchema);
+      if (project !== projectGeneration.current) return;
+      if (generation === queryGeneration.current) {
+        setTableResult(tableQuery);
+        setExecution(result);
+        setResultIndex(Math.max(0, result.results.length - 1));
+        const lastResult = result.results.at(-1);
+        const count = lastResult?.totalRows ?? 0;
+        setStatus(`${lastResult?.command ?? "Script"} completed in ${result.durationMs} ms · ${count} row(s).`);
+      }
+      await readProjectSchema(session, project);
     } catch (error) {
       if (generation !== queryGeneration.current) return;
       setQueryError(errorMessage(error));
@@ -316,8 +337,7 @@ export function DatabaseStudioUtility() {
   const refreshSchema = async () => {
     if (!session) return;
     try {
-      setSchema(await session.inspectSchema());
-      setStatus("Database explorer refreshed from PostgreSQL metadata.");
+      if (await readProjectSchema(session, projectGeneration.current)) setStatus("Database explorer refreshed from PostgreSQL metadata.");
     } catch (error) {
       setRuntimeError(errorMessage(error));
     }
@@ -357,13 +377,14 @@ export function DatabaseStudioUtility() {
 
   const applySchema = async (ddl: string) => {
     if (!session) throw new Error("Open a database before applying a schema.");
+    const project = projectGeneration.current;
     try {
       const result = await session.execute(`BEGIN;\n${ddl}\nCOMMIT;`);
+      if (project !== projectGeneration.current) return;
       setTableResult(false);
       setExecution(result);
       setResultIndex(Math.max(0, result.results.length - 1));
-      setSchema(await session.inspectSchema());
-      setStatus("Schema changes were applied by PostgreSQL.");
+      if (await readProjectSchema(session, project)) setStatus("Schema changes were applied by PostgreSQL.");
     } catch (error) {
       try { await session.execute("ROLLBACK;"); } catch { /* PostgreSQL may already have ended the transaction. */ }
       throw error;
