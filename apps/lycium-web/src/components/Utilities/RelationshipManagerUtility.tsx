@@ -32,6 +32,7 @@ export function RelationshipManagerUtility() {
   const [relation, setRelation] = useState("Friend");
   const [notes, setNotes] = useState("");
   const [lastContact, setLastContact] = useState(todayIso);
+  const [checkinUndo, setCheckinUndo] = useState<{ id: string; previous: string; applied: string } | null>(null);
   const [oldestFirst, setOldestFirst] = useState(false);
   const [hydrated, setHydrated] = useState(false);
   const [editing, setEditing] = useState<Contact | null>(null);
@@ -71,7 +72,11 @@ export function RelationshipManagerUtility() {
   };
 
   const markContactedToday = (id: string) => {
-    setContacts((prev) => prev.map((c) => (c.id === id ? { ...c, lastContact: todayIso() } : c)));
+    const contact = contacts.find(c => c.id === id);
+    const applied = todayIso();
+    if (!contact || contact.lastContact === applied) return;
+    setCheckinUndo({ id, previous: contact.lastContact, applied });
+    setContacts(prev => prev.map(c => c.id === id ? { ...c, lastContact: applied } : c));
   };
 
   const exportContacts = () => {
@@ -120,6 +125,7 @@ export function RelationshipManagerUtility() {
 
       <section className="relationship-ledger">
         <header><div><h3>Contacts</h3><span>{contacts.length} saved</span></div><button type="button" className="utility-chip" onClick={exportContacts} disabled={!contacts.length}><Download size={14} /> Export CSV</button></header>
+        {checkinUndo && <button type="button" className="utility-chip" onClick={() => { setContacts(current => current.map(c => c.id === checkinUndo.id && c.lastContact === checkinUndo.applied ? { ...c, lastContact: checkinUndo.previous } : c)); if (editing?.id === checkinUndo.id && editing.lastContact === checkinUndo.applied) setEditing({ ...editing, lastContact: checkinUndo.previous }); setCheckinUndo(null); }}>Undo last check-in</button>}
         <UtilityListSearch value={listQuery} onChange={setListQuery} count={contacts.filter(item => matchesUtilitySearch(listQuery, item.name, item.relation, item.notes)).length} label="Contacts search"/>
           <button type="button" className="utility-chip" aria-pressed={oldestFirst} onClick={() => setOldestFirst(!oldestFirst)}>Oldest check-in first</button>
           {visibleContacts.map((c) => (
@@ -141,7 +147,7 @@ export function RelationshipManagerUtility() {
               <button type="button" className="utility-chip" aria-label={`Edit ${c.name}`} onClick={() => setEditing({ ...c })}><Pencil size={13}/></button>
               <button
                 type="button"
-                onClick={() => setContacts((prev) => prev.filter((x) => x.id !== c.id))}
+                onClick={() => { setContacts(prev => prev.filter(x => x.id !== c.id)); if (checkinUndo?.id === c.id) setCheckinUndo(null); if (editing?.id === c.id) setEditing(null); }}
                 className="relationship-remove"
                 aria-label={`Remove ${c.name}`}
               >
@@ -150,6 +156,7 @@ export function RelationshipManagerUtility() {
             </div>
             {editing?.id === c.id && <form className="planner-inline-edit" onSubmit={event => {
               event.preventDefault(); if (!editing.name.trim() || !editing.lastContact || editing.lastContact > todayIso()) return;
+              if (checkinUndo?.id === editing.id && editing.lastContact !== checkinUndo.applied) setCheckinUndo(null);
               setContacts(current => current.map(contact => contact.id === editing.id ? { ...editing, name: editing.name.trim(), relation: editing.relation.trim() || "Contact" } : contact)); setEditing(null);
             }}><label>Name<input required value={editing.name} onChange={event => setEditing({ ...editing, name: event.target.value })}/></label>
               <label>Relationship<input value={editing.relation} onChange={event => setEditing({ ...editing, relation: event.target.value })}/></label>

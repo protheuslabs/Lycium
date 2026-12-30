@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { ArrowDown, ArrowUp, Copy, Download, Plus, Trash2 } from "lucide-react";
 import "./studentUtilities.css";
+import { restoreBusinessRecord } from "./dec30BusinessModel";
 
 type SopStep = { id: string; text: string; done: boolean };
 type Sop = { title: string; owner: string; steps: SopStep[] };
@@ -16,6 +17,7 @@ export function SopBuilderUtility() {
   const [loaded, setLoaded] = useState(false);
   const [draft, setDraft] = useState("");
   const [status, setStatus] = useState("");
+  const [removed, setRemoved] = useState<{ item: SopStep; index: number } | null>(null);
   useEffect(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") as Partial<Sop> | null;
@@ -58,6 +60,7 @@ export function SopBuilderUtility() {
     </form>
     <div className="utility-list-card grid gap-3">
       <div className="utility-row-actions" style={{ justifyContent: "space-between" }}><strong>Procedure · {done}/{sop.steps.length} complete</strong><button type="button" className="utility-chip" onClick={copy}><Copy size={14}/> Copy Markdown</button><button type="button" className="utility-chip" onClick={download}><Download size={14}/> Download Markdown</button><button type="button" className="utility-chip" disabled={!done} onClick={() => setSop(old => ({ ...old, steps: old.steps.map(step => ({ ...step, done: false })) }))}>Reset completion</button></div>
+      {removed && <button type="button" className="utility-chip" onClick={() => { setSop(old => ({ ...old, steps: restoreBusinessRecord(old.steps, removed) })); setRemoved(null); }}>Undo removed step</button>}
       <progress aria-label="Procedure completion" value={done} max={sop.steps.length || 1}/>
       <ol className="grid gap-2">{sop.steps.map((step, index) => <li key={step.id} className="grid items-center gap-2 sm:grid-cols-[auto_1fr_auto]">
         <label className="inline-flex items-center gap-2"><input type="checkbox" checked={step.done} onChange={e => updateStep(step.id, { done: e.target.checked })}/><span>{index + 1}.</span></label>
@@ -65,7 +68,7 @@ export function SopBuilderUtility() {
         <div className="utility-chip-row">
           <button type="button" className="utility-chip" disabled={!index} aria-label={`Move step ${index + 1} up`} onClick={() => move(index, -1)}><ArrowUp size={14}/></button>
           <button type="button" className="utility-chip" disabled={index === sop.steps.length - 1} aria-label={`Move step ${index + 1} down`} onClick={() => move(index, 1)}><ArrowDown size={14}/></button>
-          <button type="button" className="utility-chip" aria-label={`Remove step ${index + 1}`} onClick={() => setSop(old => ({ ...old, steps: old.steps.filter(s => s.id !== step.id) }))}><Trash2 size={14}/></button>
+          <button type="button" className="utility-chip" aria-label={`Remove step ${index + 1}`} onClick={() => { setRemoved({ item: step, index }); setSop(old => ({ ...old, steps: old.steps.filter(s => s.id !== step.id) })); }}><Trash2 size={14}/></button>
         </div>
       </li>)}</ol>
       {status && <small role="status">{status}</small>}

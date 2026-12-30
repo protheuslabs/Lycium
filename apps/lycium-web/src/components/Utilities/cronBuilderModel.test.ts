@@ -31,3 +31,10 @@ it("accepts case-insensitive month and weekday names, including ranges and lists
   expect(() => parseCronExpression("0 9 * JAM MON")).toThrow();
   expect(() => parseCronExpression("MON 9 * JAN *")).toThrow();
 });
+
+it("rejects nondecimal cron steps", () => {
+  for (const step of ["1e1", "0x2", "+2", "2.0"]) expect(() => parseCronExpression(`*/${step} * * * *`)).toThrow(/step/);
+});
+it("computes UTC schedules using the UTC calendar, not a local display conversion", () => {
+  expect(nextCronOccurrences("0 9 * JAN MON", new Date("2027-01-04T08:59:20Z"), 2, true).map(t => t.toISOString())).toEqual(["2027-01-04T09:00:00.000Z", "2027-01-11T09:00:00.000Z"]);
+});

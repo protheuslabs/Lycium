@@ -24,7 +24,8 @@ export function BatchRenamerUtility() {
   let renamed: ReturnType<typeof buildRenamePlan> = [];
   let planError = "";
   try { renamed = buildRenamePlan(files.map(file => file.name), prefix, find, replaceWith, casing, start.trim() ? Number(start) : NaN, enumerate ? Number(padding) : 1, enumerate, { caseSensitive, allOccurrences }); } catch (cause) { planError = cause instanceof Error ? cause.message : "Check rename rules."; }
-  const visibleError = error || planError;
+  const exceedsZipLimit = files.reduce((sum, file) => sum + file.size, 0) > 64 * 1024 * 1024;
+  const visibleError = error || planError || (exceedsZipLimit ? "Keep the combined file size under 64 MiB for browser ZIP export; individual files can still be saved." : "");
 
   const downloadZip = async () => {
     setError(""); setBusy(true);
@@ -66,7 +67,7 @@ export function BatchRenamerUtility() {
         <label className="utility-chem-field"><span>Filename case</span><select value={casing} onChange={e => setCasing(e.target.value as typeof casing)}><option value="original">Preserve</option><option value="lower">lowercase</option><option value="upper">UPPERCASE</option></select></label>
       </div>
 
-      {files.length > 0 && <div className="batch-renamer-summary" style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}><strong>{files.length} files selected</strong><button type="button" className="utility-chip" disabled={busy} onClick={() => { setFiles([]); setError(""); }}>Clear</button><button type="button" className="utility-primary-button" disabled={busy || !!planError} onClick={() => void downloadZip()}><Archive size={14}/>{busy ? "Creating ZIP…" : "Download renamed ZIP"}</button></div>}
+      {files.length > 0 && <div className="batch-renamer-summary" style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}><strong>{files.length} files selected</strong><button type="button" className="utility-chip" disabled={busy} onClick={() => { setFiles([]); setError(""); }}>Clear</button><button type="button" className="utility-primary-button" disabled={busy || !!planError || exceedsZipLimit} onClick={() => void downloadZip()}><Archive size={14}/>{busy ? "Creating ZIP…" : "Download renamed ZIP"}</button></div>}
       {visibleError && <p role="alert">{visibleError}</p>}
       {renamed.length > 0 && !planError && (
         <div className="utility-list-card">

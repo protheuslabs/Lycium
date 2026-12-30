@@ -101,12 +101,12 @@ export function projectScenario(document: FinancialModelDocument, scenario: Fina
   }));
 }
 
-export function scenarioSummary(rows: FinancialMonth[]) {
+export function scenarioSummary(rows: FinancialMonth[], initialCash = rows[0] ? rows[0].endingCash - rows[0].netCashFlow : 0) {
   return {
     endingCash: rows.at(-1)?.endingCash ?? 0,
     breakEvenMonth: rows.find(row => row.netOperating >= 0)?.month ?? null,
-    cashExhaustionMonth: rows.find(row => row.endingCash < 0)?.month ?? null,
-    minimumCash: Math.min(...rows.map(row => row.endingCash)),
+    cashExhaustionMonth: initialCash < 0 ? 0 : rows.find(row => row.endingCash < 0)?.month ?? null,
+    minimumCash: Math.min(initialCash, ...rows.map(row => row.endingCash)),
   };
 }
 
@@ -136,6 +136,12 @@ export function validateFinancialModel(value: unknown): FinancialModelDocument {
     ids.add(item.id);
     for (const [key, field] of Object.entries(item)) if (key !== "id" && key !== "name" && typeof field === "number" && !Number.isFinite(field)) throw new Error(`Financial assumption ${key} must be finite.`);
   }
+  const finiteFields = (items: object[], fields: string[]) => items.every(item => fields.every(field => typeof (item as Record<string, unknown>)[field] === "number" && Number.isFinite((item as Record<string, number>)[field])));
+  if (!finiteFields(doc.revenueStreams!, ["monthOneRevenue", "growthPct", "variableCostPct"]) ||
+      !finiteFields([...doc.operatingExpenses!, ...doc.personnelExpenses!], ["monthlyAmount", "monthlyGrowthPct"]) ||
+      !finiteFields([...doc.capitalExpenses!, ...doc.financing!], ["amount", "month"]) ||
+      !finiteFields(doc.scenarios!, ["revenueMultiplier", "growthAdjustmentPct", "expenseMultiplier", "capitalMultiplier"]) ||
+      !finiteFields(doc.loans ?? [], ["principal", "annualRate", "months", "startMonth"])) throw new Error("Financial assumptions must be present and finite numbers.");
   const validPercent = (v: number) => v >= -99 && v <= 1000;
   if (doc.revenueStreams!.some(x => x.monthOneRevenue < 0 || !validPercent(x.growthPct) || x.variableCostPct < 0 || x.variableCostPct > 100)) throw new Error("Revenue, growth, or variable cost assumptions are outside supported limits.");
   if ([...doc.operatingExpenses!, ...doc.personnelExpenses!].some(x => x.monthlyAmount < 0 || !validPercent(x.monthlyGrowthPct))) throw new Error("Recurring expense assumptions are outside supported limits.");

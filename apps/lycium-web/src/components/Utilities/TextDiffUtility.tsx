@@ -20,7 +20,7 @@ export function TextDiffUtility() {
   const removed = rows.filter(r => r.kind === "removed").length;
   const visible = changesOnly ? rows.filter(r => r.kind !== "unchanged") : rows;
   const download = () => {
-    const url = URL.createObjectURL(new Blob([formatDiffReport(rows)], { type: "text/plain;charset=utf-8" }));
+    const url = URL.createObjectURL(new Blob([formatDiffReport(visible)], { type: "text/plain;charset=utf-8" }));
     const link = document.createElement("a"); link.href = url; link.download = "text-diff.txt"; link.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
@@ -34,7 +34,7 @@ export function TextDiffUtility() {
       <button type="button" className="utility-chip" disabled={left === right} onClick={() => setRight(left)}>Copy original to modified</button>
       <button type="button" className="utility-chip" onClick={() => { setLeft(right); setRight(left); }}><ArrowLeftRight size={13}/> Swap texts</button>
       {error ? <p role="alert">{error}</p> : <div className="utility-list-card text-diff-results">
-        <div className="utility-row-actions" style={{ flexWrap: "wrap" }}><p role="status">{added} added · {removed} removed</p><button type="button" className="utility-chip" disabled={!rows.length} onClick={download}><Download size={13}/> Export</button><button type="button" className="utility-chip" disabled={!rows.length} onClick={() => void navigator.clipboard.writeText(formatDiffReport(rows)).then(() => { setCopied(true); window.setTimeout(() => setCopied(false), 1200); }).catch(() => setCopied(false))}>{copied ? <Check size={13}/> : <Copy size={13}/>} {copied ? "Copied" : "Copy diff report"}</button></div>
+        <div className="utility-row-actions" style={{ flexWrap: "wrap" }}><p role="status">{added} added · {removed} removed</p><button type="button" className="utility-chip" disabled={!visible.length} onClick={download}><Download size={13}/> {changesOnly ? "Export changes" : "Export"}</button><button type="button" className="utility-chip" disabled={!visible.length} onClick={() => void navigator.clipboard.writeText(formatDiffReport(visible)).then(() => { setCopied(true); window.setTimeout(() => setCopied(false), 1200); }).catch(() => setCopied(false))}>{copied ? <Check size={13}/> : <Copy size={13}/>} {copied ? "Copied" : changesOnly ? "Copy changes" : "Copy diff report"}</button></div>
         <label className="utility-inline-check"><input type="checkbox" checked={changesOnly} onChange={event => setChangesOnly(event.target.checked)} />Show changes only</label>
         {!visible.length && <p>{left || right ? "No differing lines." : "Enter text to compare."}</p>}
         {visible.map(r => (

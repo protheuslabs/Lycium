@@ -40,3 +40,9 @@ Reference review: 2026-12-27, first-party public descriptions/documentation only
 ## Open-Source Implementations
 
 [Vikunja pinned revision](https://github.com/go-vikunja/vikunja/tree/daedde34a64eed55ca6a398bfd4bf0d7a34decbb), [actual AGPL-3.0 license](https://github.com/go-vikunja/vikunja/blob/daedde34a64eed55ca6a398bfd4bf0d7a34decbb/LICENSE), [task model](https://github.com/go-vikunja/vikunja/blob/daedde34a64eed55ca6a398bfd4bf0d7a34decbb/pkg/models/tasks.go), checked December 26. Reference only: task identity, completion and query concepts apply to the local checklist/planner; adopting the backend and its network services would be disproportionate and copyleft obligations would need review. No copied code, dependencies or upstream sync obligations.
+
+## 2026-12-30 bounded workflow refinement
+
+Jira Product Discovery and Productboard prioritization remain the applicable workflow references. Saving an edited idea previously left its ratings in the new-item capture form; completed saves reset the form to documented defaults. Creating an idea while a stage/search filter excludes Raw previously hid the saved item; new capture resets filters and reveals the actual saved record. Stage selection captures its explicit new value before the state updater runs. dec30-learning.spec.ts verifies default scoring, hidden-filter capture and stage preservation.
+
+Existing documented references and internal implementations reviewed; no upstream source or dependency adopted. Candidate regression coverage added; integrated browser/production verification pending. No maturity or scores changed.

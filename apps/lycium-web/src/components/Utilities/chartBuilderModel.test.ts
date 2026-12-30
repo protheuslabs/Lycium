@@ -14,3 +14,12 @@ describe("chart builder data and signed scale", () => {
     expect(chartScale([{label:"low",value:-2}]).zero).toBe(40);
   });
 });
+
+it("shows signed axis ticks and centers a single line observation", async () => {
+  const { lineX } = await import("./chartBuilderModel");
+  const scale = chartScale([{ label: "loss", value: -20 }, { label: "gain", value: 20 }]);
+  expect(scale.ticks).toEqual([{ label: "-20", y: 160 }, { label: "0", y: 100 }, { label: "20", y: 40 }]);
+  expect(lineX(0, 1)).toBe(262);
+  expect(lineX(0, 2)).toBe(87);
+  expect(lineX(1, 2)).toBe(437);
+});

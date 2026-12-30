@@ -35,14 +35,14 @@ export function GiftPlannerUtility() {
   const visible = scoped.filter(item => matchesUtilitySearch(listQuery, item.recipient, item.idea) && (status === "All" || (status === "Purchased" ? item.bought : !item.bought)));
   const totalBudget = scoped.reduce((s, g) => s + g.budget, 0);
   const boughtBudget = scoped.filter((gift) => gift.bought).reduce((sum, gift) => sum + gift.budget, 0);
-  const exportGifts = () => {
+  const exportGifts = (entries: GiftItem[], filtered = false) => {
     const quote = (value: string) => `"${(/^\s*[=+\-@]/.test(value) ? `'${value}` : value).replace(/"/g, '""')}"`;
-    const rows = [["Recipient", "Gift idea", "Budget", "Purchased"], ...gifts.map((gift) => [gift.recipient, gift.idea, gift.budget.toFixed(2), gift.bought ? "Yes" : "No"])];
+    const rows = [["Recipient", "Gift idea", "Budget", "Purchased"], ...entries.map((gift) => [gift.recipient, gift.idea, gift.budget.toFixed(2), gift.bought ? "Yes" : "No"])];
     const csv = rows.map((row) => row.map(quote).join(",")).join("\r\n");
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
     const link = document.createElement("a");
     link.href = url;
-    link.download = "lycium-gift-plan.csv";
+    link.download = filtered ? "lycium-gift-plan-filtered.csv" : "lycium-gift-plan.csv";
     link.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 0);
   };
@@ -74,12 +74,13 @@ export function GiftPlannerUtility() {
         <label className="utility-chem-field"><span>Budget for</span><select aria-label="Gift recipient filter" value={recipients.includes(recipientFilter) ? recipientFilter : ""} onChange={e => setRecipientFilter(e.target.value)}><option value="">All recipients</option>{recipients.map(recipient => <option key={recipient}>{recipient}</option>)}</select></label>
         <label className="utility-chem-field"><span>Purchase status</span><select aria-label="Gift status filter" value={status} onChange={e => setStatus(e.target.value)}>{["All","To buy","Purchased"].map(option => <option key={option}>{option}</option>)}</select></label>
       </div>
-      <section className="gift-budget-summary" aria-label={scoped === gifts ? "All recipients budget" : `${recipientFilter} budget`}><div><span>Planned budget</span><strong>${totalBudget.toFixed(2)}</strong></div><div><span>Purchased</span><strong>${boughtBudget.toFixed(2)}</strong></div><div><span>Still planned</span><strong>${(totalBudget - boughtBudget).toFixed(2)}</strong></div><button type="button" className="utility-chip" onClick={exportGifts} disabled={!gifts.length}><Download size={14} /> Export CSV</button></section>
+      <section className="gift-budget-summary" aria-label={scoped === gifts ? "All recipients budget" : `${recipientFilter} budget`}><div><span>Planned budget</span><strong>${totalBudget.toFixed(2)}</strong></div><div><span>Purchased</span><strong>${boughtBudget.toFixed(2)}</strong></div><div><span>Still planned</span><strong>${(totalBudget - boughtBudget).toFixed(2)}</strong></div><button type="button" className="utility-chip" onClick={() => exportGifts(gifts)} disabled={!gifts.length}><Download size={14} /> Export CSV</button></section>
 
       {gifts.length > 0 && (
         <section className="gift-ledger">
           <h3>Gift ideas <span>{gifts.length}</span></h3>
           <UtilityListSearch value={listQuery} onChange={setListQuery} count={visible.length} label="Gift ideas search"/>
+          <button type="button" className="utility-chip" disabled={!visible.length} onClick={() => exportGifts(visible, true)}><Download size={14}/> Export matching gifts</button>
           {!visible.length && <p>No matching gifts.</p>}
           {visible.map((g) => (
             <div key={g.id} className={`utility-list-row gift-row${g.bought ? " is-bought" : ""}`}>

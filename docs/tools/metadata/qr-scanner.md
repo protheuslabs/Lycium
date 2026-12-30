@@ -6,7 +6,7 @@ subject: "General"
 route: /utilities/qr-scanner
 priority: standard
 review_status: reviewed
-last_substantive_review: 2026-12-26
+last_substantive_review: 2026-12-30
 ---
 
 # QR Code Scanner
@@ -47,3 +47,8 @@ Pasted image files are accepted when focus is within the scanner (e.g., file inp
 - [goQR reader API](https://goqr.me/api/doc/read-qr-code/)
 - [MDN ClipboardEvent](https://developer.mozilla.org/en-US/docs/Web/API/ClipboardEvent/clipboardData)
 - [ZXing Browser](https://github.com/zxing-js/browser)
+
+
+## 2026-12-30 scoped workflow refinement
+
+Existing Web QR and native detector references support controlled local image input. Reject oversized decoded images before native detection (32 megapixels or 32,767 per side), and advertise the cap alongside byte limit. Browser fixture verifies the detector is never invoked for excessive dimensions; actual platform detector support remains unchanged. Verification: regression cases added; shared run pending. No maturity promotion.

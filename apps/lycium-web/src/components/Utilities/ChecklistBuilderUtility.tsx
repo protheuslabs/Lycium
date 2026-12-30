@@ -27,6 +27,7 @@ export function ChecklistBuilderUtility() {
   const [editDraft, setEditDraft] = useState("");
   const [loaded, setLoaded] = useState(false);
   const [filter, setFilter] = useState<"all" | "open" | "done">("all");
+  const [resetIds, setResetIds] = useState<string[]>([]);
   const [removed, setRemoved] = useState<{ item: CheckItem; index: number } | null>(null);
 
   useEffect(() => {
@@ -105,9 +106,10 @@ export function ChecklistBuilderUtility() {
             <div className="checklist-progress-track" role="progressbar" aria-valuemin={0} aria-valuemax={items.length} aria-valuenow={doneCount} aria-label="Completed checklist items">
               <span style={{ width: `${completion}%` }} />
             </div>
-            <button type="button" className="utility-chip" onClick={() => setItems((curr) => curr.map((i) => ({ ...i, done: false })))}>
+            <button type="button" className="utility-chip" disabled={!doneCount} onClick={() => { setResetIds(current => [...new Set([...current, ...items.filter(i => i.done).map(i => i.id)])]); setItems(curr => curr.map(i => ({ ...i, done: false }))); }}>
               <RotateCcw size={12} /> Uncheck all
             </button>
+            {resetIds.length > 0 && <button type="button" className="utility-chip" onClick={() => { setItems(current => current.map(item => resetIds.includes(item.id) ? { ...item, done: true } : item)); setResetIds([]); }}>Undo uncheck all</button>}
           </section>
           <div className="utility-chip-row" aria-label="Filter checklist">
             {(["all", "open", "done"] as const).map(value => <button key={value} type="button" className="utility-chip" aria-pressed={filter === value} onClick={() => setFilter(value)}>{value === "all" ? "All" : value === "open" ? "Remaining" : "Completed"}</button>)}
@@ -121,7 +123,7 @@ export function ChecklistBuilderUtility() {
                   className="checklist-toggle"
                   aria-label={`Toggle ${item.text}`}
                   aria-pressed={item.done}
-                  onClick={() => setItems((curr) => curr.map((i) => (i.id === item.id ? { ...i, done: !i.done } : i)))}
+                  onClick={() => { setResetIds(current => current.filter(id => id !== item.id)); setItems(curr => curr.map(i => i.id === item.id ? { ...i, done: !i.done } : i)); }}
                 >
                   <Check size={12} />
                 </button>
@@ -139,7 +141,7 @@ export function ChecklistBuilderUtility() {
                     <button type="button" className="checklist-row-action" aria-label={`Edit ${item.text}`} onClick={() => { setEditingId(item.id); setEditDraft(item.text); }}><Pencil size={14} /></button>
                   </>
                 )}
-                <button type="button" className="checklist-row-action is-delete" aria-label={`Remove ${item.text}`} onClick={() => { setRemoved({ item, index: items.findIndex(entry => entry.id === item.id) }); setItems(curr => curr.filter(i => i.id !== item.id)); }}>
+                <button type="button" className="checklist-row-action is-delete" aria-label={`Remove ${item.text}`} onClick={() => { setRemoved({ item, index: items.findIndex(entry => entry.id === item.id) }); setResetIds(current => current.filter(id => id !== item.id)); setItems(curr => curr.filter(i => i.id !== item.id)); }}>
                   <Trash2 size={12} />
                 </button>
               </div>

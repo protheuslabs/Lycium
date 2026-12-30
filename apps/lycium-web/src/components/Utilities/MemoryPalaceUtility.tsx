@@ -21,6 +21,7 @@ export function MemoryPalaceUtility() {
   const [cue, setCue] = useState("");
   const [fact, setFact] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [removed, setRemoved] = useState<{ station: Locus; index: number } | null>(null);
   const [quizMode, setQuizMode] = useState(false);
   const [revealedIds, setRevealedIds] = useState<string[]>([]);
   const [ratings, setRatings] = useState<Record<string, "remembered" | "review">>({});
@@ -74,7 +75,7 @@ export function MemoryPalaceUtility() {
         <span>{loci.length} memory stations{quizMode ? ` · ${Object.keys(ratings).length} reviewed` : ""}</span>
         <button
           type="button"
-          onClick={() => { cancelEdit(); setQuizMode((q) => !q); setRevealedIds([]); setRatings({}); }}
+          onClick={() => { setQuizMode((q) => !q); setRevealedIds([]); setRatings({}); }}
         >
           {quizMode ? "Show Facts" : "Recall Quiz Mode"}
         </button>
@@ -88,6 +89,7 @@ export function MemoryPalaceUtility() {
         {editingId && <button type="button" onClick={cancelEdit}>Cancel edit</button>}
       </form>}
 
+      {!quizMode && removed && <button type="button" onClick={() => { setLoci(prev => { const restored = [...prev]; restored.splice(removed.index, 0, removed.station); return restored; }); setRemoved(null); }}>Undo remove {removed.station.location}</button>}
       <div className="memory-palace-grid">
         {loci.map((l, idx) => (
           <article key={l.id} className="memory-palace-card">
@@ -98,7 +100,7 @@ export function MemoryPalaceUtility() {
                 <button type="button" aria-label={`Move ${l.location} earlier`} disabled={idx === 0} onClick={() => moveLocus(l.id, -1)}>↑</button>
                 <button type="button" aria-label={`Move ${l.location} later`} disabled={idx === loci.length - 1} onClick={() => moveLocus(l.id, 1)}>↓</button>
               </div>}
-              <button type="button" onClick={() => { if (editingId === l.id) cancelEdit(); setLoci((prev) => prev.filter((x) => x.id !== l.id)); setRevealedIds((prev) => prev.filter((id) => id !== l.id)); setRatings((prev) => { const next = { ...prev }; delete next[l.id]; return next; }); }} aria-label={`Remove ${l.location}`}>×</button>
+              {!quizMode && <button type="button" onClick={() => { if (editingId === l.id) cancelEdit(); setRemoved({ station: l, index: idx }); setLoci((prev) => prev.filter((x) => x.id !== l.id)); setRevealedIds((prev) => prev.filter((id) => id !== l.id)); setRatings((prev) => { const next = { ...prev }; delete next[l.id]; return next; }); }} aria-label={`Remove ${l.location}`}>×</button>}
             </div>
             {l.cue && <div className="memory-palace-cue">Visual cue · {l.cue}</div>}
             {quizMode && !revealedIds.includes(l.id) ? <button type="button" className="memory-palace-reveal" onClick={() => setRevealedIds((prev) => [...prev, l.id])}>Recall the fact · Reveal</button> : <p className="memory-palace-fact">{l.fact}</p>}

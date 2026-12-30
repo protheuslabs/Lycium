@@ -48,3 +48,9 @@ Test mirror alignment in a physical teleprompter/reflector setup, browser fullsc
 - Fix fractional frame increments at slow scroll speeds by accumulating subpixel movement; cap suspended frame jumps. Fullscreen now exposes start/pause, slower/faster, and exit for touch users, with browser rejection explained. Candidate desktop/mobile regression covers low-speed movement and fullscreen control or unsupported feedback.
 
 Verification pending combined desktop/mobile browser and production release checks. No new dependency or copied source; existing browser primitives reused.
+
+## 2026-12-30 bounded workflow refinement
+
+CuePrompter and Teleprompter.com pace-control documentation remain applicable. Starting a completed reading take now repositions to the beginning, consistently via keyboard, primary and fullscreen controls, rather than immediately stopping at the end. Editing the script pauses and resets the playhead; blank scripts cannot start. Native scrolling and existing stage controls retained. dec30-learning.spec.ts covers restart at end, editing a take and blank playback; physical mirror fidelity not assessed.
+
+Existing documented references and internal implementations reviewed; no upstream source or dependency adopted. Candidate regression coverage added; integrated browser/production verification pending. No maturity or scores changed.

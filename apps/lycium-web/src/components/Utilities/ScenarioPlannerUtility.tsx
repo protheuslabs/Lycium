@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Copy, Plus, Trash2 } from "lucide-react";
+import { Copy, Download, Plus, Trash2 } from "lucide-react";
 import { weightedScenarioOutcome, scenarioRisk } from "./scenarioPlannerModel";
 import "./studentUtilities.css";
+import { downloadText } from "../Flashcards/flashcardImport";
 
 type Scenario = { id: string; name: string; probability: string; outcome: string; notes: string };
 const INITIAL: Scenario[] = [
@@ -29,9 +30,10 @@ export function ScenarioPlannerUtility() {
   const result = valid ? weightedScenarioOutcome(scenarios.map(s => ({ probability: Number(s.probability), outcome: Number(s.outcome) }))) : null;
   const risk = result ? scenarioRisk(scenarios.map(s => ({ probability: Number(s.probability), outcome: Number(s.outcome) }))) : null;
   const update = (id: string, patch: Partial<Scenario>) => setScenarios(items => items.map(item => item.id === id ? { ...item, ...patch } : item));
+  const summary = scenarios.map(s => `${s.name}: ${s.probability}% · ${s.outcome}\n${s.notes}`).join("\n\n") + (result && risk ? `\n\nWeighted outcome: ${result.expected}\nTotal weight: ${result.total}% (normalized for estimate)\nPossible range: ${risk.minimum} to ${risk.maximum}\nProbability of loss: ${risk.lossProbability.toFixed(1)}%` : "\n\nEstimate unavailable: enter valid weights and outcomes.");
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(scenarios.map(s => `${s.name}: ${s.probability}% · ${s.outcome}\n${s.notes}`).join("\n\n") + (result ? `\n\nWeighted outcome: ${result.expected}` : ""));
+      await navigator.clipboard.writeText(summary);
       setCopied(true); setCopyError(""); window.setTimeout(() => setCopied(false), 1500);
     } catch { setCopyError("Clipboard unavailable in this browser."); }
   };
@@ -45,6 +47,7 @@ export function ScenarioPlannerUtility() {
     <div className="utility-row-actions" style={{ flexWrap: "wrap" }}>
       <button type="button" className="utility-chip" onClick={() => setScenarios(items => [...items, { id: crypto.randomUUID(), name: `Scenario ${items.length + 1}`, probability: "0", outcome: "0", notes: "" }])}><Plus size={14}/> Add scenario</button>
       <button type="button" className="utility-chip" disabled={!scenarios.length} onClick={copy}><Copy size={14}/> {copied ? "Copied" : "Copy summary"}</button>
+      <button type="button" className="utility-chip" disabled={!scenarios.length} onClick={() => downloadText(summary, "scenario-summary.txt", "text/plain;charset=utf-8")}><Download size={14}/> Download summary</button>
     </div>
     {copyError && <p role="alert">{copyError}</p>}
     <div className="grid gap-3 md:grid-cols-2">{scenarios.map(s => <article key={s.id} className="utility-list-card grid gap-3">

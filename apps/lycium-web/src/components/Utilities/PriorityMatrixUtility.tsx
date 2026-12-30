@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Check, Plus, Trash2 } from "lucide-react";
 import "./studentUtilities.css";
+import { restoreBusinessRecord } from "./dec30BusinessModel";
 
 type QuadrantId = "do" | "schedule" | "delegate" | "eliminate";
 type MatrixTask = { id: string; title: string; quadrant: QuadrantId; done: boolean };
@@ -23,6 +24,7 @@ export function PriorityMatrixUtility() {
   const [quadrant, setQuadrant] = useState<QuadrantId>("do");
   const [showCompleted, setShowCompleted] = useState(true);
   const [removed, setRemoved] = useState<MatrixTask[]>([]);
+  const [deleted, setDeleted] = useState<{ item: MatrixTask; index: number } | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editName, setEditName] = useState("");
   const completedCount = tasks.filter((task) => task.done).length;
@@ -71,6 +73,7 @@ export function PriorityMatrixUtility() {
         {QUADRANTS.map(q => <span key={q.id}>{q.title} · {tasks.filter(t => t.quadrant === q.id && !t.done).length} open</span>)}
         <label className="utility-inline-check"><input type="checkbox" checked={showCompleted} onChange={event => setShowCompleted(event.target.checked)}/> Show completed</label>
         <button type="button" className="utility-chip" disabled={!completedCount} onClick={() => { setRemoved(previous => [...previous, ...tasks.filter(task => task.done && !previous.some(item => item.id === task.id))]); setTasks(current => current.filter(task => !task.done)); }}>Clear completed</button>
+        {deleted && <button type="button" className="utility-chip" onClick={() => { setTasks(current => restoreBusinessRecord(current, deleted)); setDeleted(null); }}>Undo delete</button>}
         {removed.length > 0 && <button type="button" className="utility-chip" onClick={() => { setTasks(current => [...current, ...removed.filter(task => !current.some(item => item.id === task.id))]); setRemoved([]); }}>Undo clear</button>}
       </div>
 
@@ -110,7 +113,7 @@ export function PriorityMatrixUtility() {
                       type="button"
                       className="priority-matrix-delete"
                       aria-label={`Delete ${t.title}`}
-                      onClick={() => setTasks((curr) => curr.filter((i) => i.id !== t.id))}
+                      onClick={() => { setDeleted({ item: t, index: tasks.findIndex(item => item.id === t.id) }); setTasks(curr => curr.filter(i => i.id !== t.id)); if (editingId === t.id) setEditingId(null); }}
                     >
                       <Trash2 size={12} />
                     </button>

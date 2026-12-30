@@ -38,6 +38,7 @@ export function QrScannerUtility() {
     try {
       bitmap = await createImageBitmap(file);
       if (version !== scanVersion.current) return;
+      if (bitmap.width * bitmap.height > 32_000_000 || bitmap.width > 32767 || bitmap.height > 32767) throw new Error("Choose an image within 32 megapixels and 32,767 pixels per side.");
       const detector = new Detector({ formats: ["qr_code"] });
       const codes = await detector.detect(bitmap);
       if (version !== scanVersion.current) return;
@@ -76,7 +77,7 @@ export function QrScannerUtility() {
         onDrop={(event) => { event.preventDefault(); setDragging(false); if (!scanning) void handleFile(event.dataTransfer.files[0]); }}>
         <div className="qr-scanner-upload-heading"><span><Upload size={17}/></span><label htmlFor="qr-image-upload">Drop a QR image or choose a file</label></div>
         <input id="qr-image-upload" type="file" accept="image/*" onChange={(event) => { void handleFile(event.target.files?.[0]); event.currentTarget.value = ""; }} disabled={scanning} />
-        <small>Decoded in this browser · up to 20 MB · paste an image while the file input is focused</small>
+        <small>Decoded in this browser · up to 20 MB and 32 megapixels · paste an image while the file input is focused</small>
         {scanning && <span role="status">Scanning image…</span>}
         {(scanning || results.length > 0 || error) && <button type="button" onClick={() => { scanVersion.current += 1; setScanning(false); setResults([]); setError(null); setCopied(null); }}>{scanning ? "Cancel scan" : "Clear scan"}</button>}
       </div>

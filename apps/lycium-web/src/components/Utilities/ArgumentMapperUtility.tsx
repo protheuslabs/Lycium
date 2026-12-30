@@ -18,6 +18,8 @@ export function ArgumentMapperUtility() {
   const [editing, setEditing] = useState<string | null>(null);
   const [kind, setKind] = useState<ArgNode["kind"]>("support");
   const [draft, setDraft] = useState("");
+  const [filter, setFilter] = useState<"all" | ArgNode["kind"]>("all");
+  const [removed, setRemoved] = useState<{ node: ArgNode; index: number } | null>(null);
 
   useEffect(() => {
     try {
@@ -61,6 +63,7 @@ export function ArgumentMapperUtility() {
           setNodes(curr => editing ? curr.map(node => node.id === editing ? { ...node, ...details } : node) : [...curr, { id: crypto.randomUUID(), ...details }]);
           setEditing(null);
           setDraft("");
+          if (filter !== "all" && filter !== kind) setFilter(kind);
         }}
         className="utility-row-actions"
         style={{ flexWrap: "wrap" }}
@@ -75,21 +78,34 @@ export function ArgumentMapperUtility() {
         {editing && <button type="button" className="utility-chip" onClick={() => { setEditing(null); setDraft(""); }}>Cancel edit</button>}
       </form>
 
+      <label className="utility-chem-field"><span>Show argument points</span>
+        <select value={filter} onChange={event => setFilter(event.target.value as typeof filter)}>
+          <option value="all">All ({nodes.length})</option>
+          <option value="support">Supporting ({nodes.filter(node => node.kind === "support").length})</option>
+          <option value="objection">Objections ({nodes.filter(node => node.kind === "objection").length})</option>
+          <option value="rebuttal">Rebuttals ({nodes.filter(node => node.kind === "rebuttal").length})</option>
+        </select>
+      </label>
       <div className="utility-list-card">
-        {nodes.map((n) => (
+        {nodes.filter(node => filter === "all" || node.kind === filter).map((n) => (
           <div key={n.id} className="utility-list-row" style={{ borderLeft: `4px solid ${n.kind === "support" ? "#16a34a" : n.kind === "objection" ? "#dc2626" : "#2563eb"}`, paddingLeft: 8 }}>
             <span style={{ flex: 1 }}>
               <strong style={{ fontSize: "0.72rem", textTransform: "uppercase", marginRight: 6 }}>{n.kind}</strong>
               {n.text}
             </span>
             <button type="button" className="utility-chip" aria-label={`Edit ${n.text}`} disabled={!ready} onClick={() => { setEditing(n.id); setKind(n.kind); setDraft(n.text); }}>Edit</button>
-            <button type="button" className="utility-chip" aria-label={`Remove ${n.text}`} disabled={!ready} onClick={() => { setNodes((curr) => curr.filter((i) => i.id !== n.id)); if (editing === n.id) { setEditing(null); setDraft(""); } }}>
+            <button type="button" className="utility-chip" aria-label={`Remove ${n.text}`} disabled={!ready} onClick={() => { setRemoved({ node: n, index: nodes.indexOf(n) }); setNodes((curr) => curr.filter((i) => i.id !== n.id)); if (editing === n.id) { setEditing(null); setDraft(""); } }}>
               <Trash2 size={12} />
             </button>
           </div>
         ))}
+        {!nodes.some(node => filter === "all" || node.kind === filter) && <p>No matching points.</p>}
       </div>
 
+      {removed && <div role="status">Point removed. <button type="button" className="utility-chip" onClick={() => {
+        setNodes(current => [...current.slice(0, removed.index), removed.node, ...current.slice(removed.index)]);
+        setRemoved(null);
+      }}>Undo removal</button></div>}
       <button type="button" className="utility-chip" disabled={!ready} onClick={exportMd}>
         <Download size={13} /> Export Markdown
       </button>
