@@ -37,3 +37,9 @@ Edit points and their kind in place; retain intentionally blank thesis after rel
 ## Remaining gaps
 
 Explicit parent relationships, graph visualization and citation evidence remain gaps.
+
+## 2026-12-30 workflow pass
+
+- Existing argument mapping references informed focused review by point type (support, objection, rebuttal), with counts and clear empty state. Filter affects presentation only; full export remains unchanged.
+- Individual point removal can be undone within the current session, restoring its identity and prior list position without discarding later edits. Existing local map storage and export reused; no upstream implementation or new dependency.
+- Synthetic filter/remove/undo/reload workflow added in `dec30-studios.spec.ts`; integrated verification pending. Nested argument relations and multi-level map remain separate gaps; no maturity change.

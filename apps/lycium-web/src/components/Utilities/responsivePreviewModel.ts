@@ -7,7 +7,8 @@ export function normalizePreviewUrl(input: string, baseOrigin: string): string {
   if (value.length > 2048) throw new Error("Keep the preview URL under 2,048 characters.");
   let target: URL;
   try {
-    const explicitProtocol = /^[a-z][a-z\d+.-]*:/i.test(value);
+    const hostWithPort = /^(?:localhost|[a-z\d-]+(?:\.[a-z\d-]+)+):\d+(?:[/?#]|$)/i.test(value);
+    const explicitProtocol = !hostWithPort && /^[a-z][a-z\d+.-]*:/i.test(value);
     const address = explicitProtocol || value.startsWith("/") || value.startsWith(".") ? value : `https://${value}`;
     target = new URL(address, baseOrigin);
   } catch { throw new Error("Enter a valid web address or local path."); }

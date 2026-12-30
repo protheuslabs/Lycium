@@ -4,6 +4,7 @@ import { matchesUtilitySearch, UtilityListSearch } from "./UtilityListSearch";
 
 import React, { useEffect, useState } from "react";
 import { Pencil } from "lucide-react";
+import { captureRemoval, restoreRemovals, type RemovedRow } from "./localListUndo";
 import "./studentUtilities.css";
 import "./plannerEditing.css";
 
@@ -21,7 +22,7 @@ export function FamilyOrganizerUtility() {
   const [listQuery, setListQuery] = useState("");
   const [categoryFilter, setCategoryFilter] = useState<FamilyItem["category"] | "All">("All");
   const [status, setStatus] = useState("All");
-  const [removed, setRemoved] = useState<FamilyItem[]>([]);
+  const [removed, setRemoved] = useState<RemovedRow<FamilyItem>[]>([]);
   const [items, setItems] = useState<FamilyItem[]>([
     { id: "1", title: "Grocery run", assignee: "Alex", category: "Shopping", done: false },
     { id: "2", title: "Soccer practice 4 PM", assignee: "Sam", category: "Schedule", done: false },
@@ -107,7 +108,7 @@ export function FamilyOrganizerUtility() {
           <label className="utility-chem-field"><span>Completion filter</span><select aria-label="Filter family status" value={status} onChange={e => setStatus(e.target.value)}>{["All","Pending","Complete"].map(option => <option key={option}>{option}</option>)}</select></label>
         </div>
         <UtilityListSearch value={listQuery} onChange={setListQuery} count={visible.length} label="Family items search"/>
-        {removed.length > 0 && <button type="button" className="utility-chip" onClick={() => { setItems(current => [...removed.filter(item => !current.some(existing => existing.id === item.id)), ...current]); setRemoved([]); }}>Undo removed items ({removed.length})</button>}
+        {removed.length > 0 && <button type="button" className="utility-chip" onClick={() => { setItems(current => restoreRemovals(current, removed)); setRemoved([]); }}>Undo removed items ({removed.length})</button>}
         {!visible.length && <p>No matching family items.</p>}
           {visible.map((item) => (
           <div
@@ -131,7 +132,7 @@ export function FamilyOrganizerUtility() {
             <button type="button" className="utility-chip" aria-label={`Edit ${item.title}`} onClick={() => setEditing({ ...item })}><Pencil size={13}/></button>
             <button
               type="button"
-              onClick={() => { setRemoved(current => [...current, item]); setItems(prev => prev.filter(x => x.id !== item.id)); if (editing?.id === item.id) setEditing(null); }}
+              onClick={() => { setRemoved(current => [...current, captureRemoval(items, item)]); setItems(prev => prev.filter(x => x.id !== item.id)); if (editing?.id === item.id) setEditing(null); }}
               className="text-xs text-slate-400 hover:text-rose-500"
             >
               Remove

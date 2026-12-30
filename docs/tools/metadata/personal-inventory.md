@@ -6,7 +6,7 @@ subject: "General"
 route: /utilities/personal-inventory
 priority: standard
 review_status: implementation-audited-partial-browser-review-pending
-last_substantive_review: 2026-12-26
+last_substantive_review: 2026-12-30
 ---
 
 # Personal Inventory
@@ -43,3 +43,10 @@ Acceptance: all 10 desktop/mobile cases in `e2e/dec26-household.spec.ts` passed 
 
 - [Homebox](https://github.com/sysadminsmedia/homebox/tree/caa9de03af9f8d4de3b0f8de982dd279395678bc) — competitive/reference implementation; [upstream product README](https://github.com/sysadminsmedia/homebox) reviewed 2026-12-27 describes a home-focused inventory, custom fields and backup-friendly storage. Keep local item details and portable exports.
 - [Sortly alerts](https://www.sortly.com/features/alerts/) — workflow reference for due-status visibility; [product overview](https://www.sortly.com/) reviewed 2026-12-27 shows mobile item details. Use readable warranty status in the local list without promising notifications.
+
+
+## 2026-12-30 workflow correction
+
+Clear the previous warranty date after creating a new item; unrelated items no longer silently inherit the previous warranty. Existing Homebox and Sortly item-specific records inform the correction.
+
+Reference coverage reviewed against the existing product documentation and source evidence; no new dependency, source adoption or license obligation. Local React state and existing portable export paths reused. Acceptance: targeted deterministic local-list tests and desktop/mobile cases in `e2e/dec30-life.spec.ts`; full combined and production verification pending. No score or maturity promotion. Next: inspect remaining workflows and independent accessibility evidence.

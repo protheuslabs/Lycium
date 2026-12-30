@@ -37,3 +37,9 @@ Reuse existing strict CSV parser, including quoted labels; reject invalid/blank 
 ## Remaining gaps
 
 Axis labels and large-series readability, multiple series and missing-value policy remain gaps.
+
+## 2026-12-30 reference-guided improvement
+
+- Datawrapper's chart preview and Observable Plot's scale/mark reference (existing dossier) informed visible signed value-axis ticks on bar and line plots rather than an unlabeled baseline. The existing normalized scale stays authoritative for extreme inputs.
+- Line series now expose labeled observations and actual point markers, including a centered single observation that previously rendered no meaningful line. SVG export retains annotations. Existing chart CSV and SVG implementation reused; no copied upstream source or dependency.
+- Verification: added signed tick and singleton geometry model assertions and standalone browser workflow in `dec30-studios.spec.ts`; integrated runs pending. Remaining: density-aware label placement and series selection; no maturity promotion.

@@ -64,3 +64,14 @@ describe("finance and data utility models", () => {
     expect(() => analyzeLinearData("x,y\n1,2\n2,2")).toThrow(/identical/);
   });
 });
+
+it("rejects misplaced quotes rather than returning corrupted CSV values", () => {
+  expect(() => csvToJson('name\nA"da')).toThrow(/Unexpected quote/);
+  expect(() => csvToJson('name\n"Ada" ')).toThrow(/Unexpected text/);
+  expect(JSON.parse(csvToJson('name\n"Ada "'))).toEqual([{name:"Ada "}]);
+});
+it("rejects JSON numbers outside the finite representable range, including nested values", () => {
+  expect(() => jsonToCsv('[{"value":1e400}]')).toThrow(/numeric range/);
+  expect(() => jsonToCsv('[{"value":{"nested":1e400}}]')).toThrow(/numeric range/);
+  expect(jsonToCsv('[{"value":1e30}]')).toBe("value\r\n1e+30");
+});

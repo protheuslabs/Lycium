@@ -57,8 +57,8 @@ export function IdeaIncubatorUtility() {
     if (!title.trim()) return;
     const details = { title: title.trim(), impact, effort, notes: notes.trim() };
     setIdeas((prev) => editingId ? prev.map((idea) => idea.id === editingId ? { ...idea, ...details } : idea) : [{ id: crypto.randomUUID(), stage: "Raw", ...details }, ...prev]);
-    setEditingId(null); setNotes("");
-    setTitle("");
+    if (!editingId) { setStageFilter("All"); setListQuery(""); }
+    cancelEdit();
   };
 
   const editIdea = (idea: Idea) => { setEditingId(idea.id); setTitle(idea.title); setImpact(idea.impact); setEffort(idea.effort); setNotes(idea.notes ?? ""); };
@@ -118,9 +118,10 @@ export function IdeaIncubatorUtility() {
             <div className="flex items-center gap-2">
               <select aria-label={`Stage for ${idea.title}`}
                 value={idea.stage}
-                onChange={(e) =>
-                  setIdeas((prev) => prev.map((x) => (x.id === idea.id ? { ...x, stage: e.target.value as Idea["stage"] } : x)))
-                }
+                onChange={(e) => {
+                  const stage = e.target.value as Idea["stage"];
+                  setIdeas((prev) => prev.map((x) => (x.id === idea.id ? { ...x, stage } : x)));
+                }}
                 className="rounded border border-slate-300 bg-slate-50 px-2 py-1 text-xs dark:border-slate-700 dark:bg-slate-800"
               >
                 <option value="Raw">Raw</option>

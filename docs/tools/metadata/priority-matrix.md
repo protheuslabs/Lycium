@@ -7,7 +7,7 @@ route: /utilities/priority-matrix
 priority: high
 review_status: cataloged-implementation-review-pending
 maturity: unassessed
-last_substantive_review: 2026-12-15
+last_substantive_review: 2026-12-30
 ---
 
 # Priority Matrix
@@ -63,3 +63,7 @@ Reference evidence: first-party public documentation or tool page, reviewed 2026
 ## Open-Source Implementations
 
 Routine local list mutations using existing React state and controls. No source code copied or new dependency; richer task management is out of scope.
+
+## 2026-12-30 scoped workflow pass
+
+Restore the last individually deleted task to its original list position and quadrant, retaining completion and any later edits. Todoist and TickTick task lifecycle references; existing undo-clear action retained. Existing internal download/state primitives reused; references reviewed previously via first-party documentation, no new competitor hands-on claim, new dependencies or upstream code copied. Added targeted desktop/mobile synthetic acceptance in `e2e/dec30-business.spec.ts`; shared model tests in `dec30BusinessModel.test.ts`. Integrated build and release verification pending; no rating or maturity promotion.

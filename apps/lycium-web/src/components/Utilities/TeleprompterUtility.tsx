@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { FlipHorizontal2, Maximize2, Pause, Play, RotateCcw } from "lucide-react";
 import "./studentUtilities.css";
 import "./teleprompterRefinements.css";
@@ -20,6 +20,14 @@ export function TeleprompterUtility() {
   const stageRef = useRef<HTMLDivElement>(null);
   const scrollerRef = useRef<HTMLDivElement>(null);
 
+  const togglePlayback = useCallback(() => {
+    if (playing) { setPlaying(false); return; }
+    const scroller = scrollerRef.current;
+    if (!script.trim() || !scroller) return;
+    if (scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2) scroller.scrollTop = 0;
+    setPlaying(true);
+  }, [playing, script]);
+
   useEffect(() => {
     if (!playing) return;
     let last = performance.now();
@@ -34,7 +42,7 @@ export function TeleprompterUtility() {
         const pixels = Math.floor(remainder);
         remainder -= pixels;
         scroller.scrollTop += pixels;
-        if (scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2) setPlaying(false);
+        if (scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2) { setPlaying(false); return; }
       }
       rafId = requestAnimationFrame(step);
     };
@@ -48,7 +56,7 @@ export function TeleprompterUtility() {
       if (target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test(target.tagName) || ["button", "link"].includes(target.getAttribute("role") ?? ""))) return;
       if (event.code === "Space" && !event.repeat) {
         event.preventDefault();
-        setPlaying(current => !current);
+        togglePlayback();
       } else if (event.key === "ArrowUp" || event.key === "ArrowDown") {
         event.preventDefault();
         setSpeed(current => Math.max(10, Math.min(140, current + (event.key === "ArrowUp" ? 5 : -5))));
@@ -56,12 +64,12 @@ export function TeleprompterUtility() {
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, []);
+  }, [togglePlayback]);
 
   return (
     <div className="utility-chemistry">
       <div className="utility-row-actions" style={{ flexWrap: "wrap" }}>
-        <button type="button" className="utility-primary-button" onClick={() => setPlaying((p) => !p)}>
+        <button type="button" className="utility-primary-button" disabled={!script.trim()} onClick={togglePlayback}>
           {playing ? <><Pause size={14} /> Pause</> : <><Play size={14} fill="currentColor" /> Start</>}
         </button>
         <button type="button" className="utility-chip" onClick={() => { setPlaying(false); if (scrollerRef.current) scrollerRef.current.scrollTop = 0; }}>
@@ -97,7 +105,7 @@ export function TeleprompterUtility() {
         </div>
         <div className="teleprompter-reading-guide" aria-hidden="true" />
         <div className="teleprompter-fullscreen-controls">
-          <button type="button" className="utility-chip" onClick={() => setPlaying(p => !p)}>{playing ? "Pause" : "Start"}</button>
+          <button type="button" className="utility-chip" disabled={!script.trim()} onClick={togglePlayback}>{playing ? "Pause" : "Start"}</button>
           <button type="button" className="utility-chip" onClick={() => setSpeed(s => Math.max(10, s - 5))}>Slower</button>
           <output aria-live="polite">{speed} px/s</output>
           <button type="button" className="utility-chip" onClick={() => setSpeed(s => Math.min(140, s + 5))}>Faster</button>
@@ -109,7 +117,7 @@ export function TeleprompterUtility() {
 
       <label className="utility-chem-field">
         <span>Script</span>
-        <textarea rows={4} value={script} onChange={(e) => setScript(e.target.value)} />
+        <textarea rows={4} value={script} onChange={(e) => { setPlaying(false); setScript(e.target.value); if (scrollerRef.current) scrollerRef.current.scrollTop = 0; }} />
       </label>
     </div>
   );

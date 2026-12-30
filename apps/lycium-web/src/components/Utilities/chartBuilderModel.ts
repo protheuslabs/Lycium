@@ -23,5 +23,12 @@ export function chartScale(points: readonly ChartPoint[]) {
   for (const point of points) { min = Math.min(min, point.value / magnitude); max = Math.max(max, point.value / magnitude); }
   if (min === max) max = 1;
   const y = (value: number) => 160 - (value / magnitude - min) / (max - min) * 120;
-  return { y, zero: y(0) };
+  const values = [...new Set([min, (min + max) / 2, max, 0])].sort((a, b) => a - b).filter((value, index, all) => index === 0 || index === all.length - 1 || (value - min) / (max - min) > .1 && (max - value) / (max - min) > .1).filter((value, index, all) => value !== 0 || index === 0 || index === all.length - 1 || all.every(other => other === value || Math.abs(other - value) / (max - min) >= .1));
+  const ticks = values.map(value => ({
+    label: Number((value * magnitude).toPrecision(3)).toString(),
+    y: 160 - (value - min) / (max - min) * 120,
+  }));
+  return { y, zero: y(0), ticks };
 }
+
+export function lineX(index: number, count: number) { return count <= 1 ? 262 : 87 + index / (count - 1) * 350; }

@@ -27,9 +27,13 @@ export function buildRenamePlan(names: readonly string[], prefix: string, find: 
     const adjusted = casing === "lower" ? renamed.toLowerCase() : casing === "upper" ? renamed.toUpperCase() : renamed;
     const stem = `${safePrefix}${safeFilenamePart(adjusted)}${enumerate ? "-" + String(index + start).padStart(padding, "0") : ""}`;
     if (!stem || /^\.+$/.test(stem)) throw new Error("Rename rules must leave a nonempty filename.");
-    return { originalName, nextName: `${stem}${safeFilenamePart(extension)}` };
+    const nextName = `${stem}${safeFilenamePart(extension)}`;
+    if (/[<>:"|?*]/.test(nextName) || /[. ]$/.test(nextName) ||
+      /^(?:con|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³])(?:\.|$)/i.test(nextName)) throw new Error("Rename rules produce a filename that cannot be extracted on Windows.");
+    if (new TextEncoder().encode(nextName).length > 255) throw new Error("Rename rules produce a filename longer than 255 UTF-8 bytes.");
+    return { originalName, nextName };
   });
-  const namesSet = new Set(plan.map(entry => entry.nextName.toLocaleLowerCase()));
+  const namesSet = new Set(plan.map(entry => entry.nextName.normalize("NFC").toLowerCase()));
   if (namesSet.size !== plan.length) throw new Error("The rename rules produce duplicate filenames. Change the prefix or replacement.");
   return plan;
 }

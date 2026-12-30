@@ -33,3 +33,6 @@ Invalid transient width/height edits keep the last valid iframe loaded, preservi
 Quality dimensions: Reliability, usability. Third-party CSP/frame restrictions cannot be overridden. All processing remains browser-local except the previewed site itself. Candidate deterministic and actual-route browser regression coverage: `dec27-design.test.ts` (model cases) and `e2e/dec27-design.spec.ts`. No score or maturity promotion; integrated verification pending.
 
 Reference review: [Chrome DevTools Device Mode](https://developer.chrome.com/docs/devtools/device-mode/) provides custom dimensions/presets for persistent device iteration. This is a workflow reference, not equivalence: Lycium is a sandboxed iframe, cannot change UA/DPR or bypass framing restrictions. Existing MDN iframe reference remains applicable. No third-party code used.
+
+## 2026-12-30 address intake
+Existing Chrome Device Mode and MDN iframe references guide preview address handling. Bare hostnames with explicit numeric ports now normalize to HTTPS instead of being mistaken for unsupported schemes; explicit HTTP(S) and unsafe-scheme/credential checks remain unchanged. No expanded frame access. Deterministic and browser fixtures added; no new dependency.

@@ -16,3 +16,9 @@ describe("responsive preview helpers", () => {
     expect(() => validateViewport(390, 1600)).toThrow(/Height must/);
   });
 });
+
+it("accepts bare host and explicit port without interpreting the host as a scheme", () => {
+  expect(normalizePreviewUrl("example.org:8443/demo", "https://lycium.example")).toBe("https://example.org:8443/demo");
+  expect(normalizePreviewUrl("localhost:3000", "https://lycium.example")).toBe("https://localhost:3000/");
+  expect(() => normalizePreviewUrl("ftp:123", "https://lycium.example")).toThrow(/HTTP/);
+});

@@ -6,7 +6,7 @@ subject: "Business & Finance"
 route: /utilities/sop-builder
 priority: standard
 review_status: implementation-audited-partial-browser-review-pending
-last_substantive_review: 2026-12-27
+last_substantive_review: 2026-12-30
 ---
 
 # SOP Builder
@@ -32,3 +32,7 @@ Reference review (first-party docs, not hands-on competitor testing, 2026-12-27)
 Reset completion without clearing procedure text, and download Markdown independently of clipboard permission. No multi-run history, shared assignment, or sync. Test checked Markdown download, reset, reload.
 
 Implementation decision: small corrections to existing browser-local state, date fields, and export patterns; no upstream code or dependency reused. No rating changes. Acceptance: `e2e/dec27-workflow.spec.ts`; local combined browser verification pending.
+
+## 2026-12-30 scoped workflow pass
+
+Undo the last removed procedure step at its original position, preserving its completion and later checklist changes. Process Street repeatable checklist runs and Checkvist editing workflow. Existing internal download/state primitives reused; references reviewed previously via first-party documentation, no new competitor hands-on claim, new dependencies or upstream code copied. Added targeted desktop/mobile synthetic acceptance in `e2e/dec30-business.spec.ts`; shared model tests in `dec30BusinessModel.test.ts`. Integrated build and release verification pending; no rating or maturity promotion.

@@ -6,7 +6,7 @@ subject: "General"
 route: /utilities/dev-encoding
 priority: standard
 review_status: reviewed
-last_substantive_review: 2026-12-29
+last_substantive_review: 2026-12-30
 ---
 
 # Developer Encoding
@@ -44,3 +44,11 @@ CyberChef reviewed [f35acd5](https://github.com/gchq/CyberChef/tree/f35acd51000e
 - Existing CyberChef and RFC 4648 references motivate immediate reversible encoding: use the current output as the next input and toggle encode/decode, avoiding clipboard and manual re-entry. No new source copied or dependency; browser-local native primitives retained.
 - Source edits were made in a locally hosted Runium workspace through its actual MCP revision-scoped proposal, apply, read and export; exported bytes were reconciled against the exact source checkout. Targeted desktop/mobile scenarios in `e2e/dec29-encoding.spec.ts`; browser and release verification pending.
 - Functionality and workflow efficiency addressed; no independent quality score or maturity promotion. Remaining: broader timezone-offset formats and larger input behavior.
+
+## 2026-12-30 scoped timestamp pass
+
+- [RFC 3339 §5.6](https://www.rfc-editor.org/rfc/rfc3339.html#section-5.6) (technical standard reviewed 2026-12-30) specifies explicit UTC or signed offsets; Epoch Converter remains a workflow reference. Implement offsets without accepting invalid local calendar dates or silently using the browser's timezone. This is a millisecond-precision subset, not full leap-second support.
+- Unix timestamp conversion previously silently accepted nondecimal JavaScript numeric syntax such as hexadecimal and binary. Accept decimal/scientific notation explicitly and preserve negative and fractional epochs.
+- Retain existing native Date and browser-local primitives; CyberChef upstream reference remains reference-only, no source copied or dependency added. Extract focused deterministic model rather than importing a date library.
+- Actual locally paired Runium MCP pinned source ZIP: read, revision-bound proposal, baseline test red on both defects, corrected 4/4 browser-model tests, recovery checkpoint and exact-byte exported source. Full monorepo install/build, Git and release remain external; no unsupported runtime activated.
+- New desktop/mobile regression: `e2e/dec30-encoding.spec.ts`; integration and production verification pending. No rating or maturity promotion.

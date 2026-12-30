@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Copy, Download, Plus, Trash2 } from "lucide-react";
+import { proposalScopeValid } from "./dec30BusinessModel";
 import { proposalTotal, usdCents } from "./businessAmounts";
 import "./studentUtilities.css";
 
@@ -14,6 +15,7 @@ export function ProposalBuilderUtility() {
   const [label, setLabel] = useState(""), [amount, setAmount] = useState("1000");
   const [status, setStatus] = useState("");
   const total = proposalTotal(items);
+  const validScope = proposalScopeValid(title, client, items);
   const valid = !!label.trim() && usdCents(amount) !== null;
   const add = (event: React.FormEvent) => {
     event.preventDefault(); if (!valid) return;
@@ -47,7 +49,8 @@ export function ProposalBuilderUtility() {
         <label className="utility-chem-field"><span>Quantity</span><input type="number" min={1} step={1} value={item.quantity} onChange={e => setItems(old => old.map(x => x.id === item.id ? { ...x, quantity: e.target.value } : x))}/></label>
         <button type="button" className="utility-chip" aria-label={`Remove ${item.label}`} onClick={() => setItems(old => old.filter(x => x.id !== item.id))}><Trash2 size={14}/></button>
       </div>)}
-      <div className="utility-row-actions" style={{ justifyContent: "space-between" }}><strong>Total: {total === null ? "—" : money(total)}</strong><div className="utility-chip-row"><button type="button" className="utility-chip" disabled={total === null} onClick={copy}><Copy size={14}/> Copy</button><button type="button" className="utility-chip" disabled={total === null} onClick={download}><Download size={14}/> Download</button></div></div>
+      <div className="utility-row-actions" style={{ justifyContent: "space-between" }}><strong>Total: {total === null ? "—" : money(total)}</strong><div className="utility-chip-row"><button type="button" className="utility-chip" disabled={total === null || !validScope} onClick={copy}><Copy size={14}/> Copy</button><button type="button" className="utility-chip" disabled={total === null || !validScope} onClick={download}><Download size={14}/> Download</button></div></div>
+      {!validScope && <p role="alert">Enter a proposal title, client and at least one named deliverable before exporting.</p>}
       {total === null && <p role="alert">Enter valid USD amounts (up to two decimal places) and positive whole quantities.</p>}
       {status && <small role="status">{status}</small>}
     </div>

@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { downloadText } from "../Flashcards/flashcardImport";
+import { restoreBusinessRecord } from "./dec30BusinessModel";
 
 interface Recipe {
   id: string;
@@ -23,6 +25,7 @@ export function RecipeStudioUtility() {
     },
   ]);
   const [ready, setReady] = useState(false);
+  const [deleted, setDeleted] = useState<{ item: Recipe; index: number } | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [name, setName] = useState("");
@@ -103,6 +106,7 @@ export function RecipeStudioUtility() {
       </form>
       <label className="utility-chem-field"><span>Search recipes and ingredients</span><input value={query} onChange={e => setQuery(e.target.value)} /></label>
       <p role="status">{visible.length} of {recipes.length} recipes</p>
+      {deleted && <button type="button" className="utility-chip" onClick={() => { setRecipes(current => restoreBusinessRecord(current, deleted)); setDeleted(null); }}>Undo removed recipe</button>}
       {visible.length === 0 && <p>No matching recipes.</p>}
 
       <div className="utility-list-card">
@@ -113,9 +117,10 @@ export function RecipeStudioUtility() {
               <div className="utility-row-actions">
                 <button type="button" className="utility-chip" disabled={!ready} aria-label={`Edit ${r.name}`} onClick={() => { setEditing(r.id); setName(r.name); setServings(String(r.servings)); setIngredients(r.ingredients); setSteps(r.steps); }}>Edit</button>
                 <span className="text-xs text-slate-500">{r.servings} servings</span>
+                <button type="button" className="utility-chip" disabled={!r.ingredients.trim()} aria-label={`Download ingredients for ${r.name}`} onClick={() => downloadText(`${r.name} · ${r.servings} servings\n\n${r.ingredients}`, "recipe-ingredients.txt", "text/plain;charset=utf-8")}>Shopping list</button>
                 <button
                   type="button"
-                  aria-label={`Remove ${r.name}`} disabled={!ready} onClick={() => { setRecipes((prev) => prev.filter((x) => x.id !== r.id)); if (editing === r.id) { setEditing(null); setName(""); setIngredients(""); setSteps(""); } }}
+                  aria-label={`Remove ${r.name}`} disabled={!ready} onClick={() => { setDeleted({ item: r, index: recipes.findIndex(recipe => recipe.id === r.id) }); setRecipes((prev) => prev.filter((x) => x.id !== r.id)); if (editing === r.id) { setEditing(null); setName(""); setIngredients(""); setSteps(""); } }}
                   className="utility-chip"
                 >
                   Remove

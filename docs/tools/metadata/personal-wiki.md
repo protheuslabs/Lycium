@@ -39,3 +39,9 @@ Sources reviewed via first-party documentation; no direct competitor interface t
 - [Notion Wikis](https://www.notion.com/help/wikis-and-verified-pages) — **competitive; reviewed 2026-12-27.** Page-based wiki organization and verification; make page relationships easy to navigate while keeping local editing.
 
 Reference evidence: first-party public documentation or tool page, reviewed 2026-12-27; no account-based testing or source-code/license review for new references. Reference only; no copying or dependencies adopted.
+
+## 2026-12-30 bounded workflow refinement
+
+Obsidian backlinks and Logseq linked references describe navigable linked notes. Duplicate and blank link tokens previously created redundant or inert controls; normalized case/whitespace and first-occurrence ordering now produce one meaningful link per title. Creating a page or following a wiki link clears the previous conflicting filter so the active note is visible in navigation. Native link parser and existing browser state reused; deterministic personalWikiLinks.test.ts and dec30-learning.spec.ts navigation coverage.
+
+Existing documented references and internal implementations reviewed; no upstream source or dependency adopted. Candidate regression coverage added; integrated browser/production verification pending. No maturity or scores changed.

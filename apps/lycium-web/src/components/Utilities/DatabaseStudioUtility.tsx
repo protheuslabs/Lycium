@@ -50,6 +50,7 @@ function errorMessage(error: unknown): string {
 }
 
 export function DatabaseStudioUtility() {
+  const queryGeneration = useRef(0);
   const readSqlRef = useRef<(() => string) | null>(null);
   const [projects, setProjects] = useState<DatabaseProject[]>([]);
   const [activeProjectId, setActiveProjectId] = useState("");
@@ -69,6 +70,7 @@ export function DatabaseStudioUtility() {
   const [tableFilterValue, setTableFilterValue] = useState("");
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [resultIndex, setResultIndex] = useState(0);
+  const [tableResult, setTableResult] = useState(false);
   const [execution, setExecution] = useState<DatabaseExecution | null>(null);
   const [runtimeError, setRuntimeError] = useState("");
   const [queryError, setQueryError] = useState("");
@@ -94,7 +96,7 @@ export function DatabaseStudioUtility() {
     ? schema.tables.find((table) => table.schema === activeQuery.tableRef?.schema && table.name === activeQuery.tableRef?.table)
     : null;
   const primaryKeyColumns = activeTable?.columns.filter((column) => column.primaryKey) ?? [];
-  const activeResultIsTable = Boolean(activeTable && activeTable.kind === "table" && visibleResult
+  const activeResultIsTable = Boolean(tableResult && activeTable && activeTable.kind === "table" && visibleResult
     && visibleResult.columns.length === activeTable.columns.length
     && visibleResult.columns.every((column, index) => column.name === activeTable.columns[index]?.name));
   const activeTableCanEdit = Boolean(activeResultIsTable && primaryKeyColumns.length > 0);
@@ -134,6 +136,9 @@ export function DatabaseStudioUtility() {
     }
 
     let cancelled = false;
+    queryGeneration.current += 1;
+    setBusy(false);
+    setQueryError("");
     setOpeningEngine(true);
     setRuntimeError("");
     setSession(null);
@@ -242,6 +247,7 @@ export function DatabaseStudioUtility() {
   const selectProject = async (projectId: string) => {
     const project = projects.find((entry) => entry.id === projectId);
     if (!project) return;
+    queryGeneration.current += 1;
     setActiveProjectId(projectId);
     try {
       const opened = await markDatabaseProjectOpened(project);
@@ -251,6 +257,8 @@ export function DatabaseStudioUtility() {
     }
   };
 
+  const invalidateResult = () => { queryGeneration.current += 1; setBusy(false); setTableResult(false); setExecution(null); setQueryError(""); setRowDialog(null); };
+
   const addQueryTab = (name = `Query ${((activeProject?.queryTabs.length ?? 0) + 1)}.sql`, sql = "SELECT version();", tableRef?: DatabaseQueryTab["tableRef"]) => {
     const tab: DatabaseQueryTab = { id: crypto.randomUUID(), name, sql, ...(tableRef ? { tableRef } : {}) };
     updateActiveProject((project) => ({
@@ -258,14 +266,13 @@ export function DatabaseStudioUtility() {
       queryTabs: [...project.queryTabs, tab],
       activeQueryTabId: tab.id,
     }));
-    setExecution(null);
-    setQueryError("");
+    invalidateResult();
   };
 
   const closeQueryTab = (tabId: string) => {
     if (!activeProject || activeProject.queryTabs.length <= 1) return;
     const remaining = activeProject.queryTabs.filter((tab) => tab.id !== tabId);
-    if (activeProject.activeQueryTabId === tabId) { setExecution(null); setQueryError(""); setRowDialog(null); }
+    if (activeProject.activeQueryTabId === tabId) invalidateResult();
     updateActiveProject((project) => ({
       ...project,
       queryTabs: remaining,
@@ -273,11 +280,12 @@ export function DatabaseStudioUtility() {
     }));
   };
 
-  const runQuery = async (sql: string, parameters?: readonly unknown[]) => {
+  const runQuery = async (sql: string, parameters?: readonly unknown[], tableQuery = Boolean(activeQuery?.tableRef && activeQuery.sql === sql)) => {
     if (!session) {
       setQueryError("Wait for the selected database to finish opening.");
       return;
     }
+    const generation = ++queryGeneration.current;
     setBusy(true);
     setQueryError("");
     setExecution(null);
@@ -287,17 +295,21 @@ export function DatabaseStudioUtility() {
         ? [activeQuery.tableFilter.value]
         : undefined;
       const result = await session.execute(sql, { maxRows: 500, parameters: parameters ?? inheritedParameters });
+      if (generation !== queryGeneration.current) return;
+      setTableResult(tableQuery);
       setExecution(result);
       setResultIndex(Math.max(0, result.results.length - 1));
       const lastResult = result.results.at(-1);
       const count = lastResult?.totalRows ?? 0;
       setStatus(`${lastResult?.command ?? "Script"} completed in ${result.durationMs} ms · ${count} row(s).`);
-      setSchema(await session.inspectSchema());
+      const nextSchema = await session.inspectSchema();
+      if (generation === queryGeneration.current) setSchema(nextSchema);
     } catch (error) {
+      if (generation !== queryGeneration.current) return;
       setQueryError(errorMessage(error));
       setStatus("Query failed. The message below came from the PostgreSQL engine.");
     } finally {
-      setBusy(false);
+      if (generation === queryGeneration.current) setBusy(false);
     }
   };
 
@@ -316,7 +328,7 @@ export function DatabaseStudioUtility() {
     if (!activeTable || !tableFilterColumn || !tableFilterValue.trim()) return;
     const sql = buildTableFilterSql(activeTable.schema, activeTable.name, tableFilterColumn);
     patchActiveTab((tab) => ({ ...tab, sql, tableRef: { schema: activeTable.schema, table: activeTable.name }, tableFilter: { column: tableFilterColumn, value: tableFilterValue } }));
-    await runQuery(sql, [tableFilterValue]);
+    await runQuery(sql, [tableFilterValue], true);
   };
 
   const clearTableFilter = async () => {
@@ -327,7 +339,7 @@ export function DatabaseStudioUtility() {
       return { ...unfilteredTab, sql, tableRef: { schema: activeTable.schema, table: activeTable.name } };
     });
     setTableFilterValue("");
-    await runQuery(sql);
+    await runQuery(sql, undefined, true);
   };
 
   const saveNow = async () => {
@@ -347,6 +359,7 @@ export function DatabaseStudioUtility() {
     if (!session) throw new Error("Open a database before applying a schema.");
     try {
       const result = await session.execute(`BEGIN;\n${ddl}\nCOMMIT;`);
+      setTableResult(false);
       setExecution(result);
       setResultIndex(Math.max(0, result.results.length - 1));
       setSchema(await session.inspectSchema());
@@ -442,7 +455,7 @@ export function DatabaseStudioUtility() {
               setTableFilterValue("");
               setExecution(null);
               addQueryTab(`${table.name}.sql`, sql, { schema: table.schema, table: table.name });
-              void runQuery(sql);
+              void runQuery(sql, undefined, true);
             }}
           />
 
@@ -455,7 +468,7 @@ export function DatabaseStudioUtility() {
               sidebarOpen={sidebarOpen}
               saveState={saveState}
               onToggleSidebar={() => setSidebarOpen((open) => !open)}
-              onSelectTab={(id) => { setExecution(null); setQueryError(""); setRowDialog(null); updateActiveProject((project) => ({ ...project, activeQueryTabId: id })); }}
+              onSelectTab={(id) => { invalidateResult(); updateActiveProject((project) => ({ ...project, activeQueryTabId: id })); }}
               onCloseTab={closeQueryTab}
             />
 
@@ -464,9 +477,8 @@ export function DatabaseStudioUtility() {
 
             {session && activeQuery && <>
               <div className="database-studio-editor-toolbar"><span>PostgreSQL · SQL</span><div><kbd>⌘</kbd><kbd>Enter</kbd><small>run selection or script</small></div></div>
-              <SqlEditor readSqlRef={readSqlRef} value={activeQuery.sql} schema={completionSchema} onChange={(value) => {
-                setExecution(null);
-                setRowDialog(null);
+              <SqlEditor key={activeQuery.id} readSqlRef={readSqlRef} value={activeQuery.sql} schema={completionSchema} onChange={(value) => {
+                if (value !== activeQuery.sql) invalidateResult();
                 patchActiveTab((tab) => {
                   if (tab.sql === value) return tab;
                   const { tableFilter: _tableFilter, tableRef: _tableRef, ...ordinaryQuery } = tab;

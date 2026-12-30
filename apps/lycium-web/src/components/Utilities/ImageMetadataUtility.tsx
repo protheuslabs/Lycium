@@ -58,7 +58,7 @@ export function ImageMetadataUtility() {
       const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob((value) => value ? resolve(value) : reject(new Error(`${exportFormat.toUpperCase()} export is unavailable.`)), mime, 0.92));
       if (blob.type !== mime) throw new Error(`${exportFormat.toUpperCase()} export is unsupported in this browser. Choose PNG instead.`);
       const url = URL.createObjectURL(blob);
-      const anchor = document.createElement("a"); anchor.href = url; anchor.download = `${info.name.replace(/\.[^.]+$/, "")}-clean.${exportFormat === "jpeg" ? "jpg" : exportFormat}`; anchor.click();
+      const anchor = document.createElement("a"); anchor.href = url; anchor.download = `${(info.name.replace(/\.[^.]+$/, "") || "image")}-clean.${exportFormat === "jpeg" ? "jpg" : exportFormat}`; anchor.click();
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (cause) { setExportError(cause instanceof Error ? cause.message : "Could not export the cleaned image."); }
   };

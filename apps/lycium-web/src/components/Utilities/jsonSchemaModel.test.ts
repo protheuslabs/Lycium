@@ -47,3 +47,15 @@ describe("bounded JSON Schema validation", () => {
     expect(result.errors).toHaveLength(4);
   });
 });
+
+it("supports deep structural uniqueItems and reports duplicate paths", () => {
+  expect(validateJsonSchemaSubset('{"uniqueItems":true}', '[{"x":1,"y":2},{"y":2,"x":1}]').errors).toEqual([{path:"$[1]",message:"Array item duplicates an earlier item."}]);
+  expect(validateJsonSchemaSubset('{"uniqueItems":true}', '[1,"1",null,{"x":1}]').ok).toBe(true);
+  expect(validateJsonSchemaSubset('{"uniqueItems":false}', '[1,1]').ok).toBe(true);
+  expect(validateJsonSchemaSubset('{"uniqueItems":1}', '[]').ok).toBe(false);
+});
+it("rejects nonfinite numbers even in a permissive schema", () => {
+  expect(validateJsonSchemaSubset("true", '{"value":1e400}').errors[0]?.path).toBe("Data");
+  expect(validateJsonSchemaSubset('{"type":"number"}', '1e30').ok).toBe(true);
+  expect(validateJsonSchemaSubset('{"uniqueItems":true}', "[".repeat(100)+"1"+"]".repeat(100)).ok).toBe(false);
+});

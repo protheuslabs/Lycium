@@ -39,3 +39,9 @@ Sources reviewed via first-party documentation; no direct competitor interface t
 - [Memrise](https://www.memrise.com/) — adjacent workflow; Documents an exposure, recall and reproduction sequence for language learning; use as a recall progression pattern only, not a palace competitor.
 
 Reference review: 2026-12-27, first-party public descriptions/documentation only; no signed-in, hands-on desktop/mobile, source-license or output verification. New references are reference-only; no code, assets, data or dependencies adopted.
+
+## 2026-12-30 bounded workflow refinement
+
+Art of Memory station sequence and Anki note editing references remain applicable. Previously switching to recall discarded unsaved location/cue/fact edits; the quiz now preserves the authoring draft and hides destructive station controls. A separately reversible removal restores the same station, identity, fact, and route position during the session. Session-only undo does not survive reload; station data itself does. Coverage: dec30-learning.spec.ts memory quiz draft and deletion recovery.
+
+Existing documented references and internal implementations reviewed; no upstream source or dependency adopted. Candidate regression coverage added; integrated browser/production verification pending. No maturity or scores changed.

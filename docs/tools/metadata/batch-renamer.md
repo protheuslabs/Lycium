@@ -6,7 +6,7 @@ subject: "General"
 route: /utilities/batch-renamer
 priority: standard
 review_status: reviewed
-last_substantive_review: 2026-12-16
+last_substantive_review: 2026-12-30
 ---
 
 # Batch File Renamer
@@ -38,3 +38,8 @@ Verification: exact refreshed production build/typecheck succeeded, 68 targeted 
 - Acceptance: prefix and enumeration off, `Alpha-alpha-alpha.txt`, find `alpha`, replace `X`: exact/all yields `Alpha-X-X.txt`, exact/first `Alpha-X-alpha.txt`, ignore-case/first `X-alpha-alpha.txt`, ignore-case/all `X-X-X.txt`. Preview, actual individual download and ZIP entry use the same plan. Tests cover literal symbols, Unicode case matching and collisions.
 - Verification: seven model tests, scoped strict TypeScript, two production-minified component browser cases (Desktop Chrome and Pixel 7) passed including actual file and ZIP contents. Full standalone route and hosted integration/production verification pending; no rating or maturity movement.
 - Implementation: retain browser-local File and fflate primitives (no new dependency), using escaped literal matching with a function replacement. Existing PowerToys reference-only review above remains applicable; Windows shell/undo/regex engine is not adopted. Next compare portable filename limits and ordered selection.
+
+
+## 2026-12-30 scoped workflow refinement
+
+PowerRename and Bulk Rename Utility existing workflow references emphasize preview and portable output. Reject Windows-reserved characters/device names/trailing dot or space and names longer than 255 UTF-8 bytes; NFC collision checking avoids duplicate names on normalization-sensitive extraction. Show archive size limit before export, disable only ZIP while preserving individual Save. Existing fflate primitive retained; no source or package changes. Deterministic model test and dec30-media browser case verify rejection and recovery by removing oversized input. Verification: regression cases added; shared run pending. No maturity promotion.

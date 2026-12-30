@@ -30,3 +30,6 @@ Verification: exact refreshed production build/typecheck succeeded, 68 targeted 
 - [Crontab.guru](https://crontab.guru/) (competitive; first-party page reviewed 2026-12-27, not executed). Five-field schedule editor shows natural-language description and next execution; compare immediate validation, field-specific help and explicit timezone.
 - [Cron Helper](https://cron.help/examples) (workflow; first-party page reviewed 2026-12-27, not executed). Common schedules grouped as reusable examples; benchmark loading an example without overwriting an invalid current expression.
 - [cron.express](https://www.cron.express/) — competitive/workflow; visual builder, expression mode and next UTC runs shown in its first-party interface description (2026-12-27). Compare mode switching without losing a valid expression and show the next runs in an explicit timezone; not executed.
+
+## 2026-12-30 correctness pass
+Against the existing Crontab.guru/Cronie five-field specification and timezone workflow references, UTC now applies to actual schedule calculation rather than only formatting local times. Decimal step syntax is enforced (no JS hexadecimal/exponent/coercion forms). Existing local-calendar mode retained; duplicate DST fall-back occurrences remain outside this pass. Added targeted model and browser regression fixtures; no dependency or upstream code adopted.

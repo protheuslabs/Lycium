@@ -47,3 +47,9 @@ Added editor line counts, a line-numbered monospace result view with distinct ma
 ## Open-Source Implementations
 
 JsDiff reviewed [96bd4f2](https://github.com/kpdecker/jsdiff/tree/96bd4f241cb43408913d5000b2d591c499fccad9), [line diff source](https://github.com/kpdecker/jsdiff/blob/96bd4f241cb43408913d5000b2d591c499fccad9/src/diff/line.ts). [BSD-3-Clause license verified](https://github.com/kpdecker/jsdiff/blob/96bd4f241cb43408913d5000b2d591c499fccad9/LICENSE); reference only, no code copied, no added dependency; existing bounded model is enough for this gap.
+
+## 2026-12-30 bounded workflow refinement
+
+Existing pinned BSD-3-Clause JsDiff reference remains reference-only; existing model is adequate. The changes-only filter previously hid context visually but exported and copied the complete report; export and copy now explicitly follow the visible rows, and actions indicate changes-only mode. Full report remains available by clearing the filter. dec30-learning.spec.ts verifies the downloaded changed lines omit common text.
+
+Existing documented references and internal implementations reviewed; no upstream source or dependency adopted. Candidate regression coverage added; integrated browser/production verification pending. No maturity or scores changed.

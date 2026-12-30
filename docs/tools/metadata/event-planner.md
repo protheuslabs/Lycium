@@ -6,7 +6,7 @@ subject: "General"
 route: /utilities/event-planner
 priority: standard
 review_status: implementation-audited-partial-browser-review-pending
-last_substantive_review: 2026-12-15
+last_substantive_review: 2026-12-30
 ---
 
 # Event Planner
@@ -39,3 +39,10 @@ First-party documentation reviewed 2026-12-25; no signed-in reference session or
 **Tentative event attendance.** The existing RSVP filter offered Maybe, but the editor could not set it. Add a genuine distinct tentative status, count it separately from confirmed attendance and maintain it in the existing guest filter, storage and Markdown export. Local tracking only, no invitations are sent.
 
 Verification: scoped minified React production-mode component workflows on Desktop Chromium and Pixel 7; route regression added in `apps/lycium-web/e2e/dec25-planning-parity.spec.ts`. Focused model tests and strict scoped TypeScript pass. Full app CI, standalone/Quick Tools integration and production deployment checks remain pending; maturity unchanged. Next: verify actual deployed workflow on both profiles.
+
+
+## 2026-12-30 workflow correction
+
+Unicode event names previously yielded an empty ASCII-only filename; preserve readable Unicode and fallback for punctuation-only titles. Add single-step undo of task or guest removal with completion, RSVP and order intact. Existing Google Calendar/Outlook attendance references support accurate attendance state.
+
+Reference coverage reviewed against the existing product documentation and source evidence; no new dependency, source adoption or license obligation. Local React state and existing portable export paths reused. Acceptance: targeted deterministic local-list tests and desktop/mobile cases in `e2e/dec30-life.spec.ts`; full combined and production verification pending. No score or maturity promotion. Next: inspect remaining workflows and independent accessibility evidence.

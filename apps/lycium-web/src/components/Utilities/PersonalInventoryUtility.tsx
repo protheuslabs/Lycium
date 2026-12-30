@@ -74,7 +74,7 @@ export function PersonalInventoryUtility() {
           const amount = parseValue(value);
           if (!name.trim() || amount === null) { setError("Enter an item name and a valid non-negative value with up to two decimal places."); return; }
           setItems((curr) => [{ id: crypto.randomUUID(), name: name.trim(), value: amount, warrantyUntil }, ...curr]);
-          setName(""); setError("");
+          setName(""); setWarrantyUntil(""); setError("");
         }}
         className="utility-subgrid"
       >

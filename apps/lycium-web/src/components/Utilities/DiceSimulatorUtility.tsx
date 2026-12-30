@@ -19,7 +19,7 @@ export function DiceSimulatorUtility() {
   const count = Number(countInput);
   const validCount = Number.isInteger(count) && count >= 1 && count <= 20;
   const modifier = Number(modifierInput);
-  const validModifier = Number.isInteger(modifier) && modifier >= -100 && modifier <= 100;
+  const validModifier = modifierInput.trim() !== "" && Number.isInteger(modifier) && modifier >= -100 && modifier <= 100;
   const target = targetInput === "" ? null : Number(targetInput);
   const validTarget = target === null || (Number.isInteger(target) && target >= 1 && target <= 2100);
   const validRoll = validCount && validModifier && validTarget;

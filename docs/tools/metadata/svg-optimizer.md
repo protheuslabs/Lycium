@@ -6,7 +6,7 @@ subject: "General"
 route: /utilities/svg-optimizer
 priority: standard
 review_status: reviewed
-last_substantive_review: 2026-12-26
+last_substantive_review: 2026-12-30
 ---
 
 # SVG Optimizer
@@ -34,3 +34,8 @@ Export PNG sizes 16, 32, 64 (existing default), 180, 192, and 512. Non-square SV
 - [SVGOMG](https://jakearchibald.github.io/svgomg/) — competing minifier interface (reviewed 2026-12-26) lists explicit optimization controls and byte comparison; browser interface observed through accessible page text, not hands-on export.
 - [RealFaviconGenerator](https://realfavicongenerator.net/) — competitive workflow benchmark (reviewed 2026-12-26), documents platform-specific icon outputs and size requirements. Opportunity: offer common PNG sizes without distorting non-square artwork.
 - [SVGO](https://github.com/svg/svgo) — technical implementation reference (reviewed 2026-12-26); plugin-based conservative optimization, see reviewed upstream details above. Reference only.
+
+
+## 2026-12-30 scoped workflow refinement
+
+Existing SVGOMG and SVGO reference review supports bounded conservative optimization with explicit output state. Pasted SVG now has the same 1 MiB ceiling as uploaded SVG; oversize source clears output and disables export. Late file reads cannot replace newer typed input, another import, or the selected optimized source. Browser test mocks only pending File.text(), verifies real DOM parser output and oversize export blocking. No dependencies, source copying or claims of minifier parity. Verification: regression cases added; shared run pending. No maturity promotion.

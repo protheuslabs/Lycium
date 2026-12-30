@@ -6,7 +6,7 @@ subject: "Business & Finance"
 route: /utilities/weekly-budget
 priority: standard
 review_status: implementation-audited-partial-browser-review-pending
-last_substantive_review: 2026-12-27
+last_substantive_review: 2026-12-30
 ---
 
 # Weekly Budget Planner
@@ -41,3 +41,7 @@ Verification: targeted deterministic tests in dec27-business.test.ts and existin
 - [EveryDollar](https://everydollar.help.ramseysolutions.com/hc/en-us/articles/22368992992397-Differences-Between-Planned-Spent-and-Remaining) — **competitive/interaction, reviewed 2026-12-27 via first-party documentation/public product page.** Distinguishes planned, spent and remaining values; compare visible summary labels and actual expense reconciliation.
 
 New references are documentation-based, not authenticated or hands-on comparative testing. No code reuse, license determination, or maturity promotion is implied.
+
+## 2026-12-30 scoped workflow pass
+
+Preserve intentionally blank income and savings across reload instead of replacing them with seeded example values. Existing Goodbudget/YNAB reconciliation and local persistence workflow; export stays disabled until complete. Existing internal download/state primitives reused; references reviewed previously via first-party documentation, no new competitor hands-on claim, new dependencies or upstream code copied. Added targeted desktop/mobile synthetic acceptance in `e2e/dec30-business.spec.ts`; shared model tests in `dec30BusinessModel.test.ts`. Integrated build and release verification pending; no rating or maturity promotion.
