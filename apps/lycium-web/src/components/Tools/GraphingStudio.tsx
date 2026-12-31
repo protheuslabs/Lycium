@@ -198,6 +198,11 @@ export default function GraphingStudio({ workspace = false, initialDocument }: {
     pointsRef.current?.focus();
   };
 
+  const syncAxisBoundsFromViewport = () => {
+    const viewport = graphRef.current?.getViewport();
+    if (viewport) setAxisBounds({ xMin: String(viewport.x[0]), xMax: String(viewport.x[1]), yMin: String(viewport.y[0]), yMax: String(viewport.y[1]) });
+  };
+
   const fitDataset = (dataset: GraphDataset, equalScale: boolean) => {
     const points = numericPoints(dataset.rows), viewport = graphRef.current?.getViewport();
     if (!points.length || !viewport) return;
@@ -208,7 +213,9 @@ export default function GraphingStudio({ workspace = false, initialDocument }: {
     let ySpan = yMax > yMin ? (yMax - yMin) * 1.25 : Math.max(Math.abs(yMin) * 0.1, 1e-6);
     if (equalScale) { if (xSpan / ySpan < ratio) xSpan = ySpan * ratio; else ySpan = xSpan / ratio; }
     const xCenter = xMin / 2 + xMax / 2, yCenter = yMin / 2 + yMax / 2;
-    graphRef.current?.setViewport({ x: [xCenter - xSpan / 2, xCenter + xSpan / 2], y: [yCenter - ySpan / 2, yCenter + ySpan / 2] });
+    const next = { x: [xCenter - xSpan / 2, xCenter + xSpan / 2] as [number, number], y: [yCenter - ySpan / 2, yCenter + ySpan / 2] as [number, number] };
+    graphRef.current?.setViewport(next);
+    syncAxisBoundsFromViewport();
   };
 
   const buildDocument = (): GraphDocument => parseGraphDocument({
@@ -219,6 +226,17 @@ export default function GraphingStudio({ workspace = false, initialDocument }: {
   const documentProviderRef = useRef(buildDocument); documentProviderRef.current = buildDocument;
   useEffect(()=>registerInstrumentDocumentProvider("graph",()=>documentProviderRef.current()),[]);
   useEffect(()=>{const timer=window.setTimeout(()=>{try{publishInstrumentDocument("graph",buildDocument())}catch{}},250);return()=>window.clearTimeout(timer)},[expressions,points,datasets,labels,parameters,rowOrder,grid,precision,snapToGrid,interactiveParameters,initialViewport]);
+  useEffect(() => {
+    let attempts = 0;
+    const timer = window.setInterval(() => {
+      attempts += 1;
+      if (graphRef.current?.getViewport()) {
+        syncAxisBoundsFromViewport();
+        window.clearInterval(timer);
+      } else if (attempts > 40) window.clearInterval(timer);
+    }, 50);
+    return () => window.clearInterval(timer);
+  }, []);
 
   const importDocument = async (file: File) => {
     try {
@@ -456,8 +474,7 @@ export default function GraphingStudio({ workspace = false, initialDocument }: {
             <label title="Snap x to visible grid increments; y is calculated from the function."><input type="checkbox" checked={snapToGrid} onChange={(event) => setSnapToGrid(event.target.checked)} />Snap x to grid</label>
           <details className="graph-axis-settings" onToggle={(event) => {
             if (!event.currentTarget.open) return;
-            const viewport = graphRef.current?.getViewport();
-            if (viewport) setAxisBounds({ xMin: String(viewport.x[0]), xMax: String(viewport.x[1]), yMin: String(viewport.y[0]), yMax: String(viewport.y[1]) });
+            syncAxisBoundsFromViewport();
             setAxisError("");
           }}>
             <summary>Axis bounds</summary>

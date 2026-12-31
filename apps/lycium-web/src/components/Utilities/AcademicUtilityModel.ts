@@ -10,7 +10,8 @@ export function calculateGpaSummary(gradesInput: string, creditsInput: string, s
   if (!grades.length || grades.length !== credits.length) throw new Error("Enter one credit value for each course grade.");
   if (credits.some(value => !Number.isFinite(value) || value <= 0)) throw new Error("Credits must be finite values greater than zero.");
   const points = gradePoints[scale];
-  if (grades.some(grade => points[grade] === undefined)) throw new Error(`Use letter grades supported by the ${scale} scale (A+ through F).`);
+  const unknown = grades.find(grade => points[grade] === undefined);
+  if (unknown) throw new Error(`Use letter grades supported by the ${scale} scale (A+ through F). “${unknown}” is not recognized.`);
   const gradedCredits = credits.reduce((sum, credit) => sum + credit, 0);
   const gpa = grades.reduce((total, grade, index) => total + points[grade]! * credits[index]!, 0) / gradedCredits;
   return { gpa, gradedCredits };
@@ -18,6 +19,15 @@ export function calculateGpaSummary(gradesInput: string, creditsInput: string, s
 
 export function calculateGpa(gradesInput: string, creditsInput: string, scale: GradeScale) {
   return calculateGpaSummary(gradesInput, creditsInput, scale).gpa;
+}
+
+export function requiredFutureGpa(currentGpa: number, currentCredits: number, targetGpa: number, futureCredits: number, scaleMax: number) {
+  if (![currentGpa, currentCredits, targetGpa, futureCredits, scaleMax].every(Number.isFinite) || currentCredits < 0 || futureCredits <= 0 || currentGpa < 0 || targetGpa < 0 || currentGpa > scaleMax || targetGpa > scaleMax) {
+    throw new Error("Enter a current GPA, target GPA, and positive future credits within the selected scale.");
+  }
+  const needed = (targetGpa * (currentCredits + futureCredits) - currentGpa * currentCredits) / futureCredits;
+  if (!Number.isFinite(needed)) throw new Error("The required GPA is outside the supported numeric range.");
+  return needed;
 }
 
 export function combineGpaPeriods(periods: { gpa: number; credits: number }[]) {
@@ -31,7 +41,8 @@ export function calculateWeightedGrade(scoresInput: string, weightsInput: string
   const weights = weightsInput.split(/[\s,;]+/).filter(Boolean).map(Number);
   if (!scores.length || scores.length !== weights.length) throw new Error("Enter one weight for each category score.");
   if (scores.some(value => !Number.isFinite(value) || value < 0 || value > 100)) throw new Error("Scores must be between 0 and 100 percent.");
-  if (weights.some(value => !Number.isFinite(value) || value < 0) || Math.abs(weights.reduce((sum, value) => sum + value, 0) - 100) > 1e-8) throw new Error("Category weights must be nonnegative and sum to 100 percent.");
+  const weightTotal = weights.reduce((sum, value) => sum + value, 0);
+  if (weights.some(value => !Number.isFinite(value) || value < 0) || Math.abs(weightTotal - 100) > 1e-8) throw new Error(`Category weights must be nonnegative and sum to 100 percent (currently ${Number(weightTotal.toFixed(4))}%).`);
   return scores.reduce((sum, score, index) => sum + score * weights[index]!, 0) / 100;
 }
 

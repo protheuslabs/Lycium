@@ -1,14 +1,99 @@
 import { ComputeEngine } from "@cortex-js/compute-engine";
 
-export type AngleMode = "deg" | "rad";
+export type AngleMode = "deg" | "rad" | "grad";
+
+function closeUnbalancedParentheses(input: string) {
+  let depth = 0;
+  for (const character of input) {
+    if (character === "(") depth += 1;
+    else if (character === ")") depth = Math.max(0, depth - 1);
+  }
+  return depth ? `${input}${")".repeat(depth)}` : input;
+}
+
+function bracePower(value: string) {
+  let result = "";
+  for (let index = 0; index < value.length; index += 1) {
+    if (value[index] !== "^") {
+      result += value[index];
+      continue;
+    }
+    result += "^";
+    index += 1;
+    if (index >= value.length) break;
+    if (value[index] === "{") {
+      result += "{";
+      let depth = 1;
+      while (++index < value.length && depth) {
+        if (value[index] === "{") depth += 1;
+        else if (value[index] === "}") depth -= 1;
+        result += value[index];
+      }
+      index -= 1;
+      continue;
+    }
+    if (value[index] === "(") {
+      result += "{";
+      let depth = 1;
+      index += 1;
+      while (index < value.length && depth) {
+        if (value[index] === "(") depth += 1;
+        else if (value[index] === ")") depth -= 1;
+        if (depth) result += value[index];
+        index += 1;
+      }
+      result += "}";
+      index -= 1;
+      continue;
+    }
+    let end = index;
+    if (value[end] === "+" || value[end] === "-" || value[end] === "−") end += 1;
+    const startDigits = end;
+    while (end < value.length && /[\d.]/.test(value[end]!)) end += 1;
+    if (end > startDigits) {
+      result += `{${value.slice(index, end).replace("−", "-")}}`;
+      index = end - 1;
+    } else {
+      result += value[index];
+    }
+  }
+  return result;
+}
+
+function rewriteAbsoluteValues(input: string) {
+  const pattern = /\babs\s*\(/gi;
+  let result = "";
+  let cursor = 0;
+  for (const match of input.matchAll(pattern)) {
+    const start = match.index ?? 0;
+    if (start < cursor) continue;
+    const openParen = start + match[0].lastIndexOf("(");
+    let depth = 1;
+    let end = openParen + 1;
+    for (; end < input.length && depth > 0; end++) {
+      if (input[end] === "(") depth++;
+      else if (input[end] === ")") depth--;
+    }
+    if (depth !== 0) continue;
+    result += input.slice(cursor, start);
+    result += `sqrt((${rewriteAbsoluteValues(input.slice(openParen + 1, end - 1))})^2)`;
+    cursor = end;
+  }
+  return result + input.slice(cursor);
+}
 
 function normalizeCalculatorInput(input: string): string {
-  let value = input
+  let value = rewriteAbsoluteValues(closeUnbalancedParentheses(input))
     .replace(/[×·]/g, "\\times ")
     .replace(/÷/g, "\\div ")
     .replace(/π|\bpi\b/gi, "\\pi")
-    .replace(/\b(?:e|Euler)\b/g, "\\exponentialE");
+    .replace(/\b(?:e|Euler)\b/g, "\\exponentialE")
+    .replace(/\basin\s*\(/gi, "arcsin(")
+    .replace(/\bacos\s*\(/gi, "arccos(")
+    .replace(/\batan\s*\(/gi, "arctan(")
+    .replace(/(\d+(?:\.\d+)?)%/g, "($1/100)");
 
+  value = bracePower(value);
   value = value.replace(/\\?(sin|cos|tan|arcsin|arccos|arctan|log|ln)\s*\(/gi, (_match, name: string) => `\\${name}(`);
 
   // The Compute Engine's LaTeX parser uses braces for square-root arguments.
@@ -36,15 +121,49 @@ function normalizeCalculatorInput(input: string): string {
   return result + value.slice(cursor);
 }
 
+function rewriteGradFunctions(expression: string) {
+  const rewriteCall = (source: string, names: string[], wrap: (name: string, argument: string) => string) => {
+    const pattern = new RegExp(`\\b(${names.join("|")})\\s*\\(`, "gi");
+    let result = "";
+    let cursor = 0;
+    for (const match of source.matchAll(pattern)) {
+      const start = match.index ?? 0;
+      if (start < cursor) continue;
+      const openParen = start + match[0].lastIndexOf("(");
+      let depth = 1;
+      let end = openParen + 1;
+      for (; end < source.length && depth > 0; end += 1) {
+        if (source[end] === "(") depth += 1;
+        else if (source[end] === ")") depth -= 1;
+      }
+      if (depth !== 0) continue;
+      result += source.slice(cursor, start);
+      result += wrap(match[1]!.toLowerCase(), source.slice(openParen + 1, end - 1));
+      cursor = end;
+    }
+    return result + source.slice(cursor);
+  };
+  const withDirect = rewriteCall(expression, ["sin", "cos", "tan"], (name, argument) => `${name}((pi/200)*(${argument}))`);
+  return rewriteCall(withDirect, ["asin", "acos", "atan", "arcsin", "arccos", "arctan"], (name, argument) => {
+    const canonical = name.replace(/^a(sin|cos|tan)$/, "arc$1");
+    return `((200/pi)*${canonical}(${argument}))`;
+  });
+}
+
 export function evaluateScientificExpression(expression: string, angleMode: AngleMode = "rad"): number {
   const source = expression.trim();
-  if (!source || source.length > 240) throw new Error("Enter a shorter expression.");
+  if (!source) throw new Error("Enter an expression.");
+  if (source.length > 240) throw new Error("Enter a shorter expression.");
   const engine = new ComputeEngine();
-  engine.angularUnit = angleMode;
-  const parsed = engine.parse(normalizeCalculatorInput(source));
+  engine.angularUnit = angleMode === "grad" ? "rad" : angleMode;
+  const parsed = engine.parse(normalizeCalculatorInput(angleMode === "grad" ? rewriteGradFunctions(source) : source));
   if (parsed.errors.length > 0) throw new Error("Check the expression syntax.");
   const result = parsed.N().valueOf();
-  if (typeof result !== "number" || !Number.isFinite(result)) throw new Error("This expression does not have a real numeric result.");
+  if (typeof result !== "number" || !Number.isFinite(result)) {
+    if (/\/\s*0(?!\d)/.test(source)) throw new Error("Division by zero is undefined.");
+    if (/\btan\s*\(\s*90\s*\)/i.test(source) && angleMode === "deg") throw new Error("tan(90°) is undefined.");
+    throw new Error("This expression does not have a real numeric result.");
+  }
   return result;
 }
 
@@ -85,11 +204,16 @@ export function convertUnits(value: number, category: UnitCategory, fromId: stri
   if (!from || !to) throw new Error("Choose units from the same measurement category.");
   if (category === "temperature") {
     const celsius = fromId === "°C" ? value : fromId === "°F" ? (value - 32) * 5 / 9 : value - 273.15;
+    if (celsius < -273.15) throw new Error("Temperature cannot be below absolute zero.");
     return toId === "°C" ? celsius : toId === "°F" ? celsius * 9 / 5 + 32 : celsius + 273.15;
   }
   return value * (from.factor ?? 1) / (to.factor ?? 1);
 }
 
 export function formatUtilityNumber(value: number): string {
-  return new Intl.NumberFormat(undefined, { maximumSignificantDigits: 10 }).format(value);
+  if (!Number.isFinite(value)) return "—";
+  const magnitude = Math.abs(value);
+  if (magnitude !== 0 && (magnitude >= 1e10 || magnitude < 1e-6)) return value.toExponential(6).replace(/e\+?/, "e");
+  const rounded = Number(value.toPrecision(10));
+  return new Intl.NumberFormat(undefined, { maximumSignificantDigits: 10 }).format(rounded);
 }

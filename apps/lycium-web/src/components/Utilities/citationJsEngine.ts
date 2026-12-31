@@ -44,6 +44,11 @@ export function formatCslCitation(input: CitationInput, style: CitationStyle) {
   return citation.format("bibliography", { format: "text", style: STYLE_IDS[style], lang: "en-US" }).trim();
 }
 
+export function formatCslInTextCitation(input: CitationInput, style: CitationStyle) {
+  const citation = new Cite([toCslItem(input)]);
+  return citation.format("citation", { format: "text", style: STYLE_IDS[style], lang: "en-US", entry: undefined, citationsPre: [], citationsPost: [] } as never).trim();
+}
+
 export function exportCslBibliography(inputs: CitationInput[], format: "APA" | "MLA" | "Chicago" | "BibTeX" | "RIS") {
   if (!inputs.length) throw new Error("Select at least one saved reference to export.");
   const citation = new Cite(inputs.map(toCslItem));

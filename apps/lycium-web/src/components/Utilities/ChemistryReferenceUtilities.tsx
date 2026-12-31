@@ -125,8 +125,12 @@ const phLabels: Record<PHVariable, string> = { ph: "pH", poh: "pOH", hydrogen: "
 export function PHUtility() {
   const [unknown, setUnknown] = useState<PHVariable>("ph"), [values, setValues] = useState<Record<PHVariable, string>>({ ph: "", poh: "4", hydrogen: "", hydroxide: "" });
   let result = "—", error = "", profile: PHProfile | null = null;
+  const parsePhValue = (value: string) => {
+    const normalized = value.trim().replace(/×/g, "x").replace(/\s+/g, "").replace(/x10\^?/i, "e");
+    return Number(normalized);
+  };
   try {
-    const known = Object.fromEntries(Object.entries(values).map(([key, value]) => [key, value === "" ? null : Number(value)])) as Record<PHVariable, number | null>;
+    const known = Object.fromEntries(Object.entries(values).map(([key, value]) => [key, value === "" ? null : parsePhValue(value)])) as Record<PHVariable, number | null>;
     profile = solvePHProfile(unknown, known);
     result = `${phLabels[unknown]} = ${format(profile.result)}`;
   } catch (cause) { error = cause instanceof Error ? cause.message : "Check pH values."; }
@@ -168,7 +172,8 @@ export function HalfLifeUtility() {
   const decay = n0 !== null && n0 >= 0 && half !== null && half > 0 ? Array.from({length:13},(_,i)=>n0*Math.pow(.5,i/4)) : [];
   const solvedRemaining = !error && unknown === "remaining" && n0 !== null && knownValues.time !== null && half !== null && half > 0 ? solveHalfLife("remaining", knownValues) : null;
   const decayPoint = solvedRemaining !== null && n0! > 0 ? { xFraction: knownValues.time! / (3 * half!), yFraction: solvedRemaining / n0!, label: `At ${format(knownValues.time!)}: ${format(solvedRemaining)}` } : undefined;
-  return <div className="utility-chemistry"><label className="utility-chem-field"><span>Solve for</span><select value={unknown} onChange={event => { const next = event.target.value as HalfLifeVariable; setUnknown(next); setValues(old => ({ ...old, [unknown]: "", [next]: "" })); }}><option value="initial">Initial quantity</option><option value="remaining">Remaining quantity</option><option value="time">Elapsed time</option><option value="halfLife">Half-life</option></select></label><div className="utility-chem-grid">{(Object.keys(halfLifeLabels) as HalfLifeVariable[]).map(key => <Field key={key} label={halfLifeLabels[key]} value={values[key]} onChange={value => setValues(old => ({ ...old, [key]: value }))}/>)}</div><Result>{result}</Result><ErrorMessage>{error}</ErrorMessage>{!error&&decay.length>1&&<UtilityLineChart title="Exponential decay" xLabel="Elapsed time (half-lives)" yLabel="Remaining quantity" series={[{label:"Quantity",values:decay,color:"#9b76d0"}]} point={decayPoint}/>}<small>Uses exponential decay N = N₀(½)^(t/t½). Quantity units must match; time and half-life use the same time unit.</small></div>;
+  const remainingRows = n0 !== null && n0 > 0 && half !== null && half > 0 ? Array.from({ length: 6 }, (_, index) => ({ halfLives: index, remaining: n0 * 0.5 ** index })) : [];
+  return <div className="utility-chemistry"><label className="utility-chem-field"><span>Solve for</span><select value={unknown} onChange={event => { const next = event.target.value as HalfLifeVariable; setUnknown(next); setValues(old => ({ ...old, [unknown]: "", [next]: "" })); }}><option value="initial">Initial quantity</option><option value="remaining">Remaining quantity</option><option value="time">Elapsed time</option><option value="halfLife">Half-life</option></select></label><div className="utility-chem-grid">{(Object.keys(halfLifeLabels) as HalfLifeVariable[]).map(key => <Field key={key} label={halfLifeLabels[key]} value={values[key]} onChange={value => setValues(old => ({ ...old, [key]: value }))}/>)}</div><Result>{result}</Result><ErrorMessage>{error}</ErrorMessage>{!error&&decay.length>1&&<UtilityLineChart title="Exponential decay" xLabel="Elapsed time (half-lives)" yLabel="Remaining quantity" series={[{label:"Quantity",values:decay,color:"#9b76d0"}]} point={decayPoint}/>}{remainingRows.length>0&&<div className="utility-data-results" aria-label="Remaining quantity after whole half-lives">{remainingRows.map(row => <div key={row.halfLives}><span>{row.halfLives} half-life{row.halfLives === 1 ? "" : "s"}</span><strong>{format(row.remaining)}</strong></div>)}</div>}<small>Uses exponential decay N = N₀(½)^(t/t½). Quantity units must match; time and half-life use the same time unit.</small></div>;
 }
 
 const CONSTANT_CATEGORIES = [

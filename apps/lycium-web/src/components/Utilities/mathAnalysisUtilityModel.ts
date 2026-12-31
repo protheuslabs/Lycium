@@ -173,7 +173,8 @@ export function descriptiveStatistics(values: number[]) {
   const modes = maxCount > 1 ? [...counts].filter(([, count]) => count === maxCount).map(([value]) => value) : [];
   const lower = sorted.length % 2 ? sorted.slice(0, Math.floor(sorted.length / 2)) : sorted.slice(0, sorted.length / 2);
   const upper = sorted.length % 2 ? sorted.slice(Math.ceil(sorted.length / 2)) : sorted.slice(sorted.length / 2);
-  return { count: sorted.length, mean, median: median(sorted), modes, variance: squaredError, standardDeviation: Math.sqrt(squaredError), minimum: sorted[0]!, q1: lower.length ? median(lower) : sorted[0]!, q3: upper.length ? median(upper) : sorted[0]!, maximum: sorted.at(-1)! };
+  const sampleVariance = sorted.length > 1 ? squaredError * sorted.length / (sorted.length - 1) : 0;
+  return { count: sorted.length, mean, median: median(sorted), modes, variance: squaredError, standardDeviation: Math.sqrt(squaredError), sampleVariance, sampleStandardDeviation: Math.sqrt(sampleVariance), minimum: sorted[0]!, q1: lower.length ? median(lower) : sorted[0]!, q3: upper.length ? median(upper) : sorted[0]!, maximum: sorted.at(-1)! };
 }
 
 export type DistributionKind = "normal" | "binomial" | "poisson" | "exponential" | "uniform";
