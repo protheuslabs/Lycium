@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Copy, Download, Plus, Trash2, Trophy } from "lucide-react";
 import { decisionScaleValue, scoreDecisionOptions, type DecisionCriterion, type DecisionOption } from "./decisionMatrixModel";
 import "./studentUtilities.css";
@@ -15,6 +15,23 @@ export function DecisionMatrixUtility() {
     { id: "o1", name: "Option A", scores: { c1: 8, c2: 7, c3: 6 } },
     { id: "o2", name: "Option B", scores: { c1: 6, c2: 9, c3: 8 } },
   ]);
+  const [hydrated, setHydrated] = useState(false);
+
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem("lycium-decision-matrix-v1") || "null") as { criteria?: DecisionCriterion[]; options?: DecisionOption[] } | null;
+      if (saved?.criteria?.length && saved.options) {
+        setCriteria(saved.criteria);
+        setOptions(saved.options);
+      }
+    } catch { /* Keep the sample matrix when saved state is unreadable. */ }
+    setHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    localStorage.setItem("lycium-decision-matrix-v1", JSON.stringify({ criteria, options }));
+  }, [criteria, hydrated, options]);
 
   const ranked = useMemo(() => scoreDecisionOptions(criteria, options), [criteria, options]);
   const leader = ranked[0];
