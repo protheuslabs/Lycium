@@ -5,6 +5,7 @@ import { matchesUtilitySearch, UtilityListSearch } from "./UtilityListSearch";
 import { useEffect, useState } from "react";
 import { Check, Pencil, Plus, Trash2 } from "lucide-react";
 import { editChore, type Chore } from "./plannerEdits";
+import { captureRemoval, restoreRemovals, type RemovedRow } from "./localListUndo";
 import "./studentUtilities.css";
 import "./chorePlannerRefinements.css";
 import "./plannerEditing.css";
@@ -21,7 +22,7 @@ export function ChorePlannerUtility() {
   const [frequency, setFrequency] = useState<Chore["frequency"]>("Weekly");
   const [filter, setFilter] = useState<Chore["frequency"] | "All">("All");
   const [hydrated, setHydrated] = useState(false);
-  const [removed, setRemoved] = useState<Chore[]>([]);
+  const [removed, setRemoved] = useState<RemovedRow<Chore>[]>([]);
   const [editing, setEditing] = useState<Chore | null>(null);
 
   useEffect(() => {
@@ -61,7 +62,7 @@ export function ChorePlannerUtility() {
 
       <section className="chore-list">
         <header><div><h3>Chore checklist</h3><span>{doneCount} of {chores.length} complete</span></div><button type="button" className="utility-chip" onClick={() => setChores((curr) => curr.map((chore) => resetIds.has(chore.id) ? { ...chore, done: false } : chore))} disabled={!resetIds.size}>Reset {filter === "All" && !listQuery.trim() ? "completed" : "visible completed"}</button></header>
-        {removed.length > 0 && <button type="button" className="utility-chip" onClick={() => { setChores(current => [...current, ...removed.filter(chore => !current.some(item => item.id === chore.id))]); setRemoved([]); }}>Undo removal</button>}
+        {removed.length > 0 && <button type="button" className="utility-chip" onClick={() => { setChores(current => restoreRemovals(current, removed)); setRemoved([]); }}>Undo removal</button>}
         <div className="chore-progress" role="progressbar" aria-label="Chores completed" aria-valuemin={0} aria-valuemax={chores.length || 1} aria-valuenow={doneCount}><span style={{ width: `${chores.length ? (doneCount / chores.length) * 100 : 0}%` }} /></div>
         <div className="utility-chip-row" role="group" aria-label="Filter chores by frequency">{(["All", "Daily", "Weekly", "Monthly"] as const).map((value) => <button key={value} type="button" className="utility-chip" aria-pressed={filter === value} onClick={() => setFilter(value)}>{value}{value === "All" ? ` · ${chores.length}` : ` · ${chores.filter((chore) => chore.frequency === value).length}`}</button>)}</div>
         <UtilityListSearch value={listQuery} onChange={setListQuery} count={visibleChores.length} label="Chores search"/>
@@ -73,7 +74,7 @@ export function ChorePlannerUtility() {
             <span style={{ flex: 1, textDecoration: c.done ? "line-through" : undefined, opacity: c.done ? 0.6 : 1 }}>{c.title}</span>
             <small>{c.frequency}</small>
             <button type="button" className="utility-chip" aria-label={`Edit ${c.title}`} onClick={() => setEditing({ ...c })}><Pencil size={12}/></button>
-            <button type="button" className="utility-chip" aria-label={`Remove ${c.title}`} onClick={() => { setRemoved(current => [...current, c]); setChores(curr => curr.filter(i => i.id !== c.id)); if (editing?.id === c.id) setEditing(null); }}>
+            <button type="button" className="utility-chip" aria-label={`Remove ${c.title}`} onClick={() => { setRemoved(current => [...current, captureRemoval(chores, c)]); setChores(curr => curr.filter(i => i.id !== c.id)); if (editing?.id === c.id) setEditing(null); }}>
               <Trash2 size={12} />
             </button>
             {editing?.id === c.id && <form className="planner-inline-edit" onSubmit={event => {

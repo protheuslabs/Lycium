@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createParticleDocument, parseParticleDocument, PARTICLE_PRESETS } from "./particleModel";
+import { createParticleDocument, parseParticleDocument, PARTICLE_PRESETS, instantiateParticlePreset, nextParticlePopulation } from "./particleModel";
 import { advanceParticleSimulation, initializeParticleSimulation, particleKineticEnergy, particleMeasurements, particleMomentum, resizeParticleContainer, setParticleDivider, setParticleTemperature } from "./particlePhysics";
 import { appendParticleHistorySample } from "./ParticleMeasurementChart";
 
@@ -88,4 +88,18 @@ describe("Particle Studio document and deterministic physics",()=>{
     expect(samples).toHaveLength(3);
     expect(samples.map(s => s.elapsed)).toEqual([1, 2, 3]);
   });
+});
+
+it("creates distinct experiments from the same preset with identical seeded physics",()=>{
+  const preset=PARTICLE_PRESETS[0]!, first=instantiateParticlePreset(preset), second=instantiateParticlePreset(preset);
+  expect(first.id).not.toBe(second.id);
+  expect(first.id).not.toBe(preset.id);
+  expect(initializeParticleSimulation(first).particles).toEqual(initializeParticleSimulation(second).particles);
+});
+it("allocates a unique population identity after a middle population is removed",()=>{
+  const original=PARTICLE_PRESETS[0]!.populations[0]!;
+  const populations=[original,{...original,id:"population-3",count:10}];
+  const next=nextParticlePopulation(populations);
+  expect(next.id).toBe("population-4");
+  expect(()=>parseParticleDocument({...PARTICLE_PRESETS[0],populations:[...populations,next]})).not.toThrow();
 });

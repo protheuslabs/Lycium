@@ -10,7 +10,7 @@ import {
   deleteNotebook, deleteNotebookFile, getNotebook, listNotebookFiles, listNotebooks, renameNotebookFile,
   saveNotebook, saveNotebookFile, type NotebookSummary,
 } from "./notebookStorage";
-import { cleanFileName, createDefaultNotebook } from "./notebookStudioHelpers";
+import { cleanFileName, createDefaultNotebook, notebookExportName } from "./notebookStudioHelpers";
 
 export type NotebookNotice = { tone: "error" | "info" | "success"; text: string };
 export type NotebookStarterKey = "blank" | "python" | "numpy" | "pandas" | "matplotlib" | "statistics" | "sympy" | "numerical";
@@ -159,7 +159,7 @@ export function useNotebookStudioFiles(options: Options) {
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
     anchor.href = url;
-    anchor.download = `${getNotebookTitle(current).replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "").toLowerCase() || "notebook"}.ipynb`;
+    anchor.download = notebookExportName(getNotebookTitle(current));
     anchor.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }, [documentRef]);

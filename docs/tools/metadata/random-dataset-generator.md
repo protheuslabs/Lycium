@@ -71,3 +71,8 @@ These user-supplied proposals are candidates, not verified gaps. Audit the curre
 - Evidence: 36 targeted model tests across chemistry, data, hypothesis and logic suites passed locally; standalone desktop/mobile acceptance cases contributed in `dec27-education.spec.ts` for integrated verification. Test two-row non-extremal correlation rejected, ±1 accepted, ordinary reproducibility maintained.
 - Quality dimensions: functionality, reliability, usability, accessibility/interoperability as applicable; no score or maturity promotion. Processing remains local; no external service, dependency or copied source. This bounded repair uses existing primitives, not a major new capability.
 - Next review: production browser verification, keyboard/screen reader behavior and narrow layout; benchmark broader representative workflows against references before making parity claims.
+
+
+## 2026-12-31 workflow refinements
+
+Existing Desmos and NumPy distribution workflow references support inspecting generated data visually. Show actual deterministic x,y samples in an accessible scatter plot without implying a fitted regression; label undefined empirical correlation explicitly when constant samples result. Browser case checks point count and centered singleton. Reuse existing shared scatter chart with optional fit; no new dependency. Remaining gap: distribution summaries and parameter controls. No maturity promotion or competitor parity claim.

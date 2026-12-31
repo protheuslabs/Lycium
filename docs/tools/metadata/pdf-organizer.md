@@ -6,7 +6,7 @@ subject: "Study & Teaching"
 route: /utilities/pdf-organizer
 priority: standard
 review_status: implementation-audited-partial-browser-review-pending
-last_substantive_review: 2026-12-26
+last_substantive_review: 2026-12-31
 ---
 
 # PDF Merger and Splitter
@@ -64,3 +64,10 @@ Verification: dec26-pdf-workflows.spec.ts covers actual exported bytes and UI wo
 ## Open-Source Implementations
 
 Existing [pdf-lib v1.17.1](https://github.com/Hopding/pdf-lib/tree/v1.17.1), [MIT license](https://github.com/Hopding/pdf-lib/blob/v1.17.1/LICENSE.md), [PDFDocument implementation](https://github.com/Hopding/pdf-lib/blob/v1.17.1/src/api/PDFDocument.ts) verified at release tag. Direct reuse of installed dependency and shared PDF mutation primitives (no new package or copied upstream source). Continue existing dependency lock and license notices; no fork or new dependency license changes.
+
+
+## 2026-12-31 scoped refinement
+
+- Reference coverage reviewed against existing tier floor; existing references sufficient. Smallpdf Merge and iLovePDF Split offer clear ordered selection; reuse installed PDF.js read-only thumbnails and pdf-lib mutations with existing license notices. No new dependency or source reuse.
+- Maintain selected-page identity when duplicating a preceding page; prevent stale previous-document export after failed replacement and allow same-file reselection. Browser regression checks actual duplicated/rotated output pages and stale state invalidation on corrupt upload. Large-document performance remains unverified.
+- Acceptance: e2e/dec31-media.spec.ts; combined hosted/browser verification pending, no maturity promotion.

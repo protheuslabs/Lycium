@@ -91,6 +91,7 @@ function tokenizeBoolean(input: string): Token[] {
 
 export function parseBooleanExpression(raw: string): BoolAst {
   if (!raw.trim()) throw new Error("Enter a boolean expression such as (A AND B) OR NOT C.");
+  if (raw.length > 1000) throw new Error("Limit boolean expressions to 1,000 characters.");
   const tokens = tokenizeBoolean(raw);
   let pos = 0;
 
@@ -242,23 +243,30 @@ export function simplifyMinterms(vars: readonly string[], minterms: readonly num
     groups = Array.from(nextMap.values());
   }
 
-  // Greedy essential-first set cover over remaining minterms
-  const remaining = new Set(minterms);
-  const selected: Implicant[] = [];
-  while (remaining.size) {
-    let essential: Implicant | undefined;
-    for (const m of remaining) {
-      const owners = primes.filter(p => p.covered.has(m));
-      if (owners.length === 1) { essential = owners[0]; break; }
+  // Solve the remaining prime implicant chart exactly, preferring fewer
+  // terms, then fewer literals. The chart is bounded to 32 minterms.
+  const coverage = primes.map(prime => [...prime.covered].reduce((mask, term) => mask | (1 << term), 0));
+  const literals = primes.map(prime => prime.bits.replace(/-/g, "").length);
+  const owners = new Map(minterms.map(term => [term, primes.map((_, i) => i).filter(i => (coverage[i]! & (1 << term)) !== 0)]));
+  const memo = new Map<number, number[]>();
+  const solve = (remaining: number): number[] => {
+    if (!remaining) return [];
+    const known = memo.get(remaining);
+    if (known) return known;
+    const pivot = minterms.filter(term => (remaining & (1 << term)) !== 0)
+      .sort((a, b) => owners.get(a)!.length - owners.get(b)!.length)[0]!;
+    let best: number[] | undefined;
+    const cost = (indices: number[]) => indices.reduce((total, index) => total + literals[index]!, 0);
+    for (const owner of owners.get(pivot)!) {
+      const candidate = [owner, ...solve(remaining & ~coverage[owner]!)];
+      if (!best || candidate.length < best.length || (candidate.length === best.length && cost(candidate) < cost(best))) best = candidate;
     }
-    const pick = essential ?? primes
-      .map(p => ({ p, count: Array.from(remaining).filter(m => p.covered.has(m)).length }))
-      .sort((a, b) => b.count - a.count)[0]?.p;
-    if (!pick) break;
-    selected.push(pick);
-    pick.covered.forEach(m => remaining.delete(m));
-  }
-  return selected.map(p => formatImplicant(p.bits, vars)).join(" + ");
+    if (!best) throw new Error("Could not cover the truth table.");
+    memo.set(remaining, best);
+    return best;
+  };
+  const selected = solve(minterms.reduce((mask, term) => mask | (1 << term), 0));
+  return selected.map(index => formatImplicant(primes[index]!.bits, vars)).join(" + ");
 }
 
 export function analyzeBooleanExpression(raw: string): BooleanAnalysis {

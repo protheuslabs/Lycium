@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { AlertCircle, Check, Database, Download, LoaderCircle, Play, Table2, Upload } from "lucide-react";
 import { openDuckDbProject, registerDuckDbProjectFile } from "../../runtime/duckdbClient";
 import type { DatabaseResultSet, DatabaseRuntimeSession, DatabaseSchemaSnapshot } from "../../runtime/databaseRuntime";
-import { buildTableLoadSql, rowsToCsv, sanitizeSqlTableName } from "./sqlScratchpadModel";
+import { buildTableLoadSql, rowsToCsv, nextSqlTableName } from "./sqlScratchpadModel";
 import { buildSqlCompletionSchema, buildTableSelectSql } from "./databaseStudioModel";
 import "./studentUtilities.css";
 import "./sqlScratchpadRefinements.css";
@@ -103,7 +103,7 @@ export function SqlScratchpadUtility() {
     setExecutedSql("");
     setStatus("Importing dataset…");
     try {
-      const tableName = sanitizeSqlTableName(file.name);
+      const tableName = nextSqlTableName(file.name, schema.tables.map(table => table.name));
       const registeredName = await registerDuckDbProjectFile(projectId, file.name, new Uint8Array(await file.arrayBuffer()));
       await session.execute(buildTableLoadSql(registeredName, tableName));
       const snapshot = await session.inspectSchema();
@@ -138,7 +138,7 @@ export function SqlScratchpadUtility() {
           {opening && <p role="status"><LoaderCircle size={13}/> Opening DuckDB…</p>}
           {!opening && schema.tables.length === 0 && <p className="utility-ide-explorer-empty">Import a dataset to inspect its inferred columns and query it.</p>}
           {schema.tables.map((table) => <div key={`${table.schema}.${table.name}`} className="utility-ide-table-group">
-            <button type="button" className="utility-ide-table-btn" onClick={() => { const query = buildTableSelectSql(table.schema, table.name); setSql(query); void runQuery(query); }}>
+            <button type="button" className="utility-ide-table-btn" disabled={busy} onClick={() => { const query = buildTableSelectSql(table.schema, table.name); setSql(query); void runQuery(query); }}>
               <Table2 size={13}/><span>{table.name}</span>
             </button>
             <ul className="utility-ide-columns">{table.columns.map((column) => <li key={column.name}><span>{column.name}</span><small>{column.dataType}</small></li>)}</ul>
@@ -164,11 +164,12 @@ export function SqlScratchpadUtility() {
               <span>Results</span>
               <div className="utility-row-actions">
                 <small>{result ? `${result.truncated && !result.totalRowsExact ? "500+" : result.totalRows} rows${result.truncated ? " · bounded preview" : ""}` : status}</small>
-                {result && result.columns.length > 0 && <button type="button" className="utility-chip" onClick={() => downloadCsv(result)} title="Export visible results as CSV"><Download size={12}/> CSV</button>}
+                {result && result.columns.length > 0 && <button type="button" className="utility-chip" onClick={() => downloadCsv(result)} title="Export visible results as CSV"><Download size={12}/> {result.truncated ? "Export preview CSV" : "Export CSV"}</button>}
               </div>
             </div>
             {error && <p className="utility-sql-error" role="alert"><AlertCircle size={14}/>{error}</p>}
             {!result && !error && <p className="utility-sql-empty">{opening ? "Starting the local analytics engine…" : "Run a query or import a dataset to see results."}</p>}
+            {result?.truncated && <p role="status">Only the {result.rows.length} displayed rows will be exported. Refine the query for a complete result.</p>}
             {result && result.columns.length > 0 && <div className="utility-table-wrap" style={{ margin: 0, border: 0, borderRadius: 0 }}>
               <table>
                 <thead><tr><th>#</th>{result.columns.map((column) => <th key={column.name}>{column.name}<small>{column.type}</small></th>)}</tr></thead>

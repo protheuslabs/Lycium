@@ -48,3 +48,8 @@ export function saveAmbientPreset(presets: AmbientPresets, name: string, mix: Am
 export function stopAmbientMix(mix: AmbientMix): AmbientMix {
   return Object.fromEntries(Object.keys(mix).map(sound => [sound, 0]));
 }
+
+export function removeAmbientPreset(presets: AmbientPresets, name: string): AmbientPresets {
+  if (!Object.hasOwn(presets, name)) return presets;
+  return Object.fromEntries(Object.entries(presets).filter(([key]) => key !== name));
+}

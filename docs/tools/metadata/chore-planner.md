@@ -6,7 +6,7 @@ subject: "General"
 route: /utilities/chore-planner
 priority: standard
 review_status: implementation-audited-partial-browser-review-pending
-last_substantive_review: 2026-12-15
+last_substantive_review: 2026-12-31
 ---
 
 # Chore Planner
@@ -43,3 +43,9 @@ Verification: scoped minified React production-mode component workflows on Deskt
 ## 2026-12-28 recover accidental removal
 
 Instant deletion previously removed both a chore and its completion state with no recovery. Add same-session undo restoring the original identity/frequency/check-in and avoiding duplicates, alongside existing completion and cadence controls. Reuse the established local checklist undo pattern; no dependency or source adoption. Existing reference coverage remains applicable. Route regression in `e2e/dec28-life.spec.ts` exercises a completed chore, removal, recovery and reload. Next: evaluate individual recurring due dates. Maturity unchanged.
+
+## 2026-12-31 Recover chores in their original checklist sequence
+
+Existing Todoist and ClickUp bulk-task workflow references remain adequate. Previous cumulative undo appended restored chores instead of returning them to their original sequence, disrupting household routine order. Reuse internal localListUndo and preserve checklist position, identity/frequency and completed state even after multiple removals. No upstream code or dependency adopted. Next: individual recurring due dates remain to be assessed.
+
+Verification: source inspection and focused internal model regressions in `apps/lycium-web/src/components/Utilities/dec31LifeModel.test.ts` and `localListUndo.test.ts` (7 tests passing locally in the combined slice). Dedicated direct-route acceptance in `apps/lycium-web/e2e/dec31-life.spec.ts`; combined desktop/mobile browser checks and deployment verification pending. No maturity promotion or production claim.

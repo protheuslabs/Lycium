@@ -7,6 +7,7 @@ import { Download, Pencil, Trash2 } from "lucide-react";
 import "./studentUtilities.css";
 import "./screenTimeJournalRefinements.css";
 import "./plannerEditing.css";
+import { usageByDay } from "./dec31LifeModel";
 
 interface ScreenLog {
   id: string;
@@ -73,6 +74,7 @@ export function ScreenTimeJournalUtility() {
   const filteredLogs = range === "all" ? logs : logs.filter((log) => log.date >= rangeStart && log.date <= localDate(today));
   const totalMin = filteredLogs.reduce((s, l) => s + l.minutes, 0);
   const categoryTotals = filteredLogs.reduce<Record<string, number>>((totals, log) => { totals[log.category] = (totals[log.category] ?? 0) + log.minutes; return totals; }, {});
+  const dailyUsage = usageByDay(filteredLogs);
   const maxCategoryMinutes = Math.max(1, ...Object.values(categoryTotals));
   const exportLogs = () => {
     const quote = (value: string) => `"${(/^\s*[=+\-@]/.test(value) ? `'${value}` : value).replace(/"/g, '""')}"`;
@@ -90,6 +92,12 @@ export function ScreenTimeJournalUtility() {
           {Math.floor(totalMin / 60)}h {totalMin % 60}m
         </strong>
         <div className="screen-category-bars">{Object.entries(categoryTotals).sort((a, b) => b[1] - a[1]).map(([name, value]) => <div key={name}><span>{name}</span><div role="progressbar" aria-label={`${name} minutes`} aria-valuemin={0} aria-valuemax={maxCategoryMinutes} aria-valuenow={value}><i style={{ width: `${(value / maxCategoryMinutes) * 100}%` }} /></div><strong>{Math.floor(value / 60)}h {value % 60}m</strong></div>)}</div>
+        {dailyUsage.length > 0 && <details>
+          <summary>Daily totals ({dailyUsage.length} logged {dailyUsage.length === 1 ? "day" : "days"})</summary>
+          <div className="utility-list-card">
+            {dailyUsage.map(day => <div key={day.date} className="utility-list-row"><span>{day.date}</span><strong>{Math.floor(day.minutes / 60)}h {day.minutes % 60}m</strong></div>)}
+          </div>
+        </details>}
       </section>
 
       <form onSubmit={addLog} className="screen-time-form">

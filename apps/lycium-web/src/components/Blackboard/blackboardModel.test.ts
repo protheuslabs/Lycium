@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addObject, arrange, createBlackboardDocument, createObject, detectOverlaps, executeBatch, getBounds, groupObjects, objectBounds, parseBlackboard, resizeObject, serializeBlackboard, ungroupObjects, updateObject } from "./blackboardModel";
+import { addObject, arrange, createBlackboardDocument, createObject, detectOverlaps, duplicateObjects, executeBatch, getBounds, groupObjects, objectBounds, parseBlackboard, resizeObject, serializeBlackboard, ungroupObjects, updateObject } from "./blackboardModel";
 import { createInstrumentSnapshot } from "./instrumentSnapshots";
 import { MOLECULE_EXAMPLES } from "../Molecule/moleculeModel";
 
@@ -72,4 +72,15 @@ describe("Blackboard document model",()=>{
     const text=createObject("text",{x:0,y:0,width:100,height:40,text:"Matter"});
     expect(resizeObject(text,200,80).style.fontSize).toBe(text.style.fontSize*2);
   });
+});
+
+it("duplicates a grouped selection above even sparse layers while keeping the new group separate",()=>{
+  const first=createObject("rectangle",{x:0,y:0,layer:90}), second=createObject("text",{x:0,y:0,layer:100,text:"Label"});
+  const board=groupObjects({...createBlackboardDocument(),objects:[first,second]},[first.id,second.id]);
+  const result=duplicateObjects(board,[first.id,second.id]);
+  const copies=result.document.objects.filter(item=>result.ids.includes(item.id));
+  expect(copies.map(item=>item.layer)).toEqual([101,102]);
+  expect(copies[0]?.groupId).toBeTruthy();
+  expect(copies[0]?.groupId).toBe(copies[1]?.groupId);
+  expect(copies[0]?.groupId).not.toBe(board.objects[0]?.groupId);
 });

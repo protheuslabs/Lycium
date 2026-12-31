@@ -57,3 +57,7 @@ These user-supplied proposals are candidates, not verified gaps. Audit the curre
 - [x] Full workspace layout — Introduce a notebook/page navigation sidebar and a spacious editor rather than presenting notes as an extended utility form.
 - [x] Rich text editing — Support headings, lists, tables, quotations, inline equations and checkboxes through an established editor library. Preserve existing note formats.
 - [x] Note-to-flashcard workflow — Allow users to select passages or manually identified concepts and create editable flashcards directly from their notes.
+
+## 2026-12-31 portable note workflow
+
+Existing OneNote and Notion page-workflow references motivate predictable title editing and accessible portable notes. Clearing the title repopulated the fallback during editing, interfering with replacement; keep a transient empty draft and retain the last valid persisted name until a nonblank update. Offer Markdown export for the current note, taking the saved text rather than a DOM reconstruction and creating a Unicode-safe filename. Candidate acceptance: edit the title through an intermediate blank, type content, export actual UTF-8 Markdown and reopen the same saved note. Browser regression: `e2e/dec31-focus.spec.ts`; verification pending. Existing Tiptap/Markdown and browser download infrastructure reused; no additional external code/dependency or maturity changes. Remaining gap: bulk export and independently verified complex document round trips.

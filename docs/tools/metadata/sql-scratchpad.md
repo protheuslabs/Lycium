@@ -46,3 +46,9 @@ Lets data-science, CS, and business students run analytical SQL (`SELECT`, `GROU
 - Clear stale results when a query or import begins or fails. Keep a bounded, in-memory history of the last 20 attempted queries for editing and rerunning, and show the SQL associated with the current result.
 - Stack the explorer above the editor in narrow containers so the query surface remains usable in compact layouts.
 - TypeScript and targeted ESLint passed. The local workspace layout was inspected; no new automated tests were run. DuckDB startup remains dependent on its existing WASM delivery path.
+
+## 2026-12-31 scoped refinement
+
+- SQL Workbench/AnalyticsLane workflow benchmarks informed loss-prevention and explicit exports: duplicate imported filenames receive distinct table names rather than silently replacing prior tables, reserved identifiers are quoted, and bounded result export is visibly labelled as preview and describes its actual row count.
+- Retain existing DuckDB-WASM runtime and CodeMirror boundary (technical references above); no new upstream source or dependencies adopted. Imports remain browser-local and exports remain bounded rather than a full-table extraction.
+- Focused model tests passed for collision allocation and SQL identifier escaping; DuckDB import/query browser scenario uses the genuine locked DuckDB worker and WASM as a deterministic CDN transport fixture; independent direct-CDN production verification remains necessary. No maturity or parity promotion.

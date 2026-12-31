@@ -3,7 +3,7 @@
 import { useMemo, useRef } from "react";
 import { AudioLines, PanelRightOpen, X } from "lucide-react";
 import { getKleinBenchmarkMetrics } from "../../runtime/speechService";
-import { estimateSpeechMinutes } from "./textToSpeechReaderModel";
+import { decodeSpeechScript, estimateSpeechMinutes } from "./textToSpeechReaderModel";
 import { sectionStartDurationSeconds } from "./textToSpeechSections";
 import { useSpeechStudioSession } from "./useSpeechStudioSession";
 import SpeechSectionList from "./SpeechSectionList";
@@ -32,12 +32,12 @@ export function TextToSpeechReaderUtility() {
       session.setStatus("Choose a .txt file up to 1 MiB."); return;
     }
     try {
-      const text = await file.text();
+      const text = decodeSpeechScript(await file.arrayBuffer());
       if (revision !== importRevision.current) return;
       if (!text.trim() || text.includes("\0")) { session.setStatus("The file must contain readable plain text."); return; }
       handleTextChange(settings.text.trim() ? `${settings.text}\n\n${text}` : text);
       session.setStatus("Plain-text script imported.");
-    } catch { if (revision === importRevision.current) session.setStatus("Could not read the script file."); }
+    } catch (error) { if (revision === importRevision.current) session.setStatus(error instanceof Error ? error.message : "Could not read the script file."); }
   };
   const downloadScript = () => {
     const url = URL.createObjectURL(new Blob([settings.text], { type: "text/plain;charset=utf-8" }));

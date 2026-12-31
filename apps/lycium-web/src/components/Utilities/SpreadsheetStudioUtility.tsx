@@ -2,7 +2,7 @@
 
 import { SSF } from "xlsx";
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { readWorkbookSheets, writeWorkbookSheets } from "./spreadsheetInterchange";
+import { readWorkbookSheets, writeWorkbookSheets, nextWorksheetName, spreadsheetPasteValues, WORKBOOK_MAX_SHEETS } from "./spreadsheetInterchange";
 import "./spreadsheetStudio.css";
 import { buildCleanSpreadsheetCsv, evaluateSpreadsheetWorkbook, profileSpreadsheetSheet, spreadsheetCellKey } from "./spreadsheetStudioModel";
 
@@ -100,7 +100,8 @@ export function SpreadsheetStudioUtility() {
     gridRef.current?.querySelector<HTMLInputElement>(`[data-cell-address="${next}"]`)?.focus();
   };
   const addSheet = () => {
-    const id = crypto.randomUUID(); const sheet = { id, name: `Sheet ${sheets.length + 1}`, data: {} };
+    if (sheets.length >= WORKBOOK_MAX_SHEETS) return;
+    const id = crypto.randomUUID(); const sheet = { id, name: nextWorksheetName(sheets.map(sheet => sheet.name)), data: {} };
     setSheets((current) => [...current, sheet]); setActiveSheetId(id); setSelectedCell("A1");
   };
   const importWorkbook = async (file?: File) => {
@@ -148,26 +149,23 @@ export function SpreadsheetStudioUtility() {
 
   const pasteCells = (event: React.ClipboardEvent<HTMLInputElement>) => {
     const text = event.clipboardData.getData("text/plain");
-    if (!text.includes("\t") && !text.includes("\n")) return;
+    if (!text.includes("\t") && !text.includes("\n") && !text.includes("\r")) return;
     event.preventDefault();
     const start = parseCellRef(event.currentTarget.dataset.cellAddress ?? selectedCell); if (!start) return;
-    const values = text.replace(/\r/g, "").replace(/\n$/, "").split("\n").map((line) => line.split("\t"));
-    setSheets((current) => current.map((sheet) => {
-      if (sheet.id !== activeSheet.id) return sheet;
-      const data = { ...sheet.data };
-      values.forEach((row, rowOffset) => row.forEach((value, colOffset) => {
-        const rowIndex = start.row + rowOffset; const colIndex = start.col + colOffset;
-        if (rowIndex <= ROWS && colIndex < COLS.length) data[`${columnName(colIndex)}${rowIndex}`] = value;
-      }));
-      return { ...sheet, data };
-    }));
+    try {
+      const values = spreadsheetPasteValues(text, start.row, start.col);
+      setSheets(current => current.map(sheet => sheet.id === activeSheet.id ? { ...sheet, data: { ...sheet.data, ...values } } : sheet));
+      setFileStatus(`Pasted ${Object.keys(values).length} cell(s).`);
+    } catch (error) {
+      setFileStatus(error instanceof Error ? error.message : "Could not paste cells.");
+    }
   };
 
   return (
     <section className="spreadsheet-studio" aria-label="Spreadsheet workspace">
       <header className="spreadsheet-toolbar">
         <div className="spreadsheet-brand"><strong>{activeSheet.name}</strong><span>{saved ? "Saved on this device" : "Saving…"}</span></div>
-        <div className="spreadsheet-actions"><input ref={fileInput} type="file" accept=".csv,.xlsx" hidden onChange={event => { const file = event.currentTarget.files?.[0]; event.currentTarget.value = ""; void importWorkbook(file); }}/><button type="button" onClick={() => fileInput.current?.click()}>Import CSV / XLSX</button><button type="button" onClick={() => void exportWorkbook()}>Export XLSX</button><button type="button" aria-pressed={profileOpen} onClick={() => setProfileOpen((open) => !open)}>Data profile</button><button type="button" onClick={addSheet}>＋ Sheet</button><button type="button" className="primary" onClick={exportCsv}>Export CSV</button></div>
+        <div className="spreadsheet-actions"><input ref={fileInput} type="file" accept=".csv,.xlsx" hidden onChange={event => { const file = event.currentTarget.files?.[0]; event.currentTarget.value = ""; void importWorkbook(file); }}/><button type="button" onClick={() => fileInput.current?.click()}>Import CSV / XLSX</button><button type="button" onClick={() => void exportWorkbook()}>Export XLSX</button><button type="button" aria-pressed={profileOpen} onClick={() => setProfileOpen((open) => !open)}>Data profile</button><button type="button" onClick={addSheet} disabled={sheets.length >= WORKBOOK_MAX_SHEETS} title={sheets.length >= WORKBOOK_MAX_SHEETS ? "20 sheet workspace limit reached" : "Add sheet"}>＋ Sheet</button><button type="button" className="primary" onClick={exportCsv}>Export CSV</button></div>
       </header>
       {fileStatus && <p role="status">{fileStatus}</p>}
       {profileOpen && <section className="spreadsheet-profile" aria-label="Dataset profile">

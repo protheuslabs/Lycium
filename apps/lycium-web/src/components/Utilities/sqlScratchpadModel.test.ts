@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildTableLoadSql, rowsToCsv, sanitizeSqlTableName } from "./sqlScratchpadModel";
+import { buildTableLoadSql, rowsToCsv, sanitizeSqlTableName, nextSqlTableName } from "./sqlScratchpadModel";
 
 describe("sql scratchpad model", () => {
   it("sanitizes filenames into valid SQL table identifiers", () => {
@@ -12,4 +12,10 @@ describe("sql scratchpad model", () => {
     const csv = rowsToCsv(["name", "note"], [{ name: "Alex", note: "A, B" }]);
     expect(csv).toBe('name,note\nAlex,"A, B"');
   });
+});
+
+it("protects existing imported tables from collisions and supports reserved identifiers", () => {
+  expect(nextSqlTableName("Select.csv", ["SELECT", "select_2"])).toBe("select_3");
+  expect(buildTableLoadSql("select.csv", "select")).toContain('CREATE TABLE "select" AS');
+  expect(buildTableLoadSql("a'b.csv", 'a"b')).toContain(`"a""b" AS SELECT * FROM read_csv_auto('a''b.csv')`);
 });

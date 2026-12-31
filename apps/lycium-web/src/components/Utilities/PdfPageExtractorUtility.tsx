@@ -56,13 +56,18 @@ export function PdfPageExtractorUtility() {
     {file && <div className="grid gap-3 rounded-xl border p-4">
       <div className="grid gap-1"><strong className="break-all">{file.name}</strong><small>{file.pages} pages</small></div>
       <label className="grid gap-1 text-sm">Pages to extract
-        <input className="rounded-lg border bg-transparent p-2" value={range} disabled={busy} placeholder="1-3, 5" onChange={(event) => { setRange(event.target.value); setResult(null); }}/>
+        <input className="rounded-lg border bg-transparent p-2" value={range} disabled={busy} placeholder="1-3, 5" onChange={(event) => { setRange(event.target.value); setResult(null); setError(""); }}/>
       </label>
-      <button type="button" className="justify-self-start text-sm underline" disabled={busy} onClick={() => { setRange(file.pages === 1 ? "1" : `1-${file.pages}`); setResult(null); }}>All pages</button>
+      <button type="button" className="justify-self-start text-sm underline" disabled={busy} onClick={() => { setRange(file.pages === 1 ? "1" : `1-${file.pages}`); setResult(null); setError(""); }}>All pages</button>
       {file.signed && <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={allowUnsigned} disabled={busy} onChange={(event) => { setAllowUnsigned(event.target.checked); setResult(null); }}/> Create an unsigned derivative; digital signatures will not be preserved.</label>}
-      <small>{rangeError || `${indices.length} selected · use ranges such as 1-3, 5`}</small>
+      <div className="flex flex-wrap gap-3 text-sm">
+        <button type="button" className="underline" disabled={busy} onClick={() => { setRange("1"); setResult(null); setError(""); }}>First page</button>
+        <button type="button" className="underline" disabled={busy} onClick={() => { setRange(String(file.pages)); setResult(null); setError(""); }}>Last page</button>
+      </div>
+      <small role={rangeError ? "alert" : "status"}>{rangeError || `${indices.length} selected · use ranges such as 1-3, 5`}</small>
+      {!rangeError && indices.length > 0 && <small>Output order: {indices.slice(0, 12).map(index => index + 1).join(", ")}{indices.length > 12 ? ` … (+${indices.length - 12} more)` : ""}</small>}
       <button type="button" disabled={busy || !!rangeError || !indices.length || (file.signed && !allowUnsigned)} onClick={() => void extract()} className="justify-self-start rounded-lg bg-indigo-600 px-4 py-2 text-sm text-white disabled:opacity-50">{busy ? "Working…" : "Extract pages"}</button>
-      {result && <a href={result.url} download={`${file.name.replace(/\.pdf$/i, "")}-extracted.pdf`} className="inline-flex items-center gap-2 text-sm"><Download size={16}/> Download {result.count} pages</a>}
+      {result && <a href={result.url} download={`${file.name.replace(/\.pdf$/i, "")}-extracted.pdf`} className="inline-flex items-center gap-2 text-sm"><Download size={16}/> Download {result.count} {result.count === 1 ? "page" : "pages"}</a>}
     </div>}
     {error && <p role="alert" className="text-sm text-rose-500">{error}</p>}
   </div>;

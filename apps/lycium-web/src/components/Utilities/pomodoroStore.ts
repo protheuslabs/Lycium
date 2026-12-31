@@ -54,7 +54,7 @@ function initialize() { if (initialized || typeof window === "undefined") return
 export function getPomodoroSnapshot() { initialize(); return state; }
 export function subscribePomodoro(listener: () => void) { initialize(); listeners.add(listener); return () => listeners.delete(listener); }
 export function updatePomodoro(update: (current: PomodoroState) => PomodoroState) {
-  initialize(); state = update(state); if (typeof window !== "undefined") { try { localStorage.setItem(POMODORO_KEY, JSON.stringify(state)); } catch { /* Timer still works for this tab when storage is unavailable. */ } listeners.forEach(listener => listener()); }
+  initialize(); const next = update(state); if (next === state) return state; state = next; if (typeof window !== "undefined") { try { localStorage.setItem(POMODORO_KEY, JSON.stringify(state)); } catch { /* Timer still works for this tab when storage is unavailable. */ } listeners.forEach(listener => listener()); }
   return state;
 }
 export function completePomodoroPhase(now: number): PomodoroState {

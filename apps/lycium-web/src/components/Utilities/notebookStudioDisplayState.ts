@@ -27,9 +27,9 @@ export function buildNotebookDisplayState({
     ? summaries.filter(item => `${item.title} ${item.folder}`.toLowerCase().includes(normalizedFilter))
     : summaries;
   const folders = [...new Set(visibleSummaries.map(item => item.folder))];
-  const tabs = activeTabIds.map(id => summaries.find(item => item.id === id) ?? (notebook?.id === id
+  const tabs = activeTabIds.map(id => (notebook?.id === id
     ? { id, title: getNotebookTitle(notebook), folder: getNotebookFolder(notebook), updatedAt: "" }
-    : null)).filter((item): item is NotebookSummary => Boolean(item));
+    : summaries.find(item => item.id === id) ?? null)).filter((item): item is NotebookSummary => Boolean(item));
   const activeFiles = notebook && filesNotebookId === notebook.id ? files : [];
   return { kernelText, visibleSummaries, folders, tabs, activeFiles, workspaceStyle: { "--notebook-sidebar-width": `${sidebarWidth}px` } as CSSProperties };
 }

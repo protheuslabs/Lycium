@@ -101,3 +101,14 @@ export const PARTICLE_PRESETS: ParticleStudioDocument[] = [
 ];
 
 export function particlePreset(id: string): ParticleStudioDocument | undefined { const found = PARTICLE_PRESETS.find(item => item.id === id); return found ? clone(found) : undefined; }
+
+// A preset's identifier describes the template, never a stored experiment.
+export function instantiateParticlePreset(preset: ParticleStudioDocument): ParticleStudioDocument {
+  return parseParticleDocument({ ...preset, id: crypto.randomUUID() });
+}
+
+export function nextParticlePopulation(populations: ParticlePopulation[]): ParticlePopulation {
+  let n = populations.length + 1;
+  while (populations.some(item => item.id === `population-${n}`)) n++;
+  return { id: `population-${n}`, name: `Population ${n}`, color: n % 2 ? "#df6d72" : "#3b82d0", count: 25, radius: 5, mass: 1, temperature: 3, placement: "random" };
+}

@@ -72,3 +72,9 @@ Source audit at Lycium commit `26d690e1`: `ApiStudioUtility.tsx` uses Fetch, sup
 ### Dec 29, 2026 — scoped workflow correction
 
 HTTP method fidelity: OPTIONS is now selectable for endpoint capability discovery; DELETE no longer silently discards an explicitly entered payload. Existing Postman/Insomnia request composition and HTTPie/curl method/body references direct this change; browser Fetch remains sufficient, no new dependency or secret storage. Browser fixture asserts outgoing OPTIONS and DELETE method/body, not a live external API; CORS limitations remain. No assessment score or maturity promotion.
+
+## 2026-12-31 scoped refinement
+
+- Postman's response-view benchmark and existing Swagger UI reference informed two request-fidelity fixes: explicitly entered whitespace-only text now reaches Fetch unchanged, and raw response has its own view instead of only clipboard access to bytes behind a formatted JSON display.
+- Reference-only Swagger UI; browser Fetch remains appropriate for this scoped fix, without new dependencies, copied source or network/CORS changes. Raw means the unformatted decoded response text, not binary transfer bytes.
+- Focused request helper tests passed; new browser-intercepted synthetic request/response scenario awaits shared production-export verification. No maturity or parity promotion.

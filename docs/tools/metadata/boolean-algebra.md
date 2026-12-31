@@ -54,3 +54,8 @@ Added Gray-code Karnaugh maps, selectable minterms and connected expression diag
 - Evidence: 36 targeted model tests across chemistry, data, hypothesis and logic suites passed locally; standalone desktop/mobile acceptance cases contributed in `dec27-education.spec.ts` for integrated verification. Truth rows compare AB′ and grouped/repeated complements; distinguish A→B→C and (A→B)→C.
 - Quality dimensions: functionality, reliability, usability, accessibility/interoperability as applicable; no score or maturity promotion. Processing remains local; no external service, dependency or copied source. This bounded repair uses existing primitives, not a major new capability.
 - Next review: production browser verification, keyboard/screen reader behavior and narrow layout; benchmark broader representative workflows against references before making parity claims.
+
+
+## 2026-12-31 workflow refinements
+
+Existing SymPy Logic and Academo reference workflows support trustworthy, equivalent simplified expressions. Previous prime chart used greedy set cover despite its exact minimization claim; select the minimum number of implicants and then literals by bounded memoized search, including minterm 31. Limit pasted formulas to 1,000 characters. Model regressions check eight-state cover where former greedy produced five terms instead of four, equivalent truth tables and oversized input; production browser verification pending. Further gap: richer equivalence comparisons and larger truth tables. No maturity promotion or competitor parity claim.

@@ -148,5 +148,22 @@ export function generateHarmonyPalette(baseHex: string, mode: HarmonyMode): stri
     triadic: [0, 120, 240],
     "split-complementary": [0, 150, 210],
   };
-  return offsets[mode].map(delta => rgbToHex(hslToRgb(hsl.h + delta, hsl.s, hsl.l)));
+  return offsets[mode].map(delta => delta === 0 ? rgbToHex(hexToRgb(baseHex)) : rgbToHex(hslToRgb(hsl.h + delta, hsl.s, hsl.l)));
+}
+
+/** Suggest a nearby foreground along a tint/shade path while satisfying actual WCAG AA. */
+export function suggestAaForeground(fg: string, bg: string): string | null {
+  if (computeContrast(fg, bg).aaNormal) return null;
+  const original = hexToRgb(fg);
+  for (let step = 1; step <= 255; step++) {
+    for (const target of [0, 255]) {
+      const candidate = rgbToHex({
+        r: original.r + (target - original.r) * step / 255,
+        g: original.g + (target - original.g) * step / 255,
+        b: original.b + (target - original.b) * step / 255,
+      });
+      if (computeContrast(candidate, bg).aaNormal) return candidate;
+    }
+  }
+  return null;
 }

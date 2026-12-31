@@ -45,7 +45,7 @@ function ImageConversion({ heicOnly = false }: { heicOnly?: boolean }) {
       ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
       const blob = await new Promise<Blob>((resolve, reject) => canvas!.toBlob((value) => value ? resolve(value) : reject(new Error("Conversion failed.")), format, quality));
       if (blob.type !== format) throw new Error("This browser cannot encode the selected format.");
-      setOutput({ url: URL.createObjectURL(blob), name: `${file.name.replace(/\.[^.]+$/, "")}.${extensions[format]}`, size: blob.size, width: canvas.width, height: canvas.height });
+      setOutput({ url: URL.createObjectURL(blob), name: `${file.name.replace(/\.[^.]+$/, "") || "converted-image"}.${extensions[format]}`, size: blob.size, width: canvas.width, height: canvas.height });
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not convert this image."); }
     finally { bitmap?.close(); if (canvas) { canvas.width = 0; canvas.height = 0; } setBusy(false); }
   };
@@ -53,8 +53,8 @@ function ImageConversion({ heicOnly = false }: { heicOnly?: boolean }) {
   return <div className="grid gap-4">
     <label className="grid cursor-pointer gap-2 rounded-xl border border-dashed p-4">
       <span className="flex items-center gap-2 font-medium"><FileImage size={18}/> {heicOnly ? "Select a HEIC or HEIF photo" : "Select an image or HEIC photo"}</span>
-      <small>Local conversion · up to 32 megapixels · HEIC uses the primary image. Metadata is not retained.</small>
-      <input type="file" accept={heicOnly ? ".heic,.heif,image/heic,image/heif" : "image/*,.heic,.heif"} disabled={busy} onChange={(event) => { const next = event.target.files?.[0]; if (next && heicOnly && !isHeic(next)) { setError("Select a HEIC or HEIF photo."); setFile(null); setOutput(null); } else if (next) { setFile(next); if (isHeic(next)) setFormat("image/jpeg"); setOutput(null); setError(""); } event.currentTarget.value = ""; }}/>
+      <small>Local conversion · up to 20 MiB and 32 megapixels · HEIC uses the primary image. Metadata is not retained.</small>
+      <input type="file" accept={heicOnly ? ".heic,.heif,image/heic,image/heif" : "image/*,.heic,.heif"} disabled={busy} onChange={(event) => { const next = event.target.files?.[0]; if (next && (!next.size || next.size > 20 * 1024 * 1024)) { setError("Choose a nonempty image up to 20 MiB."); setFile(null); setOutput(null); } else if (next && heicOnly && !isHeic(next)) { setError("Select a HEIC or HEIF photo."); setFile(null); setOutput(null); } else if (next && !isHeic(next) && !next.type.startsWith("image/")) { setError("Select a supported image."); setFile(null); setOutput(null); } else if (next) { setFile(next); if (isHeic(next)) setFormat("image/jpeg"); setOutput(null); setError(""); } event.currentTarget.value = ""; }}/>
       {file && <span className="truncate text-sm">{file.name}</span>}
     </label>
     <div className="grid gap-3 sm:grid-cols-2">

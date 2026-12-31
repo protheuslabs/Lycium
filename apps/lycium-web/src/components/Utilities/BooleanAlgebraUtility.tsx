@@ -54,7 +54,7 @@ export function BooleanAlgebraUtility() {
 
       <label className="utility-chem-field">
         <span>Boolean formula (AND, OR, NOT, XOR, NAND, NOR, -&gt;, !, &amp;, |, ^)</span>
-        <input aria-label="Boolean expression" value={expression} onChange={e => setExpression(e.target.value)} placeholder="(A AND B) OR NOT C" />
+        <input aria-label="Boolean expression" value={expression} maxLength={1000} onChange={e => setExpression(e.target.value)} placeholder="(A AND B) OR NOT C" />
       </label>
 
       {error && <p role="alert">{error}</p>}

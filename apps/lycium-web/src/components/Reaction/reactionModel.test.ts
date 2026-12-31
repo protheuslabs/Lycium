@@ -144,3 +144,10 @@ describe("reaction domain", () => {
     expect(gradeReaction(wrongSide, expected).criteria).toMatchObject({ products: false, coefficientRatio: false });
   });
 });
+
+it("preserves formula subscripts separately from explicit Unicode superscript charges", () => {
+  const parsed = parseReactionText("Ba²⁺ + SO4²⁻ -> BaSO4");
+  expect(parsed.reactants).toMatchObject([{formula:"Ba",charge:2},{formula:"SO4",charge:-2}]);
+  expect(reactionConservation(parsed).balanced).toBe(true);
+  expect(parseReactionText("NH4⁺ + OH⁻ -> NH3 + H2O").reactants[0]).toMatchObject({formula:"NH4",charge:1});
+});

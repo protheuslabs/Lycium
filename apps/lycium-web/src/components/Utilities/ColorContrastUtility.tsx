@@ -2,7 +2,7 @@
 
 import { useId, useMemo, useState } from "react";
 import { Copy } from "lucide-react";
-import { computeContrast, generateHarmonyPalette, normalizeHex, simulateColorVision, type ColorVisionMode, type HarmonyMode } from "./colorContrastModel";
+import { computeContrast, generateHarmonyPalette, normalizeHex, simulateColorVision, suggestAaForeground, type ColorVisionMode, type HarmonyMode } from "./colorContrastModel";
 import "./studentUtilities.css";
 import "./colorContrastRefinements.css";
 
@@ -18,6 +18,7 @@ export function ColorContrastUtility() {
   const safeFg = normalizeHex(fg);
   const safeBg = normalizeHex(bg);
   const report = useMemo(() => safeFg && safeBg ? computeContrast(safeFg, safeBg) : null, [safeFg, safeBg]);
+  const aaSuggestion = useMemo(() => safeFg && safeBg ? suggestAaForeground(safeFg, safeBg) : null, [safeFg, safeBg]);
   const palette = useMemo(() => safeFg ? generateHarmonyPalette(safeFg, mode) : [], [safeFg, mode]);
   const visionModes: Array<{ id: ColorVisionMode; label: string }> = [
     { id: "normal", label: "Normal" },
@@ -55,6 +56,7 @@ export function ColorContrastUtility() {
       </div>
 
       {safeBg && <button type="button" className="utility-chip" onClick={() => { setFg(recommended); setCopied(""); }}>Use best black/white text · {recommended}</button>}
+      {aaSuggestion && <button type="button" className="utility-chip" onClick={() => { setFg(aaSuggestion); setCopied(""); }}>Use nearby AA text · {aaSuggestion}</button>}
       {!report && <p id={validationId} role="status">Enter a valid 3- or 6-digit hex color for {!safeFg && !safeBg ? "both colors" : !safeFg ? "the foreground" : "the background"}.</p>}
       {report && safeFg && safeBg && <>
         <div className="contrast-vision-controls" role="group" aria-label="Color vision preview">

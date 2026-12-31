@@ -6,7 +6,7 @@ subject: "General"
 route: /utilities/wardrobe-planner
 priority: standard
 review_status: implementation-audited-partial-browser-review-pending
-last_substantive_review: 2026-12-27
+last_substantive_review: 2026-12-31
 ---
 
 # Wardrobe Planner
@@ -36,3 +36,9 @@ Edit stored garments without deleting/recreating them, and filter by name, categ
 ## Remaining gaps
 
 Full outfit composition and photo inventory remain gaps.
+
+## 2026-12-31 Filtered wardrobe portability and reversible removal
+
+GetWardrobe item-filter and editing references and pinned Libre Closet reference described above are adequate (3). The matching-items CSV saves the currently filtered name/category/season inventory, preserves embedded quotes and neutralizes spreadsheet formula prefixes. A same-session recovery action retains deleted items' original position, identity, attributes, and unaffected later additions. Reused internal localListUndo model; original local CSV helper, no third-party code, dependency or license change. Libre Closet remains reference-only because server-backed infrastructure is disproportionate. Next: outfit composition and photographs remain missing.
+
+Verification: source inspection and focused internal model regressions in `apps/lycium-web/src/components/Utilities/dec31LifeModel.test.ts` and `localListUndo.test.ts` (7 tests passing locally in the combined slice). Dedicated direct-route acceptance in `apps/lycium-web/e2e/dec31-life.spec.ts`; combined desktop/mobile browser checks and deployment verification pending. No maturity promotion or production claim.

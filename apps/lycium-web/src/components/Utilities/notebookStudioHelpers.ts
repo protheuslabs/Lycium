@@ -41,3 +41,8 @@ export function cellWithOutputs(cell: NotebookCell, outputs: NotebookOutput[], e
 export function cleanFileName(value: string): string {
   return value.replace(/[\\/\0]/g, "_").trim().slice(0, 120) || "data-file";
 }
+
+export function notebookExportName(title: string): string {
+  const stem = title.normalize("NFC").replace(/[^\p{L}\p{N}\p{M}]+/gu, "-").replace(/^-+|-+$/g, "").toLowerCase();
+  return `${Array.from(stem).slice(0, 80).join("").replace(/-+$/, "") || "notebook"}.ipynb`;
+}

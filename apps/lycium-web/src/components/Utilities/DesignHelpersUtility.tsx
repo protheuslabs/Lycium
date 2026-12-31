@@ -33,6 +33,11 @@ export function DesignHelpersUtility() {
   const shadowValue = `${inset ? "inset " : ""}${horizontal}px ${offset}px ${blur}px ${spread}px rgba(${rgb}, ${opacity})`;
   const shadowCss = `box-shadow: ${shadowValue};`;
   const copied = copiedCss === shadowCss;
+  const ratioCss = `aspect-ratio: ${w / div} / ${h / div};`;
+  const copyCss = async (css: string) => {
+    try { await navigator.clipboard.writeText(css); setCopiedCss(css); setCopyError(false); }
+    catch { setCopiedCss(""); setCopyError(true); }
+  };
 
   const changeDimension = (axis: "width" | "height", value: string) => {
     const amount = dimension(value);
@@ -62,6 +67,10 @@ export function DesignHelpersUtility() {
         {[[16, 9], [4, 3], [1, 1], [9, 16]].map(([x, y]) => <button key={`${x}:${y}`} type="button" className="utility-chip" onClick={() => { setWidth(x! * 100); setHeight(y! * 100); if (lockedRatio !== null) setLockedRatio(x! / y!); }}>{x}:{y}</button>)}
       </div>
 
+      <div className="utility-row-actions" style={{ flexWrap: "wrap" }}>
+        <input readOnly aria-label="CSS aspect ratio" value={ratioCss} style={{ minWidth: 0, flex: 1, fontFamily: "var(--lycium-font-mono, monospace)" }}/>
+        <button type="button" className="utility-chip" onClick={() => void copyCss(ratioCss)}>{copiedCss === ratioCss ? "Ratio copied" : "Copy ratio CSS"}</button>
+      </div>
       <div className="utility-subgrid">
         <label className="utility-chem-field"><span>Shadow blur ({blur}px)</span><input type="range" min={0} max={64} value={blur} onChange={(e) => setBlur(Number(e.target.value))} /></label>
         <label className="utility-chem-field"><span>Opacity ({opacity})</span><input type="range" min={0} max={1} step={0.02} value={opacity} onChange={(e) => setOpacity(Number(e.target.value))} /></label>
@@ -83,13 +92,7 @@ export function DesignHelpersUtility() {
         <button
           type="button"
           className="utility-primary-button"
-          onClick={async () => {
-            try {
-              await navigator.clipboard.writeText(shadowCss);
-              setCopiedCss(shadowCss);
-              setCopyError(false);
-            } catch { setCopiedCss(""); setCopyError(true); }
-          }}
+          onClick={() => void copyCss(shadowCss)}
         >
           {copied ? <Check size={13} /> : <Copy size={13} />} {copied ? "Copied" : "Copy CSS"}
         </button>

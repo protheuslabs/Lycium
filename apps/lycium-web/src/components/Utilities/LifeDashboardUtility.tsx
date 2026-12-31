@@ -19,6 +19,7 @@ export function LifeDashboardUtility() {
   const [priorities, setPriorities] = useState(DEFAULT_PRIORITIES);
   const [energy, setEnergy] = useState(4);
   const [completed, setCompleted] = useState([false, false, false]);
+  const [resetSnapshot, setResetSnapshot] = useState<boolean[] | null>(null);
   const [hydrated, setHydrated] = useState(false);
   const [date, setDate] = useState(todayKey);
 
@@ -47,7 +48,7 @@ export function LifeDashboardUtility() {
       const next = todayKey();
       if (next === date) return;
       setDate(next); setFocus(DEFAULT_FOCUS); setPriorities(DEFAULT_PRIORITIES);
-      setEnergy(4); setCompleted([false, false, false]);
+      setEnergy(4); setCompleted([false, false, false]); setResetSnapshot(null);
     };
     const timer = window.setInterval(refresh, 1000);
     window.addEventListener("focus", refresh);
@@ -65,12 +66,12 @@ export function LifeDashboardUtility() {
 
       <section className="life-dashboard-priorities">
         <header><div><h3>Top 3 priorities</h3><p>Mark each one as you finish it.</p></div><strong>{completedCount}/3 complete</strong></header>
-        <button type="button" className="utility-chip" disabled={!completedCount} onClick={() => setCompleted([false, false, false])}>Reset completion checks</button>
+        <button type="button" className="utility-chip" disabled={!completedCount} onClick={() => { setResetSnapshot(completed); setCompleted([false, false, false]); }}>Reset completion checks</button>{resetSnapshot && <button type="button" className="utility-chip" onClick={() => { setCompleted(resetSnapshot); setResetSnapshot(null); }}>Undo reset</button>}
         <div className="life-dashboard-priority-list">
           {priorities.map((value, index) => (
             <div className={`life-dashboard-priority${completed[index] && value.trim() ? " is-complete" : ""}`} key={index}>
-              <input aria-label={`Complete priority ${index + 1}`} type="checkbox" disabled={!value.trim()} checked={Boolean(value.trim() && completed[index])} onChange={(event) => { const checked = event.target.checked; setCompleted((items) => items.map((item, itemIndex) => itemIndex === index ? checked : item)); }} />
-              <input aria-label={`Priority ${index + 1}`} type="text" placeholder={`Priority ${index + 1}`} value={value} onChange={(event) => { const next = event.target.value; setPriorities((items) => items.map((item, itemIndex) => itemIndex === index ? next : item)); if (next !== value) setCompleted(items => items.map((item, i) => i === index ? false : item)); }} />
+              <input aria-label={`Complete priority ${index + 1}`} type="checkbox" disabled={!value.trim()} checked={Boolean(value.trim() && completed[index])} onChange={(event) => { const checked = event.target.checked; setResetSnapshot(null); setCompleted((items) => items.map((item, itemIndex) => itemIndex === index ? checked : item)); }} />
+              <input aria-label={`Priority ${index + 1}`} type="text" placeholder={`Priority ${index + 1}`} value={value} onChange={(event) => { const next = event.target.value; setResetSnapshot(null); setPriorities((items) => items.map((item, itemIndex) => itemIndex === index ? next : item)); if (next !== value) setCompleted(items => items.map((item, i) => i === index ? false : item)); }} />
             </div>
           ))}
         </div>

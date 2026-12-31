@@ -29,3 +29,8 @@ First-party public documentation reviewed 2026-12-27; reference only. No authent
 ## 2026-12-27 workflow pass
 
 - Shared File Converter maximum-edge presets now also available here; same aspect-preserving local JPEG export, no upscale, exact output dimensions and explicit metadata-loss notice. [CloudConvert JPEG Converter](https://cloudconvert.com/jpeg-converter) reviewed for resolution and quality options. Existing pinned heic2any decoder retained; no new dependency. Shared resize helper and PNG browser case cover common sizing logic, not actual HEIC decoding in this pass. Count once with File Converter.
+
+
+## 2026-12-31 workflow refinements
+
+Shared File Converter input validation and fallback filename also apply here, counted once with File Converter. Existing heic2any dependency and licensing unchanged; no new source adoption and no HEIC decoding claim. Remaining gap: actual HEIF fixtures and browser verification. No maturity promotion or competitor parity claim.
