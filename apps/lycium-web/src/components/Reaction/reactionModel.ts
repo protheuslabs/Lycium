@@ -326,7 +326,9 @@ export function gradeReaction(actual: ReactionDocument, expected: ReactionDocume
 
 function parseFormulaCharge(value: string) {
   const superscripts: Record<string, string> = { "⁰": "0", "¹": "1", "²": "2", "³": "3", "⁴": "4", "⁵": "5", "⁶": "6", "⁷": "7", "⁸": "8", "⁹": "9", "⁺": "+", "⁻": "-" };
-  const normalized = value.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]/g, character => superscripts[character]);
+  const explicit = value.match(/([⁰¹²³⁴⁵⁶⁷⁸⁹]*)([⁺⁻])$/);
+  if (explicit) return { formula: value.slice(0, explicit.index), charge: (Number([...explicit[1]].map(character => superscripts[character]).join("")) || 1) * (explicit[2] === "⁺" ? 1 : -1) };
+  const normalized = value;
   const caret = normalized.match(/\^(\d*)([+-])$/);
   if (caret) return { formula: normalized.slice(0, caret.index), charge: (Number(caret[1]) || 1) * (caret[2] === "+" ? 1 : -1) };
   const bracketed = normalized.match(/^(.*(?:\]|\)))(\d*)([+-])$/);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addTrackedCourse, archiveGradeTerm, cumulativeGradeGpa, DEFAULT_GRADE_TRACKER, historicalTermGpa, normalizeGradeTracker, removeGradeTerm, removeTrackedCourse, termCredits, termGpa, updateTrackedCourse } from "./gradeTrackerModel";
+import { addTrackedCourse, archiveGradeTerm, cumulativeGradeGpa, DEFAULT_GRADE_TRACKER, historicalTermGpa, normalizeGradeTracker, removeGradeTerm, reopenGradeTerm, removeTrackedCourse, termCredits, termGpa, updateTrackedCourse } from "./gradeTrackerModel";
 
 describe("Grade Tracker model", () => {
   it("calculates credit-weighted term GPA using the existing GPA model", () => {
@@ -31,4 +31,20 @@ describe("Grade Tracker model", () => {
     const one = addTrackedCourse(DEFAULT_GRADE_TRACKER, { id: "x", name: "Chemistry", credits: 3, grade: "A" });
     expect(() => archiveGradeTerm(one, { id: "fall", name: " ", courses: [] })).toThrow("semester name");
   });
+});
+
+it("updates valid course identity and rejects invalid patches without dropping records", () => {
+  const one = addTrackedCourse(DEFAULT_GRADE_TRACKER,{id:"a",name:"History",credits:3,grade:"A"});
+  expect(updateTrackedCourse(one,"a",{name:" History II ",credits:1}).courses[0]).toEqual({id:"a",name:"History II",credits:1,grade:"A"});
+  expect(() => updateTrackedCourse(one,"a",{name:" ",credits:0})).toThrow();
+  expect(one.courses).toHaveLength(1);
+});
+it("reopens an archived term without duplication and refuses to overwrite active courses", () => {
+  const one = addTrackedCourse(DEFAULT_GRADE_TRACKER,{id:"a",name:"History",credits:3,grade:"A"});
+  const archived = archiveGradeTerm(one,{id:"term",name:"Fall",courses:[]});
+  const reopened = reopenGradeTerm(archived,"term");
+  expect(reopened.courses).toEqual(one.courses);
+  expect(reopened.terms).toEqual([]);
+  expect(cumulativeGradeGpa(reopened)).toBe(cumulativeGradeGpa(archived));
+  expect(() => reopenGradeTerm({...archived,courses:one.courses},"term")).toThrow();
 });

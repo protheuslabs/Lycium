@@ -111,6 +111,8 @@ export function PdfOrganizerUtility() {
     if (!file) return;
     setBusy(true);
     setError("");
+    setStatus("");
+    setOrganizeDoc(null); setPages([]); setUndoStack([]); setRedoStack([]);
     try {
       const bytes = new Uint8Array(await file.arrayBuffer());
       const info = await inspectPdfBytes(bytes, file.name);
@@ -244,7 +246,7 @@ export function PdfOrganizerUtility() {
         <>
           <label className="utility-chem-action" style={{ display: "inline-flex", alignItems: "center", gap: 6, cursor: "pointer" }}>
             <Upload size={15} /> Add PDF file(s)
-            <input type="file" accept="application/pdf,.pdf" multiple hidden onChange={e => void handleMergeUpload(e.target.files)} />
+            <input type="file" accept="application/pdf,.pdf" multiple hidden disabled={busy} onChange={e => { void handleMergeUpload(e.target.files); e.currentTarget.value = ""; }} />
           </label>
           {files.length > 0 && (
             <div className="utility-list-card">
@@ -268,7 +270,7 @@ export function PdfOrganizerUtility() {
         <>
           <label className="utility-chem-action" style={{ display: "inline-flex", alignItems: "center", gap: 6, cursor: "pointer" }}>
             <Upload size={15} /> Load PDF to organize or split
-            <input type="file" accept="application/pdf,.pdf" hidden onChange={e => void handleOrganizeUpload(e.target.files?.[0])} />
+            <input type="file" accept="application/pdf,.pdf" hidden disabled={busy} onChange={e => { void handleOrganizeUpload(e.target.files?.[0]); e.currentTarget.value = ""; }} />
           </label>
           {organizeDoc && (
             <>
@@ -316,15 +318,15 @@ export function PdfOrganizerUtility() {
                       <button type="button" className="utility-chip" disabled={idx === 0} aria-label={`Move page ${tile.pageIndex + 1} left`} onClick={() => movePage(idx, idx - 1)}><ArrowLeft size={12} /></button>
                       <button type="button" className="utility-chip" disabled={idx === pages.length - 1} aria-label={`Move page ${tile.pageIndex + 1} right`} onClick={() => movePage(idx, idx + 1)}><ArrowRight size={12} /></button>
                       <button type="button" className="utility-chip" onClick={() => commitPages(curr => curr.map((t, i) => (i === idx ? { ...t, included: !t.included } : t)))}>{tile.included ? "Skip" : "Include"}</button>
-                      <button type="button" className="utility-chip" aria-label={`Duplicate page ${tile.pageIndex + 1}`} onClick={() => commitPages(curr => [...curr.slice(0, idx + 1), { ...tile }, ...curr.slice(idx + 1)])}><Copy size={12} /></button>
+                      <button type="button" className="utility-chip" aria-label={`Duplicate page ${tile.pageIndex + 1}`} onClick={() => { commitPages(curr => [...curr.slice(0, idx + 1), { ...tile }, ...curr.slice(idx + 1)]); setSelectedPositions(curr => curr.map(position => position > idx ? position + 1 : position)); }}><Copy size={12} /></button>
                       <button type="button" className="utility-chip" aria-label={`Rotate page ${tile.pageIndex + 1}`} onClick={() => commitPages(curr => curr.map((t, i) => (i === idx ? { ...t, rotationDelta: ((t.rotationDelta + 90) % 360) as 0 | 90 | 180 | 270 } : t)))}><RotateCw size={12} /></button>
                     </div>
                   </div>
                 ))}
               </div>
               <div className="utility-row-actions">
-                <button type="button" className="utility-primary-button" style={{ flex: 1 }} disabled={busy} onClick={() => void runSaveOrganized()}><Download size={15} /> Save organized PDF</button>
-                <button type="button" className="utility-chem-action" disabled={busy} onClick={() => void runSplitZip()}><Scissors size={15} /> Split PDF</button>
+                <button type="button" className="utility-primary-button" style={{ flex: 1 }} disabled={busy || !pages.some(p => p.included)} onClick={() => void runSaveOrganized()}><Download size={15} /> Save organized PDF</button>
+                <button type="button" className="utility-chem-action" disabled={busy || !pages.some(p => p.included)} onClick={() => void runSplitZip()}><Scissors size={15} /> Split PDF</button>
               </div>
             </>
           )}

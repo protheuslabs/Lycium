@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { activeTimedSentenceIndex, estimateSpeechMinutes, normalizeTextReaderSettings, readingLineCount, splitReadingWords, splitSpeechIntoChunks, splitSpeechSentences } from "./textToSpeechReaderModel";
+import { decodeSpeechScript } from "./textToSpeechReaderModel";
 import { estimateGeneratedAudioSeconds, extensionlessSpeechFilename, formatSpeechTime } from "./textToSpeechReaderSettings";
 import { formatLectureAudioTime, getLectureSentenceOffsets } from "../ContentView/lectureNarrationFormat";
 
@@ -58,5 +59,16 @@ describe("browser text reader settings", () => {
     expect(activeTimedSentenceIndex(timeline, 1.5)).toBe(1);
     expect(activeTimedSentenceIndex(timeline, 4.8)).toBe(2);
     expect(activeTimedSentenceIndex([], 1)).toBe(-1);
+  });
+});
+
+describe("UTF-8 speech script imports", () => {
+  it("preserves Unicode text and removes a UTF-8 byte order mark", () => {
+    expect(decodeSpeechScript(new TextEncoder().encode("\uFEFFCafé 漢字").buffer)).toBe("Café 漢字");
+  });
+  it("rejects invalid UTF-8, binary null bytes, and empty text", () => {
+    for (const bytes of [new Uint8Array([0xff, 0xfe]), new Uint8Array([65, 0]), new TextEncoder().encode("  ")]) {
+      expect(() => decodeSpeechScript(bytes.buffer as ArrayBuffer)).toThrow(/UTF-8/);
+    }
   });
 });

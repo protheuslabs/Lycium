@@ -9,3 +9,8 @@ export function parseApiHeaders(source: string): Headers {
   }
   return headers;
 }
+
+/** Empty body means no payload; spaces and line endings are valid text payloads. */
+export function apiRequestBody(method: string, text: string): string | undefined {
+  return method === "GET" || method === "HEAD" || text.length === 0 ? undefined : text;
+}

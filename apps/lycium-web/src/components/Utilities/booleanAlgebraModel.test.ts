@@ -22,3 +22,19 @@ describe("boolean algebra model", () => {
     expect(res.simplifiedSop).toBe("1");
   });
 });
+
+it("finds a minimum four-implicant cover where greedy selected five", () => {
+  const result = analyzeBooleanExpression("(NOT A AND NOT B AND NOT C AND D) OR (NOT A AND NOT B AND C AND NOT D) OR (NOT A AND B AND NOT C AND NOT D) OR (NOT A AND B AND NOT C AND D) OR (NOT A AND B AND C AND NOT D) OR (A AND NOT B AND NOT C AND NOT D) OR (A AND NOT B AND NOT C AND D) OR (A AND NOT B AND C AND NOT D)");
+  expect(result.minterms).toEqual([1, 2, 4, 5, 6, 8, 9, 10]);
+  expect(result.simplifiedSop.split(" + ")).toHaveLength(4);
+  expect(analyzeBooleanExpression(result.simplifiedSop).minterms).toEqual(result.minterms);
+});
+
+it("bounds expression length before tokenizing pasted formulas", () => {
+  expect(() => analyzeBooleanExpression("A OR ".repeat(250) + "A")).toThrow(/1,000 characters/);
+});
+
+it("preserves minterm 31 in a signed 32-bit coverage mask", () => {
+  const result = analyzeBooleanExpression("(A AND B AND C AND D AND E) OR (NOT A AND NOT B AND NOT C AND NOT D AND NOT E)");
+  expect(analyzeBooleanExpression(result.simplifiedSop).minterms).toEqual([0, 31]);
+});

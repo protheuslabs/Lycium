@@ -91,3 +91,14 @@ export function estimateSpeechMinutes(text: string, rate: number): number {
   const words = text.trim().split(/\s+/).filter(Boolean).length;
   return words ? Math.max(1, Math.ceil(words / (180 * rate))) : 0;
 }
+
+/** Preserve UTF-8 script text; reject lossy decoding rather than speaking replacement characters. */
+export function decodeSpeechScript(bytes: ArrayBuffer): string {
+  try {
+    const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    if (!text.trim() || text.includes("\0")) throw new Error("empty or binary");
+    return text;
+  } catch {
+    throw new Error("Choose a readable UTF-8 plain-text script.");
+  }
+}

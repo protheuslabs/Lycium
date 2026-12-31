@@ -6,7 +6,7 @@ subject: "General"
 route: /utilities/home-maintenance
 priority: standard
 review_status: implementation-audited-partial-browser-review-pending
-last_substantive_review: 2026-12-15
+last_substantive_review: 2026-12-31
 ---
 
 # Home Maintenance Tracker
@@ -45,3 +45,9 @@ Verification: scoped minified React production-mode component workflows on Deskt
 ## 2026-12-28 maintenance input and calendar correctness
 
 The existing schedule always assumed a newly recorded task had been completed today, even when the last service was weeks ago; leaving the interval blank silently substituted 30 days. Following the existing Todoist overdue and Microsoft due-date references, accept an optional actual last-completed date and validate an explicit integer interval (1–1825 days). Tests in `e2e/dec28-life.spec.ts` cover rejection, historical due date, filtering and reload. Existing recurring local schedules remain unchanged. Next: assess reminders and multi-person coordination separately. No external code reuse or maturity promotion.
+
+## 2026-12-31 Recover mistaken maintenance records and completions
+
+Existing Todoist overdue/filter and Microsoft To Do sorting references plus pinned Home Upkeep (reference-only, GPL-3.0; no code reuse) suffice. Accidental Mark Done Today previously discarded the last completion date and shifted the urgent schedule permanently; reversible latest completion restores historical date and due calculation, with repeated same-day completion disabled and stale edited/deleted tasks invalidating undo. Accidental deletion now offers cumulative same-session recovery of complete schedule records, including interval, last date and identity. Reused internal localListUndo without dependency or external service. Next: reminders, first-service semantics and history remain limited.
+
+Verification: source inspection and focused internal model regressions in `apps/lycium-web/src/components/Utilities/dec31LifeModel.test.ts` and `localListUndo.test.ts` (7 tests passing locally in the combined slice). Dedicated direct-route acceptance in `apps/lycium-web/e2e/dec31-life.spec.ts`; combined desktop/mobile browser checks and deployment verification pending. No maturity promotion or production claim.

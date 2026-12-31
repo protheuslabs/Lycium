@@ -113,3 +113,9 @@ SheetJS CE 0.20.3 is Apache-2.0, pinned to the official release tarball. The bro
 ### Dec 29, 2026 — scoped workflow correction
 
 Formula correctness: the existing evaluator now accepts ABS for signed numeric values, and overflow is propagated as #NUM! to dependent comparisons rather than accepting Infinity as a sortable value. Formula.js pinned math-trig reference above remains reference-only; no code copied. Model tests cover arity, literal/aggregate overflow and dependent comparison; browser workflow prepared. Formula coverage remains limited to documented functions. No assessment score or maturity promotion.
+
+## 2026-12-31 scoped refinement
+
+- Handsontable/Grist workflow references support atomic multi-cell editing and explicit limits: oversize rectangular clipboard pastes now reject without mutating any cells rather than silently losing values; CRLF/CR row endings are handled. Newly added sheets use a case-insensitively unique name and respect the existing 20-sheet interchange limit.
+- Existing SheetJS CE integration remains unchanged; no source copied or dependencies added. Native bounded-grid checks provide the scoped interaction and prevent invalid workbook names without introducing a second grid/runtime.
+- Focused interchange tests passed for duplicate names, line endings and out-of-bounds rejection; direct-route browser scenario awaits shared production-export verification. No maturity or parity promotion.

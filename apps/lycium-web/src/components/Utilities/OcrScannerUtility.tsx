@@ -27,7 +27,7 @@ export function OcrScannerUtility() {
     return () => { mounted.current = false; scanId.current++; void workerRef.current?.terminate().catch(() => undefined); workerRef.current = null; };
   }, []);
   useEffect(() => {
-    if (!file) return;
+    if (!file) { setPreview(""); return; }
     const url = URL.createObjectURL(file);
     setPreview(url);
     return () => URL.revokeObjectURL(url);
@@ -35,8 +35,8 @@ export function OcrScannerUtility() {
 
   const scan = async (next: File | undefined) => {
     if (!next || busy) return;
-    if (!next.type.startsWith("image/") || next.size > 20 * 1024 * 1024) {
-      setStatus("Choose an image smaller than 20 MiB."); return;
+    if (!next.type.startsWith("image/") || !next.size || next.size > 20 * 1024 * 1024) {
+      setStatus("Choose a nonempty image up to 20 MiB."); return;
     }
     const id = ++scanId.current;
     const active = () => mounted.current && scanId.current === id;
@@ -74,6 +74,10 @@ export function OcrScannerUtility() {
     setBusy(false); setProgress(0); setStatus("Scan canceled. Select an image to retry.");
   };
 
+  const clear = () => {
+    setFile(null); setText(""); setConfidence(null); setProgress(0); setStatus("");
+  };
+
   const copy = async () => {
     try { await navigator.clipboard.writeText(text); setStatus("Text copied."); }
     catch { setStatus("Clipboard access was denied."); }
@@ -101,6 +105,7 @@ export function OcrScannerUtility() {
         </label>
         <div className="flex flex-wrap gap-3">
           <button type="button" disabled={!text} onClick={() => void copy()}><Copy size={15}/> Copy</button>
+          <button type="button" disabled={busy || (!file && !text)} onClick={clear}>Clear scan</button>
           <button type="button" disabled={!text} onClick={download}><Download size={15}/> Download</button>
         </div>
       </div>

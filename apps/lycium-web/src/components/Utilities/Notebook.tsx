@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { BookOpenText, Check, Plus, Search, X } from "lucide-react";
+import { BookOpenText, Check, Download, Plus, Search, X } from "lucide-react";
 import { createBrowserStorageRepository } from "@lycium/data-access";
 import type { LessonNoteEntry, LessonNoteFormat } from "@lycium/data-access";
 import { createId, DECK_COLORS, MAX_CARDS } from "../Flashcards/flashcardDomain";
@@ -31,7 +31,7 @@ export function NotebookUtility() {
   const [loaded, setLoaded] = useState(false);
   const [selectedId, setSelectedId] = useState("");
   const [query, setQuery] = useState("");
-  const [titleDraft, setTitleDraft] = useState("");
+  const [titleDraft, setTitleDraft] = useState<string | null>(null);
   const [selectedText, setSelectedText] = useState("");
   const [flashcardOpen, setFlashcardOpen] = useState(false);
   const [flashcardFront, setFlashcardFront] = useState("");
@@ -66,7 +66,7 @@ export function NotebookUtility() {
   const activeFormat = formats.find(format => format.id === selected?.format) ?? formats[0];
   const selectedDeckId = flashcardDeck || flashcardStore?.decks[0]?.id || "new";
 
-  useEffect(() => setTitleDraft(selected?.sectionTitle ?? ""), [selectedId, selected?.sectionTitle]);
+  useEffect(() => setTitleDraft(null), [selectedId]);
 
   const save = (note: LessonNoteEntry, updates: Partial<LessonNoteEntry>) => {
     const next = { ...note, ...updates };
@@ -127,7 +127,11 @@ export function NotebookUtility() {
         {!loaded ? <p className="lycium-notebook-empty">Loading notes…</p> : matching.length ? <ul>{matching.map(note => <li key={noteId(note)}><button type="button" aria-current={selected && noteId(selected) === noteId(note) ? "page" : undefined} onClick={() => { setSelectedId(noteId(note)); setSelectedText(""); setFlashcardOpen(false); localStorage.setItem(SELECTED_NOTE_KEY, noteId(note)); }}><strong>{note.sectionTitle}</strong><span>{note.courseTitle}</span><small>{note.note.replace(/[#>*_`\n]/g, " ").trim().slice(0, 88) || "No note text yet"}</small></button></li>)}</ul> : <p className="lycium-notebook-empty">{query ? "No notes match your search." : "Your lesson notes will appear here. Create a personal note to get started."}</p>}
       </aside>
       {selected ? <article className="lycium-notebook-editor" aria-label={`Editing ${selected.sectionTitle}`}>
-        <div className="lycium-notebook-fields"><label>Title<input aria-label="Note title" value={titleDraft} maxLength={120} onChange={event => { setTitleDraft(event.target.value); save(selected, { sectionTitle: event.target.value || "Untitled note" }); }}/></label><label>Format<select aria-label="Note format" value={selected.format} onChange={event => save(selected, { format: event.target.value as LessonNoteFormat })}>{formats.map(format => <option key={format.id} value={format.id}>{format.name}</option>)}</select></label><button className="lycium-notebook-create-card" type="button" onClick={() => openFlashcard()}><Plus size={15}/> Create flashcard</button></div>
+        <div className="lycium-notebook-fields"><label>Title<input aria-label="Note title" value={titleDraft ?? selected.sectionTitle} maxLength={120} onChange={event => { const value = event.target.value; setTitleDraft(value); if (value.trim()) save(selected, { sectionTitle: value.trim() }); }} onBlur={() => setTitleDraft(null)}/></label><label>Format<select aria-label="Note format" value={selected.format} onChange={event => save(selected, { format: event.target.value as LessonNoteFormat })}>{formats.map(format => <option key={format.id} value={format.id}>{format.name}</option>)}</select></label><div style={{display:"flex",flexWrap:"wrap",gap:8}}><button className="lycium-notebook-create-card" type="button" onClick={() => {
+          const filename = selected.sectionTitle.trim().replace(/[^\p{L}\p{N}\p{M}]+/gu, "-").replace(/^-+|-+$/g, "") || "note";
+          const url = URL.createObjectURL(new Blob([selected.note], { type: "text/markdown;charset=utf-8" }));
+          const link = document.createElement("a"); link.href = url; link.download = `${filename}.md`; link.click(); window.setTimeout(() => URL.revokeObjectURL(url), 0);
+        }}><Download size={15}/> Export note</button><button className="lycium-notebook-create-card" type="button" onClick={() => openFlashcard()}><Plus size={15}/> Create flashcard</button></div></div>
         <p className="lycium-notebook-hint">{activeFormat.hint}</p>
         <NotebookRichTextEditor key={noteId(selected)} value={selected.note || starter[selected.format]} onChange={note => save(selected, { note })}
           onSelectionChange={setSelectedText} onUseSelection={openFlashcard}/>

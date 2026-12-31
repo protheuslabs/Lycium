@@ -6,7 +6,7 @@ subject: "General"
 route: /utilities/digital-declutter
 priority: standard
 review_status: implementation-audited-partial-browser-review-pending
-last_substantive_review: 2026-12-26
+last_substantive_review: 2026-12-31
 ---
 
 # Digital Decluttering Workspace
@@ -48,3 +48,9 @@ Acceptance: completion view shows only done tasks; search/area scoped removal le
 ## 2026-12-28 corrective checklist workflows
 
 Existing Todoist/Vikunja completion and filter references remain adequate; no new dependency or source reuse. Source inspection showed no way to correct a task's name/area without deleting it and losing completion state; individual trash actions also bypassed the existing bulk removal recovery. Add inline editing preserving completion, and include individual deletes in the existing cumulative undo. `e2e/dec28-life.spec.ts` covers editing a completed task, individual removal, recovery and reload. Next: compare area management workflows. Maturity unchanged.
+
+## 2026-12-31 Portable filtered checklist and ordered recovery
+
+Existing Todoist completed-task and Vikunja filters/task model references suffice. The pinned Vikunja AGPL-3.0 repository above remains reference-only; no transferred code/dependencies and backend adoption is unnecessary. Export precisely the visible area/search/completion scope as formula-safe CSV including status, rather than losing the checklist when moving to another environment. Remove-completed and single deletion now capture order/identity, and undo restores previous positions and status without clobbering later additions. Reuse localListUndo. Next: structured import and area-level workflows remain limited.
+
+Verification: source inspection and focused internal model regressions in `apps/lycium-web/src/components/Utilities/dec31LifeModel.test.ts` and `localListUndo.test.ts` (7 tests passing locally in the combined slice). Dedicated direct-route acceptance in `apps/lycium-web/e2e/dec31-life.spec.ts`; combined desktop/mobile browser checks and deployment verification pending. No maturity promotion or production claim.

@@ -34,3 +34,8 @@ Verification covers targeted automated checks and TypeScript. Terminal filesyste
 ## 2026-12-28 reliability and workflow pass
 
 Existing CSS Generator/CSSmatic and MDN references cover direct shadow controls. Old opacity slider only allowed 0.02–0.6, blocking fully transparent and opaque shadows; range now includes 0–1. Clipboard acknowledgement now belongs to the exact copied CSS, and clipboard failures offer manual field copying rather than silent failure. Existing controls and CSS remain; no new dependencies. Added browser endpoint workflow; hosted/production verification pending.
+
+
+## 2026-12-31 workflow refinements
+
+Existing Adobe Express dimension workflow and MDN CSS reference patterns lead to reusable reduced aspect-ratio CSS output synchronized with actual dimensions, presets and edits. Include copy and manual fallback using the existing clipboard flow. Browser case checks default, preset, and edited ratios; production verification pending. Remaining gap: exact visual scale preview and further CSS design controls. No maturity promotion or competitor parity claim.

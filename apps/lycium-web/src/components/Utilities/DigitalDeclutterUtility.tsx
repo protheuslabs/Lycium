@@ -3,6 +3,8 @@
 import { matchesUtilitySearch, UtilityListSearch } from "./UtilityListSearch";
 
 import React, { useEffect, useState } from "react";
+import { captureRemoval, restoreRemovals, type RemovedRow } from "./localListUndo";
+import { checklistCsv, downloadChecklistCsv } from "./dec31LifeModel";
 import { Pencil, RotateCcw, Trash2 } from "lucide-react";
 import "./studentUtilities.css";
 import "./digitalDeclutterRefinements.css";
@@ -34,7 +36,7 @@ export function DigitalDeclutterUtility() {
   const [statusFilter, setStatusFilter] = useState<"all" | "pending" | "done">("all");
   const [hydrated, setHydrated] = useState(false);
   const [editing, setEditing] = useState<DeclutterTask | null>(null);
-  const [removed, setRemoved] = useState<DeclutterTask[]>([]);
+  const [removed, setRemoved] = useState<RemovedRow<DeclutterTask>[]>([]);
 
   useEffect(() => {
     try {
@@ -76,14 +78,14 @@ export function DigitalDeclutterUtility() {
   const visibleCompleted = visibleTasks.filter(item => item.done);
   const removeTasks = (targets: DeclutterTask[]) => {
     const ids = new Set(targets.map(item => item.id));
-    setRemoved(current => [...current, ...targets.filter(item => !current.some(previous => previous.id === item.id))]);
+    setRemoved(current => [...current, ...targets.map(item => captureRemoval(tasks, item))]);
     if (editing && ids.has(editing.id)) setEditing(null);
     setTasks(current => current.filter(item => !ids.has(item.id)));
   };
 
   return (
     <div className="utility-chemistry digital-declutter" inert={!hydrated}>
-      <section className="declutter-summary"><div><strong>Declutter progress</strong><span>{completed} of {tasks.length} tasks · {pct}%</span></div><div className="declutter-progress" role="progressbar" aria-label="Declutter progress" aria-valuemin={0} aria-valuemax={tasks.length || 1} aria-valuenow={completed}><span style={{ width: `${pct}%` }} /></div><button type="button" className="utility-chip" onClick={() => removeTasks(visibleCompleted)} disabled={!visibleCompleted.length}>{activeArea || listQuery.trim() || statusFilter !== "all" ? "Remove visible completed" : "Remove completed"}</button>{removed.length > 0 && <button type="button" className="utility-chip" onClick={() => { setTasks(current => [...current, ...removed.filter(item => !current.some(existing => existing.id === item.id))]); setRemoved([]); }}><RotateCcw size={14}/> Undo removal</button>}</section>
+      <section className="declutter-summary"><div><strong>Declutter progress</strong><span>{completed} of {tasks.length} tasks · {pct}%</span></div><div className="declutter-progress" role="progressbar" aria-label="Declutter progress" aria-valuemin={0} aria-valuemax={tasks.length || 1} aria-valuenow={completed}><span style={{ width: `${pct}%` }} /></div><button type="button" className="utility-chip" onClick={() => removeTasks(visibleCompleted)} disabled={!visibleCompleted.length}>{activeArea || listQuery.trim() || statusFilter !== "all" ? "Remove visible completed" : "Remove completed"}</button>{removed.length > 0 && <button type="button" className="utility-chip" onClick={() => { setTasks(current => restoreRemovals(current, removed)); setRemoved([]); }}><RotateCcw size={14}/> Undo removal</button>}</section>
 
       <form onSubmit={addTask} className="declutter-add-form">
         <input
@@ -112,6 +114,7 @@ export function DigitalDeclutterUtility() {
         <div className="utility-chip-row" role="group" aria-label="Filter tasks by completion">
           {(["all", "pending", "done"] as const).map(value => <button key={value} type="button" className="utility-chip" aria-pressed={statusFilter === value} onClick={() => setStatusFilter(value)}>{value === "all" ? "All statuses" : value === "pending" ? "To do" : "Completed"}</button>)}
         </div>
+        <button type="button" className="utility-chip" disabled={!visibleTasks.length} onClick={() => downloadChecklistCsv("lycium-declutter-matching.csv", checklistCsv([["Area", "Task", "Status"], ...visibleTasks.map(item => [item.area, item.task, item.done ? "Completed" : "To do"])]))}>Export matching tasks</button>
         <UtilityListSearch value={listQuery} onChange={setListQuery} count={visibleTasks.length} label="Declutter tasks search"/>
         {!visibleTasks.length && <p>No tasks match these filters.</p>}
           {visibleTasks.map((t) => (

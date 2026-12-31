@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Download, Pencil, Plus, Trash2 } from "lucide-react";
 import "./studentUtilities.css";
+import { captureRemoval, restoreRemoval, type RemovedRow } from "./localListUndo";
 import "./distractionLogRefinements.css";
 import "./plannerEditing.css";
 
@@ -30,6 +31,7 @@ export function DistractionLogUtility() {
   const [ledgerCategory, setLedgerCategory] = useState<Distraction["category"] | "All">("All");
   const [hydrated, setHydrated] = useState(false);
   const [editing, setEditing] = useState<Distraction | null>(null);
+  const [removed, setRemoved] = useState<RemovedRow<Distraction> | null>(null);
 
   useEffect(() => {
     try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) setItems(JSON.parse(raw) as Distraction[]); } catch { /* Optional */ }
@@ -92,20 +94,21 @@ export function DistractionLogUtility() {
       </form>
 
       {error && <p role="alert">{error}</p>}
-      <section className="distraction-summary"><header><div><h3>{range === "7" ? "Past 7 days" : "All logged"}</h3><span>{filteredItems.length} interruption{filteredItems.length === 1 ? "" : "s"}</span></div><div className="utility-chip-row"><button type="button" className="utility-chip" aria-pressed={range === "7"} onClick={() => setRange("7")}>7 days</button><button type="button" className="utility-chip" aria-pressed={range === "all"} onClick={() => setRange("all")}>All time</button><button type="button" className="utility-chip" onClick={() => exportLog(items)} disabled={!items.length}><Download size={14} /> Export</button></div></header>
+      <section className="distraction-summary"><header><div><h3>{range === "7" ? "Past 7 days" : "All logged"}</h3><span>{filteredItems.length} interruption{filteredItems.length === 1 ? "" : "s"}</span></div><div className="utility-chip-row"><button type="button" className="utility-chip" disabled={!!editing} aria-pressed={range === "7"} onClick={() => setRange("7")}>7 days</button><button type="button" className="utility-chip" disabled={!!editing} aria-pressed={range === "all"} onClick={() => setRange("all")}>All time</button><button type="button" className="utility-chip" onClick={() => exportLog(items)} disabled={!items.length}><Download size={14} /> Export</button></div></header>
         {topCategory ? <><strong className="distraction-top">Most common: {topCategory[0]} ({topCategory[1]})</strong><div className="distraction-category-bars">{Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([name, count]) => <div key={name}><span>{name}</span><div role="progressbar" aria-label={`${name} distraction count`} aria-valuemin={0} aria-valuemax={maxCategoryCount} aria-valuenow={count}><i style={{ width: `${(count / maxCategoryCount) * 100}%` }} /></div><strong>{count}</strong></div>)}</div></> : <p>No interruptions in this period.</p>}
       </section>
 
+      {removed && <div role="status" className="utility-row-actions">Entry removed. <button type="button" className="utility-chip" onClick={() => { saveItems(restoreRemoval(items, removed).sort((a,b) => Date.parse(b.loggedAt) - Date.parse(a.loggedAt))); setRemoved(null); }}>Undo removal</button></div>}
       {items.length > 0 && (
         <section className="distraction-ledger">
-          <h3>Recent entries <span>{ledgerItems.length}</span></h3>
-          <label className="utility-chem-field"><span>Entry category</span><select value={ledgerCategory} onChange={event => setLedgerCategory(event.target.value as typeof ledgerCategory)}>{(["All", "Phone", "Social", "Noise", "Fatigue", "Other"] as const).map(value => <option key={value}>{value}</option>)}</select></label>
+          <h3>Recent entries <span>{ledgerItems.length}</span></h3>{editing && <p>Save or cancel the entry edit before changing the ledger filters.</p>}
+          <label className="utility-chem-field"><span>Entry category</span><select disabled={!!editing} value={ledgerCategory} onChange={event => setLedgerCategory(event.target.value as typeof ledgerCategory)}>{(["All", "Phone", "Social", "Noise", "Fatigue", "Other"] as const).map(value => <option key={value}>{value}</option>)}</select></label>
           <button type="button" className="utility-chip" disabled={!ledgerItems.length} onClick={() => exportLog(ledgerItems, true)}><Download size={14}/> Export filtered entries</button>
           {ledgerItems.map((d) => (
             <div key={d.id} className="utility-list-row">
               <span><strong>[{d.category}]</strong> {d.note}<time dateTime={d.loggedAt} className="distraction-entry-time">{Number.isFinite(Date.parse(d.loggedAt)) ? new Date(d.loggedAt).toLocaleString() : "Unknown date"}</time></span>
-              <button type="button" className="utility-chip" aria-label={`Edit ${d.note}`} onClick={() => { setEditing({ ...d }); setEditingTime(localDateTimeValue(d.loggedAt)); setError(""); }}><Pencil size={12}/></button>
-              <button type="button" className="utility-chip" aria-label={`Remove ${d.note}`} onClick={() => saveItems(items.filter((i) => i.id !== d.id))}>
+              <button type="button" className="utility-chip" aria-label={`Edit ${d.note}`} disabled={!!editing} onClick={() => { setEditing({ ...d }); setEditingTime(localDateTimeValue(d.loggedAt)); setError(""); }}><Pencil size={12}/></button>
+              <button type="button" className="utility-chip" aria-label={`Remove ${d.note}`} disabled={!!editing} onClick={() => { setRemoved(captureRemoval(items,d)); saveItems(items.filter(i => i.id !== d.id)); }}>
                 <Trash2 size={12} />
               </button>
               {editing?.id === d.id && <form className="planner-inline-edit" onSubmit={event => {
@@ -117,7 +120,7 @@ export function DistractionLogUtility() {
               }}><label>Note<input required maxLength={200} value={editing.note} onChange={event => setEditing({ ...editing, note: event.target.value })}/></label>
                 <label>Category<select value={editing.category} onChange={event => setEditing({ ...editing, category: event.target.value as Distraction["category"] })}>{["Phone", "Social", "Noise", "Fatigue", "Other"].map(category => <option key={category}>{category}</option>)}</select></label>
                 <label>Occurred at<input required type="datetime-local" max={localDateTimeValue(new Date().toISOString())} value={editingTime} onChange={event => setEditingTime(event.target.value)}/></label>
-                <button type="submit">Save entry</button><button type="button" onClick={() => setEditing(null)}>Cancel</button>
+                <button type="submit">Save entry</button><button type="button" onClick={() => { setEditing(null); setError(""); }}>Cancel</button>
               </form>}
             </div>
           ))}

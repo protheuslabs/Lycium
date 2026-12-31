@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { captureRemoval, restoreRemovals, type RemovedRow } from "./localListUndo";
+import { checklistCsv, downloadChecklistCsv } from "./dec31LifeModel";
 
 interface ClothingItem {
   id: string;
@@ -17,6 +19,7 @@ export function WardrobePlannerUtility() {
     { id: "2", name: "White Sneakers", category: "Shoes", season: "All" },
   ]);
   const [ready, setReady] = useState(false);
+  const [removed, setRemoved] = useState<RemovedRow<ClothingItem>[]>([]);
   const [editing, setEditing] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("");
@@ -101,6 +104,10 @@ export function WardrobePlannerUtility() {
         <label className="utility-chem-field"><span>Filter season</span><select value={seasonFilter} onChange={e => setSeasonFilter(e.target.value)}><option value="">Any season</option><option>Warm</option><option>Cold</option></select></label>
       </div>
       <p role="status">{visible.length} of {items.length} clothing items</p>
+      <div className="utility-row-actions" style={{ flexWrap: "wrap" }}>
+        <button type="button" className="utility-chip" disabled={!ready || !visible.length} onClick={() => downloadChecklistCsv("lycium-wardrobe-matching.csv", checklistCsv([["Clothing item", "Category", "Season"], ...visible.map(item => [item.name, item.category, item.season])]))}>Export matching items</button>
+        {removed.length > 0 && <button type="button" className="utility-chip" onClick={() => { setItems(current => restoreRemovals(current, removed)); setRemoved([]); }}>Undo removed items ({removed.length})</button>}
+      </div>
       {visible.length === 0 && <p>No matching clothing items.</p>}
 
       <div className="utility-list-card">
@@ -121,7 +128,7 @@ export function WardrobePlannerUtility() {
               aria-label={`Remove ${item.name}`}
               disabled={!ready}
               type="button"
-              onClick={() => { setItems((prev) => prev.filter((x) => x.id !== item.id)); if (editing === item.id) { setEditing(null); setName(""); } }}
+              onClick={() => { setRemoved(current => [...current, captureRemoval(items, item)]); setItems((prev) => prev.filter((x) => x.id !== item.id)); if (editing === item.id) { setEditing(null); setName(""); } }}
               className="utility-chip"
             >
               Remove

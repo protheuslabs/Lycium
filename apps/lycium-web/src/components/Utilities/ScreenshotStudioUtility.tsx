@@ -27,6 +27,7 @@ export function ScreenshotStudioUtility() {
     if (!file) return;
     const version = ++loadVersion.current;
     if (!file.type.startsWith("image/")) { setLoading(false); setError("Choose an image file."); return; }
+    if (!file.size || file.size > 20 * 1024 * 1024) { setLoading(false); setError("Choose a nonempty image up to 20 MiB."); return; }
     setLoading(true); setError("");
     const url = URL.createObjectURL(file);
     const img = new Image();
@@ -43,6 +44,13 @@ export function ScreenshotStudioUtility() {
     };
     img.onerror = () => { if (version === loadVersion.current) { setLoading(false); setError("Could not read this image."); } URL.revokeObjectURL(url); };
     img.src = url;
+  };
+
+  useEffect(() => () => { loadVersion.current++; }, []);
+
+  const clearImage = () => {
+    loadVersion.current++;
+    setImgEl(null); setLoading(false); setError(""); setSourceName("screenshot");
   };
 
   useEffect(() => {
@@ -92,12 +100,17 @@ export function ScreenshotStudioUtility() {
   };
 
   return (
-    <div className="utility-chemistry">
+    <div className="utility-chemistry" onPaste={event => {
+      const pasted = Array.from(event.clipboardData.files).find(file => file.type.startsWith("image/"));
+      if (pasted) { event.preventDefault(); loadFile(pasted); }
+    }}>
       <label className="utility-chem-action" style={{ display: "inline-flex", alignItems: "center", gap: 6, cursor: "pointer" }}>
         <Upload size={15} /> Upload screenshot
         <input type="file" accept="image/*" hidden onChange={(e) => { loadFile(e.target.files?.[0]); e.currentTarget.value = ""; }} />
       </label>
 
+      <p className="text-sm">Upload an image (up to 20 MiB), or paste a screenshot while this tool has focus.</p>
+      {(imgEl || loading) && <button type="button" className="utility-chip" onClick={clearImage}>Clear screenshot</button>}
       <div className="utility-chip-row">
         {GRADIENTS.map((g, idx) => (
           <button key={g.label} type="button" className="utility-chip" aria-pressed={bgIndex === idx} onClick={() => setBgIndex(idx)}>

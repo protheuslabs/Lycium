@@ -86,7 +86,7 @@
   },
   "chore-planner": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-15",
+    "reviewDate": "2026-12-31",
     "priority": "standard"
   },
   "citation-formatter": {
@@ -175,7 +175,7 @@
   },
   "digital-declutter": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-26",
+    "reviewDate": "2026-12-31",
     "priority": "standard"
   },
   "dilution": {
@@ -310,7 +310,7 @@
   },
   "home-maintenance": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-15",
+    "reviewDate": "2026-12-31",
     "priority": "standard"
   },
   "hypothesis-testing": {
@@ -425,7 +425,7 @@
   },
   "meeting-planner": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-25",
+    "reviewDate": "2026-12-31",
     "priority": "standard"
   },
   "memory-palace": {
@@ -500,12 +500,12 @@
   },
   "pdf-compressor": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-26",
+    "reviewDate": "2026-12-31",
     "priority": "standard"
   },
   "pdf-extractor": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-26",
+    "reviewDate": "2026-12-31",
     "priority": "standard"
   },
   "pdf-image-converter": {
@@ -515,12 +515,12 @@
   },
   "pdf-organizer": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-26",
+    "reviewDate": "2026-12-31",
     "priority": "standard"
   },
   "pdf-to-image": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-26",
+    "reviewDate": "2026-12-31",
     "priority": "standard"
   },
   "percentage-calculator": {
@@ -710,7 +710,7 @@
   },
   "screen-time-journal": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-27",
+    "reviewDate": "2026-12-31",
     "priority": "standard"
   },
   "screenshot-studio": {
@@ -820,7 +820,7 @@
   },
   "text-to-speech-reader": {
     "maturity": "M2",
-    "reviewDate": "2026-12-26",
+    "reviewDate": "2026-12-31",
     "priority": "flagship-candidate"
   },
   "text-tools": {
@@ -885,7 +885,7 @@
   },
   "wardrobe-planner": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-27",
+    "reviewDate": "2026-12-31",
     "priority": "standard"
   },
   "website-builder": {

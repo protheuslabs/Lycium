@@ -61,10 +61,11 @@ export function RandomDatasetUtility() {
         {useCorrelation && <input type="number" aria-label="Target correlation r (-1 to 1)" min="-1" max="1" step="0.05" value={targetR} onChange={event => setTargetR(event.target.value)}/>}
       </div>
     </div>
-    <Result>{error ? "—" : `${rows.length} rows generated${sampleCorr !== null ? ` · r = ${sampleCorr.toFixed(3)}` : ""}`}</Result>
+    <Result>{error ? "—" : `${rows.length} rows generated${sampleCorr !== null ? ` · r = ${sampleCorr.toFixed(3)}` : useCorrelation ? " · correlation undefined" : ""}`}</Result>
     <Alert>{error}</Alert>
     {!error && <>
       <p className="utility-finance-detail">Same seed and settings always produce the same x,y data{useCorrelation ? " with seeded x and transformed y; the selected distribution describes the input samples, not the transformed y bounds" : ""}.{useCorrelation && distribution === "integer" && " Integer rounding and clipping can change the achieved correlation."}</p>
+      <UtilityScatterPlot title="Generated data" xLabel="x" yLabel="y" points={rows.map(({ x, y }) => [x, y])}/>
       <Field label="CSV preview (first 10 rows)" value={rowsToCsv(rows.slice(0, 10))} multiline readOnly/>
       <button type="button" className="utility-chem-action" onClick={() => downloadText(csv, "lycium-random-dataset.csv", "text/csv")}>Download CSV</button>
     </>}

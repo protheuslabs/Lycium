@@ -2,11 +2,18 @@
 
 type PlotSeries = { label: string; values: number[]; color?: string };
 
-export function UtilityScatterPlot({ title, xLabel, yLabel, points, slope, intercept }: { title: string; xLabel: string; yLabel: string; points: Array<[number, number]>; slope: number; intercept: number }) {
+export function UtilityScatterPlot({ title, xLabel, yLabel, points, slope, intercept }: { title: string; xLabel: string; yLabel: string; points: Array<[number, number]>; slope?: number; intercept?: number }) {
   if (!points.length) return null;
-  const xs=points.map(([x])=>x), ys=points.map(([,y])=>y), xmin=Math.min(...xs), xmax=Math.max(...xs), ymin=Math.min(...ys,slope*xmin+intercept,slope*xmax+intercept), ymax=Math.max(...ys,slope*xmin+intercept,slope*xmax+intercept), xspan=xmax-xmin||1, yspan=ymax-ymin||1;
-  const px=(x:number)=>40+(x-xmin)/xspan*520, py=(y:number)=>180-(y-ymin)/yspan*145;
-  return <figure className="utility-line-chart"><figcaption>{title}</figcaption><svg viewBox="0 0 600 220" role="img" aria-label={`${title}. ${points.length} data points, x from ${xmin} to ${xmax}, y from ${ymin} to ${ymax}; fitted line y = ${Number(slope.toPrecision(4))}x + ${Number(intercept.toPrecision(4))}.`}><path className="utility-chart-gridline" d="M40 35H560M40 108H560M40 180H560"/><path className="utility-chart-axis" d="M40 35V180H560"/><path d={`M${px(xmin)} ${py(slope*xmin+intercept)}L${px(xmax)} ${py(slope*xmax+intercept)}`} className="utility-scatter-fit"/>{points.map(([x,y],i)=><circle key={i} cx={px(x)} cy={py(y)} r="4" className="utility-chart-point"/>)}<text x="300" y="207" textAnchor="middle">{xLabel}</text><text x="10" y="22">{yLabel}</text></svg><div className="utility-chart-legend"><span><i className="utility-scatter-dot"/> Observed values</span><span><i className="utility-scatter-line"/> Least-squares fit</span></div></figure>;
+  const fit = slope !== undefined && intercept !== undefined ? { slope, intercept } : null;
+  const xs = points.map(([x]) => x), ys = points.map(([,y]) => y);
+  const xmin = Math.min(...xs), xmax = Math.max(...xs);
+  const yValues = fit ? [...ys, fit.slope*xmin+fit.intercept, fit.slope*xmax+fit.intercept] : ys;
+  const ymin = Math.min(...yValues), ymax = Math.max(...yValues);
+  const xspan = xmax-xmin, yspan = ymax-ymin;
+  const px = (x:number) => xspan ? 40+(x-xmin)/xspan*520 : 300;
+  const py = (y:number) => yspan ? 180-(y-ymin)/yspan*145 : 107.5;
+  const fitDescription = fit ? `; fitted line y = ${Number(fit.slope.toPrecision(4))}x + ${Number(fit.intercept.toPrecision(4))}` : "";
+  return <figure className="utility-line-chart"><figcaption>{title}</figcaption><svg viewBox="0 0 600 220" role="img" aria-label={`${title}. ${points.length} data points, x from ${xmin} to ${xmax}, y from ${ymin} to ${ymax}${fitDescription}.`}><path className="utility-chart-gridline" d="M40 35H560M40 108H560M40 180H560"/><path className="utility-chart-axis" d="M40 35V180H560"/>{fit && <path d={`M${px(xmin)} ${py(fit.slope*xmin+fit.intercept)}L${px(xmax)} ${py(fit.slope*xmax+fit.intercept)}`} className="utility-scatter-fit"/>}{points.map(([x,y],i)=><circle key={i} cx={px(x)} cy={py(y)} r="4" className="utility-chart-point"/>)}<text x="300" y="207" textAnchor="middle">{xLabel}</text><text x="10" y="22">{yLabel}</text></svg><div className="utility-chart-legend"><span><i className="utility-scatter-dot"/> Observed values</span>{fit && <span><i className="utility-scatter-line"/> Least-squares fit</span>}</div></figure>;
 }
 
 /** Small responsive SVG plot for calculator output; values remain available in its caption. */

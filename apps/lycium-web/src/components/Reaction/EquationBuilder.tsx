@@ -11,7 +11,7 @@ export default function EquationBuilder({ document, readonly, allowAutomaticBala
     const result = balanceReaction(document);
     if (result.status !== "balanced") { onStatus(result.message); return; }
     const all = [...document.reactants, ...document.products].map((entry, index) => ({ ...entry, coefficient: result.coefficients[index] }));
-    onChange({ ...document, reactants: all.slice(0, document.reactants.length), products: all.slice(document.reactants.length), quantityInputs: [] });
+    onChange({ ...document, reactants: all.slice(0, document.reactants.length), products: all.slice(document.reactants.length) });
     onStatus("Equation balanced with the smallest whole-number ratio.");
   };
   return <div className="reaction-builder-view">

@@ -6,7 +6,7 @@ subject: "General"
 route: /utilities/pdf-to-image
 priority: standard
 review_status: reviewed
-last_substantive_review: 2026-12-26
+last_substantive_review: 2026-12-31
 ---
 
 # PDF to Image
@@ -37,3 +37,10 @@ Verification: dec26-pdf-workflows.spec.ts covers actual exported bytes and UI wo
 - [iLovePDF PDF to JPG](https://www.ilovepdf.com/pdf_to_jpg) — **competitive; reviewed 2026-12-27.** Separates rasterizing pages and extracting embedded images; avoid implying those are identical operations.
 
 Reference evidence: first-party public documentation or tool page, reviewed 2026-12-27; no account-based testing or source-code/license review for new references. Reference only; no copying or dependencies adopted.
+
+
+## 2026-12-31 scoped refinement
+
+- Reference coverage reviewed against existing tier floor; existing references sufficient. Adobe Acrobat PDF to JPG and iLovePDF PDF to JPG distinguish page rasterization from extraction. Adopt no source: installed PDF.js rendering and native canvas JPEG encoding already provide required functionality; existing licenses retained.
+- Add actual JPEG (90% quality) rendering, correct download names/ZIP entries, white page backgrounds, and format invalidation; last-page shortcut avoids typing long ranges. Browser regression checks JPEG magic bytes and ZIP names, quick last-page render and switch back to PNG. Raster resolution limits unchanged; embedded image extraction is not implemented.
+- Acceptance: e2e/dec31-media.spec.ts; combined hosted/browser verification pending, no maturity promotion.

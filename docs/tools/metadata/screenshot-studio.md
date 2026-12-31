@@ -32,3 +32,8 @@ Latest asynchronous upload wins, invalid files get explicit feedback, and worst-
 Quality dimensions: Reliability, usability, interoperability. Browser-specific canvas maximums vary; no new dependency. All processing remains browser-local except the previewed site itself. Candidate deterministic and actual-route browser regression coverage: `dec27-design.test.ts` (model cases) and `e2e/dec27-design.spec.ts`. No score or maturity promotion; integrated verification pending.
 
 Reference review (product workflow docs, not hands-on): [Screenshot.Rocks](https://screenshot.rocks/screenshot-mockup-generator/) shows size-specific export and local processing; [Ray.so](https://ray.so/) presents padding/background and export for code images; [MDN Canvas encoding](https://developer.mozilla.org/en-US/docs/Web/API/HTMLCanvasElement/toBlob) documents Blob export and null failure. Retain existing native Canvas implementation; no third-party code copied.
+
+
+## 2026-12-31 workflow refinements
+
+Existing Screenshot.Rocks and Ray.so workflow references emphasize paste/drop, preview and output. Add image clipboard paste and clear/reset of imported screenshot; reject empty and >20 MiB files before decode while preserving existing dimension limit. Browser case checks synthetic clipboard image, actual PNG bytes/dimensions, clear and empty upload; production verification pending. Remaining gap: custom backgrounds, frame treatments, keyboard polish. No maturity promotion or competitor parity claim.

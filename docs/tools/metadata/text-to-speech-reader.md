@@ -6,7 +6,7 @@ subject: "Audio"
 route: /tools/speech
 priority: flagship-candidate
 review_status: implementation-in-progress
-last_substantive_review: 2026-12-26
+last_substantive_review: 2026-12-31
 maturity: M2
 ---
 
@@ -172,3 +172,10 @@ These user-supplied proposals are candidates, not verified gaps. Audit the curre
 - Import TXT appends without destroying the current script, rejects empty/binary/oversized input (1 MiB), and discards asynchronous import if the user edits or selects another file. Download TXT preserves editable script independently of audio synthesis. Candidate browser regression imports Unicode, verifies existing content and filename. No maturity promotion.
 
 Verification pending combined desktop/mobile browser and production release checks. No new dependency or copied source; existing browser primitives reused.
+
+
+## 2026-12-31 scoped refinement
+
+- Reference coverage reviewed against existing tier floor; existing references sufficient. Existing ElevenLabs Studio import workflow and NaturalReader provide useful script-import references. Existing speech engines not modified; native TextDecoder fatal UTF-8 decoding suffices; no source copy or new dependency.
+- Reject invalid UTF-8 rather than silently importing replacement characters and preserve valid Unicode/BOM text without damaging the existing script. Model regression covers binary/empty/invalid UTF-8 and browser test confirms valid import/export bytes. No generated audio, voice quality, or synthesis inference is assessed in this pass.
+- Acceptance: e2e/dec31-media.spec.ts; combined hosted/browser verification pending, no maturity promotion.

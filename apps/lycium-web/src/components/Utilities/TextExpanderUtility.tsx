@@ -5,14 +5,14 @@ import { Check, Copy, Download, Pencil, Plus, Search, Trash2, Upload } from "luc
 import "./studentUtilities.css";
 import "./textExpanderRefinements.css";
 
-import { importSnippetLibrary, uniqueSnippetShortcut, type Snippet } from "./textExpanderModel";
+import { importSnippetLibrary, restoreDeletedSnippet, uniqueSnippetShortcut, type Snippet } from "./textExpanderModel";
 const STORAGE_KEY = "lycium-text-expander-v1";
 
 export function TextExpanderUtility() {
   const [snippets, setSnippets] = useState<Snippet[]>([
     { id: "s1", shortcut: ";email", title: "Polite Professor Email", body: "Dear Professor,\n\nI hope this message finds you well. I am writing regarding..." },
   ]);
-  const [deleted, setDeleted] = useState<Snippet | null>(null);
+  const [deleted, setDeleted] = useState<Array<{ snippet: Snippet; index: number }>>([]);
   const [query, setQuery] = useState("");
   const [shortcut, setShortcut] = useState("");
   const [title, setTitle] = useState("");
@@ -82,11 +82,11 @@ export function TextExpanderUtility() {
       </div>
 
       <p className="text-expander-status" role="status" aria-live="polite">{status}</p>
-      {deleted && <button type="button" className="utility-chip" onClick={() => {
-        const restored = { ...deleted, shortcut: uniqueSnippetShortcut(deleted.shortcut, snippets) };
-        setSnippets(curr => [restored, ...curr]);
-        setDeleted(null); setStatus("Snippet restored.");
-      }}>Undo delete {deleted.title}</button>}
+      {deleted.length > 0 && <button type="button" className="utility-chip" onClick={() => {
+        const last = deleted[deleted.length - 1];
+        setSnippets(curr => restoreDeletedSnippet(curr, last));
+        setDeleted(curr => curr.slice(0, -1)); setStatus("Snippet restored.");
+      }}>Undo delete {deleted[deleted.length - 1].snippet.title}</button>}
       <form onSubmit={addSnippet} className="text-expander-form">
         <div className="utility-subgrid">
           <input aria-label="Shortcut" placeholder="Shortcut (e.g. ;sig)" value={shortcut} onChange={(e) => setShortcut(e.target.value)} />
@@ -122,7 +122,7 @@ export function TextExpanderUtility() {
                 {copiedId === s.id ? <Check size={12} /> : <Copy size={12} />} {copiedId === s.id ? "Copied" : "Copy"}
               </button>
               <button type="button" className="utility-chip" aria-label={`Edit ${s.title}`} onClick={() => { setEditingId(s.id); setShortcut(s.shortcut); setTitle(s.title); setBody(s.body); }}><Pencil size={12}/> Edit</button>
-              <button type="button" className="utility-chip" aria-label={`Delete ${s.title}`} onClick={() => { if (editingId === s.id) resetDraft(); setDeleted(s); setSnippets(curr => curr.filter(item => item.id !== s.id)); setStatus("Snippet deleted."); }}>
+              <button type="button" className="utility-chip" aria-label={`Delete ${s.title}`} onClick={() => { if (editingId === s.id) resetDraft(); setDeleted(curr => [...curr.slice(-19), { snippet: s, index: snippets.findIndex(item => item.id === s.id) }]); setSnippets(curr => curr.filter(item => item.id !== s.id)); setStatus("Snippet deleted."); }}>
                 <Trash2 size={12} />
               </button>
             </div>

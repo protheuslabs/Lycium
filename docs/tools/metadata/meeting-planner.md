@@ -6,7 +6,7 @@ subject: "Study & Teaching"
 route: /utilities/meeting-planner
 priority: standard
 review_status: implementation-audited-partial-browser-review-pending
-last_substantive_review: 2026-12-25
+last_substantive_review: 2026-12-31
 ---
 
 # Meeting Planner
@@ -35,3 +35,9 @@ Clock interval calculation and a complete local follow-up lifecycle (add, edit, 
 ## 2026-12-28 persistence of meeting title
 
 Clearing the meeting title intentionally previously restored the starter title on reload (truthiness check). Treat a saved string, including empty text, as the user's actual draft; retain original default only if no title was saved. Existing SessionLab/MeetingKing/OpenProject workflow references suffice. Route regression in `e2e/dec28-life.spec.ts` covers saved clear and reload. No implementation adoption or score change. Next: compare action item organization.
+
+## 2026-12-31 Find and recover meeting follow-up actions
+
+Existing MeetingKing action-item and SessionLab schedule references and pinned OpenProject agenda model suffice. OpenProject server/Rails work packages remain reference-only (GPL-3.0); no upstream code/dependency adoption. Combined open/completed status and task/owner text filters make action follow-up navigable without changing the full Markdown export or completion count. Undo accidental action deletion restores identity, position, task/owner/due fields, completion, and later additions. Reuse internal localListUndo. Next: multi-meeting history and reminders remain outside current scope.
+
+Verification: source inspection and focused internal model regressions in `apps/lycium-web/src/components/Utilities/dec31LifeModel.test.ts` and `localListUndo.test.ts` (7 tests passing locally in the combined slice). Dedicated direct-route acceptance in `apps/lycium-web/e2e/dec31-life.spec.ts`; combined desktop/mobile browser checks and deployment verification pending. No maturity promotion or production claim.

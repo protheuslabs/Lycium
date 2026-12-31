@@ -33,18 +33,23 @@ export function PdfCompressorUtility() {
     finally { setBusy(false); }
   };
 
-  const change = file && result ? Math.round((1 - result.size / file.size) * 100) : null;
+  const change = file && result ? (1 - result.size / file.size) * 100 : null;
   return <div className="grid gap-4">
     <label className="grid cursor-pointer gap-2 rounded-xl border border-dashed p-4">
       <span className="flex items-center gap-2 font-medium"><FileDown size={18}/> Select a PDF</span>
       <small>Local structural optimization · up to 100 MiB</small>
       <input type="file" accept="application/pdf,.pdf" disabled={busy} onChange={(event) => {
         const next = event.target.files?.[0];
-        if (next) { setFile(next); setResult(null); setError(""); setUnchanged(false); }
+        if (next) {
+          setFile(null); setResult(null); setError(""); setUnchanged(false);
+          if (!next.size) setError("Choose a non-empty PDF.");
+          else if (next.size > 100 * 1024 * 1024) setError("Choose a PDF no larger than 100 MiB.");
+          else setFile(next);
+        }
         event.currentTarget.value = "";
       }}/>
     </label>
-    <p className="text-sm opacity-75">Rewrites PDF object streams. Embedded images are not recompressed, and some files may grow.</p>
+    <p className="text-sm opacity-75">Rewrites PDF object streams. Embedded images are not recompressed. If optimization cannot reduce the size, the original is retained.</p>
     {file && <div className="grid gap-2 rounded-xl border p-4">
       <strong className="break-all">{file.name}</strong>
       <span className="text-sm">Original: {formatByteSize(file.size)}</span>
@@ -52,7 +57,7 @@ export function PdfCompressorUtility() {
     </div>}
     {error && <p role="alert" className="text-sm text-rose-500">{error}</p>}
     {file && result && <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border p-4">
-      <div className="grid gap-1"><strong>{unchanged ? "Original retained" : "Optimized"}: {formatByteSize(result.size)}</strong><small>{unchanged ? "No smaller structural representation found." : change === null ? "" : change >= 0 ? `${change}% smaller` : `${-change}% larger`}</small></div>
+      <div className="grid gap-1"><strong>{unchanged ? "Original retained" : "Optimized"}: {formatByteSize(result.size)}</strong><small>{unchanged ? "No smaller structural representation found." : change === null ? "" : `${formatByteSize(file.size - result.size)} saved (${change < 0.1 ? "<0.1" : change.toFixed(1)}% smaller)`}</small></div>
       <a href={result.url} download={unchanged ? file.name : `optimized-${file.name}`} className="inline-flex items-center gap-2 text-sm"><Download size={16}/> {unchanged ? "Download original PDF" : "Download PDF"}</a>
     </div>}
   </div>;

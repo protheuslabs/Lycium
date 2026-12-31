@@ -36,3 +36,8 @@ First-party public documentation reviewed 2026-12-27; reference only. No authent
 
 - [CloudConvert Image Converter](https://cloudconvert.com/image-converter) first-party feature documentation reviewed: resolution, quality and file size controls. Added local maximum edge presets, preserving aspect ratio and avoiding upscaling, with exact output dimensions and invalidation when settings change. Explicit metadata-loss notice; same shared implementation used by HEIC-to-JPG; count as one shared change.
 - Reuse browser ImageBitmap/Canvas and existing heic2any; no new dependency. Model tests cover landscape, portrait, no-upscale, thin images. Browser regression parses output PNG dimensions.
+
+
+## 2026-12-31 workflow refinements
+
+CloudConvert format/size workflow and existing heic2any implementation retained. Reject unsupported, empty and >20 MiB files before decoding; name exported images from hidden-extension-only files using a meaningful fallback. Browser case checks empty upload and real PNG encoding with actual dimensions, not HEIC decoding. Production verification pending. Remaining gap: batch conversion and actual HEIC fixture coverage. No maturity promotion or competitor parity claim.

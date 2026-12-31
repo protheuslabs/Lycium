@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Copy, X } from "lucide-react";
 import "./apiStudioRefinements.css";
-import { parseApiHeaders } from "./apiStudioRequest";
+import { parseApiHeaders, apiRequestBody } from "./apiStudioRequest";
 
 export function ApiStudioUtility() {
   const [method, setMethod] = useState<"GET" | "HEAD" | "OPTIONS" | "POST" | "PUT" | "PATCH" | "DELETE">("GET");
@@ -17,7 +17,7 @@ export function ApiStudioUtility() {
   const [busy, setBusy] = useState(false);
   const [responseHeaders, setResponseHeaders] = useState<[string, string][]>([]);
   const [copyMessage, setCopyMessage] = useState("");
-  const [responseTab, setResponseTab] = useState<"body" | "headers">("body");
+  const [responseTab, setResponseTab] = useState<"body" | "raw" | "headers">("body");
   const controllerRef = useRef<AbortController | null>(null);
   useEffect(() => () => controllerRef.current?.abort(), []);
 
@@ -43,7 +43,7 @@ export function ApiStudioUtility() {
       const res = await fetch(url, {
         method,
         headers,
-        body: method === "GET" || method === "HEAD" || !bodyText.trim() ? undefined : bodyText,
+        body: apiRequestBody(method, bodyText),
         signal: controller.signal,
       });
       setStatus(`${res.status} ${res.statusText}`);
@@ -142,9 +142,10 @@ export function ApiStudioUtility() {
           </div>
           <div className="api-studio-response-tabs" role="group" aria-label="Response view">
             <button type="button" aria-pressed={responseTab === "body"} onClick={() => setResponseTab("body")}>Body</button>
+            <button type="button" disabled={rawResponse === null} aria-pressed={responseTab === "raw"} onClick={() => setResponseTab("raw")}>Raw body</button>
             <button type="button" aria-pressed={responseTab === "headers"} onClick={() => setResponseTab("headers")}>Headers ({responseHeaders.length})</button>
           </div>
-          {responseTab === "body" ? <pre>{response || "No response body."}</pre> : <div className="api-studio-response-meta">{responseHeaders.length ? <dl>{responseHeaders.map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl> : <p>No response headers are available. Browser CORS rules may limit exposed headers.</p>}</div>}
+          {responseTab !== "headers" ? <pre>{responseTab === "raw" ? rawResponse || "No response body." : response || "No response body."}</pre> : <div className="api-studio-response-meta">{responseHeaders.length ? <dl>{responseHeaders.map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl> : <p>No response headers are available. Browser CORS rules may limit exposed headers.</p>}</div>}
         </section>
       )}
     </div>

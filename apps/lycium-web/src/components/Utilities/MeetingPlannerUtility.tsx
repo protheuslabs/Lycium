@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { Download, Pencil, Plus, Trash2 } from "lucide-react";
 import "./studentUtilities.css";
 import "./plannerEditing.css";
+import { captureRemoval, restoreRemovals, type RemovedRow } from "./localListUndo";
+import { findMeetingActions } from "./dec31LifeModel";
 import { actionMarkdown, agendaSchedule, type MeetingAction } from "./meetingPlannerModel";
 
 type AgendaItem = { id: string; topic: string; minutes: number };
@@ -21,6 +23,9 @@ export function MeetingPlannerUtility() {
   const [actionTask, setActionTask] = useState("");
   const [actionOwner, setActionOwner] = useState("");
   const [actionDue, setActionDue] = useState("");
+  const [actionFilter, setActionFilter] = useState<"all" | "open" | "done">("all");
+  const [actionQuery, setActionQuery] = useState("");
+  const [removedActions, setRemovedActions] = useState<RemovedRow<MeetingAction>[]>([]);
   const [editingAction, setEditingAction] = useState<string | null>(null);
   const [topic, setTopic] = useState("");
   const [minutes, setMinutes] = useState("15");
@@ -123,7 +128,13 @@ export function MeetingPlannerUtility() {
       <section className="utility-list-card" aria-label="Follow-up checklist">
         <strong>Follow-up checklist</strong>
         <small>{actions.filter(a => a.done).length} of {actions.length} complete</small>
-        {actions.map(action => <div key={action.id} className="utility-list-row">
+        <div className="utility-chip-row" role="group" aria-label="Filter meeting actions">
+          {(["all", "open", "done"] as const).map(value => <button key={value} type="button" className="utility-chip" aria-pressed={actionFilter === value} onClick={() => setActionFilter(value)}>{value === "all" ? "All actions" : value === "open" ? "Open" : "Completed"}</button>)}
+        </div>
+        <label className="utility-chem-field"><span>Search actions by task or owner</span><input type="search" value={actionQuery} onChange={event => setActionQuery(event.target.value)}/></label>
+        {removedActions.length > 0 && <button type="button" className="utility-chip" onClick={() => { setActions(current => restoreRemovals(current, removedActions)); setRemovedActions([]); }}>Undo removed actions ({removedActions.length})</button>}
+        {!findMeetingActions(actions, actionFilter, actionQuery).length && <p>No actions match these filters.</p>}
+        {findMeetingActions(actions, actionFilter, actionQuery).map(action => <div key={action.id} className="utility-list-row">
           <label style={{ flex: "1 1 180px", overflowWrap: "anywhere" }}><input type="checkbox" checked={action.done} onChange={e => {
             const done = e.target.checked;
             setActions(curr => curr.map(a => a.id === action.id ? { ...a, done } : a));
@@ -133,7 +144,7 @@ export function MeetingPlannerUtility() {
             setEditingAction(action.id); setActionTask(action.task); setActionOwner(action.owner); setActionDue(action.due);
           }}><Pencil size={13}/></button>
           <button type="button" className="utility-chip" aria-label={`Remove action ${action.task}`} onClick={() => {
-            setActions(curr => curr.filter(a => a.id !== action.id)); if (editingAction === action.id) clearAction();
+            setRemovedActions(current => [...current, captureRemoval(actions, action)]); setActions(curr => curr.filter(a => a.id !== action.id)); if (editingAction === action.id) clearAction();
           }}><Trash2 size={12}/></button>
         </div>)}
         <form className="utility-chemistry" onSubmit={e => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AMBIENT_NOISE_COLORS, generateAmbientNoise, saveAmbientPreset, setAmbientLevel, stopAmbientMix } from "./ambientSoundModel";
+import { AMBIENT_NOISE_COLORS, generateAmbientNoise, removeAmbientPreset, saveAmbientPreset, setAmbientLevel, stopAmbientMix } from "./ambientSoundModel";
 
 describe("ambient sound mix model", () => {
   it("sets an independent clamped volume for one source", () => {
@@ -46,4 +46,11 @@ describe("ambient sound mix model", () => {
       expect([...samples].every(sample => Number.isFinite(sample) && Math.abs(sample) < 1)).toBe(true);
     }
   });
+});
+
+it("removes only the selected saved mix without modifying active or unrelated presets", () => {
+  const presets = { Rainy: { Rain: 35 }, Forest: { Forest: 50 } };
+  expect(removeAmbientPreset(presets,"Rainy")).toEqual({ Forest: { Forest: 50 } });
+  expect(presets.Rainy.Rain).toBe(35);
+  expect(removeAmbientPreset(presets,"missing")).toBe(presets);
 });

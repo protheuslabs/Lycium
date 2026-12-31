@@ -36,3 +36,7 @@ Implementation decision: small corrections to existing browser-local state, date
 - [TickTick](https://ticktick.com/features) — competitive/visual; Documents lists, filters and calendar/task capture; prioritize a readable current-day status summary and navigation into related local tools.
 
 Reference review: 2026-12-27, first-party public descriptions/documentation only; no signed-in, hands-on desktop/mobile, source-license or output verification. New references are reference-only; no code, assets, data or dependencies adopted.
+
+## 2026-12-31 daily checkmark recovery
+
+Existing Todoist and TickTick documentation supports predictable task completion workflows. Source showed bulk completion reset could not be reversed. Provide a single undo of that reset, invalidated by a priority change, manual completion edit or day rollover, so outdated checks never recover onto different tasks. Acceptance: complete, reset, undo, reset and edit a priority; stale undo disappears. Candidate regression: `e2e/dec31-focus.spec.ts`, hosted verification pending. Existing local state reused; no upstream dependency or source adoption or maturity change. Historical daily review remains a gap.

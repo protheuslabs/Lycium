@@ -24,7 +24,9 @@ export function addTrackedCourse(data: GradeTrackerData, course: TrackedCourse):
 }
 
 export function updateTrackedCourse(data: GradeTrackerData, id: string, patch: Partial<Omit<TrackedCourse, "id">>): GradeTrackerData {
-  return normalizeGradeTracker({ ...data, courses: data.courses.map(course => course.id === id ? { ...course, ...patch } : course) });
+  const next = normalizeGradeTracker({ ...data, courses: data.courses.map(course => course.id === id ? { ...course, ...patch } : course) });
+  if (next.courses.length !== data.courses.length) throw new Error("Enter a course name, a supported letter grade, and credits greater than zero.");
+  return next;
 }
 
 export function removeTrackedCourse(data: GradeTrackerData, id: string): GradeTrackerData {
@@ -35,6 +37,13 @@ export function archiveGradeTerm(data: GradeTrackerData, term: GradeTerm): Grade
   if (!term.name.trim() || data.courses.length === 0) throw new Error("Add at least one course and enter a semester name before saving history.");
   if (data.terms.some(existing => existing.id === term.id)) throw new Error("That semester is already in your grade history.");
   return { ...data, courses: [], terms: [...data.terms, { ...term, name: term.name.trim(), courses: data.courses.map(course => ({ ...course })) }] };
+}
+
+export function reopenGradeTerm(data: GradeTrackerData, id: string): GradeTrackerData {
+  if (data.courses.length) throw new Error("Save or clear your current courses before reopening a semester.");
+  const term = data.terms.find(item => item.id === id);
+  if (!term) return data;
+  return { ...data, courses: term.courses.map(course => ({ ...course })), terms: data.terms.filter(item => item.id !== id) };
 }
 
 export function removeGradeTerm(data: GradeTrackerData, id: string): GradeTrackerData {

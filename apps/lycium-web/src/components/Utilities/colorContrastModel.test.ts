@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeContrast, generateHarmonyPalette, normalizeHex, simulateColorVision } from "./colorContrastModel";
+import { computeContrast, generateHarmonyPalette, normalizeHex, simulateColorVision, suggestAaForeground } from "./colorContrastModel";
 
 describe("color contrast model", () => {
   it("normalizes hex codes and computes exact WCAG luminance contrast ratios", () => {
@@ -27,4 +27,17 @@ describe("color contrast model", () => {
     expect(gray.slice(3, 5)).toBe(gray.slice(5, 7));
     expect(() => simulateColorVision("not-a-color", "deuteranopia")).toThrow("valid 3- or 6-digit hex");
   });
+});
+
+it("preserves the exact input color in its own harmony palette", () => {
+  expect(generateHarmonyPalette("#123456", "triadic")[0]).toBe("#123456");
+  expect(generateHarmonyPalette("#abc", "analogous")[1]).toBe("#aabbcc");
+});
+it("suggests a passing tint or shade without changing already passing pairs", () => {
+  for (const [fg, bg] of [["#888888", "#ffffff"], ["#555555", "#000000"], ["#1c83e3", "#aaaaaa"]]) {
+    const suggestion = suggestAaForeground(fg, bg);
+    expect(suggestion).not.toBeNull();
+    expect(computeContrast(suggestion!, bg).aaNormal).toBe(true);
+  }
+  expect(suggestAaForeground("#000", "#fff")).toBeNull();
 });

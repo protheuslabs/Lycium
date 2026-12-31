@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import * as XLSX from "xlsx";
-import { readWorkbookSheets, writeWorkbookSheets } from "./spreadsheetInterchange";
+import { readWorkbookSheets, writeWorkbookSheets, nextWorksheetName, spreadsheetPasteValues } from "./spreadsheetInterchange";
 
 describe("spreadsheet interchange", () => {
   it("round trips multiple sheets, numbers and formulas through XLSX", () => {
@@ -29,4 +29,14 @@ it("round trips number formats through XLSX", () => {
   const encoded = XLSX.write(book, { type: "array", bookType: "xlsx" });
   const sheets = readWorkbookSheets(XLSX.read(encoded, { type: "array", cellNF: true }), XLSX.utils.decode_cell);
   expect(sheets[0]?.numberFormats?.A1).toBe("0.00%");
+});
+
+it("selects the next case-insensitively unique worksheet name", () => {
+  expect(nextWorksheetName(["sheet 1", "Sheet 3"])).toBe("Sheet 2");
+  expect(nextWorksheetName(["Sheet 2"])).toBe("Sheet 1");
+});
+it("pastes portable CRLF/CR rows and rejects entire out-of-bounds ranges", () => {
+  expect(spreadsheetPasteValues("a\tb\r\nc\td\r", 39, 24)).toEqual({ Y39:"a", Z39:"b", Y40:"c", Z40:"d" });
+  expect(() => spreadsheetPasteValues("a\tb", 40, 25)).toThrow("No cells were changed");
+  expect(() => spreadsheetPasteValues("a\nb", 40, 0)).toThrow("No cells were changed");
 });

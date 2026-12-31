@@ -3,6 +3,7 @@
 import { matchesUtilitySearch, UtilityListSearch } from "./UtilityListSearch";
 
 import React, { useEffect, useState } from "react";
+import { captureRemoval, restoreRemovals, type RemovedRow } from "./localListUndo";
 import { Download, Pencil, Trash2, Wrench } from "lucide-react";
 import "./studentUtilities.css";
 import "./homeMaintenanceRefinements.css";
@@ -40,6 +41,8 @@ export function HomeMaintenanceUtility() {
   const [intervalDays, setIntervalDays] = useState("90");
   const [lastDone, setLastDone] = useState("");
   const [hydrated, setHydrated] = useState(false);
+  const [removed, setRemoved] = useState<RemovedRow<MaintenanceTask>[]>([]);
+  const [lastCompletion, setLastCompletion] = useState<{id: string; previous: string; date: string} | null>(null);
   const [editing, setEditing] = useState<MaintenanceTask | null>(null);
 
   useEffect(() => {
@@ -73,8 +76,12 @@ export function HomeMaintenanceUtility() {
     setLastDone("");
   };
 
-  const markDoneToday = (id: string) => {
-    setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, lastDone: todayIso() } : t)));
+  const markDoneToday = (task: MaintenanceTask) => {
+    const date = todayIso();
+    if (task.lastDone === date) return;
+    setLastCompletion({ id: task.id, previous: task.lastDone, date });
+    setTasks(prev => prev.map(t => t.id === task.id ? { ...t, lastDone: date } : t));
+    if (editing?.id === task.id) setEditing(null);
   };
 
   const today = todayIso();
@@ -129,6 +136,10 @@ export function HomeMaintenanceUtility() {
 
         <section className="maintenance-ledger">
           <header><div><h3><Wrench size={15} /> Maintenance schedule</h3><span>{tasks.length} recurring task{tasks.length === 1 ? "" : "s"}</span></div><button type="button" className="utility-chip" onClick={exportSchedule} disabled={!tasks.length}><Download size={14} /> Export CSV</button></header>
+          {(removed.length > 0 || lastCompletion) && <div className="utility-row-actions" style={{ flexWrap: "wrap" }}>
+            {removed.length > 0 && <button type="button" className="utility-chip" onClick={() => { setTasks(current => restoreRemovals(current, removed)); setRemoved([]); }}>Undo removed tasks ({removed.length})</button>}
+            {lastCompletion && <button type="button" className="utility-chip" onClick={() => { setTasks(current => current.map(task => task.id === lastCompletion.id && task.lastDone === lastCompletion.date ? { ...task, lastDone: lastCompletion.previous } : task)); if (editing?.id === lastCompletion.id) setEditing(null); setLastCompletion(null); }}>Undo last completion</button>}
+          </div>}
           <div className="utility-chip-row" role="group" aria-label="Filter maintenance by due date">{(["All", "Due now", "Upcoming"] as const).map(value => <button type="button" className="utility-chip" key={value} aria-pressed={dueFilter === value} onClick={() => setDueFilter(value)}>{value}</button>)}</div>
           <UtilityListSearch value={listQuery} onChange={setListQuery} count={visibleTasks.length} label="Maintenance tasks search"/>
           {!visibleTasks.length && <p role="status">No matching maintenance tasks.</p>}
@@ -147,7 +158,8 @@ export function HomeMaintenanceUtility() {
                 <div className="maintenance-actions">
                   <button
                     type="button"
-                    onClick={() => markDoneToday(t.id)}
+                    disabled={t.lastDone === today}
+                    onClick={() => markDoneToday(t)}
                     className="utility-chip"
                   >
                     Mark Done Today
@@ -155,7 +167,7 @@ export function HomeMaintenanceUtility() {
                   <button disabled={!hydrated} type="button" className="maintenance-remove" aria-label={`Edit ${t.name}`} onClick={() => setEditing({ ...t })}><Pencil size={14}/></button>
                   <button
                     type="button"
-                    onClick={() => setTasks((prev) => prev.filter((item) => item.id !== t.id))}
+                    onClick={() => { setRemoved(current => [...current, captureRemoval(tasks, t)]); setTasks(prev => prev.filter(item => item.id !== t.id)); if (editing?.id === t.id) setEditing(null); if (lastCompletion?.id === t.id) setLastCompletion(null); }}
                     className="maintenance-remove"
                     aria-label={`Remove ${t.name}`}
                   >
@@ -165,7 +177,7 @@ export function HomeMaintenanceUtility() {
                 {editing?.id === t.id && <form className="planner-inline-edit" onSubmit={event => {
                   event.preventDefault();
                   if (!editing.name.trim() || !Number.isInteger(editing.intervalDays) || editing.intervalDays < 1 || editing.intervalDays > 1825 || !/^\d{4}-\d{2}-\d{2}$/.test(editing.lastDone) || editing.lastDone > today) return;
-                  setTasks(current => current.map(item => item.id === editing.id ? { ...editing, name: editing.name.trim() } : item)); setEditing(null);
+                  setTasks(current => current.map(item => item.id === editing.id ? { ...editing, name: editing.name.trim() } : item)); if (lastCompletion?.id === editing.id) setLastCompletion(null); setEditing(null);
                 }}><label>Task name<input required maxLength={150} value={editing.name} onChange={event => setEditing({ ...editing, name: event.target.value })}/></label>
                   <label>Interval days<input required type="number" min={1} max={1825} step={1} value={editing.intervalDays} onChange={event => setEditing({ ...editing, intervalDays: Number(event.target.value) })}/></label>
                   <label>Last completed<input required type="date" max={today} value={editing.lastDone} onChange={event => setEditing({ ...editing, lastDone: event.target.value })}/></label>
