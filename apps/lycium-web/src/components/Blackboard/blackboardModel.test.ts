@@ -75,7 +75,7 @@ describe("Blackboard document model",()=>{
 });
 
 it("duplicates a grouped selection above even sparse layers while keeping the new group separate",()=>{
-  const first=createObject("rectangle",{layer:90}), second=createObject("text",{layer:100,text:"Label"});
+  const first=createObject("rectangle",{x:0,y:0,layer:90}), second=createObject("text",{x:0,y:0,layer:100,text:"Label"});
   const board=groupObjects({...createBlackboardDocument(),objects:[first,second]},[first.id,second.id]);
   const result=duplicateObjects(board,[first.id,second.id]);
   const copies=result.document.objects.filter(item=>result.ids.includes(item.id));
