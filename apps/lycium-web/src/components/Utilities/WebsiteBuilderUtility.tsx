@@ -8,6 +8,9 @@ import {
   compilePageHtml,
   createStarterProject,
   createUniquePageSlug,
+  duplicateWebsiteNode,
+  duplicateWebsitePage,
+  resolveWebsiteNodeStyle,
   makeNode,
   moveWebsiteNode,
   parseWebsiteProject,
@@ -51,10 +54,6 @@ function insertAfterNode(nodes: SiteNode[], id: string, inserted: SiteNode): Sit
     else if (node.children) result[result.length - 1] = { ...node, children: insertAfterNode(node.children, id, inserted) };
   }
   return result;
-}
-
-function duplicateNode(node: SiteNode): SiteNode {
-  return { ...structuredClone(node), id: crypto.randomUUID(), children: node.children?.map(duplicateNode) };
 }
 
 export function WebsiteBuilderUtility() {
@@ -175,7 +174,7 @@ export function WebsiteBuilderUtility() {
       if (event.key === "Escape") { setSelectedId(null); setInlineEditId(null); setInsertAfterId(null); }
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "d" && selectedNode) {
         event.preventDefault();
-        const copy = duplicateNode(selectedNode);
+        const copy = duplicateWebsiteNode(selectedNode);
         commitProject({ ...project, pages: project.pages.map((p) => p.id === activePage.id ? { ...p, nodes: insertAfterNode(p.nodes, selectedNode.id, copy) } : p) });
         setSelectedId(copy.id);
       }
@@ -240,7 +239,7 @@ export function WebsiteBuilderUtility() {
 
   const renderCanvasNode = (node: SiteNode): React.ReactNode => {
     const isSel = selectedId === node.id;
-    const s = viewport === "375px" ? { ...node.style, ...node.mobileStyle } : node.style;
+    const s = resolveWebsiteNodeStyle(node, viewport === "375px");
     const inlineStyle: React.CSSProperties = {
       fontSize: s.fontSize,
       fontWeight: s.fontWeight as React.CSSProperties["fontWeight"],
@@ -296,7 +295,7 @@ export function WebsiteBuilderUtility() {
       >
         {isSel && <div className="ws-node-toolbar" onClick={(e) => e.stopPropagation()}>
           <span>{node.kind}</span>
-          <button type="button" title="Duplicate (⌘/Ctrl+D)" onClick={() => { const copy = duplicateNode(node); commitProject({ ...project, pages: project.pages.map((p) => p.id === activePage.id ? { ...p, nodes: insertAfterNode(p.nodes, node.id, copy) } : p) }); setSelectedId(copy.id); }}><Copy size={13} /></button>
+          <button type="button" title="Duplicate (⌘/Ctrl+D)" onClick={() => { const copy = duplicateWebsiteNode(node); commitProject({ ...project, pages: project.pages.map((p) => p.id === activePage.id ? { ...p, nodes: insertAfterNode(p.nodes, node.id, copy) } : p) }); setSelectedId(copy.id); }}><Copy size={13} /></button>
           <button type="button" title="Delete (Backspace)" onClick={() => { commitProject({ ...project, pages: project.pages.map((p) => p.id === activePage.id ? { ...p, nodes: removeNodeInTree(p.nodes, node.id) } : p) }); setSelectedId(null); }}><Trash2 size={13} /></button>
         </div>}
         {content}
@@ -309,7 +308,7 @@ export function WebsiteBuilderUtility() {
     if (node.kind === "section") return wrap(<section style={inlineStyle}>{renderNodeList(node.children ?? [])}</section>);
     if (node.kind === "container") return wrap(<div style={inlineStyle}>{renderNodeList(node.children ?? [])}</div>);
     if (node.kind === "grid") {
-      const cols = viewport === "375px" ? (s.columns === node.style.columns ? 1 : s.columns ?? 1) : (s.columns ?? 2);
+      const cols = s.columns ?? 2;
       return wrap(<div style={{ display: "grid", gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, gap: "16px", ...inlineStyle }}>{renderNodeList(node.children ?? [])}</div>);
     }
     if (node.kind === "heading") return wrap(editableText("h1"));
@@ -377,6 +376,14 @@ export function WebsiteBuilderUtility() {
           >
             + Page
           </button>
+          <button type="button" className="ws-btn" disabled={project.pages.length >= 50} onClick={() => {
+            try {
+              const next = duplicateWebsitePage(project, activePage.id);
+              commitProject(next);
+              setActivePageId(next.pages.at(-1)!.id);
+              setTransferMessage("Duplicated page with its own export path.");
+            } catch (cause) { setTransferMessage(cause instanceof Error ? cause.message : "Could not duplicate page."); }
+          }}>Duplicate page</button>
         </div>
 
         <div className="ws-group">

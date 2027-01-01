@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addFurniture, convertLength, createFloorPlan, editOpening, moveFurniture, roomArea, snapToGrid, validateFloorPlan } from "./floorPlanModel";
+import { addFurniture, convertLength, createFloorPlan, editOpening, findOpeningOffset, moveFurniture, roomArea, snapToGrid, validateFloorPlan } from "./floorPlanModel";
 
 describe("floor plan model", () => {
   it("stores dimensioned rooms and calculates the inside area", () => {
@@ -42,4 +42,11 @@ describe("floor plan model", () => {
     const [first] = plan.furniture;
     expect(() => validateFloorPlan({ ...plan, furniture: [...plan.furniture, { ...first!, label: "duplicate" }] })).toThrow(/invalid or out-of-bounds furniture/);
   });
+});
+
+it("finds an exact off-grid opening gap when every grid-aligned slot is too small", () => {
+  const plan = { ...createFloorPlan(), grid: 0.5, openings: [{ id: "wide", kind: "window" as const, side: "north" as const, offset: 0, width: 5.1 }] };
+  expect(findOpeningOffset(plan, "north", 0.9)).toBe(5.1);
+  expect(findOpeningOffset(plan, "north", 1)).toBeUndefined();
+  expect(findOpeningOffset(plan, "west", 1)).toBe(0);
 });

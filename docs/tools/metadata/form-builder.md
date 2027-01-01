@@ -6,7 +6,7 @@ subject: "General"
 route: /utilities/form-builder
 priority: standard
 review_status: reviewed
-last_substantive_review: 2026-12-28
+last_substantive_review: 2027-01-01
 ---
 
 # Form Builder
@@ -48,3 +48,7 @@ Added conditional visibility, validation, local submissions and CSV export.
 Existing Google Forms and Jotform references motivate safe question edits and conditional order. Moves that would break dependencies previously removed conditions silently; now such moves are disabled. Changing type clears incompatible constraints, draft value and error; unchecked checkbox conditions treat default unchecked as false and ignore stale non-checkbox bounds. Existing local response and CSV workflow preserved.
 
 Reused adequate dated references from this record and existing local model/UI primitives; bounded repairs only, no external source or dependency adoption. No maturity/score change. Targeted regression cases in `dec28-studios.spec.ts` and model checks in `dec28-studios.test.ts`; production verification pending the combined release.
+
+## 2027-01-01 focused workflow improvements
+
+Two response integrity gaps: untouched unchecked checkboxes were blank rather than false in CSV; impossible minimum/maximum combinations silently made forms unsatisfiable. Visible unchecked checkboxes now serialize an explicit false; hidden fields remain omitted. Invalid finite/range/integer length constraints are reported on the field and prevent response submission or form export until corrected. Existing Google Forms and Microsoft Forms typed question/validation references informed these bounded workflow corrections. No new dependency or source adoption. Model and grouped actual-route cases cover captured CSV and range guards. Integrated browser/live verification pending; no maturity or score promotion.

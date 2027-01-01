@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppWindow, Download, DoorOpen, FilePlus2, Grid2X2, Maximize2, MoveDown, MoveLeft, MoveRight, MoveUp, Printer, RotateCw, Ruler, Save, Trash2, Upload, ZoomIn, ZoomOut } from "lucide-react";
 import { detectFloorRooms, validPartition } from "./floorPlanRooms";
-import { addFurniture, createFloorPlan, editOpening, FURNITURE_PRESETS, moveFurniture, resizeFloorPlan, roomArea, validateFloorPlan, type FloorPlanDocument, type FloorPlanOpening, type FurnitureKind, type OpeningKind, type WallSide } from "./floorPlanModel";
+import { addFurniture, createFloorPlan, editOpening, findOpeningOffset, FURNITURE_PRESETS, moveFurniture, resizeFloorPlan, roomArea, validateFloorPlan, type FloorPlanDocument, type FloorPlanOpening, type FurnitureKind, type OpeningKind, type WallSide } from "./floorPlanModel";
 import { listFloorPlans, loadFloorPlan, saveFloorPlan, type SavedFloorPlan } from "./floorPlanStorage";
 import "./floorPlanStudio.css";
 
@@ -127,9 +127,7 @@ export function FloorPlanUtility() {
     if (!plan) return;
     const wallLength = side === "north" || side === "south" ? plan.roomWidth : plan.roomDepth;
     const width = Math.min(kind === "door" ? 0.9 : 1.2, wallLength);
-    const lastOffset = Math.max(0, wallLength - width);
-    const candidates = Array.from({ length: Math.floor(lastOffset / plan.grid) + 1 }, (_, index) => Math.min(lastOffset, index * plan.grid));
-    const offset = candidates.find(candidate => plan.openings.filter(item => item.side === side).every(item => candidate + width <= item.offset || candidate >= item.offset + item.width));
+    const offset = findOpeningOffset(plan, side, width);
     if (offset === undefined) { setError(`There is no open ${formatMeasure(width, plan.unit)} space on the ${side} wall.`); return; }
     const opening: FloorPlanOpening = { id: crypto.randomUUID(), kind, side, offset, width };
     updatePlan(current => ({ ...current, openings: [...current.openings, opening], updatedAt: new Date().toISOString() }));
@@ -183,6 +181,8 @@ export function FloorPlanUtility() {
   const exportSvg = () => {
     if (!svgRef.current) return;
     const copy = svgRef.current.cloneNode(true) as SVGSVGElement;
+    copy.querySelectorAll("[data-floor-plan-preview]").forEach(element => element.remove());
+    copy.querySelectorAll(".is-selected, .floor-opening-selected").forEach(element => element.classList.remove("is-selected", "floor-opening-selected"));
     copy.setAttribute("xmlns", "http://www.w3.org/2000/svg");
     copy.setAttribute("viewBox", `0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`);
     copy.setAttribute("width", "1200");
@@ -346,7 +346,7 @@ export function FloorPlanUtility() {
             {plan.openings.map(renderOpening)}
             <text x={geometry.x + geometry.width / 2} y={geometry.y - 24} textAnchor="middle" className="floor-dimension-label">{formatMeasure(plan.roomWidth, plan.unit)}</text>
             <text x={geometry.x + geometry.width + 32} y={geometry.y + geometry.height / 2} textAnchor="middle" className="floor-dimension-label" transform={`rotate(90 ${geometry.x + geometry.width + 32} ${geometry.y + geometry.height / 2})`}>{formatMeasure(plan.roomDepth, plan.unit)}</text>
-            {drawingWall && wallStart && wallPreview && <line pointerEvents="none" x1={geometry.x + wallStart.x * scale} y1={geometry.y + wallStart.y * scale} x2={geometry.x + wallPreview.x * scale} y2={geometry.y + wallPreview.y * scale} stroke="#2563eb" strokeWidth={geometry.wall} strokeDasharray="6 4"/>}
+            {drawingWall && wallStart && wallPreview && <line data-floor-plan-preview pointerEvents="none" x1={geometry.x + wallStart.x * scale} y1={geometry.y + wallStart.y * scale} x2={geometry.x + wallPreview.x * scale} y2={geometry.y + wallPreview.y * scale} stroke="#2563eb" strokeWidth={geometry.wall} strokeDasharray="6 4"/>}
             {plan.furniture.map(item => <g key={item.id} transform={`translate(${geometry.x + item.x * scale} ${geometry.y + item.y * scale}) rotate(${item.rotation} ${item.width * scale / 2} ${item.depth * scale / 2})`} onPointerDown={event => { if (drawingWall) return; event.stopPropagation(); event.preventDefault(); const local = getSvgPoint(event); if (!local) return; dragRef.current = { id: item.id, dx: (local.x - geometry.x) / scale - item.x, dy: (local.y - geometry.y) / scale - item.y }; setSelected(item.id); svgRef.current?.setPointerCapture(event.pointerId); }} onClick={() => setSelected(item.id)} className={`floor-plan-furniture ${selected === item.id ? "is-selected" : ""}`} role="button" tabIndex={0} aria-label={`${item.label}, ${formatMeasure(item.width, plan.unit)} by ${formatMeasure(item.depth, plan.unit)}`} onKeyDown={event => { if (event.key === "Delete" || event.key === "Backspace") updatePlan(current => ({ ...current, furniture: current.furniture.filter(candidate => candidate.id !== item.id), updatedAt: new Date().toISOString() })); if (event.key === "r" || event.key === "R") updatePlan(current => ({ ...current, furniture: current.furniture.map(candidate => candidate.id === item.id ? { ...candidate, rotation: (candidate.rotation + 90) % 360 } : candidate), updatedAt: new Date().toISOString() })); if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setSelected(item.id); } const delta = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key]; if (delta) updatePlan(current => moveFurniture(current, item.id, item.x + delta[0] * current.grid, item.y + delta[1] * current.grid)); }}>
               <rect width={item.width * scale} height={item.depth * scale} rx="4"/>
               <text x={item.width * scale / 2} y={item.depth * scale / 2} textAnchor="middle" dominantBaseline="middle">{item.label}</text>

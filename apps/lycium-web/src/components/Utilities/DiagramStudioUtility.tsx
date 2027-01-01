@@ -5,8 +5,8 @@ import type { CSSProperties, SetStateAction } from "react";
 import { Background, BackgroundVariant, Controls, Handle, MarkerType, MiniMap, Position, ReactFlow } from "@xyflow/react";
 import type { Edge, Node, NodeProps, OnConnect, OnEdgesChange, OnNodesChange } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
-import { Download, FileUp, LayoutDashboard, Plus, Trash2 } from "lucide-react";
-import { addDiagramNode, arrangeDiagram, connectDiagramNodes, createDiagramDocument, parseDiagramDocument, removeDiagramNode, sanitizeDiagramFilename } from "./diagramStudioModel";
+import { Download, FileCode2, FileUp, LayoutDashboard, Plus, Trash2, Undo2 } from "lucide-react";
+import { addDiagramNode, arrangeDiagram, connectDiagramNodes, createDiagramDocument, exportDiagramMermaid, parseDiagramDocument, removeDiagramNode, sanitizeDiagramFilename } from "./diagramStudioModel";
 import type { DiagramDocument, DiagramKind, DiagramNode, FlowNodeKind } from "./diagramStudioModel";
 import { deleteDiagramDocument, listDiagramDocuments, saveDiagramDocument } from "./diagramStudioStorage";
 import "./diagramWorkspace.css";
@@ -60,13 +60,14 @@ export function DiagramWorkspace({ kind }: { kind: DiagramKind }) {
   const [loaded, setLoaded] = useState(false);
   const [saveState, setSaveState] = useState("Loading");
   const [error, setError] = useState("");
+  const [lastDeletion, setLastDeletion] = useState<DiagramDocument | null>(null);
   const importRef = useRef<HTMLInputElement>(null);
   const selectedNode = document.nodes.find((node) => node.id === selectedNodeId) ?? null;
   const selectedEdge = document.connections.find((edge) => edge.id === selectedEdgeId) ?? null;
-  const markDocumentChanged = (next: SetStateAction<DiagramDocument>) => { setDocument(next); setSaveState("Saving…"); };
+  const markDocumentChanged = (next: SetStateAction<DiagramDocument>) => { setDocument(next); setSaveState("Saving…"); setLastDeletion(null); };
 
   const applyDocument = useCallback((next: DiagramDocument) => {
-    setDocument(next); setNodes(projectNodes(next)); setEdges(projectEdges(next)); setSelectedNodeId(""); setSelectedEdgeId(""); setConnectionTarget("");
+    setDocument(next); setNodes(projectNodes(next)); setEdges(projectEdges(next)); setSelectedNodeId(""); setSelectedEdgeId(""); setConnectionTarget(""); setLastDeletion(null);
   }, []);
   useEffect(() => {
     let active = true;
@@ -107,8 +108,12 @@ export function DiagramWorkspace({ kind }: { kind: DiagramKind }) {
   const updateEdge = (label: string) => { if (!selectedEdge) return; const next = { ...document, connections: document.connections.map((edge) => edge.id === selectedEdge.id ? { ...edge, label } : edge) }; markDocumentChanged(next); setEdges(projectEdges(next)); };
   const updateConnection = (id: string, label: string) => { const next = { ...document, connections: document.connections.map((edge) => edge.id === id ? { ...edge, label } : edge) }; markDocumentChanged(next); setEdges(projectEdges(next)); };
   const deleteSelection = () => {
-    if (selectedNode) { const next = removeDiagramNode(document, selectedNode.id); markDocumentChanged(next); setNodes(projectNodes(next)); setEdges(projectEdges(next)); setSelectedNodeId(""); }
-    if (selectedEdge) { const next = { ...document, connections: document.connections.filter((edge) => edge.id !== selectedEdge.id) }; markDocumentChanged(next); setEdges(projectEdges(next)); setSelectedEdgeId(""); }
+    if (selectedNode) { const next = removeDiagramNode(document, selectedNode.id); markDocumentChanged(next); setNodes(projectNodes(next)); setEdges(projectEdges(next)); setSelectedNodeId(""); setLastDeletion(document); }
+    if (selectedEdge) { const next = { ...document, connections: document.connections.filter((edge) => edge.id !== selectedEdge.id) }; markDocumentChanged(next); setEdges(projectEdges(next)); setSelectedEdgeId(""); setLastDeletion(document); }
+  };
+  const undoDeletion = () => {
+    if (!lastDeletion || lastDeletion.id !== document.id) return;
+    applyDocument(lastDeletion); setSaveState("Saving…"); setError("");
   };
   const autoLayout = () => {
     const next = arrangeDiagram(document);
@@ -117,6 +122,10 @@ export function DiagramWorkspace({ kind }: { kind: DiagramKind }) {
   const exportJson = () => {
     const url = URL.createObjectURL(new Blob([JSON.stringify(document, null, 2)], { type: "application/json" }));
     const anchor = window.document.createElement("a"); anchor.href = url; anchor.download = sanitizeDiagramFilename(document.title); anchor.click(); window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  const exportMermaid = () => {
+    const url = URL.createObjectURL(new Blob([exportDiagramMermaid(document)], { type: "text/plain" }));
+    const anchor = window.document.createElement("a"); anchor.href = url; anchor.download = sanitizeDiagramFilename(document.title).replace(/\.json$/, ".mmd"); anchor.click(); window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
   const importJson = async (file: File) => { try { applyDocument(parseDiagramDocument(JSON.parse(await file.text()), kind)); setSaveState("Saving…"); setError(""); } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not import this diagram."); } };
   const switchProject = (id: string) => { const next = projects.find((item) => item.id === id); if (next) applyDocument(next); };
@@ -133,7 +142,7 @@ export function DiagramWorkspace({ kind }: { kind: DiagramKind }) {
       <div className="diagram-project-controls"><label className="diagram-project-picker">Project<select aria-label="Saved project" disabled={!loaded} value={document.id} onChange={(event) => switchProject(event.target.value)}>{projects.map((item) => <option key={item.id} value={item.id}>{item.title || "Untitled"}</option>)}{!projects.some((item) => item.id === document.id) && <option value={document.id}>{document.title}</option>}</select></label><button type="button" onClick={createProject} disabled={!loaded}>New project</button><button type="button" onClick={() => void deleteProject()} disabled={!loaded || projects.length < 2}>Delete</button></div>
       <label className="diagram-title"><span className="sr-only">Document name</span><input aria-label="Document name" disabled={!loaded} maxLength={120} value={document.title} onChange={(event) => markDocumentChanged((current) => ({ ...current, title: event.target.value }))}/></label>
       <span className="diagram-save-state" role="status">{saveState}</span>
-      <div className="diagram-toolbar-actions"><button type="button" onClick={autoLayout} disabled={!loaded} aria-label="Auto arrange" title="Auto arrange"><LayoutDashboard size={16}/><span>Arrange</span></button><button type="button" onClick={() => importRef.current?.click()} disabled={!loaded} aria-label="Import diagram" title="Import JSON"><FileUp size={16}/><span>Import</span></button><button type="button" onClick={exportJson} disabled={!loaded} aria-label="Export diagram" title="Export JSON"><Download size={16}/><span>Export</span></button><input ref={importRef} type="file" accept="application/json,.json" aria-label="Choose diagram JSON file" hidden onChange={(event) => { const file = event.target.files?.[0]; if (file) void importJson(file); event.currentTarget.value = ""; }}/></div>
+      <div className="diagram-toolbar-actions"><button type="button" onClick={autoLayout} disabled={!loaded} aria-label="Auto arrange" title="Auto arrange"><LayoutDashboard size={16}/><span>Arrange</span></button><button type="button" onClick={() => importRef.current?.click()} disabled={!loaded} aria-label="Import diagram" title="Import JSON"><FileUp size={16}/><span>Import</span></button><button type="button" onClick={exportJson} disabled={!loaded} aria-label="Export diagram" title="Export JSON"><Download size={16}/><span>Export</span></button><button type="button" disabled={!loaded || document.nodes.length === 0} onClick={exportMermaid} aria-label="Export Mermaid" title="Export Mermaid"><FileCode2 size={16}/><span>Mermaid</span></button><button type="button" disabled={!lastDeletion} onClick={undoDeletion} aria-label="Undo deletion" title="Undo last deletion"><Undo2 size={16}/><span>Undo deletion</span></button><input ref={importRef} type="file" accept="application/json,.json" aria-label="Choose diagram JSON file" hidden onChange={(event) => { const file = event.target.files?.[0]; if (file) void importJson(file); event.currentTarget.value = ""; }}/></div>
     </header>
     <div className="diagram-shape-toolbar" role="toolbar" aria-label={`Add ${kind === "diagram" ? "diagram shape" : "architecture component"}`}>
       {types.map((item) => <button type="button" key={item.kind} disabled={!loaded} onClick={() => addNode(item.kind)}><Plus size={14}/>{item.label}</button>)}<span className="diagram-summary">{summary}</span>
@@ -149,7 +158,7 @@ export function DiagramWorkspace({ kind }: { kind: DiagramKind }) {
       </aside>
     </div>
     <div className="diagram-node-index" aria-label="Components in diagram"><strong>Components</strong>{document.nodes.length ? document.nodes.map((node) => <button key={node.id} type="button" aria-pressed={node.id === selectedNodeId} onClick={() => { setSelectedNodeId(node.id); setSelectedEdgeId(""); setConnectionTarget(""); }}>{node.label}<small>{types.find((item) => item.kind === node.kind)?.label}</small></button>) : <span>Add a component to begin.</span>}</div>
-    {document.connections.length > 0 && <section className="diagram-connection-index" aria-label="Connections"><strong>Connections</strong>{document.connections.map((connection) => <label key={connection.id}><span>{document.nodes.find((node) => node.id === connection.source)?.label} → {document.nodes.find((node) => node.id === connection.target)?.label}</span><input aria-label={`Connection label ${connection.id}`} maxLength={160} value={connection.label} placeholder="Add relationship label" onChange={(event) => updateConnection(connection.id, event.target.value)}/><button type="button" aria-label={`Delete connection ${connection.id}`} onClick={() => { const next = { ...document, connections: document.connections.filter((edge) => edge.id !== connection.id) }; markDocumentChanged(next); setEdges(projectEdges(next)); setSelectedEdgeId(""); }}>×</button></label>)}</section>}
+    {document.connections.length > 0 && <section className="diagram-connection-index" aria-label="Connections"><strong>Connections</strong>{document.connections.map((connection) => <label key={connection.id}><span>{document.nodes.find((node) => node.id === connection.source)?.label} → {document.nodes.find((node) => node.id === connection.target)?.label}</span><input aria-label={`Connection label ${connection.id}`} maxLength={160} value={connection.label} placeholder="Add relationship label" onChange={(event) => updateConnection(connection.id, event.target.value)}/><button type="button" aria-label={`Delete connection ${connection.id}`} onClick={() => { const next = { ...document, connections: document.connections.filter((edge) => edge.id !== connection.id) }; markDocumentChanged(next); setEdges(projectEdges(next)); setSelectedEdgeId(""); setLastDeletion(document); }}>×</button></label>)}</section>}
     {error && <p className="diagram-error" role="alert">{error}</p>}{!loaded && <p className="diagram-loading" role="status">Loading saved projects…</p>}
   </section>;
 }

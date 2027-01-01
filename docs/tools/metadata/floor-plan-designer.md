@@ -6,7 +6,7 @@ subject: "General"
 route: /utilities/floor-plan-designer
 priority: expanded
 review_status: reviewed
-last_substantive_review: 2026-12-27
+last_substantive_review: 2027-01-01
 maturity: unassessed
 reference_minimum: 5
 ---
@@ -121,3 +121,7 @@ Source audit at Lycium commit `26d690e1`: `floorPlanModel.ts`, `floorPlanRooms.t
 ### Dec 29, 2026 — scoped workflow correction
 
 Dimension settings: grid and wall thickness are now constrained to the canonical saved metric bounds, including feet conversion, so entering a value outside the importable range cannot produce an invalid saved plan. Existing Floorplanner and RoomSketcher measured-workflow references support this validation; typed metric model retained, no imported dependency. Browser test exercises invalid meters, valid feet and invalid feet; rotated footprint semantics remain a future review. No assessment score or maturity promotion.
+
+## 2027-01-01 focused workflow improvements
+
+Two bounded plan integrity gaps: fitting openings were rejected when the remaining gap started off-grid, and SVG exports cloned transient wall-drawing preview and selection marks. Opening placement now prefers valid grid-aligned locations but uses the exact earliest valid gap when necessary, preserving nonoverlap. Export removes transient editing marks while retaining committed walls, dimensions and furniture. Existing floor-plan design/export references guided these corrections; no new dependency or source adoption. Added model exact-fit tests and grouped browser fixtures for editable JSON and SVG output. Full building-code/collision fidelity is outside scope; integrated browser/live verification pending. No maturity or score promotion.
