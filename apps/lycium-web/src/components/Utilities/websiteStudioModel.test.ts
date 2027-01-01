@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { strFromU8, unzipSync } from "fflate";
-import { moveWebsiteNode, compilePageHtml, compileWebsiteArchive, createStarterProject, createUniquePageSlug, makeNode, parseWebsiteProject, serializeWebsiteProject } from "./websiteStudioModel";
+import { moveWebsiteNode, compilePageHtml, compileWebsiteArchive, createStarterProject, createUniquePageSlug, duplicateWebsitePage, resolveWebsiteNodeStyle, makeNode, parseWebsiteProject, serializeWebsiteProject } from "./websiteStudioModel";
 
 describe("Website Studio project model and export", () => {
   it("creates distinct starter templates with stable page structure", () => {
@@ -70,4 +70,22 @@ it("moves nested nodes between containers without allowing cycles", () => {
   expect(moveWebsiteNode(nodes, "a", "p", "after")).toBe(nodes);
   expect(moveWebsiteNode(nodes, "a", "p", "inside")).toBe(nodes);
   expect(moveWebsiteNode(moved, "p", null, "root").map(n => n.id)).toEqual(["a", "b", "p"]);
+});
+
+it("duplicates pages with unique paths and fresh recursive IDs", () => {
+  const source = createStarterProject("acme");
+  const original = source.pages[0]!;
+  const once = duplicateWebsitePage(source, original.id);
+  const twice = duplicateWebsitePage(once, original.id);
+  const copy = twice.pages.at(-1)!;
+  expect(copy.slug).toBe("home-copy-2.html");
+  expect(copy.id).not.toBe(original.id);
+  expect(copy.nodes[0]?.children?.[0]?.id).not.toBe(original.nodes[0]?.children?.[0]?.id);
+  expect(copy.nodes[0]?.children?.[0]?.text).toBe(original.nodes[0]?.children?.[0]?.text);
+  expect(parseWebsiteProject(twice)).toEqual(twice);
+});
+it("keeps explicit equal mobile grid columns and inherits cleared width/padding", () => {
+  const grid = makeNode("grid", { style: { columns: 2, width: "280px", padding: "8px" }, mobileStyle: { columns: 2, width: "", padding: "" } });
+  expect(resolveWebsiteNodeStyle(grid, true)).toEqual({ columns: 2, width: "280px", padding: "8px" });
+  expect(resolveWebsiteNodeStyle({ ...grid, mobileStyle: undefined }, true).columns).toBe(1);
 });

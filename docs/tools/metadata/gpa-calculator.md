@@ -78,3 +78,8 @@ These user-supplied proposals are candidates, not verified gaps. Audit the curre
 ### Open-Source Implementations
 
 - [Saviru1 GPA Calculator at 8118430](https://github.com/Saviru1/gpa-calculator/tree/8118430a0af3d4fc42bf7e58a8043fe821199fbc), reference only. Reviewed [MIT license](https://github.com/Saviru1/gpa-calculator/blob/8118430a0af3d4fc42bf7e58a8043fe821199fbc/LICENSE) and [credit and cumulative calculation](https://github.com/Saviru1/gpa-calculator/blob/8118430a0af3d4fc42bf7e58a8043fe821199fbc/GPA%20Calculator.cpp). Source uses C++ standard-library headers and interactive console input; no app dependency fits the browser workflow, and no toolchain or binary is adopted. Source reuse would require retaining the MIT notice. Kept the existing typed browser model; no source copied or new dependency.
+
+## 2027-01-01 graded-credit handling
+
+- The existing Pearson and University of Utah cumulative GPA workflow references distinguish GPA credits from all earned/attempted credits. Previously non-letter course outcomes could not be represented; explicit P (pass) and W (withdrawal) now contribute no GPA credit or quality points, and included graded credits are shown. F remains graded. All-ungraded terms and unsafe numeric totals are rejected; institution-specific policies are still not inferred.
+- Model regression passed; standalone browser regression in `e2e/jan1-academic-text.spec.ts` covers term and cumulative weighting. Existing local model retained; no new dependency. Next: assess institution-specific scale definitions and grade replacement separately. No maturity promotion.

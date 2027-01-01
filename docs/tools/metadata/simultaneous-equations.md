@@ -24,6 +24,8 @@ Standard. This is a provisional initiative priority, not an adoption ranking. Re
 - [Desmos Graphing Calculator guide](https://help.desmos.com/hc/en-us/articles/202529279-Desmos-Graphing-Calculator-User-Guide) — Study expression-first interaction, graph settings, keyboard access, and share/export affordances.
 - [GeoGebra Graphing Calculator guide](https://help.geogebra.org/hc/en-us/articles/8379920754717-Graphing-Calculator) — Study coordinated algebra, graph, tools, and table views; preserve simple entry for first-time learners.
 
+- [SymPy system solving guide](https://docs.sympy.org/latest/guides/solving/solve-system-of-equations-algebraically.html) — technical reference (first-party documentation, reviewed 2027-01-01); treats equations and specified unknowns as distinct inputs; preserve each equation's right-hand value and report contradictions. No upstream code reuse.
+
 ## Verified baseline
 
 - Registered as a utility with a direct route and discoverable metadata in the shared tool catalog.
@@ -59,3 +61,10 @@ Inspect the actual desktop and mobile tool, light and dark themes, primary inter
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
 - [x] Replace raw coefficient text entry with an editable equation or augmented-matrix grid.
+
+## 2027-01-01 system entry and consistency pass
+
+- [SymPy system solving guide](https://docs.sympy.org/latest/guides/solving/solve-system-of-equations-algebraically.html) — technical reference reviewed 2027-01-01, documentation only; distinguish the supplied system from an unsupported algorithm or no solution. [OpenStax matrix systems](https://openstax.org/books/intermediate-algebra-2e/pages/4-5-solve-systems-of-equations-using-matrices) — mathematical reference: a row is an equation with the right-hand constant separated from the coefficients. No adoption of source or packages; the existing browser-local numeric elimination and grid are retained.
+- Growing the number of unknowns used ordinary matrix resizing, which relabeled the former right-hand constant as a coefficient. The augmented resize now retains each surviving equation's constant in its proper last column, inserts zero coefficients, and initializes added rows independently. Shrinking retains the surviving equations' constants.
+- An explicitly all-zero coefficient row with a tiny nonzero constant (for example 0 = 1e-13) was classified as dependent because an absolute elimination tolerance ignored it. The solver now recognizes exact contradictory rows before numeric elimination, without changing the tolerance for approximate residuals created during elimination.
+- Correctness and workflow dimensions; `jan1-math.test.ts` and `jan1-math.spec.ts` cover grow/shrink, unique and contradictory/dependent cases. Candidate browser/production verification pending; no score promotion. Next: review numerical-rank sensitivity for nearly dependent (not exactly zero) coefficient rows.

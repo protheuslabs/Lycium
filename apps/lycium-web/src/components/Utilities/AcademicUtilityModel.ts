@@ -10,9 +10,13 @@ export function calculateGpaSummary(gradesInput: string, creditsInput: string, s
   if (!grades.length || grades.length !== credits.length) throw new Error("Enter one credit value for each course grade.");
   if (credits.some(value => !Number.isFinite(value) || value <= 0)) throw new Error("Credits must be finite values greater than zero.");
   const points = gradePoints[scale];
-  if (grades.some(grade => points[grade] === undefined)) throw new Error(`Use letter grades supported by the ${scale} scale (A+ through F).`);
-  const gradedCredits = credits.reduce((sum, credit) => sum + credit, 0);
-  const gpa = grades.reduce((total, grade, index) => total + points[grade]! * credits[index]!, 0) / gradedCredits;
+  const excluded = new Set(["P", "W"]);
+  if (grades.some(grade => !excluded.has(grade) && !Object.hasOwn(points, grade))) throw new Error(`Use letter grades supported by the ${scale} scale (A+ through F).`);
+  const gradedCredits = credits.reduce((sum, credit, index) => sum + (excluded.has(grades[index]!) ? 0 : credit), 0);
+  if (gradedCredits === 0) throw new Error("No graded credits to calculate GPA; P and W are excluded.");
+  const totalPoints = grades.reduce((total, grade, index) => total + (excluded.has(grade) ? 0 : points[grade]! * credits[index]!), 0);
+  const gpa = totalPoints / gradedCredits;
+  if (!Number.isFinite(gradedCredits) || !Number.isFinite(gpa)) throw new Error("Credit totals are outside the supported numeric range.");
   return { gpa, gradedCredits };
 }
 
@@ -27,12 +31,19 @@ export function combineGpaPeriods(periods: { gpa: number; credits: number }[]) {
 }
 
 export function calculateWeightedGrade(scoresInput: string, weightsInput: string) {
-  const scores = scoresInput.split(/[\s,;]+/).filter(Boolean).map(Number);
+  return weightedGradeSummary(scoresInput, weightsInput, false).grade;
+}
+
+export function weightedGradeSummary(scoresInput: string, weightsInput: string, allowPending = true) {
+  const scores = scoresInput.split(/[\s,;]+/).filter(Boolean).map(score => allowPending && score === "-" ? null : Number(score));
   const weights = weightsInput.split(/[\s,;]+/).filter(Boolean).map(Number);
   if (!scores.length || scores.length !== weights.length) throw new Error("Enter one weight for each category score.");
-  if (scores.some(value => !Number.isFinite(value) || value < 0 || value > 100)) throw new Error("Scores must be between 0 and 100 percent.");
+  if (scores.some(value => value !== null && (!Number.isFinite(value) || value < 0 || value > 100))) throw new Error("Scores must be between 0 and 100 percent.");
   if (weights.some(value => !Number.isFinite(value) || value < 0) || Math.abs(weights.reduce((sum, value) => sum + value, 0) - 100) > 1e-8) throw new Error("Category weights must be nonnegative and sum to 100 percent.");
-  return scores.reduce((sum, score, index) => sum + score * weights[index]!, 0) / 100;
+  const gradedWeight = weights.reduce((sum, weight, index) => sum + (scores[index] === null ? 0 : weight), 0);
+  if (gradedWeight === 0) throw new Error("Enter a scored category with positive weight.");
+  const grade = scores.reduce<number>((sum, score, index) => sum + (score ?? 0) * weights[index]!, 0) / gradedWeight;
+  return { grade, gradedWeight };
 }
 
 export function requiredFinalExamScore(targetPercent: number, currentPercent: number, completedWeightPercent: number, finalWeightPercent: number) {
@@ -71,7 +82,7 @@ export function keywordFrequencies(text: string, excludeCommon: boolean) {
 
 export function countText(text: string) {
   const words = textWords(text);
-  const sentences = text.trim() ? (text.trim().match(/[^.!?]+(?:[.!?]+|$)/g) ?? []).filter(value => /[\p{L}\p{N}]/u.test(value)).length : 0;
+  const sentences = text.trim() ? (text.trim().replace(/(?<=\p{N})\.(?=\p{N})/gu, '·').match(/[^.!?]+(?:[.!?]+|$)/g) ?? []).filter(value => /[\p{L}\p{N}]/u.test(value)).length : 0;
   const paragraphs = text.trim() ? text.trim().split(/\n\s*\n/).filter(value => value.trim()).length : 0;
   const characters = [...text];
   return { words: words.length, characters: characters.length, charactersWithoutSpaces: characters.filter(character => !/\s/u.test(character)).length, sentences, paragraphs };
@@ -108,4 +119,11 @@ export function estimateReadingAndSpeaking(wordsInput: string, readingInput: str
   const reading = estimate(readingInput, "reading");
   const speaking = estimate(speakingInput, "speaking");
   return { reading, speaking, errors };
+}
+
+export function estimateWordBudget(minutesInput: string, rateInput: string): number | null {
+  if (!minutesInput.trim() || !rateInput.trim()) return null;
+  const minutes = Number(minutesInput), rate = Number(rateInput);
+  const words = Math.floor(minutes * rate);
+  return Number.isFinite(minutes) && minutes > 0 && Number.isFinite(rate) && rate > 0 && Number.isSafeInteger(words) ? words : null;
 }

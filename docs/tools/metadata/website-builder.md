@@ -6,7 +6,7 @@ subject: "General"
 route: /utilities/website-builder
 priority: studio
 review_status: reviewed
-last_substantive_review: 2026-12-28
+last_substantive_review: 2027-01-01
 maturity: unassessed
 reference_minimum: 5
 ---
@@ -100,3 +100,7 @@ Source audit at Lycium commit `26d690e1`: `websiteStudioModel.ts` implements ver
 ## Open-Source Implementations
 
 - **GrapesJS core 0.23.9** ([repository at 01b5e5495cd5f68fbe861343f1340b79a6a8617c](https://github.com/GrapesJS/grapesjs/tree/01b5e5495cd5f68fbe861343f1340b79a6a8617c), upstream commit 2026-12-23; source and license inspected 2026-12-28): [actual BSD-3-Clause license](https://github.com/GrapesJS/grapesjs/blob/01b5e5495cd5f68fbe861343f1340b79a6a8617c/LICENSE) permits commercial reuse with source/binary notice and disclaimer preservation, no endorsement using upstream names. Inspect `packages/core/src/dom_components/index.ts`, `device_manager/index.ts`, `style_manager/index.ts` and `storage_manager/index.ts` under `packages/core/src/`; tests in `packages/core/test/specs/dom_components/index.ts`, `style_manager/index.ts`, `storage_manager/index.ts` (same test prefix). Complete browser editor library and project-model integration candidate, not a direct adoption: dependencies include Backbone, CodeMirror 5, Underscore; exact transitive licenses/security, runtime weight, browser integration, accessibility, and compatibility with React, stable exported HTML and existing SiteNode schema are unresolved. Reference only; no source, plugins, themes, or assets copied and no fork. Keep existing deterministic model, local storage and fflate ZIP archive until a bounded POC demonstrates that adoption improves those workflows without losing existing editable projects. If a future adoption is approved, register reusable editor infrastructure and track pinned upstream releases/security; no synchronization needed now.
+
+## 2027-01-01 focused workflow improvements
+
+Two practical authoring improvements. Mobile canvas previously dropped inherited width/padding after clearing overrides and incorrectly collapsed an explicit mobile column count equal to desktop. Effective mobile styles now inherit cleared values and use the same default grid rule as compiled media CSS. Authors can duplicate an entire page for a variant: recursive IDs and export paths remain independent, existing content persists, page count validation still applies, and existing undo restores the original set. Existing Framer/Webstudio responsive and WordPress/GrapesJS structure references informed the bounded changes; no new source or dependency. Model and grouped browser cases target preview alignment and ZIP/page identity. No claim of complete breakpoint or external asset parity. Integrated browser/live verification pending; no maturity or score promotion.

@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { ArrowDown, ArrowUp, Download, Trash2 } from "lucide-react";
-import { FORM_TYPES, formSubmissionsCsv, validateFormValues, visibleFormFields, type FormField, type FormFieldType, type FormSubmission, type FormValues } from "./formBuilderModel";
+import { FORM_TYPES, formConstraintError, formResponseValues, formSubmissionsCsv, validateFormValues, visibleFormFields, type FormField, type FormFieldType, type FormSubmission, type FormValues } from "./formBuilderModel";
 import "./formBuilderRefinements.css";
 
 const KEY = "lycium-form-builder-v2";
@@ -63,18 +63,19 @@ export function FormBuilderUtility() {
     const next = [...current]; [next[index], next[target]] = [next[target], next[index]];
     return next.some((field, i) => field.condition && !next.slice(0, i).some(f => f.id === field.condition?.fieldId)) ? current : next;
   });
+  const hasInvalidBounds = fields.some(field => formConstraintError(field));
   const submit = (event: FormEvent) => {
     event.preventDefault();
+    if (hasInvalidBounds) return;
     const issues = validateFormValues(fields, values); setErrors(issues);
     if (Object.keys(issues).length) return;
-    const visible = new Set(visibleFormFields(fields, values).map(f => f.id));
-    setSubmissions(current => [...current, { id: crypto.randomUUID(), submittedAt: new Date().toISOString(), values: Object.fromEntries(Object.entries(values).filter(([id]) => visible.has(id))) }]);
+    setSubmissions(current => [...current, { id: crypto.randomUUID(), submittedAt: new Date().toISOString(), values: formResponseValues(fields, values) }]);
     setValues({}); setMessage("Response saved on this device.");
   };
   return <div className="form-builder">
     <div className="form-builder-titlebar"><label>Form title<input value={title} onChange={e => setTitle(e.target.value)}/></label>
       <div className="form-builder-actions">
-        <button type="button" onClick={() => download(JSON.stringify({ title, fields }, null, 2), "form.json", "application/json")}>Export form</button>
+        <button type="button" disabled={hasInvalidBounds} onClick={() => download(JSON.stringify({ title, fields }, null, 2), "form.json", "application/json")}>Export form</button>
         <button type="button" disabled={!submissions.length} onClick={() => download(formSubmissionsCsv(fields, submissions), "responses.csv", "text/csv")}><Download size={14}/> Responses CSV</button>
       </div>
     </div>
@@ -89,8 +90,9 @@ export function FormBuilderUtility() {
         <label>Label<input value={field.label} onChange={e => update(field.id, { label: e.target.value })}/></label>
         <select aria-label={`Field ${index + 1} type`} value={field.type} onChange={e => update(field.id, { type: e.target.value as FormFieldType })}>{FORM_TYPES.map(t => <option key={t}>{t}</option>)}</select>
         <label><input type="checkbox" checked={field.required} onChange={e => update(field.id, { required: e.target.checked })}/> Required</label>
-        {field.type !== "checkbox" && <div><label>Minimum {field.type === "number" ? "value" : "length"}<input type="number" value={field.min ?? ""} onChange={e => update(field.id, { min: e.target.value })}/></label>
-          <label>Maximum {field.type === "number" ? "value" : "length"}<input type="number" value={field.max ?? ""} onChange={e => update(field.id, { max: e.target.value })}/></label></div>}
+        {field.type !== "checkbox" && <div><label>Minimum {field.type === "number" ? "value" : "length"}<input type="number" step={field.type === "number" ? "any" : "1"} value={field.min ?? ""} onChange={e => update(field.id, { min: e.target.value })}/></label>
+          <label>Maximum {field.type === "number" ? "value" : "length"}<input type="number" step={field.type === "number" ? "any" : "1"} value={field.max ?? ""} onChange={e => update(field.id, { max: e.target.value })}/></label></div>}
+        {formConstraintError(field) && <p role="alert">{formConstraintError(field)}</p>}
         <label>Show when<select value={field.condition?.fieldId ?? ""} onChange={e => update(field.id, { condition: e.target.value ? { fieldId: e.target.value, equals: "" } : undefined })}>
           <option value="">Always</option>{fields.slice(0, index).map(f => <option key={f.id} value={f.id}>{f.label}</option>)}</select></label>
         {field.condition && <label>Equals<input value={field.condition.equals} onChange={e => update(field.id, { condition: { ...field.condition!, equals: e.target.value } })}/></label>}
@@ -107,7 +109,7 @@ export function FormBuilderUtility() {
             onChange={e => setValues(v => ({ ...v, [field.id]: field.type === "checkbox" ? String(e.target.checked) : e.target.value }))}/>}
         {errors[field.id] && <span role="alert">{errors[field.id]}</span>}
       </div>)}
-      <button type="submit">Save response</button><p>{submissions.length} local response(s)</p>
+      <button type="submit" disabled={hasInvalidBounds}>Save response</button><p>{submissions.length} local response(s)</p>
     </form></div>
   </div>;
 }

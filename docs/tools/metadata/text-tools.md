@@ -29,3 +29,8 @@ Sorting or reversing newline-terminated input previously moved the terminator to
 - [TextFixer](https://www.textfixer.com/tools/remove-duplicate-lines-online.php) — **competitive/interaction, reviewed 2026-12-27 via first-party documentation/public product page.** Input stays intact after deduplication and result can be recopied; benchmark reversible reruns and visible retention of line order.
 
 New references are documentation-based, not authenticated or hands-on comparative testing. No code reuse, license determination, or maturity promotion is implied.
+
+## 2027-01-01 undo input replacement
+
+- The existing TextFixer reference motivates preserving source text during deduplication. Transforms already retained their input until Replace input, but that explicit operation was immediately irreversible. Add a single local-memory undo that restores the previous input and resets stale transformed output; editing input clears the undo so unrelated edits cannot be overwritten. No clipboard or draft storage added.
+- Existing transform model tests pass; standalone browser regression covers deduplicate, replace and exact input restoration. Next: evaluate reversible multistep transformation history if needed. No maturity promotion.

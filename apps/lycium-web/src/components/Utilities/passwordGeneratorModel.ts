@@ -157,3 +157,8 @@ export function strengthLabel(bits: number): { label: string; color: string; seg
   if (bits >= 30) return { label: "Weak", color: "#f97316", segments: 2 };
   return { label: "Very weak", color: "#ef4444", segments: 1 };
 }
+
+/** Hide secret text while preserving a bounded, nonempty visual representation. */
+export function maskSecret(secret: string): string {
+  return "•".repeat(Math.min(32, secret.length));
+}

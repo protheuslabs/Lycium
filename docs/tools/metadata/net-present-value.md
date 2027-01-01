@@ -6,7 +6,7 @@ subject: "Business & Finance"
 route: /utilities/net-present-value
 priority: standard
 review_status: cataloged-implementation-review-pending
-last_substantive_review: not-recorded
+last_substantive_review: 2027-01-01
 ---
 
 # Net Present Value Calculator
@@ -70,3 +70,9 @@ These user-supplied proposals are candidates, not verified gaps. Audit the curre
 A semicolon/space-pasted sequence previously produced an inconsistent timeline; empty explicit periods silently shifted future cash flows. The editable timeline and calculation now use the same decimal parser, require explicit zero periods, and never treat an empty discount rate as zero.
 
 [Microsoft NPV](https://support.microsoft.com/en-gb/access/functions/npv-function) distinguishes the time-zero amount and equal-period values. [CalculatorSoup NPV](https://www.calculatorsoup.com/calculators/financial/net-present-value-calculator.php) is a workflow benchmark for an explicit starting investment and period-by-period amounts. Existing local models and UI primitives retained, no new dependencies or remote processing. This does not reassess maturity.
+
+## 2027-01-01 scoped finance workflow pass
+
+- **Reliability:** clearing an individual timeline field preserves its period and blank draft, suppresses NPV until intentionally filled; an explicit zero remains valid. Source defect: Number('') silently substituted zero before.
+- **Functionality/verification:** per-period present value displayed adjacent to entered nominal cash flow, including unchanged period zero; matches the Excel/Omni period-by-period discount workflow documented above. Existing discount model retained and factored into a reusable function; no dependencies or source copied.
+- Evidence: deterministic present-value checks and `e2e/jan1-finance.spec.ts` cover -1000, 550, 605 at 10%, blank period 1, explicit zero and unchanged period 2. Browser/production checks tracked separately; no maturity promotion. Next: evaluate bulk timeline editing and bounded tabular export.

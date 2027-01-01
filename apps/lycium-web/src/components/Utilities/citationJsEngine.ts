@@ -13,6 +13,7 @@ if (!styleRegistry.has(STYLE_IDS.Chicago)) styleRegistry.add(STYLE_IDS.Chicago, 
 
 function parseAuthors(input: string) {
   return input.split(";").map(value => value.trim()).filter(Boolean).map(name => {
+    if (/^org:/i.test(name)) return { literal: name.slice(4).trim() };
     const comma = name.indexOf(",");
     if (comma >= 0) return { family: name.slice(0, comma).trim(), given: name.slice(comma + 1).trim() };
     const parts = name.split(/\s+/);

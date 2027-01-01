@@ -1,0 +1,26 @@
+diff --git a/citeproc_commonjs.js b/citeproc_commonjs.js
+--- a/citeproc_commonjs.js
++++ b/citeproc_commonjs.js
+@@ -20975,3 +20975,3 @@
+     listify = function (str) {
+-        var m, lst, ret;
++        var m, lst, ret, pos, len;
+         // Normalized delimiter form, for use in regexps
+@@ -21076,5 +21076,5 @@
+                 }
+-            }
+-            if (m[2].slice(1) === m[0]) {
+-                m[2] = range_delimiter;
++                if (m[2].slice(1) === m[0]) {
++                    m[2] = range_delimiter;
++                }
+             }
+@@ -21101,5 +21101,5 @@
+                 }
+-            }
+-            if (m[2].slice(1) === m[0]) {
+-                m[2] = range_delimiter;
++                if (m[2].slice(1) === m[0]) {
++                    m[2] = range_delimiter;
++                }
+             }

@@ -77,3 +77,8 @@ A blank grade was treated as entered zero, and 92.9% target at 90% current with 
 ## 2026-12-18 minimum-score correctness
 
 With a 90% target, 90.2495% on completed work, and an 80/20 split, an 89% final gives 89.9996%, below the target. The previous nearest-hundredth display suggested 89%. Both the result and target table now give 89.01%, rounding attainable minimums upward while retaining exact hundredths. The existing RogerHub target workflow and pinned CS61B reference above remain sufficient; no new dependency or reused source. Browser regression: grade-calculator-minimums.spec.ts. No maturity or rating change.
+
+## 2027-01-01 attainable grade range
+
+- Existing RogerHub/Calculator.net target workflows expose feasible and infeasible exam outcomes. Previously a learner saw needed scores, but not the best and worst achievable course grade. The valid current grade/weight calculation now shows both endpoints for exam scores of 0 and 100, and hides them when input is invalid. Range labels remain percentage estimates.
+- Existing required-score tests pass; standalone browser regression covers the initial range, edits and invalid weights. No new dependency. Next: consider user-defined target bands separately; no maturity promotion.

@@ -92,6 +92,20 @@ export function moveFurniture(document: FloorPlanDocument, id: string, x: number
   };
 }
 
+export function findOpeningOffset(document: FloorPlanDocument, side: WallSide, width: number): number | undefined {
+  const length = side === "north" || side === "south" ? document.roomWidth : document.roomDepth;
+  if (!Number.isFinite(width) || width <= 0 || width > length) return;
+  let start = 0;
+  const existing = document.openings.filter(item => item.side === side).sort((a, b) => a.offset - b.offset);
+  for (const opening of [...existing, { offset: length, width: 0 }]) {
+    const snapped = Math.ceil(start / document.grid) * document.grid;
+    if (snapped >= start && snapped + width <= opening.offset) return snapped;
+    // A valid exact gap is more useful than rejecting an otherwise fitting opening.
+    if (start + width <= opening.offset) return start;
+    start = Math.max(start, opening.offset + opening.width);
+  }
+}
+
 export function editOpening(document: FloorPlanDocument, id: string, patch: Partial<Pick<FloorPlanOpening, "offset" | "width">>): FloorPlanDocument {
   const opening = document.openings.find(item => item.id === id);
   if (!opening) return document;

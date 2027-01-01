@@ -34,3 +34,7 @@ Verification at that checkpoint: targeted ESLint and `git diff --check` passed. 
 - [JSONLint](https://jsonlint.com/) — competitive; Validates and reformats JSON; highlight actionable error location and preserve original draft when invalid.
 
 Reference review: 2026-12-27, first-party public descriptions/documentation only; no signed-in, hands-on desktop/mobile, source-license or output verification. New references are reference-only; no code, assets, data or dependencies adopted.
+
+## 2027-01-01 correctness and recovery pass
+
+Existing JSON Editor and JSONLint documentation benchmarks distinguish formatting from editing. Previously format/minify serialized JavaScript values, silently rounding integers above safe precision, normalizing exponents or negative zero, and collapsing duplicate keys. Valid JSON formatting now changes only whitespace between exact tokens, with a 10 MiB formatted output guard; the inspector still uses browser-parsed values, disclosed in the UI. A pending file import also no longer overwrites a more recent edit, transform or file selection. Both are local native syntax/file workflows; no dependency or source adoption, no maturity promotion. Dimensions: reliability, functionality, usability; tests in jsonStudioModel.test.ts and jan1-dev.spec.ts (unit review passed; browser/deployment pending). Next: evaluate exact-number inspector and duplicate-key warnings independently.

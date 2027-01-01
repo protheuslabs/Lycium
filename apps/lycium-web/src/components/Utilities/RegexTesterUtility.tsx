@@ -129,7 +129,7 @@ export function RegexTesterUtility() {
                       <td>{idx + 1}</td>
                       <td><code>{m.text || "(empty)"}</code></td>
                       <td>{m.index}..{m.end}</td>
-                      <td>{m.groups.length || Object.keys(m.namedGroups).length ? <div className="regex-capture-groups">{m.groups.map((g, gi) => <span key={`g${gi}`}><code>${gi + 1}</code><code>{g || "(empty)"}</code></span>)}{Object.entries(m.namedGroups).map(([name, value]) => <span key={name}><code>{name}</code><code>{value || "(empty)"}</code></span>)}</div> : "—"}</td>
+                      <td>{m.groups.length || Object.keys(m.namedGroups).length ? <div className="regex-capture-groups">{m.groups.map((g, gi) => <span key={`g${gi}`}><code>${gi + 1}</code><code>{g === null ? "(unmatched)" : g === "" ? "(empty)" : g}</code></span>)}{Object.entries(m.namedGroups).map(([name, value]) => <span key={name}><code>{name}</code><code>{value === null ? "(unmatched)" : value === "" ? "(empty)" : value}</code></span>)}</div> : "—"}</td>
                     </tr>
                   ))}
                 </tbody>

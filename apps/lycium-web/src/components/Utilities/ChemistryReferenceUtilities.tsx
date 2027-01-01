@@ -4,6 +4,8 @@ import { useState } from "react";
 import type { UtilityComponentProps } from "./utilityRegistry";
 import {
   calculateEmpiricalFormulaSteps,
+  buildHalfLifePlot,
+  searchPhysicalConstants,
   solveGasLawWithUnits,
   solveHalfLife,
   solvePHProfile,
@@ -164,11 +166,8 @@ export function HalfLifeUtility() {
   let knownValues: Record<HalfLifeVariable, number | null> = { initial: null, remaining: null, time: null, halfLife: null };
   try { knownValues = Object.fromEntries(Object.entries(values).map(([key, value]) => [key, value === "" ? null : Number(value)])) as Record<HalfLifeVariable, number | null>; result = `${format(solveHalfLife(unknown, knownValues))}${unknown === "time" || unknown === "halfLife" ? " time units" : ""}`; }
   catch (cause) { error = cause instanceof Error ? cause.message : "Check the quantities."; }
-  const n0 = knownValues.initial, half = knownValues.halfLife;
-  const decay = n0 !== null && n0 >= 0 && half !== null && half > 0 ? Array.from({length:13},(_,i)=>n0*Math.pow(.5,i/4)) : [];
-  const solvedRemaining = !error && unknown === "remaining" && n0 !== null && knownValues.time !== null && half !== null && half > 0 ? solveHalfLife("remaining", knownValues) : null;
-  const decayPoint = solvedRemaining !== null && n0! > 0 ? { xFraction: knownValues.time! / (3 * half!), yFraction: solvedRemaining / n0!, label: `At ${format(knownValues.time!)}: ${format(solvedRemaining)}` } : undefined;
-  return <div className="utility-chemistry"><label className="utility-chem-field"><span>Solve for</span><select value={unknown} onChange={event => { const next = event.target.value as HalfLifeVariable; setUnknown(next); setValues(old => ({ ...old, [unknown]: "", [next]: "" })); }}><option value="initial">Initial quantity</option><option value="remaining">Remaining quantity</option><option value="time">Elapsed time</option><option value="halfLife">Half-life</option></select></label><div className="utility-chem-grid">{(Object.keys(halfLifeLabels) as HalfLifeVariable[]).map(key => <Field key={key} label={halfLifeLabels[key]} value={values[key]} onChange={value => setValues(old => ({ ...old, [key]: value }))}/>)}</div><Result>{result}</Result><ErrorMessage>{error}</ErrorMessage>{!error&&decay.length>1&&<UtilityLineChart title="Exponential decay" xLabel="Elapsed time (half-lives)" yLabel="Remaining quantity" series={[{label:"Quantity",values:decay,color:"#9b76d0"}]} point={decayPoint}/>}<small>Uses exponential decay N = N₀(½)^(t/t½). Quantity units must match; time and half-life use the same time unit.</small></div>;
+  const plot = error ? null : buildHalfLifePlot(unknown, knownValues);
+  return <div className="utility-chemistry"><label className="utility-chem-field"><span>Solve for</span><select value={unknown} onChange={event => { const next = event.target.value as HalfLifeVariable; setUnknown(next); setValues(old => ({ ...old, [unknown]: "", [next]: "" })); }}><option value="initial">Initial quantity</option><option value="remaining">Remaining quantity</option><option value="time">Elapsed time</option><option value="halfLife">Half-life</option></select></label><div className="utility-chem-grid">{(Object.keys(halfLifeLabels) as HalfLifeVariable[]).map(key => <Field key={key} label={halfLifeLabels[key]} value={values[key]} onChange={value => setValues(old => ({ ...old, [key]: value }))}/>)}</div><Result>{result}</Result><ErrorMessage>{error}</ErrorMessage>{plot&&<UtilityLineChart title="Exponential decay" xLabel={`Elapsed time (0–${format(plot.endHalfLives)} half-lives)`} yLabel="Remaining quantity" series={[{label:"Quantity",values:plot.samples,color:"#9b76d0"}]} point={plot.point}/>}<small>Uses exponential decay N = N₀(½)^(t/t½). Quantity units must match; time and half-life use the same time unit.</small></div>;
 }
 
 const CONSTANT_CATEGORIES = [
@@ -179,21 +178,12 @@ const CONSTANT_CATEGORIES = [
 ];
 export function PhysicalConstantsUtility(_props: UtilityComponentProps) {
   const [query, setQuery] = useState(""), [category, setCategory] = useState("all"), [copied, setCopied] = useState("");
-  const constants = [
-    { name: "Speed of light in vacuum", symbol: "c", value: "299,792,458", unit: "m·s⁻¹", status: "exact", category: "universal", plain: "c = 299792458 m/s" },
-    { name: "Planck constant", symbol: "h", value: "6.62607015 × 10⁻³⁴", unit: "J·s", status: "exact", category: "universal", plain: "h = 6.62607015e-34 J s" },
-    { name: "Elementary charge", symbol: "e", value: "1.602176634 × 10⁻¹⁹", unit: "C", status: "exact", category: "electromagnetic", plain: "e = 1.602176634e-19 C" },
-    { name: "Avogadro constant", symbol: "Nₐ", value: "6.02214076 × 10²³", unit: "mol⁻¹", status: "exact", category: "statistical", plain: "Na = 6.02214076e23 /mol" },
-    { name: "Boltzmann constant", symbol: "kB", value: "1.380649 × 10⁻²³", unit: "J·K⁻¹", status: "exact", category: "statistical", plain: "kB = 1.380649e-23 J/K" },
-    { name: "Molar gas constant", symbol: "R", value: "8.31446261815324", unit: "J·mol⁻¹·K⁻¹", status: "from exact SI constants", category: "statistical", plain: "R = 8.31446261815324 J/(mol K)" },
-    { name: "Standard gravity", symbol: "g₀", value: "9.80665", unit: "m·s⁻²", status: "conventional value", category: "mechanical", plain: "g0 = 9.80665 m/s^2" },
-  ];
-  const visible = constants.filter(row => (category === "all" || row.category === category) && `${row.name} ${row.symbol} ${row.value} ${row.unit} ${row.status}`.toLowerCase().includes(query.trim().toLowerCase()));
+  const visible = searchPhysicalConstants(query, category);
   const copy = (symbol: string, plain: string) => void navigator.clipboard.writeText(plain).then(() => setCopied(symbol)).catch(() => setCopied(""));
   return <div className="utility-chemistry">
-    <Field label="Search constants" value={query} onChange={setQuery}/>
+    <label className="utility-chem-field"><span>Search constants</span><input inputMode="text" value={query} onChange={event => setQuery(event.target.value)}/></label>
     <label className="utility-chem-field"><span>Category</span><select value={category} onChange={event => setCategory(event.target.value)}><option value="all">All categories</option>{CONSTANT_CATEGORIES.map(option => <option key={option.id} value={option.id}>{option.label}</option>)}</select></label>
-    <div className="utility-constants-list" role="list">{visible.map(row => <article className="utility-constant" key={row.symbol} role="listitem"><div><strong>{row.name}</strong><span>{row.symbol} = {row.value} {row.unit}</span></div><small>{row.status}</small><button type="button" className="utility-chem-action" onClick={() => copy(row.symbol, row.plain)} aria-label={`Copy ${row.name} in plain notation`}>{copied === row.symbol ? "Copied" : `Copy ${row.symbol} in plain notation`}</button></article>)}</div>
+    <div className="utility-constants-list" role="list">{visible.map(row => <article className="utility-constant" key={row.symbol} role="listitem"><div><strong>{row.name}</strong><span>{row.symbol} = {row.value} {row.unit}</span></div><small>{row.status}</small><button type="button" className="utility-chem-action" onClick={() => copy(row.symbol, row.plain)} aria-label={`Copy ${row.name} in plain notation`}>{copied === row.symbol ? "Copied" : `Copy ${row.symbol} in plain notation`}</button></article>)}</div>{!visible.length && <p role="status">No constants match this search and category.</p>}
     <small>Exact values follow the SI defining constants. R is calculated from exact kB and Nₐ. Standard gravity is conventional. Source: BIPM, The International System of Units (SI Brochure), 9th edition.</small>
   </div>;
 }

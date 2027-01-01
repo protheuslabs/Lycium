@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { escapeJsonPointerToken, findJsonEntries, flattenJson } from "./jsonStudioModel";
+import { escapeJsonPointerToken, findJsonEntries, flattenJson, reformatJsonText } from "./jsonStudioModel";
 
 describe("JSON Studio structure helpers", () => {
   it("flattens values with escaped JSON Pointer paths", () => {
@@ -22,4 +22,13 @@ describe("JSON Studio structure helpers", () => {
     expect(findJsonEntries(value, "item-499")).toEqual([expect.objectContaining({ pointer: "/499/name", preview: '"item-499"' })]);
     expect(findJsonEntries(value, "item-", 4)).toHaveLength(4);
   });
+});
+
+it("formats valid JSON without changing repeated keys, large integers, exponents or escaped strings", () => {
+  const source = String.raw`{"id":9007199254740993,"id":1e400,"literal":" \\ \" : , {} [ ] ","other":[],"zero":-0}`;
+  const formatted = reformatJsonText(source, true);
+  expect(formatted).toContain('"id": 9007199254740993,\n  "id": 1e400');
+  expect(formatted).toContain('"other": []');
+  expect(reformatJsonText(formatted, false)).toBe(source);
+  expect(() => reformatJsonText('{"broken":}', true)).toThrow();
 });

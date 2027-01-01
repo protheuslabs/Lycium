@@ -76,3 +76,8 @@ Functionality, accessibility, and interoperability. The text-to-count handoff us
 ### Dec 27 numerical safety candidate
 
 Live reproduction on main 997cea4d: a reading rate of 1e-320 displayed Infinity min NaN sec while speaking remained valid. Guard unsafe integer inputs and unrepresentable rounded second counts; isolate reading and speaking numeric range errors. No new dependency or rating change. Native Dot edited the scoped source in Runium and independently verified the exported patch: 16 model tests, production-mode Next build and TypeScript, 8 desktop/mobile browser workflows including Quick Tools, and recovery after invalid input passed. Full repository import, build, Git and deployment require external fallback; no new dependency. Production release verification remains pending.
+
+## 2027-01-01 word-budget planning
+
+- The existing Words to Time and WordCounter workflow references describe planning using words and speech duration. The estimator previously answered how long an existing draft takes but not how many words fit an available time. Add a time budget that independently calculates whole reading and speaking words from the current rates, without changing script/manual word counts.
+- Model tests pass including fractional minutes, invalid rates and overflow; standalone browser regression covers both capacities and a temporarily invalid reading rate. Estimates exclude pauses and other speaking overhead. No new dependency. Next: assess pace ranges, no maturity promotion.

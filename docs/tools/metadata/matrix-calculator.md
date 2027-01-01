@@ -27,6 +27,8 @@ Standard. This is a provisional initiative priority, not an adoption ranking. Re
 
 Reference review: 2026-12-27, first-party public descriptions/documentation only; no signed-in, hands-on desktop/mobile, source-license or output verification. New references are reference-only; no code, assets, data or dependencies adopted.
 
+- [math.js inverse reference](https://mathjs.org/docs/reference/functions/inv.html) — technical/competitive reference (first-party documentation, reviewed 2027-01-01); explicit square-matrix inversion and result matrices motivate correct numerical behavior for invertible inputs. Documentation-only comparison; no code or dependency adopted.
+
 ## Verified baseline
 
 - Registered as a utility with a direct route and discoverable metadata in the shared tool catalog.
@@ -62,3 +64,9 @@ Inspect the actual desktop and mobile tool, light and dark themes, primary inter
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
 - [x] Introduce spreadsheet-style matrix cells with adjustable dimensions and formatted matrix output.
+
+## 2027-01-01 scaled pivot stability
+
+- [math.js determinant documentation](https://mathjs.org/docs/reference/functions/det.html) and [inverse documentation](https://mathjs.org/docs/reference/functions/inv.html) — technical/competitive references reviewed 2027-01-01, documentation only; return the determinant and inverse of square matrices. [SciPy inverse](https://docs.scipy.org/doc/scipy/reference/generated/scipy.linalg.inv.html) distinguishes singular and ill-conditioned matrices. No dependency or code adoption: math.js and SciPy are reference-only, and existing small-matrix TypeScript elimination remains browser-local.
+- Before: using a single absolute tolerance derived from the largest whole-matrix coefficient incorrectly labeled diag(10^13,1) singular. Determinant and inverse now select pivots relative to each original row's magnitude (scales move with row swaps), retaining the existing small relative tolerance. This also preserves true singular detection. Model regression verifies the diagonal, a swapped-row matrix and a dependent matrix; browser regression verifies determinant and inverse on the standalone grid.
+- Correctness dimension; `jan1-math.test.ts`, `jan1-math.spec.ts`; candidate browser/production verification pending and maturity unchanged. Next: review overflow and conditioning diagnostics for more extreme matrices.

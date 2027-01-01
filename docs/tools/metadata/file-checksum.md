@@ -61,3 +61,7 @@ Routine correctness fix to browser-local native File.text and SubtleCrypto APIs,
 Existing QuickHash/HashCheck verification workflow: require a well-formed BSD checksum line without trailing fields and clear the previous digest comparison immediately on selecting a new sidecar, including failed imports. Native crypto and file APIs only; no multi-file manifest support.
 
 Verification: related model suite passed (15 tests across QR, checksum, redaction, and Code 39); dec29-media.spec.ts added for representative UI/download, pointer and error paths. Browser and deployment verification pending; no score or maturity promotion.
+
+## 2027-01-01 sidecar compatibility pass
+
+GNU Coreutils and existing HashCheck references support a common multi-file SHA-256 manifest workflow. Previously a multi-line sidecar was rejected; now verify the unique entry matching the selected filename, accepting standard GNU/BSD line formats and rejecting ambiguous/no-match manifests without retaining a previous digest. Single-entry behavior remains available for renamed files. Uses the existing local WebCrypto and File APIs, no dependency or upstream source reuse. Dimensions: functionality and reliability. Model tests passed; jan1-dev.spec.ts verifies matching and ambiguous imports. Browser/deployment pending. Next: consider support for escaped Coreutils paths only with format evidence; no score or maturity promotion.

@@ -75,3 +75,9 @@ These user-supplied proposals are candidates, not verified gaps. Audit the curre
 Negative addition/subtraction ties at tens and other coarse places are now rounded symmetrically with positive numbers, e.g. −1.2e2 + −5 gives −130 rather than −120.
 
 Existing significant-figure workflow references retained; rounding uses the least precise place and stays local. Existing local models and UI primitives retained, no new dependencies or remote processing. This does not reassess maturity.
+
+## 2027-01-01 grouped-number input consistency
+
+Existing CalculatorSoup and Pearson references (2026-12-27 documentation comparison) establish one coherent operand/precision workflow. Before: the digit breakdown accepted commas by stripping all of them, even malformed groups such as 1,2; rounding or arithmetic then parsed the unstripped value and failed on legitimate grouped operands. A shared input normalization preserves decimal precision, accepts correctly grouped thousands and Unicode minus, and rejects malformed separator placement instead of silently interpreting 1,2 as 12. Grouped decimal arithmetic and digit counts remain browser-local with no dependency, source, or rating change.
+
+Correctness dimension; model and standalone browser regressions in `jan1-math.test.ts` and `jan1-math.spec.ts`; browser/production verification pending. Next: evaluate additional localized grouping conventions without introducing ambiguity.

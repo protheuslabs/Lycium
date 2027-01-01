@@ -23,3 +23,18 @@ describe("Citation.js CSL pipeline", () => {
     expect(() => exportCslBibliography([], "RIS")).toThrow("Select at least one");
   });
 });
+
+it("formats a literal organizational author without turning its words into personal initials", () => {
+  const report = { ...book, authors:"org: World Health Organization" };
+  expect(toCslItem(report).author).toEqual([{literal:"World Health Organization"}]);
+  expect(formatCslCitation(report,"APA")).toContain("World Health Organization. (1843)");
+});
+
+it("formats journal and web metadata with Chicago and MLA respectively", () => {
+  const input: CitationInput = { type: "article-journal", authors: "Ada Lovelace", title: "Notes on the Analytical Engine", year: "1843", publisher: "Scientific Memoirs", containerTitle: "Journal of Test Studies", volume: "12", issue: "3", pages: "41-50", doi: "10.1000/example" };
+  expect(formatCslCitation(input, "Chicago")).toContain("Journal of Test Studies");
+  expect(formatCslCitation(input, "Chicago")).toContain("12");
+  expect(formatCslCitation(input, "Chicago")).toContain("41–50");
+  expect(formatCslCitation({...input,pages:"123-129"}, "Chicago")).toContain("123–29");
+  expect(formatCslCitation({...input, type:"webpage",containerTitle:"Lycium Learning",url:"https://example.org/learning"}, "MLA")).toContain("Lycium Learning");
+});

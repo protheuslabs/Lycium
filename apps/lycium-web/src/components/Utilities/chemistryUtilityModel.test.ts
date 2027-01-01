@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { balanceEquation, calculateMassMolarity, calculateMolarity, molarMass, moleMass, reactionAtomCountComparison, solveDilution } from "./chemistryUtilityModel";
+import { balanceEquation, calculateMassMolarity, calculateMolarity, molarMass, moleMass, reactionAtomCountComparison, solveDilution, solveDilutionWithUnits } from "./chemistryUtilityModel";
 
 describe("molar mass utility", () => {
   it("calculates common formulas using shared chemistry data", () => {
@@ -79,4 +79,25 @@ it("rejects unrepresentable conversions instead of showing infinite mass or conc
 it("rejects a zero final solution volume and nonfinite dilution outputs", () => {
   expect(() => solveDilution([1, 0, 1, null])).toThrow(/Final solution volume/);
   expect(() => solveDilution([null, 0.01, 1e308, 10])).toThrow(/supported numeric range/);
+});
+
+it("converts formulas pasted with typography from the molar-mass utility", () => {
+  expect(moleMass("Ca(OH)₂", 1, "moles").mass).toBeCloseTo(74.092, 2);
+  expect(calculateMassMolarity("H₂O", 18.015, 1).molarity).toBeCloseTo(1, 4);
+});
+it("includes entered and solved net ionic charge in the conservation audit", () => {
+  const rows = reactionAtomCountComparison("Fe^2+ + Cl^- -> FeCl2", [1, 2, 1]);
+  expect(rows.find(row => row.element === "Net charge")).toEqual({ element: "Net charge", enteredReactants: 1, enteredProducts: 0, balancedReactants: 0, balancedProducts: 0 });
+  expect(reactionAtomCountComparison("H2 + O2 -> H2O", [2, 1, 2]).some(row => row.element === "Net charge")).toBe(false);
+});
+
+it("converts milliliter molarity inputs in both amount modes", () => {
+  expect(calculateMolarity(0.25, 500, "mL")).toBe(0.5);
+  expect(calculateMassMolarity("NaCl", 29.22, 500, "mL").molarity).toBeCloseTo(1, 4);
+  expect(() => calculateMolarity(1, 0, "mL")).toThrow(/greater than zero/);
+});
+it("solves mixed volume units without confusing diagram quantities", () => {
+  expect(solveDilutionWithUnits([1,null,0.1,1], ["mL","L"])).toEqual({value:100,unit:"mL",volumes:{initial:0.1,solvent:0.9,final:1,unit:"L"}});
+  expect(solveDilutionWithUnits([2,50,0.5,null], ["mL","mL"]).value).toBe(200);
+  expect(solveDilutionWithUnits([2,50,null,0.1], ["mL","L"]).value).toBe(1);
 });

@@ -43,3 +43,7 @@ Verify responsive desktop/mobile rendering and live browser interaction.
 - Run regular expression evaluation in a cancellable worker with input bounds and a timeout.
 - Show evaluation status and actionable timeout feedback.
 - TypeScript and targeted ESLint checked. Browser worker execution remains unverified.
+
+## 2027-01-01 correctness pass
+
+Existing MDN RegExp and regex101 capture-group references inform two independent reliability defects. Global Unicode zero-width matches used one UTF-16 unit advancement and could repeat the prior index in a surrogate pair; advance one complete code point under u now. Optional nonparticipating capture groups previously appeared identical to captured empty strings and named fields vanished from copied JSON; render an explicit unmatched label and retain null in both numbered and named export values. The worker and input bounds remain. Native browser RegExp only, no dependency or source adoption. Dimensions: functionality, reliability, accessibility. Model tests passed; jan1-dev.spec.ts adds concrete UI regression checks, browser/deployment pending. Next: verify replacement and flag workflows independently. No maturity score change.

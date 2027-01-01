@@ -78,6 +78,21 @@ export function sanitizeDiagramFilename(title: string): string {
   return `${title.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "diagram"}.json`;
 }
 
+// Mermaid's documented decimal character entities keep labels out of graph syntax.
+// Generated node IDs are independent of imported/user-authored IDs.
+export function exportDiagramMermaid(document: DiagramDocument): string {
+  const escape = (value: string) => value.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/["#&<>|`\\{}\[\]();%]/g, char => `#${char.charCodeAt(0)};`);
+  const ids = new Map(document.nodes.map((node, index) => [node.id, `n${index}`]));
+  const nodes = document.nodes.map(node => {
+    const id = ids.get(node.id)!;
+    const label = `"${escape(node.label)}"`;
+    return node.kind === "decision" ? `  ${id}{${label}}` :
+      node.kind === "start" || node.kind === "end" ? `  ${id}([${label}])` : `  ${id}[${label}]`;
+  });
+  const links = document.connections.map(edge => `  ${ids.get(edge.source)} -->${edge.label ? `|"${escape(edge.label)}"|` : ""} ${ids.get(edge.target)}`);
+  return ["flowchart LR", ...nodes, ...links, ""].join("\n");
+}
+
 // Breadth-first layers stay bounded for feedback loops and disconnected components.
 export function arrangeDiagram(document: DiagramDocument): DiagramDocument {
   const incoming = new Set(document.connections.map(edge => edge.target));

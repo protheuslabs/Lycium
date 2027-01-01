@@ -7,7 +7,7 @@ route: /utilities/architecture-designer
 priority: high
 review_status: reviewed
 maturity: unassessed
-last_substantive_review: 2026-12-14
+last_substantive_review: 2027-01-01
 reference_minimum: 5
 ---
 
@@ -79,3 +79,7 @@ Code review at this pass: `DiagramWorkspace` in `DiagramStudioUtility.tsx` uses 
 ### Dec 29, 2026 — scoped workflow correction
 
 Shared diagram inspector now clears an obsolete connection destination on source changes; see Diagram Studio Dec 29 for test and reference rationale. No additional improvement count or maturity change. No assessment score or maturity promotion.
+
+## 2027-01-01 focused workflow improvements
+
+Shared Diagram Studio workspace adds immediate deletion recovery and escaped Mermaid documentation export; see Diagram Studio January 1 entry for counts and rationale. Architecture components export as labeled boxes; this is not formal C4/UML or a lossless layout exchange. Existing Mermaid and yEd documentation informed the format choice. No dependency added; grouped architecture route test covers exact bytes and unchanged editable JSON. Integrated browser/live verification pending; no separate improvement count or maturity promotion.

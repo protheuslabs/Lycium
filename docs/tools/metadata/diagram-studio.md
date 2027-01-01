@@ -7,7 +7,7 @@ route: /utilities/diagram-studio
 priority: high
 review_status: reviewed
 maturity: unassessed
-last_substantive_review: 2026-12-27
+last_substantive_review: 2027-01-01
 reference_minimum: 5
 ---
 
@@ -86,3 +86,7 @@ Quality dimensions: Functionality, accessibility, responsiveness. Complex direct
 ### Dec 29, 2026 — scoped workflow correction
 
 Connection workflow: choosing another source clears the prior destination instead of allowing an accidental connection with stale inspector state. Existing React Flow integration and connection-workflow references retained; no new dependency. Browser test selects a target then adds a different source and verifies no target is selected. Shared architecture surface inherits the correction; counted once. No assessment score or maturity promotion.
+
+## 2027-01-01 focused workflow improvements
+
+A mistaken component or connection deletion previously had no recovery, and deleting a component discarded all attached relationships. Added immediate transaction-level Undo deletion (restores complete document, including labels and edges; resets on the next edit or project switch). Added deterministic, limited Mermaid flowchart download for documentation: generated IDs isolate imported IDs, decision/start/end shapes and links are preserved, and delimiter/markup characters are encoded. JSON remains the lossless project format; Mermaid does not preserve positions or descriptions. Existing FigJam/Eraser recovery and Mermaid documentation references guide this bounded improvement. No source copied or dependency added. Model tests and grouped `e2e/jan1-studios.spec.ts` cover regression targets; integrated browser/live verification pending. No score or maturity promotion.

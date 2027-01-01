@@ -33,3 +33,9 @@ Added a minimum estimated duration filter and day labels to distinguish previous
 [CDC sleep guidance](https://www.cdc.gov/sleep/about/index.html) distinguishes duration needs by age. The filter is user-selected and does not prescribe a duration.
 
 Verification: targeted desktop/mobile browser checks cover the updated workflow.
+
+## 2027-01-01 input validation and recovery
+
+- The existing Sleep Foundation and Sleepopolis workflow references distinguish user-entered bedtime/wake time and delay from calculated estimates. The current deployed tool returned four fabricated midnight-based estimates after clearing the time, and kept showing estimates when the buffer exceeded 60 minutes (desktop/mobile red regression on main 9befc785).
+- Preserve an empty time as missing, not midnight; suppress calculated cards until a real clock value is supplied, while explicit midnight still works with the correct prior/next-day label. Keep duration assumptions as editable drafts and reject empty, fractional or out-of-range minute values instead of coercing or clamping them. Recover on valid replacement without navigating away; use actual integer duration for filtering.
+- Scoped source edits and model/test creation applied via paired Runium MCP against the pinned base; two model cases passed in Runium, stale revision rejected, checkpoint saved, changed source and untouched CSS verified byte-exact in the scoped export. Standalone desktop/mobile regressions added; full native integration and hosted deployment verification tracked separately. No dependency or rating changes.

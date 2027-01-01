@@ -7,7 +7,7 @@ export function compareSha256(expected: string, actual: string): "match" | "mism
 }
 
 /** Reads a Lycium checksum manifest or common one-line SHA-256 sidecar formats. */
-export function parseExpectedSha256Manifest(contents: string): string {
+export function parseExpectedSha256Manifest(contents: string, filename?: string): string {
   const trimmed = contents.trim();
   if (!trimmed) throw new Error("The checksum file is empty.");
 
@@ -31,12 +31,26 @@ export function parseExpectedSha256Manifest(contents: string): string {
     return digest.trim().toLowerCase();
   }
 
-  const lines = trimmed.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
-  if (lines.length !== 1) throw new Error("Use a one-file SHA-256 sidecar or a Lycium JSON checksum manifest.");
-  const line = lines[0]!;
-  const standard = line.match(/^SHA256\s*\([^\r\n]+\)\s*=\s*([\da-f]{64})$/i) ?? line.match(/^([\da-f]{64})(?:[ \t]+\*?.+)?$/i);
-  if (!standard) throw new Error("No valid SHA-256 digest was found in the checksum file.");
-  return standard[1]!.toLowerCase();
+  const lines = contents.split(/\r?\n/).filter(line => line.trim());
+  const records = lines.map(line => {
+    // Keep trailing spaces in names; GNU Coreutils filenames are not trimmed.
+    const bsd = /^SHA256\s*\(([^\r\n]+)\)\s*=\s*([\da-f]{64})$/i.exec(line);
+    if (bsd) return { digest: bsd[2]!.toLowerCase(), name: bsd[1]! };
+    const standard = /^([\da-f]{64}) [ *](.+)$/i.exec(line) ?? /^([\da-f]{64})[ \t]\*?(.+)$/i.exec(line);
+    if (standard) return { digest: standard[1]!.toLowerCase(), name: standard[2]! };
+    const bare = /^([\da-f]{64})$/i.exec(line.trim());
+    if (bare) return { digest: bare[1]!.toLowerCase(), name: null };
+    throw new Error("No valid SHA-256 digest was found in the checksum file.");
+  });
+  if (records.length === 1) return records[0]!.digest;
+  if (!filename) throw new Error("Select a file before loading a multi-file SHA-256 manifest.");
+  const matching = records.filter(record => record.name?.split("/").pop() === filename);
+  if (matching.length !== 1) {
+    throw new Error(matching.length
+      ? "Multiple checksum entries match this filename. Use an unambiguous single-file manifest."
+      : "No SHA-256 entry matches the selected filename.");
+  }
+  return matching[0]!.digest;
 }
 
 export function formatByteSize(bytes: number): string {

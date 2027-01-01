@@ -161,6 +161,27 @@ export function createUniquePageSlug(name: string, pages: SitePage[]): string {
   return slug;
 }
 
+export function duplicateWebsiteNode(node: SiteNode): SiteNode {
+  return { ...structuredClone(node), id: crypto.randomUUID(), children: node.children?.map(duplicateWebsiteNode) };
+}
+
+export function duplicateWebsitePage(project: WebsiteProject, pageId: string): WebsiteProject {
+  if (project.pages.length >= 50) throw new Error("A site can contain up to 50 pages.");
+  const original = project.pages.find(page => page.id === pageId);
+  if (!original) throw new Error("Page not found.");
+  const name = `${original.name.slice(0, 115)} copy`;
+  const page = { id: crypto.randomUUID(), name, slug: createUniquePageSlug(name, project.pages), nodes: original.nodes.map(duplicateWebsiteNode) };
+  return parseWebsiteProject({ ...project, pages: [...project.pages, page] });
+}
+
+// Empty mobile values mean inherit, and an absent grid override defaults to one column,
+// matching the generated mobile media rule. An explicit equal column count is valid.
+export function resolveWebsiteNodeStyle(node: SiteNode, mobile: boolean): NodeStyle {
+  if (!mobile) return node.style;
+  const overrides = Object.fromEntries(Object.entries(node.mobileStyle ?? {}).filter(([, value]) => value !== "" && value !== undefined));
+  return { ...node.style, ...overrides, ...(node.kind === "grid" ? { columns: node.mobileStyle?.columns ?? 1 } : {}) };
+}
+
 export function compileWebsiteArchive(project: WebsiteProject): Uint8Array {
   const validated = parseWebsiteProject(project);
   const entries: Record<string, Uint8Array> = { "lycium-project.json": strToU8(serializeWebsiteProject(validated)) };

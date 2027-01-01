@@ -63,3 +63,8 @@ Inspect the actual desktop and mobile tool, light and dark themes, primary inter
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
 - [x] Supplement the band menus with a resistor illustration; clicking each accessible band cycles through valid colors for that band's electrical role. Browser review confirmed Band 1 Brown → Red updates 1 kΩ to 2 kΩ, and desktop/mobile layouts remain within the viewport.
+
+
+## 2027-01-01 scoped workflow correction
+
+Dropdowns offered colors that the decoder rejects for that band role; switching a custom 4-band combination to 6 bands could reinterpret an old tolerance color as another role. Populate role-appropriate colors from the actual decoder tables and retain an independent selection for each supported band count. Existing reference coverage is sufficient: DigiKey Color Code and Calculator.net resistor calculator; retained prior documentation-based evidence. No new dependency, copied implementation, source or data adoption. Quality dimensions: functional completeness and reliability, with interaction clarity where applicable. All three focused chemistry/engineering suites pass (46 model tests combined). Desktop/mobile standalone behavioral regression added in `jan1-chem-engineer.spec.ts`; combined browser and deployment verification pending. No score or maturity promotion. Next: Review the decoded resistance range display and accessibility.

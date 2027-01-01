@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calculateGpa, calculateGpaSummary, calculateWeightedGrade, combineGpaPeriods, countText, keywordFrequencies, estimateDuration, estimateReadingAndSpeaking, requiredFinalExamScore, roundMinimumExamScore } from "./AcademicUtilityModel";
+import { calculateGpa, calculateGpaSummary, calculateWeightedGrade, weightedGradeSummary, estimateWordBudget, combineGpaPeriods, countText, keywordFrequencies, estimateDuration, estimateReadingAndSpeaking, requiredFinalExamScore, roundMinimumExamScore } from "./AcademicUtilityModel";
 
 describe("GPA calculation", () => {
   it("supports credit weighting and selectable grade scales", () => {
@@ -101,4 +101,26 @@ it("rejects unsafe duration counts without hiding a valid companion estimate", (
   expect(estimateReadingAndSpeaking("1000", "1e-320", "130")).toEqual({reading:null, speaking:"7 min 42 sec", errors:["The reading duration is outside the supported numeric range."]});
   expect(estimateReadingAndSpeaking("1000", "220", "1e-20")).toEqual({reading:"4 min 33 sec", speaking:null, errors:["The speaking duration is outside the supported numeric range."]});
   expect(estimateReadingAndSpeaking("9007199254740992", "220", "130")).toMatchObject({reading:null,speaking:null});
+});
+
+it("excludes pass and withdrawal courses from graded credits and rejects no-grade terms", () => {
+  expect(calculateGpaSummary("A P W B", "3 5 3 1", "4.0")).toEqual({gpa:3.75, gradedCredits:4});
+  expect(() => calculateGpaSummary("P W", "2 3", "4.0")).toThrow("No graded credits");
+  expect(() => calculateGpaSummary("A A","1e308 1e308","4.0")).toThrow("supported numeric range");
+});
+it("distinguishes pending categories from a scored zero", () => {
+  expect(weightedGradeSummary("90, -", "40, 60")).toEqual({grade:90,gradedWeight:40});
+  expect(weightedGradeSummary("90, 0", "40, 60")).toEqual({grade:36,gradedWeight:100});
+  expect(() => weightedGradeSummary("-, -", "40, 60")).toThrow("scored category");
+  expect(() => calculateWeightedGrade("90, -", "40, 60")).toThrow("Scores must");
+});
+it("does not count decimal punctuation as sentence boundaries", () => {
+  expect(countText("Pi is 3.14. Mass is 1.2 kg.").sentences).toBe(2);
+});
+it("calculates whole word budgets without exceeding the available time", () => {
+  expect(estimateWordBudget("2.5","130")).toBe(325);
+  expect(estimateWordBudget("0.3","129")).toBe(38);
+  expect(estimateWordBudget("","130")).toBeNull();
+  expect(estimateWordBudget("10","0")).toBeNull();
+  expect(estimateWordBudget("1e100","130")).toBeNull();
 });

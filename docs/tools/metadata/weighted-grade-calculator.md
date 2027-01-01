@@ -64,3 +64,8 @@ Inspect the actual desktop and mobile tool, light and dark themes, primary inter
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
 - [x] Add a what-if mode where students can change future category scores and immediately see the projected overall grade. Select a category and enter a projected score; the existing weighted-grade model recalculates the result. Verified by desktop/mobile browser checks.
+
+## 2027-01-01 pending category projection
+
+- The existing RapidTables partial-weight reference motivates distinguishing ungraded work from a scored zero. A dash explicitly represents a pending score; current grades normalize by scored category weight and disclose that denominator. The what-if control can fill a pending category without treating other pending work as zero. Full course weights still must total 100%.
+- Model regression passed; standalone browser regression covers a pending 60%-weight category, a hypothetical result, and a real zero. No persistence or new dependency. Next: assess a row-oriented grade entry workflow; no maturity promotion.

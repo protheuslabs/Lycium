@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import type { UtilityComponentProps } from "./utilityRegistry";
 import { UtilityLineChart } from "./UtilityLineChart";
-import { analyzeSignificantFigures, convertScientificNotation, formatFraction, fractionDecimal, fractionOperation, percentageChange, percentageOf, reversePercentage, roundSignificantFigures, significantFigureOperation, solveQuadratic } from "./mathUtilityModel";
+import { analyzeSignificantFigures, convertScientificNotation, formatFraction, fractionDecimal, fractionOperation, normalizeSignificantLiteral, percentageChange, percentageOf, reversePercentage, roundSignificantFigures, significantFigureOperation, solveQuadratic } from "./mathUtilityModel";
 import "./utilityVisuals.css";
 
 function MathField({ label, value, onChange, placeholder }: { label: string; value: string; onChange: (value: string) => void; placeholder?: string }) {
@@ -84,12 +84,17 @@ export function PercentageCalculatorUtility() {
 
 export function ScientificNotationUtility({ initialInput = "0.00042" }: UtilityComponentProps) {
   const [input, setInput] = useState(initialInput || "0.00042");
-  useEffect(() => setInput(initialInput || "0.00042"), [initialInput]);
+  const [copyStatus, setCopyStatus] = useState("");
+  useEffect(() => { setInput(initialInput || "0.00042"); setCopyStatus(""); }, [initialInput]);
+  const copyNotation = async (label: string, value: string) => {
+    try { await navigator.clipboard.writeText(value); setCopyStatus(`${label} copied.`); }
+    catch { setCopyStatus("Clipboard unavailable. Select and copy the value manually."); }
+  };
   let values: ReturnType<typeof convertScientificNotation> | null = null, error = "";
   try { values = convertScientificNotation(input); } catch (cause) { error = cause instanceof Error ? cause.message : "Enter a finite number."; }
   const { coefficient = "", exponent = 0 } = values ?? {};
   const noShift = exponent === 0, shift = Math.abs(exponent), direction = exponent < 0 ? "right" : "left";
-  return <div className="utility-chemistry"><MathField label="Number" value={input} onChange={setInput} placeholder="e.g. 0.00042"/><div className="utility-chem-grid utility-math-values"><MathValue label="Standard notation" value={values?.standard ?? ""}/><MathValue label="Scientific notation" value={values?.scientific ?? ""}/><MathValue label="Engineering notation" value={values?.engineering ?? ""}/></div>{values&&<div className="utility-decimal-shift" aria-label={noShift?"No decimal shift is needed.":`Move the decimal ${shift} places ${direction} to make ${coefficient}`}><span>Standard</span><strong>{values.standard}</strong><span aria-hidden="true">→</span><span>Normalized</span><strong>{coefficient}</strong><small>{noShift?"No decimal shift is needed.":`Move the decimal ${shift} place${shift===1?"":"s"} ${direction}; the exponent is ${exponent}.`}</small></div>}<MathError>{error}</MathError><small>Paste a decimal, E notation, or a value like 4.2 × 10⁻⁴. For nonzero values, the scientific coefficient has magnitude from 1 to less than 10; engineering exponents are multiples of three. Results are rounded to 10 significant digits.</small></div>;
+  return <div className="utility-chemistry"><MathField label="Number" value={input} onChange={value => { setInput(value); setCopyStatus(""); }} placeholder="e.g. 0.00042"/><div className="utility-chem-grid utility-math-values"><MathValue label="Standard notation" value={values?.standard ?? ""}/><MathValue label="Scientific notation" value={values?.scientific ?? ""}/><MathValue label="Engineering notation" value={values?.engineering ?? ""}/></div>{values && <div className="utility-chip-row">{([["Standard notation", values.standard], ["Scientific notation", values.scientific], ["Engineering notation", values.engineering]] as const).map(([label, value]) => <button key={label} className="utility-chip" type="button" onClick={() => void copyNotation(label, value)}>Copy {label.toLowerCase()}</button>)}</div>}{copyStatus && <p role="status">{copyStatus}</p>}{values&&<div className="utility-decimal-shift" aria-label={noShift?"No decimal shift is needed.":`Move the decimal ${shift} places ${direction} to make ${coefficient}`}><span>Standard</span><strong>{values.standard}</strong><span aria-hidden="true">→</span><span>Normalized</span><strong>{coefficient}</strong><small>{noShift?"No decimal shift is needed.":`Move the decimal ${shift} place${shift===1?"":"s"} ${direction}; the exponent is ${exponent}.`}</small></div>}<MathError>{error}</MathError><small>Paste a decimal, E notation, or a value like 4.2 × 10⁻⁴. For nonzero values, the scientific coefficient has magnitude from 1 to less than 10; engineering exponents are multiples of three. Results are rounded to 10 significant digits.</small></div>;
 }
 
 type SigMode = "count" | "round" | "+" | "−" | "×" | "÷";
@@ -114,8 +119,8 @@ export function SignificantFiguresUtility() {
     firstAnalysis = analyzeSignificantFigures(first);
     if (mode !== "count" && mode !== "round") secondAnalysis = analyzeSignificantFigures(second);
     if (mode === "count") result = `${firstAnalysis.count} significant figures`;
-    else if (mode === "round") result = roundSignificantFigures(Number(first), Number(figures));
-    else result = String(significantFigureOperation(Number(first), Number(second), mode, first, second));
+    else if (mode === "round") result = roundSignificantFigures(Number(normalizeSignificantLiteral(first)), Number(figures));
+    else result = String(significantFigureOperation(Number(normalizeSignificantLiteral(first)), Number(normalizeSignificantLiteral(second)), mode, first, second));
   } catch (cause) { error = cause instanceof Error ? cause.message : "Check the values."; }
   const hasAmbiguous = Boolean(firstAnalysis?.ambiguousTrailingZeros || secondAnalysis?.ambiguousTrailingZeros);
   return <div className="utility-chemistry">

@@ -1,3 +1,8 @@
+/** Preserve the most recent valid solution when the user chooses another unknown. */
+export function switchSolvedField<T extends string>(values: Record<T,string>, former: T, next: T, solved: number | null): Record<T,string> {
+  return { ...values, ...(solved !== null ? { [former]: String(solved) } : {}), [next]: "" };
+}
+
 export type OhmVariable = "voltage" | "current" | "resistance";
 export function solveOhmsLaw(unknown: OhmVariable, values: Record<OhmVariable, number | null>) {
   const variables = Object.keys(values) as OhmVariable[];
@@ -15,6 +20,14 @@ export type ResistorColor = "black" | "brown" | "red" | "orange" | "yellow" | "g
 const digits: Partial<Record<ResistorColor, number>> = { black: 0, brown: 1, red: 2, orange: 3, yellow: 4, green: 5, blue: 6, violet: 7, gray: 8, white: 9 };
 const tolerance: Partial<Record<ResistorColor, number>> = { brown: 1, red: 2, green: .5, blue: .25, violet: .1, gray: .05, gold: 5, silver: 10 };
 const temperatureCoefficient: Partial<Record<ResistorColor, number>> = { black: 250, brown: 100, red: 50, orange: 15, yellow: 25, blue: 10, violet: 5 };
+/** Match dropdown choices and clickable bands to the decoder's accepted roles. */
+export function resistorColorsForBand(count: ResistorBandCount, index: number): ResistorColor[] {
+  const significant = count === 4 ? 2 : 3;
+  if (index < significant) return Object.keys(digits) as ResistorColor[];
+  if (index === significant) return [...Object.keys(digits), "gold", "silver"] as ResistorColor[];
+  if (index === significant + 1) return Object.keys(tolerance) as ResistorColor[];
+  return Object.keys(temperatureCoefficient) as ResistorColor[];
+}
 function multiplier(color: ResistorColor) {
   if (color === "gold") return .1;
   if (color === "silver") return .01;

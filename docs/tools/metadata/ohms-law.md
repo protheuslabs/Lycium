@@ -64,3 +64,8 @@ Inspect the actual desktop and mobile tool, light and dark themes, primary inter
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
 - [x] Add a live series-circuit diagram with voltage, current and resistance at their corresponding locations. Browser review verified solved values on desktop and 375px mobile; no horizontal overflow.
+
+
+## 2027-01-01 scoped workflow correction
+
+Changing solve-for discarded the previous result and forced re-entry of an already known valid value. Carry only a successfully solved prior field into the new known input and blank the selected unknown; the model’s positive-value domain is unchanged. Existing reference coverage is sufficient: All About Circuits calculator and DigiKey Ohm’s Law; retained prior documentation-based evidence. No new dependency, copied implementation, source or data adoption. Quality dimensions: functional completeness and reliability, with interaction clarity where applicable. All three focused chemistry/engineering suites pass (46 model tests combined). Desktop/mobile standalone behavioral regression added in `jan1-chem-engineer.spec.ts`; combined browser and deployment verification pending. No score or maturity promotion. Next: Check whether unit selectors are warranted without changing the base-unit model.

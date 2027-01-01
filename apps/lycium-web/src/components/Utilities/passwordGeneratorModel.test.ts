@@ -6,6 +6,7 @@ import {
   generateSecret,
   generateSecretBatch,
   strengthLabel,
+  maskSecret,
 } from "./passwordGeneratorModel";
 
 describe("passwordGeneratorModel", () => {
@@ -63,4 +64,10 @@ describe("passwordGeneratorModel", () => {
     expect(new Set(batch).size).toBeGreaterThan(1);
     expect(() => generateSecretBatch(DEFAULT_PASSWORD_OPTIONS, 21)).toThrow("Choose between 1 and 20 secrets.");
   });
+});
+
+it("masking never invents a secret for an empty result", () => {
+  expect(maskSecret("")).toBe("");
+  expect(maskSecret("sample")).toBe("••••••");
+  expect(maskSecret("a".repeat(100))).toBe("•".repeat(32));
 });

@@ -63,3 +63,8 @@ Inspect the actual desktop and mobile tool, light and dark themes, primary inter
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
 - [x] Add categorized browsing and one-click copying in standard or scientific notation, retaining source and unit information.
+
+
+## 2027-01-01 scoped workflow correction
+
+Search did not find ASCII symbols or scientific values that the app itself copied (g0, Na, 6.62607015e-34). Normalize Unicode and plain notation, rank exact symbols first, include copied values and show an explicit empty state. No constant dataset change. Existing reference coverage is sufficient: SciPy constants lookup and WolframAlpha public workflows; retained prior documentation-based evidence. No new dependency, copied implementation, source or data adoption. Quality dimensions: functional completeness and reliability, with interaction clarity where applicable. All three focused chemistry/engineering suites pass (46 model tests combined). Desktop/mobile standalone behavioral regression added in `jan1-chem-engineer.spec.ts`; combined browser and deployment verification pending. No score or maturity promotion. Next: Evaluate additional constants against the authoritative release before adoption.

@@ -60,3 +60,7 @@ Verification: scoped model/browser regressions added in dec26-productivity; host
 ## 2026-12-29 focused workflow refinement
 
 Calendar recurrence uses UTC calendar-date arithmetic to prevent DST and timezone date drift; respects a supplied semester end (up to 104 occurrences, or 16 without an end date), rejects out-of-semester series rather than silently inserting a single event. Event model rejects incomplete and nonfinite time pairs. Existing MyStudyLife/myHomework and pinned Vikunja reference reviewed 2026-12-26 remain relevant; no new code or dependencies. Model tests cover long semester and incomplete times; browser scenario covers out-of-range input. Next: editing a whole recurring series. Verification claims limited to tests actually executed in release validation; no competitive parity or maturity promotion.
+
+## 2027-01-01 calendar rollover integration repair
+
+- A static December build served in January could hydrate against a different browser-local calendar month, producing React hydration errors. The initial render now shows a short loading state and resolves the current browser date or valid saved selection after mount, preserving semester data. Browser regressions use a relative semester fixture, exercise next/previous navigation and persistence, and verify leap-day hydration without a mismatch. No maturity promotion.
