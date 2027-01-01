@@ -4,44 +4,18 @@ import React, { useEffect, useMemo, useState } from "react";
 import "./studentUtilities.css";
 import "./sleepPlannerRefinements.css";
 
-function formatTime(totalMinutes: number): string {
-  const norm = ((totalMinutes % 1440) + 1440) % 1440;
-  const h24 = Math.floor(norm / 60);
-  const m = norm % 60;
-  const period = h24 >= 12 ? "PM" : "AM";
-  const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
-  return `${h12}:${String(m).padStart(2, "0")} ${period}`;
-}
+import { calculateSleepEstimates } from "./sleepPlannerModel";
 
 export function SleepPlannerUtility() {
   const [mode, setMode] = useState<"wake" | "bed">("wake");
   const [timeStr, setTimeStr] = useState("07:00");
-  const [fallAsleepMin, setFallAsleepMin] = useState(15);
-  const [cycleLengthMin, setCycleLengthMin] = useState(90);
+  const [fallAsleepMin, setFallAsleepMin] = useState("15");
+  const [cycleLengthMin, setCycleLengthMin] = useState("90");
   const [minimumHours, setMinimumHours] = useState("all");
   const [hydrated, setHydrated] = useState(false);
   useEffect(() => { setHydrated(true); }, []);
 
-  const cycles = useMemo(() => {
-    const [hh, mm] = timeStr.split(":").map((n) => parseInt(n, 10) || 0);
-    const baseMin = hh * 60 + mm;
-    const cycleCounts = [6, 5, 4, 3]; // 9h, 7.5h, 6h, 4.5h
-
-    return cycleCounts.map((count) => {
-      const sleepMin = count * cycleLengthMin;
-      const targetMin =
-        mode === "wake"
-          ? baseMin - sleepMin - fallAsleepMin
-          : baseMin + sleepMin + fallAsleepMin;
-      return {
-        cycles: count,
-        hours: (sleepMin / 60).toFixed(1),
-        time: formatTime(targetMin),
-        day: targetMin < 0 ? "Previous day" : targetMin >= 1440 ? "Next day" : "Same day",
-        recommended: count === 5 || count === 6,
-      };
-    });
-  }, [mode, timeStr, fallAsleepMin, cycleLengthMin]);
+  const { cycles, error } = useMemo(() => calculateSleepEstimates(mode, timeStr, fallAsleepMin, cycleLengthMin), [mode, timeStr, fallAsleepMin, cycleLengthMin]);
 
   return (
     <div className="utility-chemistry sleep-planner">
@@ -80,10 +54,10 @@ export function SleepPlannerUtility() {
               min={0}
               max={60}
               value={fallAsleepMin}
-              onChange={(e) => setFallAsleepMin(Math.max(0, parseInt(e.target.value, 10) || 0))}
+              onChange={(e) => setFallAsleepMin(e.target.value)}
             />
           </label>
-          <label className="utility-chem-field"><span>Assumed sleep-cycle length (minutes)</span><input aria-label="Assumed sleep-cycle length" type="number" min={70} max={110} step={5} value={cycleLengthMin} onChange={(event) => setCycleLengthMin(Math.min(110, Math.max(70, parseInt(event.target.value, 10) || 90)))} /></label>
+          <label className="utility-chem-field"><span>Assumed sleep-cycle length (minutes)</span><input aria-label="Assumed sleep-cycle length" type="number" min={70} max={110} step={1} value={cycleLengthMin} onChange={(event) => setCycleLengthMin(event.target.value)} /></label>
         </div>
 
         <label className="sleep-duration-filter"><span>Minimum estimated duration</span><select disabled={!hydrated} value={minimumHours} onChange={event => setMinimumHours(event.target.value)}><option value="all">Show all durations</option><option value="6">6 hours</option><option value="7">7 hours</option><option value="8">8 hours</option></select></label>
@@ -93,8 +67,9 @@ export function SleepPlannerUtility() {
           <h3>
             {mode === "wake" ? "Estimated bedtimes" : "Estimated wake-up times"}
           </h3>
+          {error && <p role="alert">{error}</p>}
           <div className="sleep-cycle-grid">
-            {cycles.filter(c => minimumHours === "all" || Number(c.hours) >= Number(minimumHours)).map((c) => (
+            {cycles.filter(c => minimumHours === "all" || c.minutes >= Number(minimumHours) * 60).map((c) => (
               <div
                 key={c.cycles}
                 className={`sleep-cycle-card${c.recommended ? " is-recommended" : ""}`}
@@ -109,7 +84,7 @@ export function SleepPlannerUtility() {
               </div>
             ))}
           </div>
-          {!cycles.some(c => minimumHours === "all" || Number(c.hours) >= Number(minimumHours)) && <p>No estimates meet this duration. Try a lower minimum.</p>}
+          {!error && !cycles.some(c => minimumHours === "all" || c.minutes >= Number(minimumHours) * 60) && <p>No estimates meet this duration. Try a lower minimum.</p>}
         </section>
       </div>
   );
