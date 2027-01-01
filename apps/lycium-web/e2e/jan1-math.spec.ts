@@ -39,12 +39,12 @@ test("calculator history restores the calculation's original angle mode", async 
 
 test("resizing a system keeps equation constants and adds independent zero-valued variables", async ({page}) => {
   await openUtility(page, "/Lycium/utilities/simultaneous-equations");
-  await page.getByLabel("Number of variables").selectOption("3");
+  await page.getByRole("combobox", { name:"Number of variables", exact:true }).selectOption("3");
   await expect(page.getByLabel("Row 1 constant")).toHaveValue("3");
   await expect(page.getByLabel("Row 1 x3 coefficient")).toHaveValue("0");
   await expect(page.getByLabel("Row 3 x3 coefficient")).toHaveValue("1");
   await expect(page.locator(".utility-chem-result output")).toHaveText("x1 = 1; x2 = 2; x3 = 0");
-  await page.getByLabel("Number of variables").selectOption("2");
+  await page.getByRole("combobox", { name:"Number of variables", exact:true }).selectOption("2");
   await expect(page.getByLabel("Row 1 constant")).toHaveValue("3");
   await expect(page.locator(".utility-chem-result output")).toHaveText("x1 = 1; x2 = 2");
 });
@@ -65,20 +65,20 @@ test("matrix determinant and inverse support disparate row magnitudes", async ({
   await page.getByLabel("Matrix A row 1 column 2").fill("0");
   await page.getByLabel("Matrix A row 2 column 1").fill("0");
   await page.getByLabel("Matrix A row 2 column 2").fill("1");
-  await page.getByLabel("Operation").selectOption("determinant");
+  await page.getByRole("combobox", { name:"Operation", exact:true }).selectOption("determinant");
   await expect(page.locator(".utility-chem-result output")).toHaveText("10000000000000");
-  await page.getByLabel("Operation").selectOption("inverse");
+  await page.getByRole("combobox", { name:"Operation", exact:true }).selectOption("inverse");
   await expect(page.locator(".utility-chem-result output")).toHaveText(/1e-13\s+0\s+0\s+1/);
 });
 
 test("significant figure arithmetic agrees with grouped digit analysis", async ({page}) => {
   await openUtility(page, "/Lycium/utilities/significant-figures");
-  const first = page.getByLabel("First value");
+  const first = page.getByRole("textbox", { name:"First value", exact:true });
   await first.fill("1,234.50");
   await expect(page.locator(".utility-chem-result output")).toHaveText("1.23e+3");
-  await page.getByLabel("Operation").selectOption("+");
+  await page.getByRole("combobox", { name:"Operation", exact:true }).selectOption("+");
   await first.fill("−1,234.50");
-  await page.getByLabel("Second value").fill("2.34");
+  await page.getByRole("textbox", { name:"Second value", exact:true }).fill("2.34");
   await expect(page.locator(".utility-chem-result output")).toHaveText("-1232.16");
   await first.fill("1,2");
   await expect(page.locator(".utility-chemistry [role=alert]")).toContainText("thousands separators");
@@ -104,7 +104,7 @@ test("scientific notation copies the selected output and clears invalid-copy con
 
 test("distribution inputs survive switching to compare another distribution", async ({page}) => {
   await openUtility(page, "/Lycium/utilities/probability-distributions");
-  const selection = page.getByLabel("Distribution", {exact:true});
+  const selection = page.getByRole("combobox", { name:"Distribution", exact:true });
   await page.getByLabel("Mean (μ)",{exact:true}).fill("12");
   await page.getByLabel("Value (x)",{exact:true}).fill("12");
   await page.getByLabel("Standard deviation (σ)",{exact:true}).fill("2");
