@@ -26,7 +26,7 @@
   },
   "architecture-designer": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-14",
+    "reviewDate": "2027-01-01",
     "priority": "high"
   },
   "argument-mapper": {
@@ -66,7 +66,7 @@
   },
   "break-even-calculator": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-09",
+    "reviewDate": "2027-01-01",
     "priority": "standard"
   },
   "business-model-canvas": {
@@ -110,7 +110,7 @@
   },
   "compound-interest": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-13",
+    "reviewDate": "2027-01-01",
     "priority": "standard"
   },
   "correlation-regression": {
@@ -165,7 +165,7 @@
   },
   "diagram-studio": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-27",
+    "reviewDate": "2027-01-01",
     "priority": "high"
   },
   "dice-simulator": {
@@ -265,12 +265,12 @@
   },
   "floor-plan-designer": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-27",
+    "reviewDate": "2027-01-01",
     "priority": "expanded"
   },
   "form-builder": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-28",
+    "reviewDate": "2027-01-01",
     "priority": "standard"
   },
   "fraction-calculator": {
@@ -455,7 +455,7 @@
   },
   "net-present-value": {
     "maturity": "unassessed",
-    "reviewDate": "not-recorded",
+    "reviewDate": "2027-01-01",
     "priority": "standard"
   },
   "notebook": {
@@ -585,7 +585,7 @@
   },
   "profit-margin-calculator": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-09",
+    "reviewDate": "2027-01-01",
     "priority": "standard"
   },
   "proposal-builder": {
@@ -890,7 +890,7 @@
   },
   "website-builder": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-28",
+    "reviewDate": "2027-01-01",
     "priority": "studio"
   },
   "weekly-budget": {
