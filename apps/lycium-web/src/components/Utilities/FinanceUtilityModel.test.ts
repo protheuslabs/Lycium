@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calculateBreakEven, calculateLoan, calculateMarginAndMarkup, calculateNpv, compoundBalance, parseNpvCashFlows, requiredSellingPrice } from "./FinanceUtilityModel";
+import { calculateBreakEven, calculateLoan, calculateMarginAndMarkup, calculateNpv, compoundBalance, discountedCashFlows, parseNpvCashFlows, requiredMarkupPrice, requiredSellingPrice } from "./FinanceUtilityModel";
 import { annualizedRoi, purchasingPower } from "./DataUtilityModel";
 
 describe("finance improvement calculations", () => {
@@ -89,4 +89,43 @@ it("keeps cash flow period identity and rejects implicit blanks", () => {
 it("keeps a zero-funded term at zero and reports out-of-range margins", () => {
   expect(compoundBalance(0, 0, 1000, 100, 365).balance).toBe(0);
   expect(() => calculateMarginAndMarkup(Number.MIN_VALUE, 1e307)).toThrow("outside the supported");
+});
+
+describe("January finance correctness", () => {
+  it("distinguishes beginning from end-of-period contributions, including zero periods/rates", () => {
+    expect(compoundBalance(1000, 100, 12, 1, 1, "end").balance).toBeCloseTo(1220);
+    expect(compoundBalance(1000, 100, 12, 1, 1, "beginning").balance).toBeCloseTo(1232);
+    expect(compoundBalance(1000, 100, 0, 1, 12, "beginning").balance).toBe(2200);
+    expect(compoundBalance(1000, 100, 12, 0, 12, "beginning").balance).toBe(1000);
+  });
+  it("does not overstate sales for exact fractional-cent contributions", () => {
+    expect(calculateBreakEven(0.001, 0.008, 0.009)).toMatchObject({ wholeUnits: 1, contributionPerUnit: 0.001 });
+    expect(calculateBreakEven(0.0011, 0.008, 0.009).wholeUnits).toBe(2);
+    expect(calculateBreakEven(1e-8, 8e-8, 9e-8).wholeUnits).toBe(1);
+  });
+  it("rounds margin target upward to a payable cent, even for a fractional cent", () => {
+    const result = requiredSellingPrice(100, 30);
+    expect(result.price).toBe(142.86);
+    expect(calculateMarginAndMarkup(result.price, 100).marginPercent).toBeGreaterThanOrEqual(30);
+    expect(calculateMarginAndMarkup(result.price - 0.01, 100).marginPercent).toBeLessThan(30);
+    expect(requiredSellingPrice(100, 10).price).toBe(111.12);
+    expect(calculateMarginAndMarkup(111.11, 100).marginPercent).toBeLessThan(10);
+    expect(requiredSellingPrice(1.001, 0).price).toBe(1.01);
+    expect(requiredSellingPrice(0.30, 0).price).toBe(0.30);
+  });
+  it("supports markup targets independently of margin, including above 100%", () => {
+    expect(requiredMarkupPrice(100, 150)).toMatchObject({ price: 250, profit: 150 });
+    expect(requiredMarkupPrice(1.01, 5).price).toBe(1.07);
+    expect(requiredMarkupPrice(0.3, 0).price).toBe(0.3);
+    expect(() => requiredMarkupPrice(0, 25)).toThrow("positive cost");
+    expect(() => requiredMarkupPrice(100, -1)).toThrow("nonnegative");
+  });
+  it("returns period-by-period discounted values with the initial flow unchanged", () => {
+    const values = discountedCashFlows("-1000, 550, 605", 10);
+    expect(values[0]).toBe(-1000);
+    expect(values[1]).toBeCloseTo(500);
+    expect(values[2]).toBeCloseTo(500);
+    expect(discountedCashFlows("-1000, 550, 605", 0)).toEqual([-1000, 550, 605]);
+    expect(calculateNpv("-1000, 550, 605", 10)).toBeCloseTo(0);
+  });
 });

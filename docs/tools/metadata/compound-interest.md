@@ -6,14 +6,14 @@ subject: "Business & Finance"
 route: /utilities/compound-interest
 priority: standard
 review_status: cataloged-implementation-review-pending
-last_substantive_review: 2026-12-13
+last_substantive_review: 2027-01-01
 ---
 
 # Compound Interest Calculator
 
 ## Purpose and users
 
-Project a balance with regular end-of-period contributions and compound interest. Primary users are learners and educators; confirm any narrower audience during the implementation review.
+Project a balance with regular beginning- or end-of-period contributions and compound interest. Primary users are learners and educators; confirm any narrower audience during the implementation review.
 
 ## Development priority
 
@@ -81,3 +81,9 @@ The blank rate previously presented a valid 0% projection; the positive rate 1e-
 A completely unfunded projection could produce an overflow error at long duration and high rate because zero was multiplied by an overflowing intermediate. With no initial balance or contributions the result is now zero throughout the projection.
 
 Existing investment and future-value references retained, including the distinct initial balance and contribution terms. Existing local models and UI primitives retained, no new dependencies or remote processing. This does not reassess maturity.
+
+## 2027-01-01 scoped finance workflow pass
+
+- **Functionality/correctness:** ordinary and beginning-of-period deposits now produce distinct projections, including zero rate and duration. The NumPy Financial FV documentation and pinned existing BSD reference in this dossier distinguish payment timing; browser-native formula retained, no new dependency or copied source.
+- **Usability:** final interest earned is displayed separately from amounts contributed (Calculator.net Investment Calculator / Investor.gov projection pattern) so users need not subtract totals manually. Both summaries and charts use the selected timing.
+- Evidence: deterministic model regressions and `e2e/jan1-finance.spec.ts` cover $1,000 principal, $100 annual contribution, 12% and one year: end $1,220/$120 growth; beginning $1,232/$132 growth; zero-rate growth $0. Unit execution recorded separately from browser release verification. No maturity promotion. Local calculation only; contribution frequency still matches compounding frequency.

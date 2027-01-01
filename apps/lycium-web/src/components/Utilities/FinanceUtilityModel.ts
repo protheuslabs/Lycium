@@ -1,10 +1,10 @@
 export type CompoundingFrequency = 1 | 2 | 4 | 12 | 365;
-export function compoundBalance(principal: number, contributionPerPeriod: number, annualRatePercent: number, years: number, frequency: CompoundingFrequency) {
+export function compoundBalance(principal: number, contributionPerPeriod: number, annualRatePercent: number, years: number, frequency: CompoundingFrequency, timing: "end" | "beginning" = "end") {
   if (![principal, contributionPerPeriod, annualRatePercent, years].every(Number.isFinite) || principal < 0 || contributionPerPeriod < 0 || annualRatePercent < 0 || annualRatePercent > 1000 || !Number.isInteger(years) || years < 0 || years > 100) throw new Error("Use nonnegative balances/rates and a whole duration from 0 to 100 years.");
   const periods = years * frequency, rate = annualRatePercent / 100 / frequency;
   const growth = periods * Math.log1p(rate);
   const startingBalance = principal === 0 ? 0 : principal * Math.exp(growth);
-  const depositedBalance = contributionPerPeriod === 0 ? 0 : contributionPerPeriod * (rate === 0 ? periods : Math.expm1(growth) / rate);
+  const depositedBalance = contributionPerPeriod === 0 ? 0 : contributionPerPeriod * (rate === 0 ? periods : Math.expm1(growth) / rate) * (timing === "beginning" ? 1 + rate : 1);
   const balance = startingBalance + depositedBalance;
   if (!Number.isFinite(balance)) throw new Error("The projected balance exceeds the supported numeric range.");
   return { balance, contributions: principal + contributionPerPeriod * periods, periods };
@@ -28,19 +28,36 @@ export function calculateLoan(principal: number, annualRatePercent: number, term
   return { monthlyPayment: payment, totalPaid, totalInterest, schedule };
 }
 
+function decimalIntegers(amounts: number[]) {
+  const parts = amounts.map(amount => {
+    const [coefficient, exponent = "0"] = amount.toString().split("e");
+    const [integer, fraction = ""] = coefficient.split(".");
+    return { digits: BigInt(integer + fraction), places: fraction.length - Number(exponent) };
+  });
+  const places = Math.max(0, ...parts.map(part => part.places));
+  return { places, values: parts.map(part => part.digits * 10n ** BigInt(places - part.places)) };
+}
+
+function ceilRatio(numerator: bigint, denominator: bigint) {
+  return (numerator + denominator - 1n) / denominator;
+}
+
+function safePriceFromCents(cents: bigint, cost: number) {
+  const numeric = Number(cents);
+  if (!Number.isSafeInteger(numeric)) throw new Error("Required selling price is outside the supported numeric range.");
+  const price = numeric / 100;
+  return { price, profit: price - cost };
+}
+
 export function calculateBreakEven(fixedCosts: number, variableCostPerUnit: number, pricePerUnit: number) {
   if (![fixedCosts, variableCostPerUnit, pricePerUnit].every(Number.isFinite) || fixedCosts < 0 || variableCostPerUnit < 0 || pricePerUnit <= variableCostPerUnit) throw new Error("Fixed and variable costs must be nonnegative, and selling price must exceed variable cost.");
-  // For ordinary currency inputs, subtract integer cents before rounding sales up.
-  // This avoids reporting four sales for a $0.30 cost at $0.10 contribution.
-  const toSafeCents = (amount: number) => {
-    const cents = Math.round(amount * 100);
-    return Number.isSafeInteger(cents) && cents / 100 === amount ? cents : null;
-  };
-  const fixedCents = toSafeCents(fixedCosts), variableCents = toSafeCents(variableCostPerUnit), priceCents = toSafeCents(pricePerUnit);
-  const contributionCents = priceCents !== null && variableCents !== null ? priceCents - variableCents : null;
-  const contributionPerUnit = contributionCents === null ? pricePerUnit - variableCostPerUnit : contributionCents / 100;
-  const units = fixedCents !== null && contributionCents !== null ? fixedCents / contributionCents : fixedCosts / contributionPerUnit;
-  const wholeUnits = Math.ceil(units);
+  // Align the canonical decimal representations before calculating the sale ceiling.
+  // This also handles fractional-cent unit costs, which software often prices in bulk.
+  const { values: [fixed, variable, price], places } = decimalIntegers([fixedCosts, variableCostPerUnit, pricePerUnit]);
+  const contribution = price - variable;
+  const contributionPerUnit = Number(contribution + "e-" + places);
+  const units = fixed % contribution === 0n ? Number(fixed / contribution) : fixedCosts / contributionPerUnit;
+  const wholeUnits = Number(ceilRatio(fixed, contribution));
   const wholeUnitRevenue = wholeUnits * pricePerUnit;
   if (!Number.isSafeInteger(wholeUnits) || !Number.isFinite(wholeUnitRevenue)) throw new Error("The break-even result is outside the supported range.");
   return { units, wholeUnits, wholeUnitRevenue, contributionPerUnit };
@@ -57,9 +74,14 @@ export function calculateMarginAndMarkup(revenue: number, cost: number) {
 
 export function requiredSellingPrice(cost: number, targetMarginPercent: number) {
   if (![cost, targetMarginPercent].every(Number.isFinite) || cost < 0 || targetMarginPercent < 0 || targetMarginPercent >= 100) throw new Error("Cost must be nonnegative and target margin must be from 0% up to (but not including) 100%.");
-  const price = cost / (1 - targetMarginPercent / 100);
-  if (!Number.isFinite(price)) throw new Error("Required selling price is outside the supported numeric range.");
-  return { price, profit: price - cost };
+  const { values: [amount, target, hundred] } = decimalIntegers([cost, targetMarginPercent, 100]);
+  return safePriceFromCents(ceilRatio(amount * 10000n, hundred - target), cost);
+}
+
+export function requiredMarkupPrice(cost: number, targetMarkupPercent: number) {
+  if (![cost, targetMarkupPercent].every(Number.isFinite) || cost <= 0 || targetMarkupPercent < 0) throw new Error("Use a positive cost and a nonnegative target markup.");
+  const { values: [amount, target, hundred], places } = decimalIntegers([cost, targetMarkupPercent, 100]);
+  return safePriceFromCents(ceilRatio(amount * (hundred + target) * 100n, hundred * 10n ** BigInt(places)), cost);
 }
 
 export function parseNpvCashFlows(input: string) {
@@ -73,11 +95,17 @@ export function parseNpvCashFlows(input: string) {
   return cashFlows;
 }
 
-export function calculateNpv(cashFlowsInput: string, discountRatePercent: number) {
+export function discountedCashFlows(cashFlowsInput: string, discountRatePercent: number) {
   const cashFlows = parseNpvCashFlows(cashFlowsInput);
   if (!Number.isFinite(discountRatePercent) || discountRatePercent <= -100 || discountRatePercent > 10000) throw new Error("Discount rate must be greater than −100% and at most 10,000% per period.");
   const rate = discountRatePercent / 100;
-  const value = cashFlows.reduce((sum, cashFlow, period) => sum + cashFlow / (1 + rate) ** period, 0);
+  const discounted = cashFlows.map((cashFlow, period) => cashFlow === 0 ? 0 : cashFlow / (1 + rate) ** period);
+  if (discounted.some(value => !Number.isFinite(value))) throw new Error("The discounted cash flow is outside the supported numeric range.");
+  return discounted;
+}
+
+export function calculateNpv(cashFlowsInput: string, discountRatePercent: number) {
+  const value = discountedCashFlows(cashFlowsInput, discountRatePercent).reduce((sum, cashFlow) => sum + cashFlow, 0);
   if (!Number.isFinite(value)) throw new Error("The NPV is outside the supported numeric range.");
   return value;
 }

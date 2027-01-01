@@ -6,7 +6,7 @@ subject: "Business & Finance"
 route: /utilities/break-even-calculator
 priority: standard
 review_status: reviewed
-last_substantive_review: 2026-12-09
+last_substantive_review: 2027-01-01
 ---
 
 # Break-even Calculator
@@ -60,3 +60,8 @@ Check chart marker placement when break-even is at the origin or near an edge; r
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
 - [x] Plot revenue and total costs, marking the point at which they intersect. The chart plots current-model revenue and fixed plus variable costs, with the calculated continuous break-even quantity marked; browser checks passed desktop/mobile.
+
+## 2027-01-01 scoped finance workflow pass
+
+- **Reliability/correctness:** exact decimal whole-sale ceiling now applies to fractional-cent unit costs as well as ordinary cents (prior binary ratio gave 1.0000000000000009 for fixed $0.001 and contribution $0.001, suggesting two sales instead of one). Shows fractional-cent contribution/revenue rather than rounding meaningful numbers to $0.00. Retains Shopify/Clyro whole-sale action and continuous chart assumptions; local decimal arithmetic uses BigInt, no external implementation adopted.
+- Evidence: deterministic model tests include 0.001/0.008/0.009, slightly above that threshold, and scientific notation; `e2e/jan1-finance.spec.ts` covers live inputs and output. Production/browser status remains separate, no maturity promotion. Next: evaluate edge marker placement without changing shared plot interfaces.
