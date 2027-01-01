@@ -1,7 +1,10 @@
 import { parseFormula } from "../../chemistry-core";
+import { convertVolume } from "./chemistryReferenceUtilityModel";
+
+export type LabVolumeUnit = "L" | "mL";
 import { balanceReaction, parseReactionText, speciesComposition } from "../Reaction/reactionModel";
 
-export function molarMass(formula: string) { return parseFormula(formula).molarMass; }
+export function molarMass(formula: string) { return parseMolarMassFormula(formula).molarMass; }
 export function moleMass(formula: string, value: number, mode: "mass" | "moles" | "particles") {
   if (!Number.isFinite(value) || value < 0) throw new Error("Enter a finite, non-negative value.");
   const mass = molarMass(formula);
@@ -10,15 +13,16 @@ export function moleMass(formula: string, value: number, mode: "mass" | "moles" 
   if (Object.values(result).some(value => !Number.isFinite(value))) throw new Error("The result is outside the supported numeric range.");
   return result;
 }
-export function calculateMolarity(moles: number, liters: number) {
+export function calculateMolarity(moles: number, volume: number, unit: LabVolumeUnit = "L") {
+  const liters = convertVolume(volume, unit, "L");
   if (!Number.isFinite(moles) || moles < 0 || !Number.isFinite(liters) || liters <= 0) throw new Error("Moles must be non-negative and volume must be greater than zero.");
   const result = moles / liters;
   if (!Number.isFinite(result)) throw new Error("The result is outside the supported numeric range.");
   return result;
 }
-export function calculateMassMolarity(formula: string, massGrams: number, liters: number) {
+export function calculateMassMolarity(formula: string, massGrams: number, volume: number, unit: LabVolumeUnit = "L") {
   if (!Number.isFinite(massGrams) || massGrams < 0) throw new Error("Solute mass must be a finite, non-negative amount.");
-  const mass = molarMass(formula), moles = massGrams / mass, molarity = calculateMolarity(moles, liters);
+  const mass = molarMass(formula), moles = massGrams / mass, molarity = calculateMolarity(moles, volume, unit);
   return { mass, moles, molarity };
 }
 export function solveDilution(values: [number | null, number | null, number | null, number | null]) {
@@ -33,6 +37,22 @@ export function solveDilution(values: [number | null, number | null, number | nu
   if ((v2 ?? result) <= 0) throw new Error("Final solution volume must be greater than zero.");
   return result;
 }
+/** Normalize the two independently entered volumes before solving, then return the selected answer unit. */
+export function solveDilutionWithUnits(values: [number | null, number | null, number | null, number | null], units: [LabVolumeUnit, LabVolumeUnit]) {
+  const known = [...values] as typeof values;
+  if (known[1] !== null) known[1] = convertVolume(known[1], units[0], "L");
+  if (known[3] !== null) known[3] = convertVolume(known[3], units[1], "L");
+  const unknown = known.indexOf(null);
+  const answer = solveDilution(known);
+  const unit = unknown === 1 ? units[0] : unknown === 3 ? units[1] : "mol/L";
+  const value = unit === "mol/L" ? answer : convertVolume(answer, "L", unit);
+  if (!Number.isFinite(value)) throw new Error("The result is outside the supported numeric range.");
+  const complete = [...known]; complete[unknown] = answer;
+  const initial = convertVolume(complete[1]!, "L", units[1]);
+  const final = convertVolume(complete[3]!, "L", units[1]);
+  const volumes = Number.isFinite(initial) && Number.isFinite(final) && final >= initial && final > 0 ? { initial, solvent: final-initial, final, unit: units[1] } : null;
+  return { value, unit, volumes };
+}
 export function balanceEquation(equation: string) {
   try {
     const result = balanceReaction(parseReactionText(equation));
@@ -44,11 +64,17 @@ export function reactionAtomCountComparison(equation: string, coefficients: numb
   const document = parseReactionText(equation), species = [...document.reactants, ...document.products];
   if (species.length !== coefficients.length || coefficients.some(value => !Number.isSafeInteger(value) || value <= 0)) throw new Error("Balanced coefficients do not match the reaction species.");
   const compositions = species.map(speciesComposition), elements = [...new Set(compositions.flatMap(item => [...item.counts.keys()]))].sort();
-  return elements.map(element => {
+  const rows = elements.map(element => {
     const sideCount = (start:number,end:number, weighted:boolean) => species.slice(start,end).reduce((sum,item,index) => sum+(compositions[start+index]!.counts.get(element)??0)*(weighted?coefficients[start+index]!:item.coefficient),0);
     const split=document.reactants.length;
     return {element, enteredReactants:sideCount(0,split,false),enteredProducts:sideCount(split,species.length,false),balancedReactants:sideCount(0,split,true),balancedProducts:sideCount(split,species.length,true)};
   });
+  if (compositions.some(item => item.charge !== 0)) {
+    const charge = (start: number, end: number, balanced: boolean) => species.slice(start, end).reduce((sum, item, index) => sum + item.charge * (balanced ? coefficients[start + index]! : item.coefficient), 0);
+    const split = document.reactants.length;
+    rows.push({ element: "Net charge", enteredReactants: charge(0,split,false), enteredProducts: charge(split,species.length,false), balancedReactants: charge(0,split,true), balancedProducts: charge(split,species.length,true) });
+  }
+  return rows;
 }
 
 /** Accept formatted formula subscripts without changing shared parser semantics. */

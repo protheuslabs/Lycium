@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calculateResistance, parseResistanceList, decodeResistorBands, solveElectricalPower, solveElectricalPowerWithPrefixes, solveOhmsLaw, solveVoltageDivider } from "./engineeringUtilityModel";
+import { calculateResistance, parseResistanceList, decodeResistorBands, resistorColorsForBand, switchSolvedField, solveElectricalPower, solveElectricalPowerWithPrefixes, solveOhmsLaw, solveVoltageDivider } from "./engineeringUtilityModel";
 
 describe("Ohm’s law", () => {
   it("solves each variable from the other two", () => {
@@ -93,4 +93,21 @@ it("avoids overflowing the divider intermediate sum and rejects nonfinite input 
 it("rejects inconsistent micro-scale circuit quantities", () => {
   expect(() => solveElectricalPower("resistance",{resistance:null,voltage:0.001,current:0.000001,power:0.000000009})).toThrow(/inconsistent/);
   expect(solveElectricalPower("resistance",{resistance:null,voltage:0.001,current:0.000001,power:0.000000001})).toBeCloseTo(1000);
+});
+
+it("reuses a verified circuit result in a newly known field without overriding the next unknown", () => {
+  const ohm = switchSolvedField<"voltage" | "current" | "resistance">({voltage:"",current:"2",resistance:"6"}, "voltage", "current", 12);
+  expect(ohm).toEqual({voltage:"12",current:"",resistance:"6"});
+  expect(solveOhmsLaw("current", {voltage:Number(ohm.voltage),current:null,resistance:Number(ohm.resistance)})).toBe(2);
+  const divider = switchSolvedField<"inputVoltage" | "r1" | "r2" | "outputVoltage">({inputVoltage:"12",r1:"1000",r2:"2000",outputVoltage:""}, "outputVoltage", "r2", 8);
+  expect(divider).toEqual({inputVoltage:"12",r1:"1000",r2:"",outputVoltage:"8"});
+  expect(solveVoltageDivider("r2", {inputVoltage:Number(divider.inputVoltage),r1:Number(divider.r1),r2:null,outputVoltage:Number(divider.outputVoltage)})).toBe(2000);
+  expect(switchSolvedField<"voltage" | "current" | "resistance">({voltage:"",current:"",resistance:"6"}, "voltage", "resistance", null).voltage).toBe("");
+});
+it("only offers resistor color options accepted by the band role", () => {
+  expect(resistorColorsForBand(4,0)).not.toContain("gold");
+  expect(resistorColorsForBand(4,2)).toContain("gold");
+  expect(resistorColorsForBand(4,3)).not.toContain("black");
+  expect(resistorColorsForBand(6,5)).not.toContain("silver");
+  expect(resistorColorsForBand(6,5)).toContain("brown");
 });

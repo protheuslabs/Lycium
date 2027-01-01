@@ -182,4 +182,32 @@ export function solveHalfLife(unknown: HalfLifeVariable, values: Record<HalfLife
   return result;
 }
 
+/** A successful inverse or forward solve always has a complete decay profile. */
+export function buildHalfLifePlot(unknown: HalfLifeVariable, values: Record<HalfLifeVariable, number | null>) {
+  const answer = solveHalfLife(unknown, values);
+  const complete = { ...values, [unknown]: answer } as Record<HalfLifeVariable, number>;
+  const elapsedHalfLives = complete.time / complete.halfLife;
+  const endHalfLives = Math.max(3, elapsedHalfLives * 1.25);
+  const samples = Array.from({length:49}, (_,i) => complete.initial * Math.pow(.5, endHalfLives * i / 48));
+  return { endHalfLives, samples, point: { xFraction: elapsedHalfLives / endHalfLives, yFraction: complete.remaining / complete.initial, label: `At ${Number(complete.time.toPrecision(7))}: ${Number(complete.remaining.toPrecision(7))}` } };
+}
+
+export const PHYSICAL_CONSTANTS = [
+  { name: "Speed of light in vacuum", symbol: "c", value: "299,792,458", unit: "m·s⁻¹", status: "exact", category: "universal", plain: "c = 299792458 m/s" },
+  { name: "Planck constant", symbol: "h", value: "6.62607015 × 10⁻³⁴", unit: "J·s", status: "exact", category: "universal", plain: "h = 6.62607015e-34 J s" },
+  { name: "Elementary charge", symbol: "e", value: "1.602176634 × 10⁻¹⁹", unit: "C", status: "exact", category: "electromagnetic", plain: "e = 1.602176634e-19 C" },
+  { name: "Avogadro constant", symbol: "Nₐ", value: "6.02214076 × 10²³", unit: "mol⁻¹", status: "exact", category: "statistical", plain: "Na = 6.02214076e23 /mol" },
+  { name: "Boltzmann constant", symbol: "kB", value: "1.380649 × 10⁻²³", unit: "J·K⁻¹", status: "exact", category: "statistical", plain: "kB = 1.380649e-23 J/K" },
+  { name: "Molar gas constant", symbol: "R", value: "8.31446261815324", unit: "J·mol⁻¹·K⁻¹", status: "from exact SI constants", category: "statistical", plain: "R = 8.31446261815324 J/(mol K)" },
+  { name: "Standard gravity", symbol: "g₀", value: "9.80665", unit: "m·s⁻²", status: "conventional value", category: "mechanical", plain: "g0 = 9.80665 m/s^2" },
+];
+/** Recognize the ASCII notation the utility itself copies, and prefer exact symbol matches. */
+export function searchPhysicalConstants(query: string, category: string) {
+  const normalize = (value: string) => value.normalize("NFKC").replaceAll("−", "-").trim().toLowerCase();
+  const term = normalize(query);
+  const scope = PHYSICAL_CONSTANTS.filter(row => category === "all" || row.category === category);
+  const exact = scope.filter(row => normalize(row.symbol) === term);
+  return exact.length ? exact : scope.filter(row => normalize(`${row.name} ${row.symbol} ${row.value} ${row.unit} ${row.status} ${row.plain}`).includes(term));
+}
+
 function gcd(a: number, b: number): number { return b === 0 ? a : gcd(b, a % b); }

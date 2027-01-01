@@ -70,3 +70,8 @@ These user-supplied proposals are candidates, not verified gaps. Audit the curre
 [DigiKey voltage divider calculator](https://www.digikey.com/en/resources/conversion-calculators/conversion-calculator-voltage-divider) reviewed as competitive reference for input/output fractions. Scaled output calculation avoids overflow in the resistor sum; reverse input calculation checks the actual finite result. Remains ideal unloaded model; no new dependency.
 
 Verification: exact refreshed production build/typecheck succeeded, 68 targeted model tests and 30 desktop/mobile browser cases across this and the carried-over batch passed, including dark Quick Tools for selected flows. No maturity or quality score change. Hosted CI and production deployment/behavior verification remain pending.
+
+
+## 2027-01-01 scoped workflow correction
+
+Switching from calculated output to resistor sizing required retyping the valid voltage. Carry the solved prior field into the new known input, keeping the next unknown blank and the ideal unloaded assumptions unchanged. Existing reference coverage is sufficient: All About Circuits and DigiKey divider calculator; retained prior documentation-based evidence. No new dependency, copied implementation, source or data adoption. Quality dimensions: functional completeness and reliability, with interaction clarity where applicable. All three focused chemistry/engineering suites pass (46 model tests combined). Desktop/mobile standalone behavioral regression added in `jan1-chem-engineer.spec.ts`; combined browser and deployment verification pending. No score or maturity promotion. Next: Review circuit-reading clarity and direct unit entry.

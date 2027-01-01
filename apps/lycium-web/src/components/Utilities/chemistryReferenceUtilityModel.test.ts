@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   calculateEmpiricalFormula,
+  buildHalfLifePlot,
+  searchPhysicalConstants,
   calculateEmpiricalFormulaSteps,
   convertPressure,
   convertTemperature,
@@ -87,4 +89,22 @@ describe("half-life calculation", () => {
     expect(() => solveHalfLife("halfLife", { initial: 10, remaining: 10, time: 0, halfLife: null })).toThrow("outside the supported");
     expect(() => solveHalfLife("time", { initial: 10, remaining: 11, time: null, halfLife: 1 })).toThrow("cannot exceed");
   });
+});
+
+it("plots the actual decay time beyond three half-lives and supports inverse solves", () => {
+  const forward = buildHalfLifePlot("remaining", {initial:100,remaining:null,time:30,halfLife:5});
+  expect(forward.endHalfLives).toBe(7.5);
+  expect(forward.point.xFraction).toBeCloseTo(0.8);
+  expect(forward.point.yFraction).toBeCloseTo(1/64);
+  expect(forward.point.label).toBe("At 30: 1.5625");
+  expect(forward.samples[0]).toBe(100);
+  const inverse = buildHalfLifePlot("initial", {initial:null,remaining:25,time:10,halfLife:5});
+  expect(inverse.samples[0]).toBe(100);
+  expect(inverse.point.yFraction).toBe(.25);
+});
+it("finds the physical constants by their copied ASCII notation", () => {
+  expect(searchPhysicalConstants("Na", "all").map(row => row.symbol)).toEqual(["Nₐ"]);
+  expect(searchPhysicalConstants("g0", "mechanical").map(row => row.symbol)).toEqual(["g₀"]);
+  expect(searchPhysicalConstants("6.62607015e-34", "all").map(row => row.symbol)).toEqual(["h"]);
+  expect(searchPhysicalConstants("g0", "universal")).toEqual([]);
 });
