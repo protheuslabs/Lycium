@@ -31,3 +31,18 @@ describe("regex utility model", () => {
     expect(result.matches[0]?.namedGroups).toEqual({ course: "CHEM", number: "101" });
   });
 });
+
+it("advances Unicode zero-width matches by code point, not a surrogate half", () => {
+  const analyzed = evaluateRegex("(?=.)|$", ["g", "u"], "😀a");
+  expect(analyzed.valid).toBe(true);
+  if (!analyzed.valid) return;
+  expect(analyzed.matches.map(match => match.index)).toEqual([0, 2, 3]);
+  expect(analyzed.truncated).toBe(false);
+});
+it("keeps absent capture groups distinct from participating empty captures", () => {
+  const analyzed = evaluateRegex("(?<absent>x)?(?<empty>y*)z", ["g"], "z");
+  expect(analyzed.valid).toBe(true);
+  if (!analyzed.valid) return;
+  expect(analyzed.matches[0]?.groups).toEqual([null, ""]);
+  expect(analyzed.matches[0]?.namedGroups).toEqual({ absent: null, empty: "" });
+});

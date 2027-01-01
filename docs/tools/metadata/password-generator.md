@@ -47,3 +47,7 @@ Reference evidence: first-party public documentation or tool page, reviewed 2026
 ## Next review
 
 Review the bundled passphrase list and entropy assumptions against an established word-list standard before making stronger security claims. Add a human-reviewed privacy/security assessment; this pass does not assign a maturity score.
+
+## 2027-01-01 local workflow pass
+
+Existing Bitwarden and 1Password generator documentation provides an ephemeral-output and configuration-control benchmark. Invalid zero-character-set configurations previously retained copyable stale values; changing options now invalidates output and batch, prevents generation/copy while invalid, and recovers when valid. Batch results have an explicit show/hide control so a user can conceal generated values while retaining the same batch for authorized copy/download. Empty results no longer appear as masked phantom secrets. This is visual concealment, not encrypted storage or clipboard protection. No changes to Web Crypto generation, persistence, word list, network behavior or dependencies. Dimensions: functionality, usability, privacy. Model tests passed; two scoped regression flows in jan1-dev.spec.ts, browser/deployment pending. No rating promotion.

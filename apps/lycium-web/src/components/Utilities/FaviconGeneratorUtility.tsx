@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { createFaviconSvg, faviconGlyph, type FaviconShape } from "./faviconModel";
+import { createFaviconSvg, faviconGlyph, faviconFontSize, type FaviconShape } from "./faviconModel";
 
 function downloadCanvasPng(text: string, bg: string, fg: string, size: number, shape: FaviconShape) {
   const canvas = document.createElement("canvas");
@@ -14,10 +14,10 @@ function downloadCanvasPng(text: string, bg: string, fg: string, size: number, s
   else if (shape === "rounded") { ctx.beginPath(); ctx.roundRect(0, 0, size, size, size * 0.22); ctx.fill(); }
   else ctx.fillRect(0, 0, size, size);
   ctx.fillStyle = fg;
-  ctx.font = `bold ${Math.round(size * 0.56)}px sans-serif`;
+  ctx.font = `bold ${faviconFontSize(text, size)}px sans-serif`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText(faviconGlyph(text), size / 2, size / 2 + size * 0.03);
+  ctx.fillText(faviconGlyph(text), size / 2, size / 2 + size * 0.03, size * 0.9);
   canvas.toBlob((blob) => {
     if (!blob) return;
     const url = URL.createObjectURL(blob);
@@ -66,7 +66,7 @@ export function FaviconGeneratorUtility() {
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-        <div><strong>Browser tab preview</strong><div className="mt-2 flex items-center gap-2 rounded-lg bg-slate-100 px-3 py-2 text-sm dark:bg-slate-800"><span aria-hidden="true" style={{ width: 20, height: 20, display: "grid", placeItems: "center", borderRadius: shape === "circle" ? "50%" : shape === "rounded" ? 5 : 0, backgroundColor: bgColor, color: fgColor, fontWeight: 700 }}>{label}</span>My website</div></div>
+        <div><strong>Browser tab preview</strong><div className="mt-2 flex items-center gap-2 rounded-lg bg-slate-100 px-3 py-2 text-sm dark:bg-slate-800"><span aria-hidden="true" style={{ width: 20, height: 20, display: "grid", placeItems: "center", borderRadius: shape === "circle" ? "50%" : shape === "rounded" ? 5 : 0, backgroundColor: bgColor, color: fgColor, fontWeight: 700, fontSize: faviconFontSize(glyph, 20) }}>{label}</span>My website</div></div>
         <div><span className="mb-1 block text-xs text-slate-500">Icon shape</span><div className="flex gap-2" role="group" aria-label="Icon shape">{(["square", "rounded", "circle"] as const).map(option => <button key={option} type="button" aria-pressed={shape === option} onClick={() => setShape(option)} className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs capitalize dark:border-slate-700">{option}</button>)}</div></div>
       </div>
 
@@ -81,7 +81,7 @@ export function FaviconGeneratorUtility() {
                 height: Math.min(size, 64),
                 backgroundColor: bgColor,
                 color: fgColor,
-                fontSize: Math.round(Math.min(size, 64) * 0.56),
+                fontSize: faviconFontSize(glyph, Math.min(size, 64)),
                 borderRadius: shape === "circle" ? "50%" : shape === "rounded" ? "22%" : 0,
               }}
             >

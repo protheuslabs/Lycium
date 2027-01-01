@@ -42,3 +42,41 @@ export function findJsonEntries(value: unknown, query: string, limit = 300): Jso
   }
   return matches;
 }
+
+/** Reformat syntax only: preserve exact string and number lexemes and repeated object keys. */
+export function reformatJsonText(input: string, pretty: boolean): string {
+  JSON.parse(input);
+  const tokens = input.match(/"(?:[^"\\]|\\.)*"|[{}\[\],:]|[^\s{}\[\],:]+/g) ?? [];
+  if (!pretty) return tokens.join("");
+  const parts: string[] = [];
+  let depth = 0;
+  let length = 0;
+  const append = (part: string) => {
+    length += part.length;
+    if (length > 10 * 1024 * 1024) throw new Error("Formatted JSON would exceed 10 MB. Minify or shorten the document first.");
+    parts.push(part);
+  };
+  const newline = () => append("\n" + "  ".repeat(Math.min(256, depth)));
+  for (let index = 0; index < tokens.length; index++) {
+    const token = tokens[index];
+    const previous = tokens[index - 1];
+    const next = tokens[index + 1];
+    if (token === "{" || token === "[") {
+      append(token);
+      depth++;
+      if (next !== "}" && next !== "]") newline();
+    } else if (token === "}" || token === "]") {
+      depth--;
+      if (previous !== "{" && previous !== "[") newline();
+      append(token);
+    } else if (token === ",") {
+      append(token);
+      newline();
+    } else if (token === ":") {
+      append(": ");
+    } else {
+      append(token!);
+    }
+  }
+  return parts.join("");
+}

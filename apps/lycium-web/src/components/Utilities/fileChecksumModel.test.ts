@@ -16,3 +16,15 @@ describe("file checksum helpers", () => {
 it("rejects malformed BSD checksum lines rather than accepting trailing fields", () => {
   expect(() => parseExpectedSha256Manifest("SHA256 (archive.zip) = " + "a".repeat(64) + " garbage")).toThrow(/valid SHA-256/);
 });
+
+it("selects a unique named SHA-256 record in a multi-file sidecar", () => {
+  const a = "a".repeat(64), b = "b".repeat(64);
+  const manifest = `${a}  downloads/one.txt
+${b} *two.txt`;
+  expect(parseExpectedSha256Manifest(manifest, "two.txt")).toBe(b);
+  expect(parseExpectedSha256Manifest(manifest, "one.txt")).toBe(a);
+  expect(parseExpectedSha256Manifest(`${manifest}\n${a}   spaced.txt `, " spaced.txt ")).toBe(a);
+  expect(() => parseExpectedSha256Manifest(manifest, "missing.txt")).toThrow(/No SHA-256 entry/);
+  expect(() => parseExpectedSha256Manifest(`${manifest}
+${a}  other/two.txt`, "two.txt")).toThrow(/Multiple checksum entries/);
+});

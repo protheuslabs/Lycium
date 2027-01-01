@@ -5,6 +5,8 @@ import { Check, Copy, Download, Eye, EyeOff, RefreshCw, ShieldCheck } from "luci
 import {
   DEFAULT_PASSWORD_OPTIONS,
   estimateEntropyBits,
+  buildCharacterPool,
+  maskSecret,
   generateSecret,
   generateSecretBatch,
   strengthLabel,
@@ -20,14 +22,17 @@ export function PasswordGeneratorUtility() {
   const [masked, setMasked] = useState(false);
   const [copied, setCopied] = useState(false);
   const [bulkList, setBulkList] = useState<string[]>([]);
+  const [batchMasked, setBatchMasked] = useState(false);
   const [batchSize, setBatchSize] = useState(5);
   const [error, setError] = useState("");
 
   const regenerate = useCallback((nextOpts: PasswordOptions) => {
+    setCopied(false);
+    setSecret("");
+    setBulkList([]);
     try {
       setError("");
       setSecret(generateSecret(nextOpts));
-      setBulkList([]);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not generate password.");
     }
@@ -44,6 +49,9 @@ export function PasswordGeneratorUtility() {
 
   const updateOpts = (patch: Partial<PasswordOptions>) => {
     const next = { ...opts, ...patch };
+    setSecret("");
+    setCopied(false);
+    setBulkList([]);
     setOpts(next);
   };
 
@@ -82,6 +90,7 @@ export function PasswordGeneratorUtility() {
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
+  const canGenerate = opts.mode !== "password" || buildCharacterPool(opts).length > 0;
   const minLen = opts.mode === "pin" ? 4 : opts.mode === "passphrase" ? 3 : 8;
   const maxLen = opts.mode === "pin" ? 12 : opts.mode === "passphrase" ? 12 : 64;
 
@@ -95,16 +104,16 @@ export function PasswordGeneratorUtility() {
 
       <div className="password-result-card">
         <output className="password-result-value" aria-live="polite">
-          {masked ? "•".repeat(Math.min(32, secret.length || 12)) : secret}
+          {masked ? maskSecret(secret) : secret}
         </output>
         <div className="password-result-actions">
           <button type="button" className="utility-chip" aria-label={masked ? "Show password" : "Hide password"} onClick={() => setMasked((v) => !v)}>
             {masked ? <Eye size={15} /> : <EyeOff size={15} />}
           </button>
-          <button type="button" className="utility-chip" aria-label="Regenerate" onClick={() => regenerate(opts)}>
+          <button type="button" className="utility-chip" aria-label="Regenerate" disabled={!canGenerate} onClick={() => regenerate(opts)}>
             <RefreshCw size={15} />
           </button>
-          <button type="button" className="utility-primary-button" onClick={() => void copySecret()}>
+          <button type="button" className="utility-primary-button" disabled={!secret} onClick={() => void copySecret()}>
             {copied ? <Check size={14} /> : <Copy size={14} />} {copied ? "Copied" : "Copy"}
           </button>
         </div>
@@ -192,15 +201,15 @@ export function PasswordGeneratorUtility() {
 
       <div className="utility-row-actions">
         <label className="utility-chem-field password-batch-size"><span>Batch size</span><select aria-label="Batch size" value={batchSize} onChange={event => setBatchSize(Number(event.target.value))}>{[3, 5, 10, 20].map(value => <option key={value} value={value}>{value} secrets</option>)}</select></label>
-        <button type="button" className="utility-chem-action" onClick={generateBulk}>Generate {batchSize}</button>
+        <button type="button" className="utility-chem-action" disabled={!canGenerate} onClick={generateBulk}>Generate {batchSize}</button>
       </div>
 
       {bulkList.length > 0 && (
         <div className="utility-list-card password-batch-results">
-          <div className="utility-row-actions"><strong>{bulkList.length} secrets generated locally</strong><button type="button" className="utility-chip" onClick={() => setBulkList([])}>Clear batch</button><button type="button" className="utility-chip" onClick={downloadBulk}><Download size={13}/> Download .txt</button></div>
+          <div className="utility-row-actions"><strong>{bulkList.length} secrets generated locally</strong><button type="button" className="utility-chip" aria-pressed={batchMasked} onClick={() => setBatchMasked(value => !value)}>{batchMasked ? "Show batch" : "Hide batch"}</button><button type="button" className="utility-chip" onClick={() => setBulkList([])}>Clear batch</button><button type="button" className="utility-chip" onClick={downloadBulk}><Download size={13}/> Download .txt</button></div>
           {bulkList.map((item, idx) => (
             <div key={idx} className="utility-list-row" style={{ fontFamily: "var(--lycium-font-mono, monospace)", fontSize: "0.84rem" }}>
-              <span>{item}</span>
+              <span>{batchMasked ? maskSecret(item) : item}</span>
               <button type="button" className="utility-chip" onClick={() => void navigator.clipboard.writeText(item)}>Copy</button>
             </div>
           ))}

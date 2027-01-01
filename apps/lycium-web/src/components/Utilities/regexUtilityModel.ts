@@ -4,8 +4,8 @@ export type RegexMatchEntry = {
   index: number;
   end: number;
   text: string;
-  groups: string[];
-  namedGroups: Record<string, string>;
+  groups: Array<string | null>;
+  namedGroups: Record<string, string | null>;
 };
 
 export type RegexExplanationToken = {
@@ -154,10 +154,15 @@ export function evaluateRegex(pattern: string, flags: readonly RegexFlag[], text
         index: m.index,
         end: m.index + m[0].length,
         text: m[0],
-        groups: m.slice(1).map(g => g ?? ""),
-        namedGroups: { ...(m.groups ?? {}) },
+        groups: m.slice(1).map(g => g ?? null),
+        namedGroups: Object.fromEntries(Object.entries(m.groups ?? {}).map(([name, value]) => [name, value ?? null])),
       });
-      if (m[0].length === 0) regex.lastIndex = m.index + 1;
+      if (m[0].length === 0) {
+        // Unicode RegExp matching must advance a full code point; splitting a
+        // surrogate pair can move exec backwards to its prior match forever.
+        const codePoint = text.codePointAt(m.index);
+        regex.lastIndex = m.index + (regex.unicode && codePoint !== undefined && codePoint > 0xffff ? 2 : 1);
+      }
     }
   } else {
     const m = regex.exec(text);
@@ -166,8 +171,8 @@ export function evaluateRegex(pattern: string, flags: readonly RegexFlag[], text
         index: m.index,
         end: m.index + m[0].length,
         text: m[0],
-        groups: m.slice(1).map(g => g ?? ""),
-        namedGroups: { ...(m.groups ?? {}) },
+        groups: m.slice(1).map(g => g ?? null),
+        namedGroups: Object.fromEntries(Object.entries(m.groups ?? {}).map(([name, value]) => [name, value ?? null])),
       });
     }
   }
