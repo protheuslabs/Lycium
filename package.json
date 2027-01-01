@@ -67,5 +67,10 @@
     "supabase": "3.5.0",
     "typescript-eslint": "^8.46.3",
     "turbo": "^2.3.3"
+  },
+  "pnpm": {
+    "patchedDependencies": {
+      "citeproc@2.4.63": "patches/citeproc@2.4.63.patch"
+    }
   }
 }

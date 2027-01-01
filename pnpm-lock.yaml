@@ -4,6 +4,11 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+patchedDependencies:
+  citeproc@2.4.63:
+    hash: 68f6d19b3abc5a450360f431440f3bf4d9aa5279d340dabe90e0f6aabd1b3a02
+    path: patches/citeproc@2.4.63.patch
+
 importers:
 
   .:
@@ -4109,7 +4114,7 @@ snapshots:
     dependencies:
       '@citation-js/core': 0.9.0
       '@citation-js/date': 0.5.1
-      citeproc: 2.4.63
+      citeproc: 2.4.63(patch_hash=68f6d19b3abc5a450360f431440f3bf4d9aa5279d340dabe90e0f6aabd1b3a02)
 
   '@citation-js/plugin-ris@0.9.0(@citation-js/core@0.9.0)':
     dependencies:
@@ -5624,7 +5629,7 @@ snapshots:
 
   chownr@3.0.0: {}
 
-  citeproc@2.4.63: {}
+  citeproc@2.4.63(patch_hash=68f6d19b3abc5a450360f431440f3bf4d9aa5279d340dabe90e0f6aabd1b3a02): {}
 
   classcat@5.0.5: {}
 

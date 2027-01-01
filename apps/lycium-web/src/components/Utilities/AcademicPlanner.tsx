@@ -14,8 +14,10 @@ const readData = (): AcademicPlannerData => {
 export function AcademicPlannerUtility() {
   const [data, setData] = useState(DEFAULT_ACADEMIC_PLANNER);
   const [loaded, setLoaded] = useState(false);
-  const [selected, setSelected] = useState(localDate(new Date()));
-  const [month, setMonth] = useState(() => { const date = new Date(); return new Date(date.getFullYear(), date.getMonth(), 1); });
+  // A static build can be served weeks later or in another time zone. Keep
+  // server and initial client output stable until the browser date is known.
+  const [selected, setSelected] = useState("2000-01-01");
+  const [month, setMonth] = useState(() => new Date(2000, 0, 1));
   const [title, setTitle] = useState("");
   const [course, setCourse] = useState("");
   const [kind, setKind] = useState<AcademicEvent["kind"]>("deadline");
@@ -25,7 +27,19 @@ export function AcademicPlannerUtility() {
   const [end, setEnd] = useState("10:00");
   const [error, setError] = useState("");
 
-  useEffect(() => { setData(readData()); setLoaded(true); }, []);
+  useEffect(() => {
+    const now = new Date();
+    let date = localDate(now);
+    try {
+      const stored = localStorage.getItem(`${STORAGE_KEY}:selected-date`);
+      if (stored && /^\d{4}-\d{2}-\d{2}$/.test(stored) && localDate(new Date(`${stored}T12:00:00`)) === stored) date = stored;
+    } catch { /* Use the current local date when storage is unavailable. */ }
+    const day = new Date(`${date}T12:00:00`);
+    setSelected(date);
+    setMonth(new Date(day.getFullYear(), day.getMonth(), 1));
+    setData(readData());
+    setLoaded(true);
+  }, []);
   useEffect(() => { if (loaded) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch { /* Keep this planning session usable. */ } } }, [data, loaded]);
   useEffect(() => { const sync = (event: StorageEvent) => { if (event.key === STORAGE_KEY) setData(readData()); if (event.key === `${STORAGE_KEY}:selected-date` && event.newValue) { setSelected(event.newValue); setMonth(new Date(`${event.newValue}T12:00:00`)); } }; window.addEventListener("storage", sync); return () => window.removeEventListener("storage", sync); }, []);
 
@@ -47,7 +61,7 @@ export function AcademicPlannerUtility() {
   };
   const changeMonth = (delta: number) => setMonth(current => new Date(current.getFullYear(), current.getMonth() + delta, 1));
   const selectDay = (date: string) => { setSelected(date); try { localStorage.setItem(`${STORAGE_KEY}:selected-date`, date); } catch { /* Selection remains available for this session. */ } };
-  useEffect(() => { if (!loaded) return; try { const stored = localStorage.getItem(`${STORAGE_KEY}:selected-date`); if (stored && /^\d{4}-\d{2}-\d{2}$/.test(stored)) { setSelected(stored); setMonth(new Date(`${stored}T12:00:00`)); } } catch { /* Ignore unavailable browser storage. */ } }, [loaded]);
+  if (!loaded) return <section className="academic-planner" aria-label="Academic Planner" aria-busy="true"><p role="status">Loading academic planner…</p></section>;
 
   return <section className="academic-planner" aria-label="Academic Planner" aria-busy={!loaded}>
     <header className="academic-planner-header"><div><span><CalendarDays size={18}/> Semester calendar</span><p>Keep classes, assignment deadlines, and study sessions in one academic calendar.</p></div></header>
