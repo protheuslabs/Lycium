@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { validateCitationInput, pickRandomEntry, pickRandomIndexFromPool, pomodoroSeconds } from "./AcademicAdvancedUtilityModel";
+import { validateCitationInput, matchesSymbolSearch, pickRandomEntry, pickRandomIndexFromPool, pomodoroSeconds } from "./AcademicAdvancedUtilityModel";
 
 describe("citation metadata validation", () => {
   it("accepts supplied source identity and a four-digit year with suffix", () => {
@@ -33,4 +33,12 @@ describe("Pomodoro interval validation", () => {
     expect(() => pomodoroSeconds(.5)).toThrow("from 1 to 180");
     expect(() => pomodoroSeconds(181)).toThrow("from 1 to 180");
   });
+});
+
+it("matches a symbol name, glyph and code point consistently", () => {
+  for (const query of ["capital omega","Ω"," U+03A9 ","0x03a9"]) expect(matchesSymbolSearch("Ω","capital omega",query)).toBe(true);
+  expect(matchesSymbolSearch("Ω","capital omega","alpha")).toBe(false);
+});
+it("rejects an empty organizational author", () => {
+  expect(()=>validateCitationInput({authors:"org: ",title:"Report",year:"2024"})).toThrow("organization name");
 });

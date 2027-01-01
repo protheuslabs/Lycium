@@ -63,3 +63,8 @@ Inspect the actual desktop and mobile tool, light and dark themes, primary inter
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
 - [x] Add recently used and favorited symbols for faster recurring access.
+
+## 2027-01-01 searchable stored symbols
+
+- The existing Compart Unicode reference motivates name/code point navigation. Favorite and recent views previously filtered only glyph text, so searching by the same name used in all-symbol view hid stored results. All three views now share name, glyph and exact U+ or 0x code-point matching; stored results get descriptive accessible labels and matching-empty feedback.
+- Model tests pass, and standalone browser regression covers a favorite retrieved by name and U+03A9 and a nonmatch. No new dependency; current limited symbol catalogue retained. Next: assess demand for broader symbol sets. No maturity promotion.

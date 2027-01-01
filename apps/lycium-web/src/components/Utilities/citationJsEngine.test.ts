@@ -23,3 +23,9 @@ describe("Citation.js CSL pipeline", () => {
     expect(() => exportCslBibliography([], "RIS")).toThrow("Select at least one");
   });
 });
+
+it("formats a literal organizational author without turning its words into personal initials", () => {
+  const report = { ...book, authors:"org: World Health Organization" };
+  expect(toCslItem(report).author).toEqual([{literal:"World Health Organization"}]);
+  expect(formatCslCitation(report,"APA")).toContain("World Health Organization. (1843)");
+});

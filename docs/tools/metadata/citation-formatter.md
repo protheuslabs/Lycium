@@ -70,3 +70,8 @@ These user-supplied proposals are candidates, not verified gaps. Audit the curre
 - [Citation.js](https://github.com/citation-js/citation-js) — browser-capable, modular JavaScript citation parsing and formatting; MIT application code. Relevant modules: `@citation-js/core`, `@citation-js/plugin-csl`, `@citation-js/plugin-bibtex`, and `@citation-js/plugin-ris`.
 - [CSL Styles](https://github.com/citation-style-language/styles) — bundled MLA 9 and Chicago 18 author-date styles are CC BY-SA 3.0. The utility surfaces attribution to learners.
 - Integration difficulty: moderate; plugin setup and raw CSL loading are isolated in `citationJsEngine.ts` and dynamically imported so the citation engine is not needed until the utility formats a complete source.
+
+## 2027-01-01 organizational author
+
+- Existing Zotero bibliographic references establish the distinction between metadata fields and style-rendered output. The prior formatter interpreted every multi-word organization as a personal given/family name, causing initials in APA. Explicit `org:` author entries are now mapped to CSL literal names in the existing Citation.js pipeline, and blank organizations are rejected. A visible instruction describes the format; failed format attempts clear stale output.
+- Shared CSL engine/model tests pass, including literal World Health Organization formatting; standalone browser regression covers formatting and empty input. No dependency or upstream code adopted; names remain user-entered. Next: assess anonymous and missing-date sources against relevant style guidance. No maturity promotion.

@@ -74,3 +74,8 @@ These user-supplied proposals are candidates, not verified gaps. Audit the curre
 - Implementation: reuse Lycium's existing Unicode tokenizer in `AcademicUtilityModel.ts`; no new dependency or copied source. Dictionary segmentation for unspaced scripts and phrase-frequency analysis remain out of scope. The tool still processes text locally without saving it.
 - Regression fixture: mixed apostrophe styles, composed and decomposed accents, hyphenated terms and decimal values; the total and ranked rows must agree.
 - Verified locally: 13 academic model tests, web TypeScript, and the full Word Counter route in Next development mode on desktop Chromium and Pixel 7. Not yet deployed.
+
+## 2027-01-01 scoped counts and decimal punctuation
+
+- Microsoft Word's documented selected-text count workflow motivates live scoped statistics: selecting part of the draft now updates totals and keyword frequency together with an explicit selection/full-text indicator. No selection is persisted. The previously reconstructed sentence heuristic also counted decimal points (e.g. 3.14) as sentence boundaries; it now treats digit-separated decimal points as nonterminal.
+- Model tests pass; standalone browser regression covers two decimal-containing sentences, selected-text scope and restoration of full-text totals. Sentence boundaries remain estimates (abbreviations and specialized notation are not fully parsed). Next: evaluate abbreviation handling. No new dependency or maturity promotion.
