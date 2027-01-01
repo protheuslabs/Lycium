@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useState } from "react";
-import { buildDistributionChart, calculateDistribution, descriptiveStatistics, dotProduct, matrixAdd, matrixDeterminant, matrixInverse, matrixMultiply, matrixTranspose, normalizeVector, parseNumberList, solveLinearSystem, vectorAngleDegrees, vectorMagnitude, crossProduct } from "./mathAnalysisUtilityModel";
+import { buildDistributionChart, calculateDistribution, descriptiveStatistics, dotProduct, matrixAdd, matrixDeterminant, matrixInverse, matrixMultiply, matrixTranspose, normalizeVector, parseNumberList, resizeAugmentedGrid, solveLinearSystem, vectorAngleDegrees, vectorMagnitude, crossProduct } from "./mathAnalysisUtilityModel";
 import type { DistributionChartData, DistributionKind, NumericMatrix, Vector3 } from "./mathAnalysisUtilityModel";
 import "./utilityVisuals.css";
 
@@ -35,7 +35,7 @@ export function SimultaneousEquationUtility() {
   const [grid, setGrid] = useState<string[][]>([["1", "1", "3"], ["2", "-1", "0"]]);
   const updateSize = (nextSize: number) => {
     setSize(nextSize);
-    setGrid(old => resizeGrid(old, nextSize, nextSize + 1));
+    setGrid(old => resizeAugmentedGrid(old, nextSize));
   };
   let result = "—", error = "";
   try {
@@ -255,7 +255,7 @@ function DistributionGraph({ kind, chart, cumulative }: { kind: DistributionKind
 }
 
 export function ProbabilityDistributionUtility() {
-  const [kind, setKind] = useState<DistributionKind>("normal"), [values, setValues] = useState<Record<string, string>>(() => Object.fromEntries(distributionFields.normal.map(field => [field.key, field.initial])));
+  const [kind, setKind] = useState<DistributionKind>("normal"), [values, setValues] = useState<Record<string, string>>(() => Object.fromEntries(distributionFields.normal.map(field => [`normal:${field.key}`, field.initial])));
   let metrics: ReturnType<typeof calculateDistribution> | null = null, chart: DistributionChartData | null = null, error = "";
   try {
     const numeric = Object.fromEntries(distributionFields[kind].map(field => {
@@ -266,5 +266,5 @@ export function ProbabilityDistributionUtility() {
     metrics = calculateDistribution(kind, numeric);
     chart = buildDistributionChart(kind, numeric);
   } catch (cause) { error = cause instanceof Error ? cause.message : "Check distribution parameters."; }
-  return <div className="utility-chemistry"><label className="utility-chem-field"><span>Distribution</span><select value={kind} onChange={event => { const next = event.target.value as DistributionKind; setKind(next); setValues(old => Object.fromEntries(distributionFields[next].map(field => [`${next}:${field.key}`, old[`${next}:${field.key}`] ?? field.initial]))); }}>{Object.entries(distributionLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label><div className="utility-chem-grid">{distributionFields[kind].map(field => <Field key={`${kind}:${field.key}`} label={field.label} value={values[`${kind}:${field.key}`] ?? field.initial} onChange={value => setValues(old => ({ ...old, [`${kind}:${field.key}`]: value }))}/>)}</div>{metrics && <div className="utility-chem-grid utility-math-values"><div className="utility-math-value"><span>{metrics.mainLabel}</span><output>{numberLabel(metrics.mainValue)}</output></div><div className="utility-math-value"><span>{metrics.secondaryLabel}</span><output>{numberLabel(metrics.secondaryValue)}</output></div><div className="utility-math-value"><span>Mean</span><output>{numberLabel(metrics.mean)}</output></div><div className="utility-math-value"><span>Variance</span><output>{numberLabel(metrics.variance)}</output></div></div>}{metrics && chart && <DistributionGraph kind={kind} chart={chart} cumulative={metrics.secondaryValue}/>}<ErrorMessage>{error}</ErrorMessage><small>Normal, exponential, and uniform use continuous densities and cumulative probabilities. Binomial and Poisson report point and cumulative probabilities. Normal CDF uses a standard numerical approximation.</small></div>;
+  return <div className="utility-chemistry"><label className="utility-chem-field"><span>Distribution</span><select value={kind} onChange={event => { const next = event.target.value as DistributionKind; setKind(next); }}>{Object.entries(distributionLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label><div className="utility-chem-grid">{distributionFields[kind].map(field => <Field key={`${kind}:${field.key}`} label={field.label} value={values[`${kind}:${field.key}`] ?? field.initial} onChange={value => setValues(old => ({ ...old, [`${kind}:${field.key}`]: value }))}/>)}</div>{metrics && <div className="utility-chem-grid utility-math-values"><div className="utility-math-value"><span>{metrics.mainLabel}</span><output>{numberLabel(metrics.mainValue)}</output></div><div className="utility-math-value"><span>{metrics.secondaryLabel}</span><output>{numberLabel(metrics.secondaryValue)}</output></div><div className="utility-math-value"><span>Mean</span><output>{numberLabel(metrics.mean)}</output></div><div className="utility-math-value"><span>Variance</span><output>{numberLabel(metrics.variance)}</output></div></div>}{metrics && chart && <DistributionGraph kind={kind} chart={chart} cumulative={metrics.secondaryValue}/>}<ErrorMessage>{error}</ErrorMessage><small>Normal, exponential, and uniform use continuous densities and cumulative probabilities. Binomial and Poisson report point and cumulative probabilities. Normal CDF uses a standard numerical approximation.</small></div>;
 }

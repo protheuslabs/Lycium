@@ -1,6 +1,16 @@
 export type NumericMatrix = number[][];
 export type LinearSystemResult = { kind: "unique"; solution: number[] } | { kind: "infinite" } | { kind: "none" };
 
+/** Resize a square augmented system without moving its constants into coefficient columns. */
+export function resizeAugmentedGrid(grid: string[][], nextSize: number): string[][] {
+  const previousSize = grid.length;
+  return Array.from({ length: nextSize }, (_, row) => [
+    ...Array.from({ length: nextSize }, (_, column) =>
+      row < previousSize && column < previousSize ? grid[row]![column]! : row === column ? "1" : "0"),
+    row < previousSize ? grid[row]![previousSize]! : "0",
+  ]);
+}
+
 function validateMatrix(matrix: NumericMatrix) {
   if (!matrix.length || matrix.length > 8 || !matrix[0]?.length || matrix[0]!.length > 8) throw new Error("Matrix dimensions must be between 1 and 8.");
   const columns = matrix[0]!.length;
@@ -23,6 +33,7 @@ export function parseNumericMatrix(input: string): NumericMatrix {
 export function solveLinearSystem(augmented: NumericMatrix): LinearSystemResult {
   if (!augmented.length || augmented.length > 8 || augmented.some(row => row.length !== augmented.length + 1)) throw new Error("Use an n × (n + 1) augmented matrix for a system of 1–8 equations.");
   if (augmented.some(row => row.some(value => !Number.isFinite(value)))) throw new Error("All system entries must be finite numbers.");
+  if (augmented.some(row => row.slice(0, -1).every(value => value === 0) && row.at(-1) !== 0)) return { kind: "none" };
   const matrix = augmented.map(row => {
     const rowScale = Math.max(...row.slice(0, -1).map(Math.abs));
     if (!rowScale) return [...row];
@@ -85,13 +96,19 @@ export function matrixDeterminant(matrix: NumericMatrix): number {
   validateMatrix(matrix);
   if (matrix.length !== matrix[0]!.length) throw new Error("Determinants require a square matrix.");
   const work = matrix.map(row => [...row]), n = work.length;
-  const scale = Math.max(...work.flat().map(Math.abs)), tolerance = scale * 1e-12;
+  const scales = work.map(row => Math.max(...row.map(Math.abs)));
+  const tolerance = 1e-12;
   let determinant = 1;
   for (let column = 0; column < n; column++) {
     let pivot = column;
-    for (let row = column + 1; row < n; row++) if (Math.abs(work[row]![column]!) > Math.abs(work[pivot]![column]!)) pivot = row;
-    if (Math.abs(work[pivot]![column]!) <= tolerance) return 0;
-    if (pivot !== column) { [work[pivot], work[column]] = [work[column]!, work[pivot]!]; determinant *= -1; }
+    const relativePivot = (row: number) => scales[row] ? Math.abs(work[row]![column]!) / scales[row]! : 0;
+    for (let row = column + 1; row < n; row++) if (relativePivot(row) > relativePivot(pivot)) pivot = row;
+    if (relativePivot(pivot) <= tolerance) return 0;
+    if (pivot !== column) {
+      [work[pivot], work[column]] = [work[column]!, work[pivot]!];
+      [scales[pivot], scales[column]] = [scales[column]!, scales[pivot]!];
+      determinant *= -1;
+    }
     const value = work[column]![column]!;
     determinant *= value;
     for (let row = column + 1; row < n; row++) {
@@ -107,12 +124,15 @@ export function matrixInverse(matrix: NumericMatrix): NumericMatrix {
   validateMatrix(matrix);
   if (matrix.length !== matrix[0]!.length) throw new Error("Only square matrices can be inverted.");
   const n = matrix.length, work = matrix.map((row, index) => [...row, ...Array.from({ length: n }, (_, column) => Number(index === column))]);
-  const scale = Math.max(...matrix.flat().map(Math.abs)), tolerance = scale * 1e-12;
+  const scales = matrix.map(row => Math.max(...row.map(Math.abs)));
+  const tolerance = 1e-12;
   for (let column = 0; column < n; column++) {
     let pivot = column;
-    for (let row = column + 1; row < n; row++) if (Math.abs(work[row]![column]!) > Math.abs(work[pivot]![column]!)) pivot = row;
-    if (Math.abs(work[pivot]![column]!) <= tolerance) throw new Error("This matrix is singular and has no inverse.");
+    const relativePivot = (row: number) => scales[row] ? Math.abs(work[row]![column]!) / scales[row]! : 0;
+    for (let row = column + 1; row < n; row++) if (relativePivot(row) > relativePivot(pivot)) pivot = row;
+    if (relativePivot(pivot) <= tolerance) throw new Error("This matrix is singular and has no inverse.");
     [work[column], work[pivot]] = [work[pivot]!, work[column]!];
+    [scales[column], scales[pivot]] = [scales[pivot]!, scales[column]!];
     const divisor = work[column]![column]!;
     for (let cell = 0; cell < 2 * n; cell++) work[column]![cell] /= divisor;
     for (let row = 0; row < n; row++) {

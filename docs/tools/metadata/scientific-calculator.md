@@ -25,6 +25,8 @@ Standard. This is a provisional initiative priority, not an adoption ranking. Re
 - [GeoGebra Graphing Calculator guide](https://help.geogebra.org/hc/en-us/articles/8379920754717-Graphing-Calculator) — Study coordinated algebra, graph, tools, and table views; preserve simple entry for first-time learners.
 - [Calculator.net](https://www.calculator.net/) — Study a broad, free calculator directory; compare focused task entry, explanatory assumptions, results, and related-tool navigation. Do not copy its code or descriptive text.
 
+- [Desmos Scientific Calculator User Guide](https://help.desmos.com/hc/en-us/articles/47067799244941-Desmos-Scientific-Calculator-User-Guide) — competitive/interaction reference (first-party documentation, reviewed 2027-01-01); explicit DEG/RAD and previous Ans controls motivate unambiguous calculation state and history recall.
+
 ## Verified baseline
 
 - Registered as a utility with a direct route and discoverable metadata in the shared tool catalog.
@@ -65,3 +67,10 @@ Inspect the actual desktop and mobile tool, light and dark themes, primary inter
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
 - [x] Add a collapsible calculation history with clickable expressions and reusable results.
+
+## 2027-01-01 calculation-state reliability pass
+
+- [Desmos Scientific Calculator User Guide](https://help.desmos.com/hc/en-us/articles/47067799244941-Desmos-Scientific-Calculator-User-Guide) — competitive and interaction reference; reviewed 2027-01-01 (first-party documentation only). Angle units and previous-answer reuse are explicit parts of the calculation workflow.
+- Editing an expression, deleting/appending characters, or switching angle units previously left the previous result and copy action displayed as if they applied to the new input. The result is now invalidated while the previous successful Ans remains available; pressing Equals/Enter recalculates.
+- Recall previously restored only the expression, not its angle units. History entries now identify their DEG/RAD context and restore the original mode together with the expression, clearing any unrelated result. No new persistence or engine dependency.
+- Correctness and workflow dimensions; `jan1-math.spec.ts` exercises changed-input invalidation and DEG history restored from RAD on both configured viewport projects. Candidate browser/production verification pending; no score promotion. Next: assess clipboard error feedback and standalone keyboard navigation.

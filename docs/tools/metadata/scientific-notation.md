@@ -73,3 +73,9 @@ These user-supplied proposals are candidates, not verified gaps. Audit the curre
 Rounding near an exponent boundary could emit a coefficient of 10 and contradict the explanation; the smallest nonzero inputs could show an infinite explanation coefficient. Both now share normalized coefficient and exponent. Users can paste displayed ×10 superscript notation or caret notation; out-of-range nonzero inputs no longer silently become zero. No data leaves the browser. Next: compare copying individual output formats.
 
 - Quality dimensions: correctness and reliability; no score change.
+
+## 2027-01-01 per-format copy
+
+The prior review proposed making individual formatted outputs transferable. Existing Calculator.net and Pearson references provide the normalization/output benchmark. Users can now explicitly copy standard, scientific or engineering notation independently, with a success or unavailable-clipboard message; invalid input has no enabled copy action. Copied scientific/engineering notation retains the displayed superscript format the converter already accepts on paste. Existing local formatting and the native browser clipboard are retained; no upstream code, package, or remote processing.
+
+Interoperability dimension; `jan1-math.test.ts` verifies exact formats, and `jan1-math.spec.ts` verifies all three copy actions using a deterministic intercepted clipboard and rejects invalid input. Actual clipboard permissions remain browser-dependent; candidate browser/production verification pending. No rating promotion. Next: inspect very long standard output readability at narrow widths.

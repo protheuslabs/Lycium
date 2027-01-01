@@ -141,8 +141,17 @@ export interface SignificantFiguresAnalysis {
   tokens: SignificantDigitToken[];
 }
 
+/** Normalize valid thousands separators consistently for digit analysis and arithmetic. */
+export function normalizeSignificantLiteral(input: string): string {
+  const value = input.trim().replace(/−/g, "-");
+  if (value.includes(",") && !/^[+-]?\d{1,3}(?:,\d{3})+(?:\.\d*)?(?:e[+-]?\d+)?$/i.test(value)) {
+    throw new Error("Use commas only as thousands separators, e.g. 1,234.50.");
+  }
+  return value.replace(/,/g, "");
+}
+
 export function analyzeSignificantFigures(input: string): SignificantFiguresAnalysis {
-  const value = input.trim().replace(/,/g, "");
+  const value = normalizeSignificantLiteral(input);
   if (!/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(value)) {
     throw new Error("Enter a number, optionally using scientific notation.");
   }
@@ -234,7 +243,7 @@ export function significantFigureOperation(a: number, b: number, operation: "+" 
 }
 
 function decimalPlaces(input: string) {
-  const [mantissa, exponent = "0"] = input.trim().toLowerCase().split("e");
+  const [mantissa, exponent = "0"] = normalizeSignificantLiteral(input).toLowerCase().split("e");
   return (mantissa!.split(".")[1]?.length ?? 0) - Number(exponent);
 }
 
