@@ -1,20 +1,21 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowDown, ArrowUp, FileDown, X } from "lucide-react";
-import { PDFDocument } from "pdf-lib";
-import { imagePdfLayout, type PdfPageFormat, type PdfOrientation } from "./imageToPdfModel";
+import { ArrowDown, ArrowUp, FileDown, RotateCw, X } from "lucide-react";
+import { PDFDocument, degrees } from "pdf-lib";
+import "./imageToPdfRefinements.css";
+import { rotatedImagePdfLayout, type PdfPageFormat, type PdfOrientation, type ImageQuarterTurn } from "./imageToPdfModel";
 
-type ImageEntry = { id: string; file: File };
+type ImageEntry = { id: string; file: File; rotation: ImageQuarterTurn };
 
-function ImagePreview({ file }: { file: File }) {
+function ImagePreview({ file, rotation }: { file: File; rotation: ImageQuarterTurn }) {
   const [url, setUrl] = useState("");
   useEffect(() => {
     const preview = URL.createObjectURL(file);
     setUrl(preview);
     return () => URL.revokeObjectURL(preview);
   }, [file]);
-  return url ? <img src={url} alt="" className="h-32 w-full bg-slate-100 object-contain dark:bg-slate-800"/> : null;
+  return url ? <div className="image-pdf-preview"><img src={url} alt="" className={rotation % 180 ? "image-pdf-preview-turned" : ""} style={{ transform: `rotate(${rotation}deg)` }}/></div> : null;
 }
 
 export function ImageToPdfUtility() {
@@ -35,12 +36,12 @@ export function ImageToPdfUtility() {
     setError(rejected ? `Skipped ${rejected} unsupported file(s). Choose PNG or JPEG images.` : "");
     if (!supported.length) return;
     setDownloadUrl(null);
-    const entries = supported.map((file) => ({ id: crypto.randomUUID(), file }));
+    const entries = supported.map((file) => ({ id: crypto.randomUUID(), file, rotation: 0 as const }));
     setImages((previous) => [...previous, ...entries]);
   };
 
   const updateOrder = (index: number, target: number) => {
-    setDownloadUrl(null);
+    setDownloadUrl(null); setError("");
     setImages((previous) => {
       const next = [...previous];
       if (target < 0) next.splice(index, 1);
@@ -53,12 +54,16 @@ export function ImageToPdfUtility() {
     setBusy(true); setError(""); setDownloadUrl(null);
     try {
       const doc = await PDFDocument.create();
-      for (const { file } of images) {
-        const bytes = await file.arrayBuffer();
-        const image = file.type === "image/png" ? await doc.embedPng(bytes) : await doc.embedJpg(bytes);
-        const layout = imagePdfLayout(image.width, image.height, format, orientation, margin);
-        const page = doc.addPage([layout.pageWidth, layout.pageHeight]);
-        page.drawImage(image, { x: layout.x, y: layout.y, width: layout.width, height: layout.height });
+      for (const [index, { file, rotation }] of images.entries()) {
+        try {
+          const bytes = await file.arrayBuffer();
+          const image = file.type === "image/png" ? await doc.embedPng(bytes) : await doc.embedJpg(bytes);
+          const layout = rotatedImagePdfLayout(image.width, image.height, format, orientation, margin, rotation);
+          const page = doc.addPage([layout.pageWidth, layout.pageHeight]);
+          page.drawImage(image, { x: layout.x, y: layout.y, width: layout.width, height: layout.height, rotate: degrees(layout.angle) });
+        } catch {
+          throw new Error(`Page ${index + 1} (${file.name}) could not be converted. Remove or replace that image, then retry.`);
+        }
       }
       const bytes = await doc.save();
       setDownloadUrl(URL.createObjectURL(new Blob([new Uint8Array(bytes)], { type: "application/pdf" })));
@@ -66,25 +71,26 @@ export function ImageToPdfUtility() {
     finally { setBusy(false); }
   };
 
-  return <div className="grid gap-4">
-    <label className="relative flex cursor-pointer flex-col gap-1 rounded-xl border border-dashed p-4">
+  return <div className="image-pdf-workspace">
+    <label className="image-pdf-upload">
       <strong>Add PNG or JPEG images</strong><small>Pages appear in the order shown below.</small>
       <input type="file" accept="image/png,image/jpeg" multiple disabled={busy} className="mt-2 text-sm" onChange={(event) => { addFiles(event.target.files); event.currentTarget.value = ""; }}/>
     </label>
-    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(160px,100%),1fr))] gap-3">
-      {images.map((image, index) => <article key={image.id} className="overflow-hidden rounded-lg border">
-        <ImagePreview file={image.file}/>
-        <div className="grid gap-2 p-2"><span className="truncate text-sm" title={image.file.name}>{index + 1}. {image.file.name}</span>
-          <div className="flex gap-2">
+    <div className="image-pdf-grid">
+      {images.map((image, index) => <article key={image.id} className="image-pdf-card">
+        <ImagePreview file={image.file} rotation={image.rotation}/>
+        <div className="image-pdf-card-body"><span className="image-pdf-filename" title={image.file.name}>{index + 1}. {image.file.name}</span>
+          <div className="image-pdf-actions">
             <button type="button" aria-label="Move page up" disabled={busy || index === 0} onClick={() => updateOrder(index, index - 1)}><ArrowUp size={16}/></button>
             <button type="button" aria-label="Move page down" disabled={busy || index === images.length - 1} onClick={() => updateOrder(index, index + 1)}><ArrowDown size={16}/></button>
+            <button type="button" aria-label={`Rotate page ${index + 1} clockwise`} title={`Rotate clockwise (currently ${image.rotation}°)`} disabled={busy} onClick={() => { setDownloadUrl(null); setError(""); setImages(previous => previous.map(entry => entry.id === image.id ? { ...entry, rotation: ((entry.rotation + 90) % 360) as ImageQuarterTurn } : entry)); }}><RotateCw size={16}/></button>
             <button type="button" aria-label="Remove image" disabled={busy} onClick={() => updateOrder(index, -1)}><X size={16}/></button>
           </div>
         </div>
       </article>)}
     </div>
-    {images.length > 0 && <div className="flex items-center justify-between"><span>{images.length} page(s)</span><button type="button" disabled={busy} onClick={() => { setImages([]); setDownloadUrl(null); setError(""); }}>Clear pages</button></div>}
-    {images.length > 0 && <fieldset className="grid gap-3 rounded-lg border p-3">
+    {images.length > 0 && <div className="image-pdf-summary"><span>{images.length} page(s)</span><button type="button" disabled={busy} onClick={() => { setImages([]); setDownloadUrl(null); setError(""); }}>Clear pages</button></div>}
+    {images.length > 0 && <fieldset className="image-pdf-layout">
       <legend className="px-1 text-sm font-medium">PDF page layout</legend>
       <div className="utility-subgrid">
         <label className="utility-chem-field"><span>Page size</span><select disabled={busy} value={format} onChange={(event) => { setFormat(event.target.value as PdfPageFormat); setDownloadUrl(null); }}><option value="fit">Fit to image</option><option value="a4">A4</option><option value="letter">US Letter</option></select></label>
@@ -93,7 +99,7 @@ export function ImageToPdfUtility() {
       </div>
       <small>Images keep their proportions and are centered on the page. Fit to image keeps the original image dimensions and adds the chosen margin.</small>
     </fieldset>}
-    {images.length > 0 && <div className="flex flex-wrap items-center gap-3">
+    {images.length > 0 && <div className="image-pdf-summary">
       <button type="button" disabled={busy} onClick={() => void buildPdf()} className="rounded-lg bg-indigo-600 px-4 py-2 text-sm text-white disabled:opacity-50">{busy ? "Creating PDF…" : "Create PDF"}</button>
       {downloadUrl && <a href={downloadUrl} download="images-combined.pdf" className="inline-flex items-center gap-1 text-sm"><FileDown size={16}/> Download PDF</a>}
     </div>}

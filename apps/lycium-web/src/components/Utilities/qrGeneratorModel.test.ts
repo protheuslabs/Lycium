@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildQrPayload, generateQrArtifacts } from "./qrGeneratorModel";
+import { buildQrPayload, generateQrArtifacts, qrPngDimensions } from "./qrGeneratorModel";
 
 describe("qr generator model", () => {
   it("formats direct URLs, escaped Wi-Fi credentials, and email payloads", () => {
@@ -32,4 +32,16 @@ describe("qr generator model", () => {
 it("encodes email body with CRLF and avoids injecting mailto query fields through recipient", () => {
   expect(buildQrPayload({ mode: "email", text: "", emailAddress: "a+tag@b.edu", emailSubject: "A&B", emailBody: "Hello\nWorld?" })).toBe("mailto:a+tag@b.edu?subject=A%26B&body=Hello%0D%0AWorld%3F");
   expect(() => buildQrPayload({ mode: "email", text: "", emailAddress: "a@b.edu?bcc=c@d.edu" })).toThrow(/recipient/);
+});
+
+it("keeps exact multiline text when explicitly requested without changing URL defaults", () => {
+  expect(buildQrPayload({ mode: "url", text: "  First\nSecond  ", preserveTextWhitespace: true })).toBe("  First\nSecond  ");
+  expect(buildQrPayload({ mode: "url", text: "  First\nSecond  " })).toBe("First\nSecond");
+  expect(() => buildQrPayload({ mode: "url", text: "   ", preserveTextWhitespace: true })).toThrow(/Enter/);
+});
+it("keeps PNG pixels aligned with modules and rejects unbounded/nonintegral scales", () => {
+  expect(qrPngDimensions(29, 8)).toBe(232);
+  expect(qrPngDimensions(185, 20)).toBe(3700);
+  expect(() => qrPngDimensions(185, 24)).toThrow(/4096/);
+  expect(() => qrPngDimensions(29, 7.5)).toThrow(/4096/);
 });

@@ -148,7 +148,22 @@ export function matrixInverse(matrix: NumericMatrix): NumericMatrix {
 
 export type Vector3 = [number, number, number];
 function validateVector(vector: Vector3) { if (vector.length !== 3 || vector.some(value => !Number.isFinite(value))) throw new Error("Vectors require three finite components."); }
-export function vectorMagnitude(vector: Vector3) { validateVector(vector); return Math.hypot(...vector); }
+export function vectorMagnitude(vector: Vector3) {
+  validateVector(vector);
+  const magnitude = Math.hypot(...vector);
+  if (!Number.isFinite(magnitude)) throw new Error("The vector magnitude is outside the supported numeric range.");
+  return magnitude;
+}
+/** Keep one shared pixel scale and project after rescaling to avoid overflow. */
+export function projectVectors(vectors: Vector3[]): Array<[number, number]> {
+  const componentMax = Math.max(0, ...vectors.flatMap(vector => vector.map(Math.abs)));
+  if (componentMax === 0) return vectors.map(() => [0, 0]);
+  const projected = vectors.map(([x, y, z]) => [x / componentMax - 0.45 * (z / componentMax),
+    y / componentMax - 0.35 * (z / componentMax)] as [number, number]);
+  const extent = Math.max(...projected.flatMap(pair => pair.map(Math.abs)));
+  if (extent === 0) return projected.map(() => [0, 0]);
+  return projected.map(([x, y]) => [x / extent * 86, y / extent * 86]);
+}
 export function normalizeVector(vector: Vector3): Vector3 {
   validateVector(vector);
   const scale = Math.max(...vector.map(Math.abs));
@@ -187,13 +202,15 @@ export function descriptiveStatistics(values: number[]) {
   const mean = sorted.reduce((sum, value) => sum + value / sorted.length, 0);
   const squaredError = sorted.reduce((sum, value) => sum + (value - mean) ** 2 / sorted.length, 0);
   if (!Number.isFinite(mean) || !Number.isFinite(squaredError)) throw new Error("These values exceed the supported calculation range.");
+  const sampleVariance = sorted.length > 1 ? squaredError * (sorted.length / (sorted.length - 1)) : null;
+  if (sampleVariance !== null && !Number.isFinite(sampleVariance)) throw new Error("These values exceed the supported calculation range.");
   const counts = new Map<number, number>();
   for (const value of sorted) counts.set(value, (counts.get(value) ?? 0) + 1);
   const maxCount = Math.max(...counts.values());
   const modes = maxCount > 1 ? [...counts].filter(([, count]) => count === maxCount).map(([value]) => value) : [];
   const lower = sorted.length % 2 ? sorted.slice(0, Math.floor(sorted.length / 2)) : sorted.slice(0, sorted.length / 2);
   const upper = sorted.length % 2 ? sorted.slice(Math.ceil(sorted.length / 2)) : sorted.slice(sorted.length / 2);
-  return { count: sorted.length, mean, median: median(sorted), modes, variance: squaredError, standardDeviation: Math.sqrt(squaredError), minimum: sorted[0]!, q1: lower.length ? median(lower) : sorted[0]!, q3: upper.length ? median(upper) : sorted[0]!, maximum: sorted.at(-1)! };
+  return { count: sorted.length, mean, median: median(sorted), modes, variance: squaredError, standardDeviation: Math.sqrt(squaredError), sampleVariance, sampleStandardDeviation: sampleVariance === null ? null : Math.sqrt(sampleVariance), minimum: sorted[0]!, q1: lower.length ? median(lower) : sorted[0]!, q3: upper.length ? median(upper) : sorted[0]!, maximum: sorted.at(-1)! };
 }
 
 export type DistributionKind = "normal" | "binomial" | "poisson" | "exponential" | "uniform";

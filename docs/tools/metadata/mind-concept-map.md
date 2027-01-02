@@ -53,3 +53,10 @@ These user-supplied proposals are candidates, not verified gaps. Audit the curre
 Existing React Flow and MindMeister references motivate stable nested relationship editing. The normalizer previously flattened all nested parent links on every edit/reload and removed nodes when a label was temporarily cleared; preserves valid parent chains and blank intermediate editing labels while repairing missing/cyclic links. Project picker labels now update immediately on title edits and deleted-branch/link selections are reconciled. Local storage only; collaborative and export parity remains unverified.
 
 Reused adequate dated references from this record and existing local model/UI primitives; bounded repairs only, no external source or dependency adoption. No maturity/score change. Targeted regression cases in `dec28-studios.spec.ts` and model checks in `dec28-studios.test.ts`; production verification pending the combined release.
+
+
+## 2027-01-02 focused workflow pass
+
+Two workflow repairs following MindMeister and React Flow relationship editing: choose a new parent for a branch, rejecting cycles rather than silently reassigning hierarchy; deleting the final saved map creates a usable fresh project ID so subsequent edits persist rather than vanish. Direct form validation prevents asynchronous state-updater exceptions. Existing React Flow integration retained; no dependencies or copied code. Tests cover reparenting, cycles and branch removal, plus reload of newly created replacement map.
+
+Reference coverage reused from the dated preceding reviews; no upstream source newly adopted or independent competitor parity asserted. Verification: jan2StudioModel.test.ts and/or e2e/jan2-studios.spec.ts; integrated and production verification pending. No quality score or maturity promotion.

@@ -67,3 +67,11 @@ Verification: scoped minified React production-mode component workflows on Deskt
 ## 2026-12-28 historical progress accuracy
 
 Existing Loop/Streaks references emphasize historical progress rather than future missed days. Source review found the 35-day heatmap ended at the end of the current month, omitting genuine previous check-ins early in the month and showing future dates. The heatmap now ends on today's local date, with dated tile descriptions and an unchanged 35-day trailing window. Deterministic model coverage and a clock-controlled route regression in `e2e/dec28-life.spec.ts` verify the early-month scenario. Browser-local only; no external code reuse. Next: evaluate flexible cadence. Maturity unchanged.
+
+
+## 2027-01-02 bounded workflow refinement
+
+- Reference-driven selection: Loop's documented historical tracking, Streaks history/statistics and Habitica's recurring check-ins; existing references suffice. No new external dependency or external source copied; use existing browser-local state, shared search/recovery helpers and data model. Existing upstream implementation evidence remains reference-only, not a licensing or parity claim.
+- Improvement: Accidental deletion previously lost every historic checkmark; restore the last removed habit at its original position with history intact. The monthly detail now reports the best historical calendar streak separately from the current streak (new gaps do not erase the user's record); duplicate or future check-ins do not inflate it.
+- User verification: dedicated actual route acceptance in `apps/lycium-web/e2e/jan2-life.spec.ts`; targeted deterministic life/goal/habit/reading/journal model tests passed (24/24). Integrated desktop/mobile, CI and live acceptance pending release. No quality score, maturity, visibility, or storage contract change.
+- Remaining: Flexible schedules and synchronization remain future work.

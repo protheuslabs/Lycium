@@ -78,3 +78,10 @@ These user-supplied proposals are candidates, not verified gaps. Audit the curre
 A blank rate looked like a zero-interest loan; a tiny positive rate could display infinity. The flow now waits for required terms and returns $100.00/month for $1,200 over 12 months at both zero and 1e-14% to displayed precision, with a finite schedule. Inputs remain local; taxes, insurance and fees are out of scope. Next: round-trip exported schedules against displayed cents.
 
 - Quality dimensions: correctness and reliability; no score change.
+
+
+## 2027-01-02 scoped workflow refinement
+
+Existing Bankrate/Calculator.net amortization references and prior pinned NumPy Financial v1.0.0 reference-only decision suffice. Fixed-payment schedules previously could not model a recurring extra principal payment, leaving early-payoff planning to an external calculator. Added optional nonnegative extra principal per month, capped the last installment, stopped rows at actual payoff, and surfaced months saved; the exported schedule follows the same calculation. The base principal and rate workflow remains unchanged. Deterministic zero-rate and interest-bearing model tests verify early payoff, principal conservation, lower interest and last balance; dedicated browser case verifies CSV. No upstream source copied or dependency added. Next: separately validate displayed-cent rounding conventions against a lender schedule.
+
+Evidence: source-inspected against main; focused model suites 49/49 passed (where applicable), dedicated user-facing route regression in `e2e/jan2-business.spec.ts` prepared for integrated desktop/mobile verification. No maturity or score changes; production verification pending.

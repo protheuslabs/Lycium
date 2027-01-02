@@ -16,3 +16,9 @@ export function updateReadingPage(book: BookProgress, raw: string): BookProgress
   if (!raw.trim() || !Number.isSafeInteger(value) || value < 0) return book;
   return { ...book, currentPage: Math.min(book.totalPages, value) };
 }
+
+export type ReadingStatus = "all" | "active" | "finished";
+
+export function filterReadingBooks(books: readonly BookProgress[], status: ReadingStatus): BookProgress[] {
+  return books.filter(book => status === "all" || (book.currentPage >= book.totalPages) === (status === "finished"));
+}

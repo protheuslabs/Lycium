@@ -10,18 +10,20 @@ export function compoundBalance(principal: number, contributionPerPeriod: number
   return { balance, contributions: principal + contributionPerPeriod * periods, periods };
 }
 
-export function calculateLoan(principal: number, annualRatePercent: number, termMonths: number) {
+export function calculateLoan(principal: number, annualRatePercent: number, termMonths: number, extraPayment = 0) {
   if (![principal, annualRatePercent, termMonths].every(Number.isFinite) || principal <= 0 || annualRatePercent < 0 || annualRatePercent > 1000 || !Number.isInteger(termMonths) || termMonths < 1 || termMonths > 1200) throw new Error("Enter a positive principal, a nonnegative annual rate, and a whole term from 1 to 1,200 months.");
+  if (!Number.isFinite(extraPayment) || extraPayment < 0) throw new Error("Enter a nonnegative extra principal payment.");
   const monthlyRate = annualRatePercent / 1200;
   const payment = monthlyRate === 0 ? principal / termMonths : principal * (monthlyRate / -Math.expm1(-termMonths * Math.log1p(monthlyRate)));
   if (!Number.isFinite(payment)) throw new Error("The monthly payment exceeds the supported numeric range.");
   let balance = principal;
-  const schedule = Array.from({ length: termMonths }, (_, index) => {
+  const schedule: { payment: number; principal: number; interest: number; balance: number }[] = [];
+  for (let index = 0; index < termMonths && balance > 0; index++) {
     const interest = balance * monthlyRate;
-    const principalPaid = index === termMonths - 1 ? balance : payment - interest;
+    const principalPaid = index === termMonths - 1 ? balance : Math.min(balance, payment - interest + extraPayment);
     balance = Math.max(0, balance - principalPaid);
-    return { payment: index === termMonths - 1 ? principalPaid + interest : payment, principal: principalPaid, interest, balance };
-  });
+    schedule.push({ payment: principalPaid + interest, principal: principalPaid, interest, balance });
+  }
   const totalPaid = schedule.reduce((sum, row) => sum + row.payment, 0);
   const totalInterest = schedule.reduce((sum, row) => sum + row.interest, 0);
   if (!Number.isFinite(totalPaid) || !Number.isFinite(totalInterest)) throw new Error("The loan total exceeds the supported numeric range.");

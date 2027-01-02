@@ -6,7 +6,7 @@ subject: "General"
 route: /utilities/signature-maker
 priority: standard
 review_status: implementation-audited-partial-browser-review-pending
-last_substantive_review: 2026-12-29
+last_substantive_review: 2027-01-02
 ---
 
 # Signature Maker
@@ -40,3 +40,10 @@ Undo is reversible with Redo until a new stroke or Clear. Optional trim removes 
 Existing Signature Pad MIT reference-only and SignWell workflow: commit the actual release coordinate even when no final pointer-move event is delivered; cancel/discard an interrupted active stroke without committing it or clearing redo history. Retain existing canvas/stroke implementation, no source copied; physical pen capture remains unverified.
 
 Verification: related model suite passed (15 tests across QR, checksum, redaction, and Code 39); dec29-media.spec.ts added for representative UI/download, pointer and error paths. Browser and deployment verification pending; no score or maturity promotion.
+
+## 2027-01-02 scoped workflow pass
+
+Existing Signature Pad 5.1.10 MIT reference-only and SignWell clearing/export workflows retained; native Canvas and point arrays already support the needed recovery, with no copied code or dependency.
+- Recover accidentally cleared signatures including previous undo and redo history until a fresh completed stroke is added. An interrupted stroke does not discard the recovery opportunity.
+- Export, undo, redo and clear cannot act during unfinished strokes. Guard export at the function boundary and ignore non-primary/right pointer input.
+- Browser cases compare actual canvas bytes before clear and after restore, verify new stroke supersedes restore, and check export/clear are disabled during active drawing. Browser and deployment confirmation pending; physical pen input and comparative parity unverified. No rating change.

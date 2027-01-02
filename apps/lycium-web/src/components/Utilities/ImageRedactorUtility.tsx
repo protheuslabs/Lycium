@@ -7,6 +7,7 @@ import {
   cropRectToSource,
   sourceRectToCrop,
   normalizeRect,
+  orderRedactionLayers,
   type CropPreset,
   type ImageExportFormat,
   type RedactionBox,
@@ -25,20 +26,31 @@ export function ImageRedactorUtility() {
   const [dragCurrent, setDragCurrent] = useState<{ x: number; y: number } | null>(null);
   const [status, setStatus] = useState("");
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const loadGeneration = useRef(0);
+  const [loading, setLoading] = useState(false);
+  useEffect(() => () => { ++loadGeneration.current; }, []);
 
   const loadFile = (file: File | undefined) => {
-    if (!file || !file.type.startsWith("image/")) { setStatus("Select a PNG, JPEG, or WebP image file."); return; }
+    if (!file) return;
+    const generation = ++loadGeneration.current;
+    setLoading(false);
+    if (!file.type.startsWith("image/")) { setStatus("Select a PNG, JPEG, or WebP image file."); return; }
+    setLoading(true); setDragStart(null); setDragCurrent(null); setStatus("Decoding selected image…");
     const url = URL.createObjectURL(file);
     const img = new Image();
     img.onload = () => {
+      URL.revokeObjectURL(url);
+      if (generation !== loadGeneration.current) return;
+      setLoading(false);
       setImageEl(img);
       setBoxes([]);
       setStatus(`Loaded ${file.name} (${img.naturalWidth}×${img.naturalHeight}). Drag over sensitive info to redact.`);
-      URL.revokeObjectURL(url);
     };
     img.onerror = () => {
-      setStatus("Could not decode the selected image.");
       URL.revokeObjectURL(url);
+      if (generation !== loadGeneration.current) return;
+      setLoading(false);
+      setStatus("Could not decode the selected image. Previous edits are unchanged.");
     };
     img.src = url;
   };
@@ -61,7 +73,7 @@ export function ImageRedactorUtility() {
     if (dragStart && dragCurrent) {
       drawBoxes.push({ ...normalizeRect(dragStart.x, dragStart.y, dragCurrent.x, dragCurrent.y), mode });
     }
-    for (const box of drawBoxes) {
+    for (const box of orderRedactionLayers(drawBoxes)) {
       const rx = Math.floor(box.x * canvas.width);
       const ry = Math.floor(box.y * canvas.height);
       const rw = Math.max(1, Math.ceil((box.x + box.width) * canvas.width) - rx);
@@ -92,7 +104,7 @@ export function ImageRedactorUtility() {
 
   const exportImage = () => {
     const canvas = canvasRef.current;
-    if (!canvas || !imageEl) return;
+    if (!canvas || !imageEl || loading || dragStart) return;
     canvas.toBlob(
       blob => {
         if (!blob || blob.type !== format) { setStatus("The selected format could not be exported. Try PNG instead."); return; }
@@ -118,10 +130,10 @@ export function ImageRedactorUtility() {
         </label>
         {imageEl && (
           <>
-            <button type="button" className="utility-chip" onClick={() => setBoxes(curr => curr.slice(0, -1))} disabled={!boxes.length}>
+            <button type="button" className="utility-chip" onClick={() => setBoxes(curr => curr.slice(0, -1))} disabled={loading || !boxes.length}>
               <RotateCcw size={13} /> Undo box
             </button>
-            <button type="button" className="utility-chip" onClick={() => setBoxes([])} disabled={!boxes.length}>Clear boxes</button>
+            <button type="button" className="utility-chip" onClick={() => setBoxes([])} disabled={loading || !boxes.length}>Clear boxes</button>
           </>
         )}
       </div>
@@ -129,14 +141,14 @@ export function ImageRedactorUtility() {
       <div className="utility-subgrid">
         <label className="utility-chem-field">
           <span>Redaction brush</span>
-          <select value={mode} onChange={e => setMode(e.target.value as RedactionMode)}>
+          <select disabled={loading || !!dragStart} value={mode} onChange={e => setMode(e.target.value as RedactionMode)}>
             <option value="blackout">Solid blackout</option>
             <option value="pixelate">Mosaic pixelate</option>
           </select>
         </label>
         <label className="utility-chem-field">
           <span>Crop aspect preset</span>
-          <select value={preset} onChange={e => setPreset(e.target.value as CropPreset)}>
+          <select disabled={loading || !!dragStart} value={preset} onChange={e => setPreset(e.target.value as CropPreset)}>
             <option value="free">Original aspect</option>
             <option value="16:9">16:9 Slide</option>
             <option value="4:3">4:3 Standard</option>
@@ -146,7 +158,7 @@ export function ImageRedactorUtility() {
         </label>
         <label className="utility-chem-field">
           <span>Max width (px)</span>
-          <input inputMode="numeric" value={maxWidth} onChange={e => setMaxWidth(e.target.value)} />
+          <input disabled={loading || !!dragStart} inputMode="numeric" value={maxWidth} onChange={e => setMaxWidth(e.target.value)} />
         </label>
         <label className="utility-chem-field">
           <span>Output format</span>
@@ -158,14 +170,14 @@ export function ImageRedactorUtility() {
       </div>
 
       <small>Output is resized proportionally to fit within 4096 pixels on either axis.</small>
-      {mode === "pixelate" && <small>Pixelation can leave recognizable details. Use solid blackout for sensitive information.</small>}
+      {(mode === "pixelate" || boxes.some(box => box.mode === "pixelate")) && <small>Pixelation can leave recognizable details. Use solid blackout for sensitive information.</small>}
       {imageEl ? (
         <>
           <div className="utility-canvas-wrap">
             <canvas
               style={{ touchAction: "none" }}
               ref={canvasRef}
-              onPointerDown={e => { e.currentTarget.setPointerCapture(e.pointerId); const pt = toNormalizedCoords(e); setDragStart(pt); setDragCurrent(pt); }}
+              onPointerDown={e => { if (loading || e.button !== 0 || !e.isPrimary) return; e.currentTarget.setPointerCapture(e.pointerId); const pt = toNormalizedCoords(e); setDragStart(pt); setDragCurrent(pt); }}
               onPointerMove={e => { if (dragStart) setDragCurrent(toNormalizedCoords(e)); }}
               onPointerUp={e => {
                 if (dragStart) {
@@ -181,7 +193,7 @@ export function ImageRedactorUtility() {
               onLostPointerCapture={() => { setDragStart(null); setDragCurrent(null); }}
             />
           </div>
-          <button type="button" className="utility-primary-button" onClick={exportImage} disabled={!!dragStart}>
+          <button type="button" className="utility-primary-button" onClick={exportImage} disabled={loading || !!dragStart}>
             <Download size={15} /> Export clean image
           </button>
         </>

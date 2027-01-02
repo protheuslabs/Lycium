@@ -26,6 +26,10 @@ Standard. This is a provisional initiative priority, not an adoption ranking. Re
 
 - [Calculator.net](https://www.calculator.net/) — Study a broad, free calculator directory; compare focused task entry, explanatory assumptions, results, and related-tool navigation. Do not copy its code or descriptive text.
 
+## Open-Source Implementations
+
+- **Reference only; bounded SI conversions retained locally**, reviewed 2027-01-02: [Pint](https://github.com/hgrecco/pint), commit `bbbb2451b8ffc5d65f6a1ae90f5e2b7ca7aa2703`, [SI unit definitions](https://github.com/hgrecco/pint/blob/bbbb2451b8ffc5d65f6a1ae90f5e2b7ca7aa2703/pint/default_en.txt) and [BSD-3-Clause license](https://github.com/hgrecco/pint/blob/bbbb2451b8ffc5d65f6a1ae90f5e2b7ca7aa2703/LICENSE) inspected. Commercial use/modification allowed with redistribution notices/disclaimer and non-endorsement. General Python dimensional analysis would add unnecessary runtime overhead for the existing four measurements; dependency licenses, test coverage, security and browser runtime unverified. Use SI conversion and Lycium's existing stress/strain formula; no source or dependency adopted.
+
 ## Verified baseline
 
 - Registered as a utility with a direct route and discoverable metadata in the shared tool catalog.
@@ -67,3 +71,10 @@ These user-supplied proposals are candidates, not verified gaps. Audit the curre
 Finite inputs could produce infinite stress/strain/modulus. Report an unsupported numeric range rather than displaying infinity as an engineering result.
 
 Existing references (Omni Stress and Pipeng Toolbox) retained; Dec 27 reference adequacy review sufficient for this model-only defect correction. No new code/dependency adoption. All ten new regression cases failed before the changes; 49 focused model tests passed afterward. Standalone route browser cases added in `dec28-math.spec.ts`; browser execution and production verification are part of the combined batch. Quality dimensions: functional correctness and reliability; no maturity or score change. Next: verify normal and boundary inputs across desktop/mobile and reassess wider common workflows.
+
+## 2027-01-02 scoped workflow pass
+
+- Blank load or extension were silently Number('') = zero, generating apparent measurements and a result. Require real finite decimal entries; explicit zero remains supported.
+- Add specimen units for millimeter lengths and square-millimeter area, convert consistently to the existing SI model, preserve the represented physical measurements when switching units and update specimen diagram labels. Stress and modulus stay in MPa and GPa.
+- Omni and Pipeng references already cover engineering quantities and unit-aware entry; Pint evaluated above as reference only, no adoption.
+- Verification: focused suite `jan2-math.test.ts` verifies missing measurements and conversion, 64/64 focused model cases passed overall. Standalone regression `jan2-math.spec.ts` covers lab-unit edit, SI round trip and explicit zero; browser/production validation pending. Next: representative material data and uncertainty workflow. No score/maturity promotion.

@@ -18,10 +18,11 @@ export function MarkdownEditorUtility() {
   const [copied, setCopied] = useState(false);
   const [filename, setFilename] = useState("notes.md");
   const [importError, setImportError] = useState("");
+  const [beforeImport, setBeforeImport] = useState<{ md: string; filename: string } | null>(null);
   const [activePane, setActivePane] = useState<"edit" | "preview">("edit");
   const editorRef = useRef<HTMLTextAreaElement>(null);
   const editRevision = useRef(0);
-  const updateMd = (value: string) => { editRevision.current++; setMd(value); };
+  const updateMd = (value: string) => { editRevision.current++; setMd(value); setBeforeImport(null); };
 
   const words = md.trim() ? md.trim().split(/\s+/).length : 0;
 
@@ -47,7 +48,7 @@ export function MarkdownEditorUtility() {
     if (!file) return;
     const revision = ++editRevision.current;
     if (file.size > 1024 * 1024) { setImportError("Choose a Markdown file under 1 MiB."); return; }
-    try { const content = await file.text(); if (editRevision.current !== revision) return; updateMd(content); setFilename(file.name.replace(/\.(md|markdown|txt)$/i, "") + ".md"); setImportError(""); }
+    try { const content = await file.text(); if (editRevision.current !== revision) return; setBeforeImport({ md, filename }); setMd(content); setFilename(file.name.replace(/\.(md|markdown|txt)$/i, "") + ".md"); setImportError(""); }
     catch { if (editRevision.current === revision) setImportError("Could not read this file."); }
   };
 
@@ -74,6 +75,7 @@ export function MarkdownEditorUtility() {
         <small>{words} words · {md.length} chars</small>
         <div className="utility-row-actions">
           <label className="utility-chip"><Upload size={13}/> Import <input type="file" accept=".md,.markdown,.txt,text/markdown,text/plain" hidden onChange={event => { void importFile(event.target.files?.[0]); event.currentTarget.value = ""; }}/></label>
+          <button type="button" className="utility-chip" disabled={!beforeImport} onClick={() => { if (beforeImport) { updateMd(beforeImport.md); setFilename(beforeImport.filename); } }}>Undo import</button>
           <button type="button" className="utility-chip" onClick={() => void copyMd()}>
             {copied ? <Check size={13} /> : <Copy size={13} />} {copied ? "Copied" : "Copy"}
           </button>

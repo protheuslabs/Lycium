@@ -10,10 +10,15 @@ export interface Column {
   nullable: boolean;
 }
 
+export function validPostgresIdentifier(name: string): boolean {
+  const trimmed = name.trim();
+  return Boolean(trimmed) && !trimmed.includes("\0") && new TextEncoder().encode(trimmed).length <= 63;
+}
+
 export function buildTableSql(table: string, columns: Column[]): string {
   const quote = (name: string) => '"' + name.replace(/"/g, '""') + '"';
   const names = columns.map(c => c.name.trim());
-  if (!table.trim() || !names.length || names.some(n => !n) || new Set(names).size !== names.length || [table, ...names].some(n => n.includes("\0"))) return "";
+  if (!validPostgresIdentifier(table) || !names.length || names.some(n => !validPostgresIdentifier(n)) || new Set(names).size !== names.length) return "";
   const primary = columns.filter(c => c.pk);
   const definitions = columns.map(c => `  ${quote(c.name.trim())} ${c.type}${!c.nullable || c.pk ? " NOT NULL" : ""}`);
   if (primary.length) definitions.push(`  PRIMARY KEY (${primary.map(c => quote(c.name.trim())).join(", ")})`);
@@ -33,7 +38,7 @@ export function DatabaseDesignerUtility() {
 
   const addColumn = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!colName.trim() || columns.some(c => c.name.trim() === colName.trim())) return;
+    if (!validPostgresIdentifier(colName) || columns.some(c => c.name.trim() === colName.trim())) return;
     setColumns((prev) => [...prev, { id: crypto.randomUUID(), name: colName.trim(), type: colType, pk: false, nullable: true }]);
     setColName("");
   };
@@ -47,6 +52,14 @@ export function DatabaseDesignerUtility() {
     setTimeout(() => setCopied(false), 1500);
   };
 
+  const downloadSql = () => {
+    if (!sql) return;
+    const stem = tableName.trim().replace(/[^a-zA-Z0-9_-]+/g, "-").replace(/^-|-$/g, "") || "table";
+    const url = URL.createObjectURL(new Blob([sql + "\n"], { type: "text/plain;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url; link.download = stem + ".sql"; link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+  };
   return (
     <div className="space-y-4">
       <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
@@ -79,7 +92,7 @@ export function DatabaseDesignerUtility() {
           <option value="TIMESTAMPTZ">TIMESTAMPTZ</option>
           <option value="JSONB">JSONB</option>
         </select>
-        <button type="submit" disabled={!colName.trim() || columns.some(c => c.name.trim() === colName.trim())} className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">
+        <button type="submit" disabled={!validPostgresIdentifier(colName) || columns.some(c => c.name.trim() === colName.trim())} className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">
           Add Column
         </button>
       </form>
@@ -93,13 +106,13 @@ export function DatabaseDesignerUtility() {
           <button type="button" aria-label={`Remove column ${index + 1}`} onClick={() => setColumns(current => current.filter(c => c.id !== column.id))}>Remove</button>
         </div>)}
       </section>
-      {!sql && <p role="alert">Enter a table name and at least one uniquely named column.</p>}
+      {!sql && <p role="alert">Enter a table name and at least one uniquely named column. PostgreSQL identifiers must be at most 63 UTF-8 bytes.</p>}
       <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
         <div className="mb-2 flex items-center justify-between">
           <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">Generated SQL</span>
           <button type="button" onClick={copySql} disabled={!sql} className="rounded border border-slate-300 px-2.5 py-1 text-xs dark:border-slate-700">
             {copied ? "Copied!" : "Copy SQL"}
-          </button>
+          </button><button type="button" onClick={downloadSql} disabled={!sql} className="rounded border px-2.5 py-1 text-xs">Download SQL</button>
         </div>
         <pre className="overflow-auto rounded-lg bg-slate-50 p-3 font-mono text-xs dark:bg-slate-950">{sql}</pre>
       </div>

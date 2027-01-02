@@ -56,3 +56,11 @@ Acceptance: all 10 desktop/mobile cases in `e2e/dec26-household.spec.ts` passed 
 Restore the most recently individually removed grocery at its original list position with gathered state intact, including when the list became empty; cancel a removed item editing draft. Existing Bring/AnyList documented checklist workflows and pinned Mealie reference support recovery of local list state. No code imported. Route acceptance in e2e/dec29-life.spec.ts. Remaining: quantities and meal-to-grocery associations.
 
 Quality dimensions: functional completeness, reliability, UI/UX. Existing reference coverage and local-only storage/privacy retained; no maturity change. Integrated desktop/mobile and production verification pending.
+
+
+## 2027-01-02 bounded workflow refinement
+
+- Reference-driven selection: Bring/AnyList checklist editing workflows and existing pinned reference-only Mealie recipe/shopping-list implementation. No new external dependency or external source copied; use existing browser-local state, shared search/recovery helpers and data model. Existing upstream implementation evidence remains reference-only, not a licensing or parity claim.
+- Improvement: Grouped clear undo previously appended gathered goods at the end, destroying checklist order. Save each clear's item positions, then reverse the clear batches in chronological undo order; repeated clear actions restore every gathered item at its previous position while preserving later edits on remaining items.
+- User verification: dedicated actual route acceptance in `apps/lycium-web/e2e/jan2-life.spec.ts`; targeted deterministic life/goal/habit/reading/journal model tests passed (24/24). Integrated desktop/mobile, CI and live acceptance pending release. No quality score, maturity, visibility, or storage contract change.
+- Remaining: No meal-to-grocery integration or quantities.

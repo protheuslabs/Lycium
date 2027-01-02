@@ -63,9 +63,12 @@ export function solveKinematicsProfile(
   const v = equation === "velocity" ? full.finalVelocity! : u + a * t;
   const s = equation === "displacement" ? full.displacement! : u * t + 0.5 * a * t * t;
   const steps = 24;
-  const times = Array.from({ length: steps + 1 }, (_, i) => (t >= 0 ? (t * i) / steps : 0));
+  const times = Array.from({ length: steps + 1 }, (_, i) => t * (i / steps));
   const positions = times.map(tau => u * tau + 0.5 * a * tau * tau);
   const velocities = times.map(tau => u + a * tau);
+  if (![v, s, ...times, ...positions, ...velocities].every(Number.isFinite)) {
+    throw new Error("The motion profile is outside the supported numeric range.");
+  }
   return { solvedValue, initialVelocity: u, finalVelocity: v, acceleration: a, time: t, displacement: s, times, positions, velocities };
 }
 
@@ -75,6 +78,23 @@ export function calculateTorque(forceN: number, leverArmM: number, angleDegrees:
   const torque = forceN * (leverArmM * Math.sin(angleDegrees * Math.PI / 180));
   if (!Number.isFinite(torque)) throw new Error("The result is outside the supported numeric range.");
   return torque;
+}
+
+export type StressInputUnits = "si" | "laboratory";
+export function stressInputsToSI(values: [string, string, string, string], units: StressInputUnits): [number, number, number, number] {
+  if (values.some(value => !value.trim())) throw new Error("Enter every measurement before calculating.");
+  const numbers = values.map(value => {
+    const literal = value.trim().replace(/−/g, "-");
+    if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(literal)) throw new Error("Use finite decimal measurements.");
+    return Number(literal);
+  }) as [number, number, number, number];
+  const [force, area, length, extension] = numbers;
+  const converted: [number, number, number, number] = units === "laboratory"
+    ? [force, area / 1e6, length / 1000, extension / 1000] : numbers;
+  if (converted.some((value, index) => !Number.isFinite(value) || (value === 0 && numbers[index] !== 0))) {
+    throw new Error("The measurements are outside the supported numeric range.");
+  }
+  return converted;
 }
 
 export function calculateStressStrain(forceN: number, areaM2: number, originalLengthM: number, extensionM: number) {

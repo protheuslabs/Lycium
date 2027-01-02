@@ -29,3 +29,11 @@ export function mergeJournalBackup(current: Record<string, string>, backup: Reco
   const additions = Object.entries(backup).filter(([day]) => !Object.prototype.hasOwnProperty.call(current, day));
   return { entries: { ...current, ...Object.fromEntries(additions) }, added: additions.length, skipped: Object.keys(backup).length - additions.length };
 }
+
+/** Search recorded dates and text together with whitespace-delimited terms. */
+export function findJournalDates(entries: Record<string, string>, query: string): string[] {
+  const terms = query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+  return Object.keys(entries).filter(day => entries[day]?.trim() &&
+    terms.every(term => (day + " " + entries[day]).toLocaleLowerCase().includes(term))
+  ).sort().reverse();
+}

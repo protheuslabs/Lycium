@@ -11,6 +11,9 @@ export function SignatureMakerUtility() {
   const active = useRef<{ pointer: number; stroke: Stroke } | null>(null);
   const strokes = useRef<Stroke[]>([]);
   const redoStrokes = useRef<Stroke[]>([]);
+  const cleared = useRef<{ strokes: Stroke[]; redo: Stroke[] } | null>(null);
+  const [canRestore, setCanRestore] = useState(false);
+  const [drawing, setDrawing] = useState(false);
   const [redoCount, setRedoCount] = useState(0);
   const [crop, setCrop] = useState(false);
   const [color, setColor] = useState("#0f172a");
@@ -40,16 +43,17 @@ export function SignatureMakerUtility() {
     const final = point(event);
     const last = active.current.stroke.points.at(-1);
     if (!last || last.x !== final.x || last.y !== final.y) active.current.stroke.points.push(final);
-    strokes.current.push(active.current.stroke); redoStrokes.current = []; setRedoCount(0); active.current = null; setCount(strokes.current.length); redraw();
+    strokes.current.push(active.current.stroke); redoStrokes.current = []; setRedoCount(0); active.current = null; setDrawing(false); cleared.current = null; setCanRestore(false); setCount(strokes.current.length); redraw();
   };
   const cancel = (event: React.PointerEvent<HTMLCanvasElement>) => {
     if (active.current?.pointer !== event.pointerId) return;
     active.current = null;
+    setDrawing(false);
     redraw();
   };
   const download = () => {
     let source = canvasRef.current;
-    if (!source) return;
+    if (!source || active.current || !strokes.current.length) return;
     if (crop) {
       const pixels = source.getContext("2d")?.getImageData(0, 0, source.width, source.height).data;
       if (!pixels) return;
@@ -74,18 +78,19 @@ export function SignatureMakerUtility() {
       <label className="inline-flex items-center gap-2 text-sm">Ink <input type="color" value={color} onChange={event => setColor(event.target.value)}/></label>
       <label className="inline-flex items-center gap-2 text-sm">Width <input type="range" min={1} max={10} value={width} onChange={event => setWidth(Number(event.target.value))}/><output>{width}px</output></label>
       <div className="flex flex-wrap gap-2">
-        <button type="button" className="utility-chip" disabled={!count} onClick={() => { const stroke = strokes.current.pop(); if (stroke) redoStrokes.current.push(stroke); setRedoCount(redoStrokes.current.length); setCount(strokes.current.length); redraw(); }}><Undo2 size={14}/> Undo</button>
-        <button type="button" className="utility-chip" disabled={!redoCount} onClick={() => { const stroke = redoStrokes.current.pop(); if (stroke) strokes.current.push(stroke); setRedoCount(redoStrokes.current.length); setCount(strokes.current.length); redraw(); }}><Redo2 size={14}/> Redo</button>
-        <button type="button" className="utility-chip" disabled={!count && !redoCount} onClick={() => { redoStrokes.current = []; setRedoCount(0); strokes.current = []; active.current = null; setCount(0); redraw(); }}><RotateCcw size={14}/> Clear</button>
-        <button type="button" className="utility-primary-button" disabled={!count} onClick={download}><Download size={14}/> PNG</button>
+        <button type="button" className="utility-chip" disabled={drawing || !count} onClick={() => { const stroke = strokes.current.pop(); if (stroke) redoStrokes.current.push(stroke); setRedoCount(redoStrokes.current.length); setCount(strokes.current.length); redraw(); }}><Undo2 size={14}/> Undo</button>
+        <button type="button" className="utility-chip" disabled={drawing || !redoCount} onClick={() => { const stroke = redoStrokes.current.pop(); if (stroke) strokes.current.push(stroke); setRedoCount(redoStrokes.current.length); setCount(strokes.current.length); redraw(); }}><Redo2 size={14}/> Redo</button>
+        <button type="button" className="utility-chip" disabled={drawing || (!count && !redoCount)} onClick={() => { cleared.current = { strokes: [...strokes.current], redo: [...redoStrokes.current] }; setCanRestore(true); redoStrokes.current = []; setRedoCount(0); strokes.current = []; setCount(0); redraw(); }}><RotateCcw size={14}/> Clear</button>
+        {canRestore && <button type="button" className="utility-chip" disabled={drawing} onClick={() => { const previous = cleared.current; if (!previous) return; strokes.current = previous.strokes; redoStrokes.current = previous.redo; cleared.current = null; setCanRestore(false); setCount(strokes.current.length); setRedoCount(redoStrokes.current.length); redraw(); }}>Restore cleared signature</button>}
+        <button type="button" className="utility-primary-button" disabled={drawing || !count} onClick={download}><Download size={14}/> PNG</button>
       </div>
     </div>
     <canvas ref={canvasRef} width={900} height={300} aria-label="Signature drawing area"
       className="w-full rounded-xl border bg-white" style={{ touchAction: "none", cursor: "crosshair" }}
       onPointerDown={event => {
-        if (active.current) return;
+        if (active.current || event.button !== 0 || !event.isPrimary) return;
         event.currentTarget.setPointerCapture(event.pointerId);
-        active.current = { pointer: event.pointerId, stroke: { color, width, points: [point(event)] } }; redraw();
+        active.current = { pointer: event.pointerId, stroke: { color, width, points: [point(event)] } }; setDrawing(true); redraw();
       }}
       onPointerMove={event => {
         if (active.current?.pointer !== event.pointerId) return;

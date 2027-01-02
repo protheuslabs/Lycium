@@ -70,3 +70,10 @@ These user-supplied proposals are candidates, not verified gaps. Audit the curre
 - Blank rate, years and amount previously became zero and returned plausible but misleading estimates and charts. Require each field to be explicitly entered, preserving explicit zero; suppressed chart and result when input incomplete. Existing model reused, no new code dependency. Standalone desktop/mobile and dark Quick Tools regressions passed; production deployment pending. No rating change.
 
 Dec22 candidate verification: production-mode build/typecheck, 28 focused model tests (three suites), eight dedicated standalone desktop/mobile checks and two dark Quick Tools workflow checks passed. The new distribution test initially used a mismatched label locator; switched to the observed accessible combobox role without changing the output assertion. No production verification or rating promotion.
+
+
+## 2027-01-02 scoped workflow refinement
+
+Existing Calculator.net fixed-rate workflow and BLS CPI reference are sufficient; no historical CPI data is claimed. Fractional-year planning was rejected by a whole-year-only guard despite the existing exponential model. Allow finite durations in 0–500 years, explain partial-year scenarios, and test 21% for half a year ($100 to $110; $90.91 real purchasing power). Native model and existing chart reused; no dependency or source adoption. Next: consider time unit selection and actual historical data only when evidence and source fit justify it.
+
+Evidence: source-inspected against main; focused model suites 49/49 passed (where applicable), dedicated user-facing route regression in `e2e/jan2-business.spec.ts` prepared for integrated desktop/mobile verification. No maturity or score changes; production verification pending.

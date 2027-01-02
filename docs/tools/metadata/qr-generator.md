@@ -6,7 +6,7 @@ subject: "Study & Teaching"
 route: /utilities/qr-generator
 priority: standard
 review_status: implementation-audited-partial-browser-review-pending
-last_substantive_review: 2026-12-29
+last_substantive_review: 2027-01-02
 ---
 
 # QR Code and Card Generator
@@ -59,3 +59,10 @@ Retain existing direct dependency uqr 0.1.3 from lockfile; installed MIT license
 Existing goQR/Wi-Fi benchmark and installed MIT uqr 0.1.3 retained: add optional email message (encoded with CRLF, escaped subject/body) and reject malformed multi-recipient or query-injected addresses before generating. No new dependency; actual phone email-app handoff remains unverified.
 
 Verification: related model suite passed (15 tests across QR, checksum, redaction, and Code 39); dec29-media.spec.ts added for representative UI/download, pointer and error paths. Browser and deployment verification pending; no score or maturity promotion.
+
+## 2027-01-02 scoped workflow pass
+
+Existing goQR, QR Code Generator Wi-Fi and ZXing content references retained for payload and download workflows. The installed uqr 0.1.3 license (MIT Project Nayuki / Anthony Fu) was reviewed again; package's existing dist/index.mjs encode/renderSVG and lockfile remain unchanged; no dependencies, source copies or remote generation.
+- Functional workflow: multiline plain text can be entered in the QR field; an explicit option preserves leading and trailing whitespace for exact text, while existing default URL trimming remains intact.
+- Interoperability: choose an integer-module PNG raster size with live exact pixel dimensions (compact to print); maintain sharp square modules and existing quiet zones, and keep the same SVG symbol. Changes clear previous download status.
+- Model tests cover exact text and bounded integer raster dimensions. Browser tests compare actual exported SVG to the selected payload encoding and PNG header's actual dimensions. Scoped models passed; browser, camera scanning and deployment confirmation pending. Mobile physical camera scanning not independently evaluated; no score change.

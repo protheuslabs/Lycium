@@ -33,3 +33,15 @@ it("removes selected filler cleanly at boundaries without altering other occurre
   expect(removeClarityFiller("really really useful",7,13,"really")).toBe("really useful");
   expect(removeClarityFiller("changed",0,6,"really")).toBe("changed");
 });
+
+it("keeps overlapping passive and filler annotations reviewable without duplicating text", () => {
+  const draft = "The test was really conducted. The test was quickly repeated.";
+  const report = analyzeWritingClarity(draft);
+  expect(report.passiveCount).toBe(2);
+  expect(report.fillerCount).toBe(1);
+  expect(report.spans.map(span => span.text).join("")).toBe(draft);
+  expect(report.spans.filter(span => span.kind === "filler").map(span => span.text)).toEqual(["really"]);
+  expect(report.spans.filter(span => span.kind === "passive").map(span => span.text)).toEqual(["was ", " conducted", "was quickly repeated"]);
+  const offset = draft.indexOf("really");
+  expect(removeClarityFiller(draft, offset, offset + 6, "really")).toBe("The test was conducted. The test was quickly repeated.");
+});

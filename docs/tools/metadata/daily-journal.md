@@ -43,3 +43,11 @@ Verification: scoped minified React production-mode component workflows on Deskt
 ## 2026-12-28 recorded-days consistency
 
 The empty-entry date was counted as a recorded day but omitted from the jump-to-entry list. Count and enable navigation only for actual text, while preserving blank backup records and the existing import-conflict policy (Day One/Joplin references remain relevant). Route regression in `e2e/dec28-life.spec.ts` exercises writing, clearing, reload and backup availability. No external dependency or maturity promotion. Next: inspect search navigation when many entries exist.
+
+
+## 2027-01-02 bounded workflow refinement
+
+- Reference-driven selection: Day One and Joplin documented portable journals, with the existing browser-local date-to-text shape kept intact. No new external dependency or external source copied; use existing browser-local state, shared search/recovery helpers and data model. Existing upstream implementation evidence remains reference-only, not a licensing or parity claim.
+- Improvement: Search previously required an exact contiguous text substring and did not provide any match count or date lookup. Search combines recorded dates and text using case-insensitive terms (including a partial ISO date), excludes blank entries, reports matches, disables an empty jump list and provides a clear-search action.
+- User verification: dedicated actual route acceptance in `apps/lycium-web/e2e/jan2-life.spec.ts`; targeted deterministic life/goal/habit/reading/journal model tests passed (24/24). Integrated desktop/mobile, CI and live acceptance pending release. No quality score, maturity, visibility, or storage contract change.
+- Remaining: No full-text indexing, encryption or synchronization.

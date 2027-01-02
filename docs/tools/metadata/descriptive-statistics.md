@@ -24,6 +24,10 @@ Standard. This is a provisional initiative priority, not an adoption ranking. Re
 - [Desmos Graphing Calculator guide](https://help.desmos.com/hc/en-us/articles/202529279-Desmos-Graphing-Calculator-User-Guide) — Study expression-first interaction, graph settings, keyboard access, and share/export affordances.
 - [Calculator.net](https://www.calculator.net/) — Study a broad, free calculator directory; compare focused task entry, explanatory assumptions, results, and related-tool navigation. Do not copy its code or descriptive text.
 
+## Open-Source Implementations
+
+- **Reference only; local statistical model retained**, reviewed 2027-01-02: [simple-statistics](https://github.com/simple-statistics/simple-statistics) commit `bfd6fa3680b27dd83c0a1beb4fc17aa1298f421f` (manifest version 8.0.1), [sample variance implementation](https://github.com/simple-statistics/simple-statistics/blob/bfd6fa3680b27dd83c0a1beb4fc17aa1298f421f/src/sample_variance.js), [tests](https://github.com/simple-statistics/simple-statistics/blob/bfd6fa3680b27dd83c0a1beb4fc17aa1298f421f/test/sample_variance.test.js), [manifest](https://github.com/simple-statistics/simple-statistics/blob/bfd6fa3680b27dd83c0a1beb4fc17aa1298f421f/package.json), and [ISC license](https://github.com/simple-statistics/simple-statistics/blob/bfd6fa3680b27dd83c0a1beb4fc17aa1298f421f/LICENSE) inspected. Permits commercial use, copying and modification with copyright/permission notices. The testable local population statistic can be reused to compute sample variance with a distinct n − 1 denominator; package adoption is unnecessary, dependency terms/security/deployment not fully assessed. No source adopted.
+
 ## Verified baseline
 
 - Registered as a utility with a direct route and discoverable metadata in the shared tool catalog.
@@ -59,3 +63,9 @@ Inspect the actual desktop and mobile tool, light and dark themes, primary inter
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
 - [x] Add a box-and-whisker plot with labeled quartiles, median and outliers. Implemented from the existing median-of-halves statistics; outliers use the 1.5×IQR rule. Browser review verified desktop/mobile layout, the outlier case and an accessible description. TypeScript and metadata validation pass; standalone Playwright runner is blocked by sandbox process permissions.
+
+## 2027-01-02 scoped workflow pass
+
+- Previous output supplied only population variance/standard deviation; learners with a sample had to calculate the n − 1 correction elsewhere. Display both independently labeled statistics; mark sample dispersion undefined for one value, preserving the existing median-of-halves convention and population results.
+- Existing graphing/calculator references remain sufficient for simple-tool floor. New technical documentation inspected at pinned simple-statistics source/tests above distinguishes sample and population calculations. No dependency or source adoption.
+- Verification: `jan2-math.test.ts` shows expected results for [1,2,3] and singleton; 64/64 focused model cases passed overall. `jan2-math.spec.ts` covers corresponding UI; shared browser/production verification pending. Next: explicit quartile-method selection and larger inputs. No score/maturity promotion.

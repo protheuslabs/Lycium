@@ -45,3 +45,10 @@ Direction is editable per KPI, defaults to the existing higher-is-better mode an
 ## 2026-12-28 scoped workflow refinement
 
 Existing Geckoboard/Databox documented goal workflows support editable metric definitions; source review found names/units immutable after creation and tiny nonzero gaps rendered as zero. Added explicit name/unit edit/save/cancel retaining values and goal direction, and scientific display for sub-millithreshold gaps. Existing KPI model and local CSV primitives reused, no dependency or external code. New model and route coverage test small nonzero gaps and persistence. Independent production verification pending.
+
+
+## 2027-01-02 scoped workflow refinement
+
+Existing Databox, Geckoboard and IBM target references and prior pinned Grafana reference-only threshold tests remain suitable. Updating numeric KPI fields could not clear or hold an intermediate invalid draft because values were immediately coerced back to the previously stored number. Allow a temporary invalid draft with accessible feedback, retain last valid target/current and chart, commit valid numbers without changing the existing goal direction, and restore valid display on blur. Reused local model, no dependency/source adoption. Next: assess metric history/period comparison.
+
+Evidence: source-inspected against main; focused model suites 49/49 passed (where applicable), dedicated user-facing route regression in `e2e/jan2-business.spec.ts` prepared for integrated desktop/mobile verification. No maturity or score changes; production verification pending.

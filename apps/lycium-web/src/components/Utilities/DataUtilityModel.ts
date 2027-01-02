@@ -19,13 +19,17 @@ export function calculateRoi(initialCost: number, finalValue: number) {
 /** CAGR assumes one initial investment and one terminal value, with no interim cash flows. */
 export function annualizedRoi(initialCost: number, finalValue: number, years: number) {
   if (![initialCost, finalValue, years].every(Number.isFinite) || initialCost <= 0 || finalValue < 0 || years <= 0 || years > 100) throw new Error("Enter a positive initial cost, a nonnegative final value, and a duration greater than 0 and at most 100 years.");
-  const percent = finalValue === 0 ? -100 : ((finalValue / initialCost) ** (1 / years) - 1) * 100;
+  // Avoid intermediate ratio overflow or underflow if the annualized result is finite.
+  const relativeChange = (finalValue - initialCost) / initialCost;
+  const logGrowth = relativeChange > -0.5 && relativeChange < 0.5
+    ? Math.log1p(relativeChange) : Math.log(finalValue) - Math.log(initialCost);
+  const percent = finalValue === 0 ? -100 : Math.expm1(logGrowth / years) * 100;
   if (!Number.isFinite(percent)) throw new Error("The annualized return is outside the supported range.");
   return percent;
 }
 
 export function adjustForInflation(amount: number, annualInflationPercent: number, years: number) {
-  if (![amount, annualInflationPercent, years].every(Number.isFinite) || amount < 0 || annualInflationPercent <= -100 || annualInflationPercent > 1000 || !Number.isInteger(years) || years < 0 || years > 500) throw new Error("Use a nonnegative amount, an annual inflation rate above −100%, and a whole duration from 0 to 500 years.");
+  if (![amount, annualInflationPercent, years].every(Number.isFinite) || amount < 0 || annualInflationPercent <= -100 || annualInflationPercent > 1000 || years < 0 || years > 500) throw new Error("Use a nonnegative amount, an annual inflation rate above −100%, and a duration from 0 to 500 years.");
   const factor = (1 + annualInflationPercent / 100) ** years;
   const adjusted = amount * factor;
   if (!Number.isFinite(adjusted)) throw new Error("The adjusted amount exceeds the supported numeric range.");

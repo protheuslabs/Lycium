@@ -70,3 +70,10 @@ These user-supplied proposals are candidates, not verified gaps. Audit the curre
 - Clearing final value previously appeared as a total loss, and a missing duration suppressed a valid total ROI. Require explicit amounts, retain zero as a valid final value, make duration optional, and calculate CAGR only for a supplied duration; leave the existing model and scope (one initial and one final value) intact. Standalone desktop/mobile and dark Quick Tools regressions passed; production deployment pending. No quality score change.
 
 Dec22 candidate verification: production-mode build/typecheck, 28 focused model tests (three suites), eight dedicated standalone desktop/mobile checks and two dark Quick Tools workflow checks passed. The new distribution test initially used a mismatched label locator; switched to the observed accessible combobox role without changing the output assertion. No production verification or rating promotion.
+
+
+## 2027-01-02 scoped workflow refinement
+
+Existing Calculator.net and Omni total/annual return references remain suitable. Negative return previously appeared as a negative “gain”; now the loss amount is explicitly labeled, retaining the signed ROI. CAGR uses log difference/expm1 rather than a potentially underflowing intermediate ratio (the deterministic regression uses 1e250 to 1e-80 over 100 years). Local calculation only; no dependency or proprietary-source adoption. Next: validate representative holding periods and avoid implying fees or interim cash-flow support.
+
+Evidence: source-inspected against main; focused model suites 49/49 passed (where applicable), dedicated user-facing route regression in `e2e/jan2-business.spec.ts` prepared for integrated desktop/mobile verification. No maturity or score changes; production verification pending.

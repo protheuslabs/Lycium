@@ -70,3 +70,11 @@ Verification: scoped minified React production-mode component workflows on Deskt
 A nearly achieved goal (999/1000) now displays 99% until truly complete; clearing the numeric progress field no longer silently resets saved progress, while explicit zero remains valid. Existing Asana/ClickUp measurable-target references inform accurate completion feedback. Existing model reused; no code copied/dependencies adopted. Unit acceptance in goalModel.test.ts; route acceptance in e2e/dec29-life.spec.ts. Remaining: progress history.
 
 Quality dimensions: functional completeness, reliability, UI/UX. Existing reference coverage and local-only storage/privacy retained; no maturity change. Integrated desktop/mobile and production verification pending.
+
+
+## 2027-01-02 bounded workflow refinement
+
+- Reference-driven selection: GoalsOnTrack and ClickUp documented goal/milestone workflows and Todoist task hierarchy; existing reference floor met. No new external dependency or external source copied; use existing browser-local state, shared search/recovery helpers and data model. Existing upstream implementation evidence remains reference-only, not a licensing or parity claim.
+- Improvement: Previously removal erased the complete goal and milestone history without an in-session recovery path. Restore the last removed goal at its original position, including progress and milestones, without undoing unrelated changes. The collapsed milestone summary now shows completed/total milestones separately from measured outcome progress, so it remains useful without opening every goal.
+- User verification: dedicated actual route acceptance in `apps/lycium-web/e2e/jan2-life.spec.ts`; targeted deterministic life/goal/habit/reading/journal model tests passed (24/24). Integrated desktop/mobile, CI and live acceptance pending release. No quality score, maturity, visibility, or storage contract change.
+- Remaining: Progress history and cross-device continuity are still out of scope.

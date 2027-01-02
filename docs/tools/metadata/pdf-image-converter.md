@@ -31,3 +31,8 @@ No implementation selected during this metadata-only audit. Reassess existing pr
 ## 2026-12-28 reliability and workflow pass
 
 PDF24, iLovePDF and Acrobat references cover page selection and printable image layout. The old combined tool duplicated PDF processing but always rendered the first 20 pages and auto-downloaded fit-only image PDFs. The combined route now composes existing PdfToImageUtility and ImageToPdfUtility, exposing bounded selected-page rendering, per-page/ZIP results and resolution controls as well as image ordering, printable page-size/margin/orientation settings and intentional PDF download. Switching direction keeps each workspace state. No new dependency/adoption; shared existing primitives. Added browser case checks actual second-page PNG dimensions, selected PDF layout and mode-switch preservation; hosted/production verification pending.
+
+## 2027-01-02 scoped workflow pass
+
+The existing composed Images → PDF view inherits the individual page rotation and corrupt-page recovery improvements in [Image to PDF](./image-to-pdf.md). These are shared implementation changes, counted once against Image to PDF, not a separate improvement. PDF-to-PNG direction unchanged. Added actual combined-route corrupt-page recovery test; browser and deployment confirmation pending.
+Shared image-to-PDF rotation preview uses explicit scoped containment and responsive card spacing; verify both entry points. Counts remain shared once.

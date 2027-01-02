@@ -52,3 +52,11 @@ New references are documentation-based, not authenticated or hands-on comparativ
 Recover the most recently removed itinerary stop at its former position with notes and identity intact; keep Unicode trip names in downloaded Markdown filenames, with a safe descriptive fallback for punctuation-only names. Existing TripIt/Wanderlog/Tripsy documented itinerary workflows and pinned Vikunja reference inform itinerary integrity; no code imported. Route acceptance in e2e/dec29-life.spec.ts. Remaining: typed stops and map integration.
 
 Quality dimensions: functional completeness, reliability, UI/UX. Existing reference coverage and local-only storage/privacy retained; no maturity change. Integrated desktop/mobile and production verification pending.
+
+
+## 2027-01-02 bounded workflow refinement
+
+- Reference-driven selection: TripIt/Wanderlog/Tripsy documented itinerary workflows and existing Vikunja reference-only list/edit implementation. No new external dependency or external source copied; use existing browser-local state, shared search/recovery helpers and data model. Existing upstream implementation evidence remains reference-only, not a licensing or parity claim.
+- Improvement: Find itinerary stops by combined day, title, location and confirmation-note terms rather than manually scanning the full list. Match counts and clearing the search make the focused view reversible; reorder uses original full-list positions and export still includes all itinerary stops.
+- User verification: dedicated actual route acceptance in `apps/lycium-web/e2e/jan2-life.spec.ts`; targeted deterministic life/goal/habit/reading/journal model tests passed (24/24). Integrated desktop/mobile, CI and live acceptance pending release. No quality score, maturity, visibility, or storage contract change.
+- Remaining: Maps, booking-provider integration and typed leg metadata remain out of scope.

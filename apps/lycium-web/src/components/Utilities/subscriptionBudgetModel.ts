@@ -26,6 +26,20 @@ const ANNUAL_FACTORS: Record<BillingCadence, number> = {
   yearly: 1,
 };
 
+/** Keep valid entries from browser storage without letting malformed entries break rendering. */
+export function validateSubscriptionItems(items: readonly unknown[]): SubscriptionItem[] {
+  const ids = new Set<string>();
+  const result: SubscriptionItem[] = [];
+  for (const value of items) {
+    if (!value || typeof value !== "object") continue;
+    const item = value as Partial<SubscriptionItem>;
+    if (typeof item.id !== "string" || !item.id || ids.has(item.id) || typeof item.name !== "string" || !item.name.trim() || typeof item.keep !== "boolean" || typeof item.cadence !== "string" || !Object.hasOwn(ANNUAL_FACTORS, item.cadence) || typeof item.cost !== "number" || !Number.isFinite(item.cost) || item.cost < 0 || !Number.isFinite(annualizedSubscriptionCost(item.cost, item.cadence))) continue;
+    ids.add(item.id);
+    result.push(item as SubscriptionItem);
+  }
+  return result;
+}
+
 export function annualizedSubscriptionCost(cost: number, cadence: BillingCadence): number {
   if (!Number.isFinite(cost) || cost < 0) return 0;
   return cost * ANNUAL_FACTORS[cadence];

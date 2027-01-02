@@ -27,6 +27,10 @@ Standard. This is a provisional initiative priority, not an adoption ranking. Re
 
 New references are documentation-based, not authenticated or hands-on comparative testing. No code reuse, license determination, or maturity promotion is implied.
 
+## Open-Source Implementations
+
+- **Reference only; existing local model retained**, reviewed 2027-01-02: [math.js](https://github.com/josdejong/mathjs), commit `b4e83bebb5411630b2278fb9e4737f1999e693ae`, [norm implementation](https://github.com/josdejong/mathjs/blob/b4e83bebb5411630b2278fb9e4737f1999e693ae/src/function/arithmetic/norm.js), [norm tests](https://github.com/josdejong/mathjs/blob/b4e83bebb5411630b2278fb9e4737f1999e693ae/test/unit-tests/function/arithmetic/norm.test.js) and [Apache-2.0 license](https://github.com/josdejong/mathjs/blob/b4e83bebb5411630b2278fb9e4737f1999e693ae/LICENSE) inspected at that revision. License permits commercial modification and redistribution with license/notices and changed-file attribution. Its typed matrix/numeric dispatch is broader than needed for three finite numeric components; dependency licenses, security and adoption compatibility are unverified. Preserve native Math.hypot and existing SVG projection; no code or dependency adopted.
+
 ## Verified baseline
 
 - Registered as a utility with a direct route and discoverable metadata in the shared tool catalog.
@@ -68,3 +72,10 @@ These user-supplied proposals are candidates, not verified gaps. Audit the curre
 [GeoGebra calculator suite](https://www.geogebra.org/calculator) and [MathWorks Support angle discussion](https://www.mathworks.com/matlabcentral/answers/101590-how-can-i-determine-the-angle-between-two-vectors-in-matlab) reviewed as workflow and numerical reference. Normalization now scales components before hypot to maintain a unit vector for very large or subnormal finite components. Angle uses the cross magnitude and dot with atan2 to resolve near-collinear angles lost by acos rounding. Existing vector model reused, no copied code/dependency. Next: improve projection readability for unequal magnitudes.
 
 Verification: exact refreshed production build/typecheck succeeded, 68 targeted model tests and 30 desktop/mobile browser cases across this and the carried-over batch passed, including dark Quick Tools for selected flows. No maturity or quality score change. Hosted CI and production deployment/behavior verification remain pending.
+
+## 2027-01-02 scoped workflow pass
+
+- Numeric magnitude exceeding the IEEE-754 range previously displayed a result-like label instead of an actual validation error. Reject it explicitly and suppress the scalar result.
+- Tiny vectors previously disappeared as a dot because the scale was floored at one; huge components could overflow the 3D projection. Pre-scale all components together, calculate projections on the same relative scale, and fit the largest projected extent. Preserve relative lengths, accessible coordinate labels and zero projections.
+- GeoGebra/Wolfram Alpha references remain adequate for a simple utility; math.js norm reviewed as implementation reference above. Native arithmetic and existing SVG retained.
+- Verification: model regression suite `jan2-math.test.ts` and focused existing tests passed (64/64 overall). Browser verification for tiny/huge geometry and overflow in `jan2-math.spec.ts` pending shared build. Remaining: verify projections with highly unequal magnitudes and compare richer 3D interaction. No maturity or score change.

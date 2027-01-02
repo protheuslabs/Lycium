@@ -61,6 +61,16 @@ export function removeMapLink(map: ConceptMapData, id: string): ConceptMapData {
 
 export function updateMapNode(map: ConceptMapData, id: string, patch: Partial<Pick<MapNode, "text" | "parentId" | "relation">>): ConceptMapData {
   if (id === map.nodes.find(node => node.parentId === null)?.id && patch.parentId !== undefined) throw new Error("The main idea cannot have a parent.");
+  if (patch.parentId !== undefined) {
+    if (!patch.parentId || !map.nodes.some(node => node.id === patch.parentId)) throw new Error("Choose an existing parent idea.");
+    let candidate: string | null = patch.parentId;
+    const visited = new Set<string>();
+    while (candidate !== null) {
+      if (candidate === id || visited.has(candidate)) throw new Error("An idea cannot connect to itself or its descendants.");
+      visited.add(candidate);
+      candidate = map.nodes.find(node => node.id === candidate)?.parentId ?? null;
+    }
+  }
   const next = normalizeConceptMap({ ...map, nodes: map.nodes.map(node => node.id === id ? { ...node, ...patch } : node) });
   if (next.nodes.find(node => node.id === id)?.parentId === id) throw new Error("An idea cannot connect to itself.");
   return next;

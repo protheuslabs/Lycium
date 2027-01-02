@@ -82,3 +82,15 @@ export function getHabitRecentSummary(habit: Habit, today: string, windowSize = 
     return { date, weekday: new Date(`${date}T12:00:00`).getDay(), complete: completed.has(date) };
   });
 }
+
+/** Best historical calendar-day run, independent of whether the current streak ended. */
+export function getHabitBestStreak(habit: Habit, today: string): number {
+  const completed = [...new Set(habit.completedDates)].filter(date => date <= today).sort();
+  let best = 0, run = 0, previous: string | undefined;
+  for (const date of completed) {
+    run = previous && addLocalDays(previous, 1) === date ? run + 1 : 1;
+    best = Math.max(best, run);
+    previous = date;
+  }
+  return best;
+}

@@ -84,3 +84,10 @@ Added local clients, invoice sequence, payment status and templates. Status is s
 ## 2026-12-28 scoped workflow refinement
 
 Wave and Invoice Generator documented repeatable invoice entry/number workflows remain relevant. Added line duplication with new identity and independent quantity/rate edits, and corrected manual payment-state keys to normalize surrounding whitespace and automatic numbering to skip both the current invoice number and recorded payment-state numbers. This is local bookkeeping, not globally unique or synchronized numbering. Existing draft/resources model reused with no dependencies or imported code. Route coverage verifies status, new number, independent copies and saved draft; independent production verification pending.
+
+
+## 2027-01-02 scoped workflow refinement
+
+Existing Zoho, Wave, Invoice Ninja, QuickBooks and Holded workflow references, plus pinned InvoicePlane reference-only and existing licensed pdf-lib integration, suffice for this scoped refinement. Accidental line removal could not be reversed without recreating description/rate/quantity. Undo the last removed item at its original position with stable identity and recalculate preview from the draft; clear undo after applying a replacement resource/template and honor the existing item limit. No changes to billing delivery, PDF dependency, user data flows or external payment status. Next: assess independent invoice draft list and explicit template identity.
+
+Evidence: source-inspected against main; focused model suites 49/49 passed (where applicable), dedicated user-facing route regression in `e2e/jan2-business.spec.ts` prepared for integrated desktop/mobile verification. No maturity or score changes; production verification pending.

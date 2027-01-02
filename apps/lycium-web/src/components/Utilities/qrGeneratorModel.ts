@@ -7,6 +7,7 @@ export type WifiSecurity = "WPA" | "WEP" | "nopass";
 export type QrInput = {
   mode: QrMode;
   text: string;
+  preserveTextWhitespace?: boolean;
   ssid?: string;
   password?: string;
   wifiSecurity?: WifiSecurity;
@@ -40,7 +41,7 @@ export function buildQrPayload(input: QrInput): string {
   }
   const clean = input.text.trim();
   if (!clean) throw new Error("Enter a URL or text to encode.");
-  return clean;
+  return input.preserveTextWhitespace ? input.text : clean;
 }
 
 export function generateQrArtifacts(
@@ -54,4 +55,10 @@ export function generateQrArtifacts(
   const encoded = encode(payload, { ecc, border });
   const svg = renderSVG(payload, { ecc, border, pixelSize: 10, blackColor, whiteColor });
   return { payload, size: encoded.size, version: encoded.version, svg, matrix: encoded.data };
+}
+
+/** Integer pixel modules preserve sharp edges and cap the export at 4096px. */
+export function qrPngDimensions(modules: number, pixelsPerModule: number) {
+  if (!Number.isSafeInteger(modules) || modules < 1 || !Number.isSafeInteger(pixelsPerModule) || pixelsPerModule < 1 || modules * pixelsPerModule > 4096) throw new Error("Choose a QR image size of at most 4096 pixels.");
+  return modules * pixelsPerModule;
 }

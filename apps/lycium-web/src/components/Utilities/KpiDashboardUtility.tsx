@@ -5,6 +5,14 @@ import { Download, Plus, Trash2 } from "lucide-react";
 import "./studentUtilities.css";
 import { isValidKpiTarget, kpiSnapshotCsv, kpiStatus, type Kpi, type KpiDirection } from "./kpiDashboardModel";
 import { downloadText } from "../Flashcards/flashcardImport";
+function EditableKpiNumber({ value, label, validate, onChange }: { value: number; label: string; validate: (value: number) => boolean; onChange: (value: number) => void }) {
+  const [invalid, setInvalid] = useState<string | null>(null);
+  return <label className="utility-chem-field"><span>{label}</span><input type="number" step="any" min={0} value={invalid ?? String(value)} aria-invalid={invalid !== null} onChange={event => {
+    const next = event.target.valueAsNumber;
+    if (Number.isFinite(next) && validate(next)) { setInvalid(null); onChange(next); }
+    else setInvalid(event.target.value);
+  }} onBlur={() => setInvalid(null)}/>{invalid !== null && <small role="status">Enter a valid number; last valid value is retained until then.</small>}</label>;
+}
 const STORAGE_KEY = "lycium_kpi_dashboard_v1";
 const DEFAULTS: Kpi[] = [
   { id: "1", name: "Weekly Study Hours", current: 14, target: 20, unit: "hrs" },
@@ -67,7 +75,7 @@ export function KpiDashboardUtility() {
           setKpis(items => items.map(item => item.id === k.id ? { ...item, direction: next } : item));
         }}><option value="increase" disabled={k.target === 0}>At least (higher is better)</option><option value="decrease">At most (lower is better)</option></select></label>
         <div className="grid gap-2 sm:grid-cols-2">
-          {(["current", "target"] as const).map(field => <label key={field} className="utility-chem-field"><span>{field === "current" ? "Update current" : "Update target"}</span><input type="number" step="any" min={0} value={k[field]} onChange={e => { const value = e.target.valueAsNumber; if (Number.isFinite(value) && (field === "target" ? isValidKpiTarget(value, k.direction === "decrease" ? "decrease" : "increase") : value >= 0)) setKpis(items => items.map(item => item.id === k.id ? { ...item, [field]: value } : item)); }}/></label>)}
+          {(["current", "target"] as const).map(field => <EditableKpiNumber key={field} label={field === "current" ? "Update current" : "Update target"} value={k[field]} validate={value => field === "target" ? isValidKpiTarget(value, k.direction === "decrease" ? "decrease" : "increase") : value >= 0} onChange={value => setKpis(items => items.map(item => item.id === k.id ? { ...item, [field]: value } : item))}/>) }
         </div>
       </article>;
     })}</div>

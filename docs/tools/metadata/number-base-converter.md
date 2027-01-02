@@ -66,3 +66,7 @@ Inspect the actual desktop and mobile tool, light and dark themes, primary inter
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
 - [x] Display binary, octal, decimal and hexadecimal results simultaneously instead of requiring one destination at a time.
+
+## 2027-01-02 reversible exact conversion
+
+Existing RapidTables/Calculator.net conversion references support rapid checking in both directions. The source and target selects previously required manual copying and re-entry to verify a round trip. Reverse conversion now transfers the exact output to the input and swaps bases, retains signed arbitrary precision, and disables the action for invalid input or an output beyond the input guard. Reuses existing exact BigInt conversion; no upstream code or dependencies adopted. Dedicated browser case uses a negative integer beyond Number safe precision and checks invalid input. Final deployment verification pending release. Next: evaluate explicit grouping and fixed-width displays separately.

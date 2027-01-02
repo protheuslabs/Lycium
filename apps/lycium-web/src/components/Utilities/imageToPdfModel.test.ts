@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { imagePdfLayout } from "./imageToPdfModel";
+import { imagePdfLayout, rotatedImagePdfLayout } from "./imageToPdfModel";
 
 describe("printable image PDF page layout", () => {
   it("retains fit-to-image dimensions and optionally pads each side", () => {
@@ -19,4 +19,11 @@ describe("printable image PDF page layout", () => {
     expect(imagePdfLayout(200, 100, "letter", "auto", 0).pageWidth).toBe(792);
     expect(imagePdfLayout(100, 200, "letter", "auto", 0).pageWidth).toBe(612);
   });
+});
+
+it("places quarter-turned images inside the page with the full source aspect preserved", () => {
+  expect(rotatedImagePdfLayout(200, 100, "fit", "portrait", 18, 90)).toEqual({ pageWidth: 136, pageHeight: 236, x: 18, y: 218, width: 200, height: 100, angle: -90 });
+  expect(rotatedImagePdfLayout(200, 100, "fit", "portrait", 18, 180)).toEqual({ pageWidth: 236, pageHeight: 136, x: 218, y: 118, width: 200, height: 100, angle: -180 });
+  expect(rotatedImagePdfLayout(200, 100, "fit", "portrait", 18, 270)).toEqual({ pageWidth: 136, pageHeight: 236, x: 118, y: 18, width: 200, height: 100, angle: -270 });
+  expect(rotatedImagePdfLayout(100, 200, "letter", "auto", 18, 90).pageWidth).toBe(792);
 });

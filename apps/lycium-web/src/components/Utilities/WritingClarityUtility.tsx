@@ -88,7 +88,7 @@ export function WritingClarityUtility() {
       </label>
 
       <div className="utility-word-counts">
-        <div><span>Reading time · 200 wpm</span><strong>{Math.ceil((text.match(/\S+/g) ?? []).length / 200)} min</strong></div>
+        <div><span>Reading time · 200 wpm</span><strong>{Math.ceil(report.wordCount / 200)} min</strong></div>
         <div>
           <span>Reading ease</span>
           <strong>{report.wordCount ? report.fleschReadingEase.toFixed(1) : "—"}</strong>
@@ -140,6 +140,14 @@ export function WritingClarityUtility() {
               <span key={i}>{span.text}</span>
             ),
           )}
+        </div>
+      )}
+
+      {report.longSentences.length > 0 && (
+        <div className="utility-list-card">
+          <strong style={{ fontSize: ".8rem" }}>Long sentence review</strong>
+          <ul>{report.longSentences.map((sentence, index) => <li key={index}>{sentence.preview} <strong>({sentence.words} words)</strong></li>)}</ul>
+          <small>Review pacing; a long sentence is not necessarily an error.</small>
         </div>
       )}
 

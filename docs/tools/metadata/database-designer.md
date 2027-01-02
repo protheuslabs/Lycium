@@ -35,3 +35,10 @@ No implementation selected during this metadata-only audit. Reassess existing pr
 Existing dbdiagram.io/DB Designer workflow references support explicit DDL constraints and editable columns. The previous composer only added columns, silently accepted collisions and interpolated unsafe identifiers, and represented multiple primary keys as separate inline constraints. Added editable names/types/key/nullability and removal; PostgreSQL quoted identifiers, unique-name gating and a single composite key clause. Still single-table, no database connection; independent execution on PostgreSQL pending.
 
 Reused adequate dated references from this record and existing local model/UI primitives; bounded repairs only, no external source or dependency adoption. No maturity/score change. Targeted regression cases in `dec28-studios.spec.ts` and model checks in `dec28-studios.test.ts`; production verification pending the combined release.
+
+
+## 2027-01-02 focused workflow pass
+
+Two bounded workflows: PostgreSQL's default 63-byte identifier limit now rejects overlong UTF-8 names instead of generating DDL that will be silently truncated by the server; valid SQL can be downloaded as a .sql file without clipboard permission. Existing dbdiagram.io and DB Designer SQL export references inform portable DDL. Reuse existing composer and native Blob APIs; no dependencies or copied code. Model cases cover 63/64-byte boundaries including multibyte identifiers; browser verifies disabled invalid export and downloaded DDL.
+
+Reference coverage reused from the dated preceding reviews; no upstream source newly adopted or independent competitor parity asserted. Verification: jan2StudioModel.test.ts and/or e2e/jan2-studios.spec.ts; integrated and production verification pending. No quality score or maturity promotion.

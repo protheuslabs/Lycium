@@ -1,15 +1,18 @@
 "use client";
 
+import { restoreBusinessRecord } from "./dec30BusinessModel";
 import { matchesUtilitySearch, UtilityListSearch } from "./UtilityListSearch";
 
 import { useEffect, useState } from "react";
 import { BookOpen, Pencil, Plus, Trash2 } from "lucide-react";
 import "./studentUtilities.css";
 
-import { requiredDailyPages, updateReadingPage, type BookProgress } from "./readingTrackerModel";
+import { requiredDailyPages, updateReadingPage, filterReadingBooks, type BookProgress, type ReadingStatus } from "./readingTrackerModel";
 const STORAGE_KEY = "lycium-reading-tracker-v1";
 
 export function ReadingTrackerUtility() {
+  const [status, setStatus] = useState<ReadingStatus>("all");
+  const [removed, setRemoved] = useState<{ item: BookProgress; index: number } | null>(null);
   const [listQuery, setListQuery] = useState("");
   const [books, setBooks] = useState<BookProgress[]>([]);
   const [loaded, setLoaded] = useState(false);
@@ -40,6 +43,7 @@ export function ReadingTrackerUtility() {
     setTargetDate("");
   };
 
+  const visibleBooks = filterReadingBooks(books, status).filter(item => matchesUtilitySearch(listQuery, item.title));
   return (
     <div className="utility-chemistry">
       <form onSubmit={addBook} className="reading-tracker-form">
@@ -50,10 +54,13 @@ export function ReadingTrackerUtility() {
       </form>
 
       {error && <p role="alert">{error}</p>}
+      {removed && <button type="button" className="utility-chip" onClick={() => { setBooks(current => restoreBusinessRecord(current, removed)); setRemoved(null); setStatus("all"); setListQuery(""); }}>Undo removal of {removed.item.title}</button>}
       {books.length > 0 && (
         <div className="reading-tracker-list" aria-label="Reading list">
-          <UtilityListSearch value={listQuery} onChange={setListQuery} count={books.filter(item => matchesUtilitySearch(listQuery, item.title)).length} label="Books search"/>
-          {books.filter(item => matchesUtilitySearch(listQuery, item.title)).map((b) => {
+          <div className="utility-chip-row" role="group" aria-label="Filter reading status">{([["all", "All books"], ["active", "In progress"], ["finished", "Finished"]] as const).map(([value, label]) => <button key={value} type="button" className="utility-chip" aria-pressed={status === value} onClick={() => { setStatus(value); setEditing(null); setError(""); }}>{label}</button>)}</div>
+          <UtilityListSearch value={listQuery} onChange={setListQuery} count={visibleBooks.length} label="Books search"/>
+          {!visibleBooks.length && <p role="status">No books match these filters.</p>}
+          {visibleBooks.map((b) => {
             const pct = b.currentPage >= b.totalPages ? 100 : Math.min(99, Math.round((b.currentPage / Math.max(1, b.totalPages)) * 100));
             const pace = requiredDailyPages(b);
             const finishDate = b.targetDate ? new Date(`${b.targetDate}T00:00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric" }) : "";
@@ -80,7 +87,7 @@ export function ReadingTrackerUtility() {
                   </label>
                   {b.targetDate && <p className="reading-tracker-pace">{b.currentPage >= b.totalPages ? "Finished" : pace === null ? `Target date passed · ${b.totalPages - b.currentPage} pages left` : `${pace} pages/day to finish by ${finishDate}`}</p>}
                   <button type="button" className="utility-chip" aria-label={`Edit ${b.title}`} aria-expanded={editing === b.id} onClick={() => { setError(""); setEditing(b.id); setEditDraft({ title: b.title, totalPages: String(b.totalPages), targetDate: b.targetDate ?? "" }); }}><Pencil size={12}/></button>
-                  <button type="button" className="utility-chip" aria-label={`Remove ${b.title}`} onClick={() => setBooks((curr) => curr.filter((i) => i.id !== b.id))}>
+                  <button type="button" className="utility-chip" aria-label={`Remove ${b.title}`} onClick={() => { setRemoved({ item: b, index: books.findIndex(item => item.id === b.id) }); if (editing === b.id) setEditing(null); setBooks(curr => curr.filter(i => i.id !== b.id)); }}>
                     <Trash2 size={12} />
                   </button>
                 </div>

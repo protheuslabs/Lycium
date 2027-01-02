@@ -36,6 +36,8 @@ export function ExpenseSplitterUtility() {
   const [hydrated, setHydrated] = useState(false);
   const [expenseError, setExpenseError] = useState("");
   const [reverseLedger, setReverseLedger] = useState(false);
+  const [removedExpense, setRemovedExpense] = useState<{ expense: SplitExpense; index: number } | null>(null);
+  const [personEdit, setPersonEdit] = useState<{ id: string; name: string } | null>(null);
 
   useEffect(() => {
     try {
@@ -146,12 +148,27 @@ export function ExpenseSplitterUtility() {
   };
 
   return (
-    <div className="utility-chemistry">
+    <div className="utility-chemistry" inert={!hydrated}>
       <div className="expense-add-person">
         <label className="utility-chem-field"><span>Group members</span><input aria-label="New roommate or friend name" value={newPerson} onChange={e => setNewPerson(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addPerson(); } }} placeholder="Add a roommate or trip member…" /></label>
         <button type="button" className="utility-chem-action" onClick={addPerson}><UserPlus size={14} /> Add person</button>
       </div>
 
+      <details className="utility-list-card">
+        <summary>Manage group members</summary>
+        {participants.map(person => <div className="utility-list-row" key={person.id}>
+          <span>{person.name}</span><button type="button" className="utility-chip" aria-label={`Rename ${person.name}`} onClick={() => setPersonEdit({ id: person.id, name: person.name })}>Rename</button>
+        </div>)}
+        {personEdit && <form onSubmit={event => {
+          event.preventDefault();
+          if (!personEdit.name.trim()) return;
+          setParticipants(items => items.map(item => item.id === personEdit.id ? { ...item, name: personEdit.name.trim() } : item));
+          setPersonEdit(null);
+        }}>
+          <label className="utility-chem-field"><span>Correct member name</span><input value={personEdit.name} onChange={event => setPersonEdit({ ...personEdit, name: event.target.value })}/></label>
+          <div className="utility-row-actions"><button className="utility-chip" disabled={!personEdit.name.trim()}>Save name</button><button type="button" className="utility-chip" onClick={() => setPersonEdit(null)}>Cancel rename</button></div>
+        </form>}
+      </details>
       <form onSubmit={addExpense} className="utility-list-card">
         <strong style={{ fontSize: ".8rem" }}>{editingId ? "Edit shared expense" : "Add shared expense"}</strong>
         <div className="utility-subgrid">
@@ -194,7 +211,7 @@ export function ExpenseSplitterUtility() {
                 <div className="utility-row-actions">
                   <button type="button" className="utility-chip" onClick={() => startEdit(exp)}>Edit</button>
                   <button type="button" className="utility-chip" onClick={() => { startEdit(exp); setEditingId(null); setTitle(`${exp.title} copy`); }}>Duplicate</button>
-                  <button type="button" className="utility-chip" onClick={() => { setExpenses(curr => curr.filter(item => item.id !== exp.id)); if (editingId === exp.id) { setEditingId(null); setTitle(""); setAmount(""); setTaxTip("0"); setExpenseError(""); setSplitAmongIds(participants.map(p => p.id)); } }}>Remove</button>
+                  <button type="button" className="utility-chip" onClick={() => { setRemovedExpense({ expense: exp, index: expenses.indexOf(exp) }); setExpenses(curr => curr.filter(item => item.id !== exp.id)); if (editingId === exp.id) { setEditingId(null); setTitle(""); setAmount(""); setTaxTip("0"); setExpenseError(""); setSplitAmongIds(participants.map(p => p.id)); } }}>Remove</button>
                 </div>
               </div>
             );
@@ -202,6 +219,7 @@ export function ExpenseSplitterUtility() {
         </section>
       )}
 
+      {removedExpense && <div role="status" className="utility-row-actions">Removed {removedExpense.expense.title}. <button type="button" className="utility-chip" onClick={() => { const { expense, index } = removedExpense; const next = [...expenses]; next.splice(index, 0, expense); try { calculateExpenseSettlement(participants, next); setExpenses(next); setRemovedExpense(null); } catch (cause) { setExpenseError(cause instanceof Error ? cause.message : "Could not restore expense."); } }}>Undo removal</button></div>}
       {ledgerError && <p role="alert">{ledgerError} Edit or remove the invalid expense to resume settlement.</p>}
       {summary && <>
       <div className="expense-balance-summary">

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import type { UtilityComponentProps } from "./utilityRegistry";
 import { UtilityLineChart } from "./UtilityLineChart";
-import { analyzeSignificantFigures, convertScientificNotation, formatFraction, fractionDecimal, fractionOperation, normalizeSignificantLiteral, percentageChange, percentageOf, reversePercentage, roundSignificantFigures, significantFigureOperation, solveQuadratic } from "./mathUtilityModel";
+import { analyzeSignificantFigures, convertScientificNotation, formatFraction, fractionDecimal, fractionDecimalIsExact, fractionOperation, normalizeSignificantLiteral, percentageChange, percentageOf, reversePercentage, roundSignificantFigures, significantFigureOperation, solveQuadratic, quadraticPreview } from "./mathUtilityModel";
 import "./utilityVisuals.css";
 
 function MathField({ label, value, onChange, placeholder }: { label: string; value: string; onChange: (value: string) => void; placeholder?: string }) {
@@ -21,10 +21,13 @@ function StackedFraction({ value }: { value: string }) {
 
 export function FractionCalculatorUtility() {
   const [left, setLeft] = useState("1 1/2"), [right, setRight] = useState("3/4"), [operation, setOperation] = useState<"+"|"−"|"×"|"÷">("+");
-  let result = "—", error = "";
-  try { const fraction = fractionOperation(left, right, operation); result = `${formatFraction(fraction)} = ${fractionDecimal(fraction)}`; } catch (cause) { error = cause instanceof Error ? cause.message : "Check the fraction inputs."; }
-  const stackMatch = result.split(" = ")[0] || "";
-  return <div className="utility-chemistry"><MathField label="First fraction" value={left} onChange={setLeft} placeholder="e.g. 1 1/2"/><label className="utility-chem-field"><span>Operation</span><select value={operation} onChange={event => setOperation(event.target.value as typeof operation)}><option>+</option><option>−</option><option>×</option><option>÷</option></select></label><MathField label="Second fraction" value={right} onChange={setRight} placeholder="e.g. 3/4"/><StackedFraction value={stackMatch}/><MathResult>{result}</MathResult><MathError>{error}</MathError><small>Enter integers, finite decimals (0.75), fractions (3/4), or mixed numbers (1 1/2). Results are simplified.</small></div>;
+  let result = "—", error = "", stackMatch = "—";
+  try {
+    const fraction = fractionOperation(left, right, operation);
+    stackMatch = formatFraction(fraction);
+    result = `${stackMatch} ${fractionDecimalIsExact(fraction) ? "=" : "≈"} ${fractionDecimal(fraction)}`;
+  } catch (cause) { error = cause instanceof Error ? cause.message : "Check the fraction inputs."; }
+  return <div className="utility-chemistry"><MathField label="First fraction" value={left} onChange={setLeft} placeholder="e.g. 1 1/2"/><label className="utility-chem-field"><span>Operation</span><select value={operation} onChange={event => setOperation(event.target.value as typeof operation)}><option>+</option><option>−</option><option>×</option><option>÷</option></select></label><MathField label="Second fraction" value={right} onChange={setRight} placeholder="e.g. 3/4"/><StackedFraction value={stackMatch}/><MathResult>{result}</MathResult><MathError>{error}</MathError><small>Enter integers, finite decimals (0.75), repeating decimals (0.(3)), fractions (3/4), or mixed numbers (1 1/2). Fractions are exact; rounded decimals use ≈.</small></div>;
 }
 
 function requiredDecimal(input: string, label: string) {
@@ -160,8 +163,6 @@ export function QuadraticSolverUtility() {
       : solution.roots.map(root => `x = ${Number(root.real.toPrecision(10))}`).join("; ");
   } catch (cause) { error = cause instanceof Error ? cause.message : "Check the coefficients."; }
   const realSolution = solution?.kind === "two-real" || solution?.kind === "repeated" ? solution : undefined;
-  const vertexX = rootA !== 0 ? -rootB / (2 * rootA) : 0;
-  const vertexY = rootA !== 0 ? rootA * vertexX * vertexX + rootB * vertexX + rootC : rootC;
-  const points = realSolution ? (() => { const range = Math.min(Math.max(Math.abs(rootA * 6 || 4), 4), 20), step = range * 2 / 24; return Array.from({ length: 25 }, (_, i) => { const x = -range + step * i; return rootA * x * x + rootB * x + rootC; }); })() : [];
-  return <div className="utility-chemistry"><p className="utility-equation-preview">ax² + bx + c = 0</p><div className="utility-chem-grid"><MathField label="a" value={a} onChange={setA}/><MathField label="b" value={b} onChange={setB}/><MathField label="c" value={c} onChange={setC}/></div><MathResult>{result}</MathResult><MathError>{error}</MathError>{realSolution && points.length > 0 && <UtilityLineChart title="Parabola preview" xLabel="x" yLabel="f(x)" series={[{label:"f(x)",values:points,color:"#5b8def"}]} marker={{fraction:0.5,label:`Vertex (${Number(vertexX.toPrecision(4))}, ${Number(vertexY.toPrecision(4))})`}}/>}{realSolution && <p className="utility-finance-detail">{realSolution.kind === "repeated" ? "Repeated root at the vertex; the parabola touches the x-axis." : `Two real roots separated by ${Number(Math.abs(realSolution.roots[1]!.real - realSolution.roots[0]!.real).toPrecision(4)).toString()} along the x-axis.`}</p>}{solution?.kind === "complex" && <p className="utility-finance-detail">Complex roots: the parabola does not cross the x-axis.</p>}<small>Supports real and complex roots, linear equations when a = 0, and degenerate cases.</small></div>;
+  const preview = solution && rootA !== 0 ? quadraticPreview(rootA, rootB, rootC) : null;
+  return <div className="utility-chemistry"><p className="utility-equation-preview">ax² + bx + c = 0</p><div className="utility-chem-grid"><MathField label="a" value={a} onChange={setA}/><MathField label="b" value={b} onChange={setB}/><MathField label="c" value={c} onChange={setC}/></div><MathResult>{result}</MathResult><MathError>{error}</MathError>{preview && <UtilityLineChart title="Parabola preview" xLabel={`x (${Number(preview.minX.toPrecision(6))} to ${Number(preview.maxX.toPrecision(6))})`} yLabel="f(x)" series={[{label:"f(x)",values:preview.points,color:"#5b8def"}]} marker={{fraction:0.5,label:`Vertex (${Number(preview.vertexX.toPrecision(6))}, ${Number(preview.vertexY.toPrecision(6))})`}}/>}{solution && rootA !== 0 && !preview && <p className="utility-finance-detail">Preview outside the supported plotting range.</p>}{realSolution && <p className="utility-finance-detail">{realSolution.kind === "repeated" ? "Repeated root at the vertex; the parabola touches the x-axis." : `Two real roots separated by ${Number(Math.abs(realSolution.roots[1]!.real - realSolution.roots[0]!.real).toPrecision(4)).toString()} along the x-axis.`}</p>}{solution?.kind === "complex" && <p className="utility-finance-detail">Complex roots: the parabola does not cross the x-axis.</p>}<small>Supports real and complex roots, linear equations when a = 0, and degenerate cases.</small></div>;
 }
