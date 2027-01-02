@@ -39,3 +39,10 @@ Verification: targeted deterministic tests in dec27-business.test.ts and existin
 Stripe CAC payback existing reference: consistent assumption validation. Do not present acquisition projections when the primary price/customer/churn form is invalid. CAC model preserved; no new forecasts or external data.
 
 Implementation: native existing components and storage/model patterns; retained reference-only research, no upstream code copied, new dependency, or maturity/score change. Evidence: source inspection and dedicated browser regression in `e2e/dec29-business.spec.ts`; full integrated verification pending.
+
+
+## 2027-01-02 focused workflow pass
+
+Two workflow refinements continuing the existing Stripe/Baremetrics/ChartMogul assumption transparency: a twelve-month explicitly zero-new-customer cohort forecast with month-end churn and cumulative revenue/profit, plus a reset to starting example assumptions. The forecast retains the existing monthly revenue/profit arithmetic and rejects nonfinite totals. Local model checks cover 0%, 10% and 100% churn and overflow; browser cases exercise actual forecast rows and reset/reload. No external libraries or data adopted.
+
+Reference coverage reused from the dated preceding reviews; no upstream source newly adopted or independent competitor parity asserted. Verification: jan2StudioModel.test.ts and/or e2e/jan2-studios.spec.ts; integrated and production verification pending. No quality score or maturity promotion.

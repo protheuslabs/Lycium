@@ -1,5 +1,6 @@
 "use client";
 
+import { matchesUtilitySearch, UtilityListSearch } from "./UtilityListSearch";
 import React, { useEffect, useState } from "react";
 import { ArrowDown, ArrowUp, Download, MapPin, Pencil, Trash2 } from "lucide-react";
 import "./studentUtilities.css";
@@ -20,6 +21,7 @@ export function TravelPlannerUtility() {
   const [items, setItems] = useState<ItineraryItem[]>([
     { id: "1", day: "Day 1", title: "Flight & Hotel Check-in", location: "Airport / Downtown", notes: "Confirmation #AB123" },
   ]);
+  const [query, setQuery] = useState("");
   const [day, setDay] = useState("Day 1");
   const [title, setTitle] = useState("");
   const [location, setLocation] = useState("");
@@ -104,6 +106,7 @@ export function TravelPlannerUtility() {
     setExportStatus(`Exported ${items.length} itinerary stop${items.length === 1 ? "" : "s"}.`);
   };
 
+  const visibleItems = items.filter(item => matchesUtilitySearch(query, item.title, item.day, item.location, item.notes));
   return (
     <div className="utility-chemistry travel-planner" inert={!hydrated}>
         <div className="travel-trip-header">
@@ -159,9 +162,11 @@ export function TravelPlannerUtility() {
 
         <section className="travel-itinerary">
           <header><h3>Itinerary <span>{items.length} stop{items.length === 1 ? "" : "s"}</span></h3></header>
+          {!!items.length && <UtilityListSearch value={query} onChange={setQuery} count={visibleItems.length} label="Search itinerary"/>}
+          {!!items.length && !visibleItems.length && <p role="status">No stops match the search.</p>}
           {items.length === 0 && <p className="travel-empty">Add a stop to start your itinerary.</p>}
           {removed && <button type="button" className="utility-chip" onClick={() => { setItems(current => { const next = [...current]; next.splice(Math.min(removed.index, next.length), 0, removed.item); return next; }); setRemoved(null); }}>Undo removal of {removed.item.title}</button>}
-          {items.map((item, index) => (
+          {visibleItems.map(item => { const index = items.findIndex(stop => stop.id === item.id); return (
             <article key={item.id} className="travel-stop">
               <span className="travel-day">{item.day}</span>
               <div className="travel-stop-details"><strong>{item.title}</strong>
@@ -181,7 +186,7 @@ export function TravelPlannerUtility() {
                 <Trash2 size={14} />
               </button></div>
             </article>
-          ))}
+          ); })}
         </section>
         {exportStatus && <p role="status">{exportStatus}</p>}
       </div>

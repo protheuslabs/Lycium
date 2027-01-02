@@ -88,3 +88,8 @@ export function sourceRectToCrop(box: Rect, crop: CropRegion): Rect | null {
   if (right <= left || bottom <= top) return null;
   return { x: (left - crop.sx) / crop.sw, y: (top - crop.sy) / crop.sh, width: (right - left) / crop.sw, height: (bottom - top) / crop.sh };
 }
+
+/** Render weaker mosaic layers first, so a later overlap cannot overwrite opaque coverage. */
+export function orderRedactionLayers<T extends { mode: RedactionMode }>(boxes: readonly T[]): T[] {
+  return [...boxes.filter(box => box.mode === "pixelate"), ...boxes.filter(box => box.mode === "blackout")];
+}

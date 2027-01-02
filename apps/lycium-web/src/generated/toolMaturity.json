@@ -190,7 +190,7 @@
   },
   "duplicate-file-finder": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-16",
+    "reviewDate": "2027-01-02",
     "priority": "standard"
   },
   "electrical-power": {
@@ -270,7 +270,7 @@
   },
   "form-builder": {
     "maturity": "unassessed",
-    "reviewDate": "2027-01-01",
+    "reviewDate": "2027-01-02",
     "priority": "standard"
   },
   "fraction-calculator": {
@@ -340,12 +340,12 @@
   },
   "image-redactor": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-29",
+    "reviewDate": "2027-01-02",
     "priority": "standard"
   },
   "image-to-pdf": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-27",
+    "reviewDate": "2027-01-02",
     "priority": "standard"
   },
   "inflation-calculator": {
@@ -595,7 +595,7 @@
   },
   "qr-generator": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-29",
+    "reviewDate": "2027-01-02",
     "priority": "standard"
   },
   "qr-scanner": {
@@ -720,7 +720,7 @@
   },
   "signature-maker": {
     "maturity": "unassessed",
-    "reviewDate": "2026-12-29",
+    "reviewDate": "2027-01-02",
     "priority": "standard"
   },
   "significant-figures": {

@@ -48,6 +48,7 @@ export function InvoiceStudioUtility() {
   const [error, setError] = useState("");
   const [validate, setValidate] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [removedLine, setRemovedLine] = useState<{ line: InvoiceItem; index: number } | null>(null);
   const alertRef = useRef<HTMLDivElement>(null);
   const issueId = useId();
   const totals = summarizeInvoice(draft);
@@ -137,7 +138,7 @@ export function InvoiceStudioUtility() {
       </div>
       <div className="invoice-workspace">
         <div className="invoice-editor" role="region" aria-label="Invoice editor">
-          <InvoiceResources draft={draft} apply={next => revise(() => next)}/>
+          <InvoiceResources draft={draft} apply={next => { setRemovedLine(null); revise(() => next); }}/>
           <fieldset disabled={!hydrated}>
             <legend>Invoice details</legend>
             <div className="invoice-form-grid">
@@ -167,9 +168,10 @@ export function InvoiceStudioUtility() {
                   const id = crypto.randomUUID();
                   revise(current => ({ ...current, items: current.items.flatMap(line => line.id === item.id ? [line, { ...line, id }] : [line]) }));
                 }}><Copy size={15} aria-hidden="true"/></button>
-                <button type="button" className="invoice-button invoice-remove" disabled={draft.items.length === 1} aria-label={`Remove line ${i + 1}`} onClick={() => revise(current => ({ ...current, items: current.items.filter(line => line.id !== item.id) }))}><Trash2 size={15} aria-hidden="true"/></button></div>
+                <button type="button" className="invoice-button invoice-remove" disabled={draft.items.length === 1} aria-label={`Remove line ${i + 1}`} onClick={() => { setRemovedLine({ line: item, index: i }); revise(current => ({ ...current, items: current.items.filter(line => line.id !== item.id) })); }}><Trash2 size={15} aria-hidden="true"/></button></div>
               </div>
             ))}
+            {removedLine && <div className="invoice-add-row"><span>Line removed: {removedLine.line.description || "Untitled"}</span><button type="button" className="invoice-button" disabled={draft.items.length >= maxInvoiceItems} onClick={() => { const { line, index } = removedLine; revise(current => { const items = [...current.items]; items.splice(index, 0, line); return { ...current, items }; }); setRemovedLine(null); }}>Undo line removal</button></div>}
             <div className="invoice-add-row">
               <button type="button" className="invoice-button" disabled={draft.items.length >= maxInvoiceItems} onClick={() => {
                 const id = crypto.randomUUID();

@@ -21,3 +21,20 @@ export function imagePdfLayout(
   const height = sourceHeight * scale;
   return { pageWidth, pageHeight, width, height, x: (pageWidth - width) / 2, y: (pageHeight - height) / 2 };
 }
+
+export type ImageQuarterTurn = 0 | 90 | 180 | 270;
+
+/** Translate the rotated original image so its bounding box stays centered in page coordinates. */
+export function rotatedImagePdfLayout(sourceWidth: number, sourceHeight: number, format: PdfPageFormat, orientation: PdfOrientation, margin: number, rotation: ImageQuarterTurn) {
+  const sideways = rotation === 90 || rotation === 270;
+  const layout = imagePdfLayout(sideways ? sourceHeight : sourceWidth, sideways ? sourceWidth : sourceHeight, format, orientation, margin);
+  const { x, y, width, height } = layout;
+  return {
+    pageWidth: layout.pageWidth, pageHeight: layout.pageHeight,
+    x: x + (rotation === 180 || rotation === 270 ? width : 0),
+    y: y + (rotation === 90 || rotation === 180 ? height : 0),
+    width: sideways ? height : width,
+    height: sideways ? width : height,
+    angle: -rotation,
+  };
+}

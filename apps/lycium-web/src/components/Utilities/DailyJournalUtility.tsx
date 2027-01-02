@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Download } from "lucide-react";
-import { localDateKey, mergeJournalBackup, parseJournalBackup, parseJournalEntries } from "./dailyJournalModel";
+import { findJournalDates, localDateKey, mergeJournalBackup, parseJournalBackup, parseJournalEntries } from "./dailyJournalModel";
 import "./studentUtilities.css";
 import "./dataTransformUtilities.css";
 import "./dailyJournalRefinements.css";
@@ -43,7 +43,8 @@ export function DailyJournalUtility() {
   }, [entries, loaded]);
 
   const text = entries[dateIso] ?? "";
-  const recordedDays = Object.keys(entries).filter(day => entries[day]?.trim());
+  const recordedDays = findJournalDates(entries, "");
+  const matchingDays = findJournalDates(entries, entrySearch);
   const counts = useMemo(() => ({ words: (text.match(/\S+/g) ?? []).length, chars: text.length }), [text]);
   const importPreview = pendingBackup ? mergeJournalBackup(entries, pendingBackup) : null;
   const exportEntries = () => { const blob = new Blob([JSON.stringify(entries, null, 2)], { type: "application/json" }); const url = URL.createObjectURL(blob); const anchor = document.createElement("a"); anchor.href = url; anchor.download = "lycium-journal-entries.json"; anchor.click(); window.setTimeout(() => URL.revokeObjectURL(url), 1000); };
@@ -52,10 +53,11 @@ export function DailyJournalUtility() {
     <div className="utility-chemistry daily-journal-workspace">
       <div className="utility-row-actions" style={{ justifyContent: "space-between", flexWrap: "wrap" }}>
         <div className="journal-date-control"><button type="button" className="utility-chip" disabled={!loaded} aria-label="Previous day" onClick={() => setDateIso((date) => shiftDate(date, -1))}>←</button><label className="utility-chem-field journal-date"><span>Entry date</span><input disabled={!loaded} type="date" aria-label="Journal date" value={dateIso} onChange={(e) => { if (e.target.value) setDateIso(e.target.value); }} /></label><button type="button" className="utility-chip" disabled={!loaded} aria-label="Next day" onClick={() => setDateIso((date) => shiftDate(date, 1))}>→</button><button type="button" disabled={!loaded} className="utility-chip" onClick={() => setDateIso(localDateKey())}>Today</button></div>
-        <label className="utility-chem-field"><span>Search journal entries</span><input type="search" value={entrySearch} onChange={event => setEntrySearch(event.target.value)} placeholder="Search entry text"/></label>
-        <label className="utility-chem-field"><span>Recorded entries</span><select aria-label="Recorded entries" disabled={!loaded || !recordedDays.length} value="" onChange={event => { if (event.target.value) setDateIso(event.target.value); }}>
-          <option value="">Jump to entry</option>{recordedDays.filter(day => entries[day]!.toLocaleLowerCase().includes(entrySearch.trim().toLocaleLowerCase())).sort().reverse().map(day => <option key={day} value={day}>{day}</option>)}
+        <label className="utility-chem-field"><span>Search journal entries</span><input type="search" value={entrySearch} onChange={event => setEntrySearch(event.target.value)} placeholder="Search entry text or date"/></label>
+        <label className="utility-chem-field"><span>Recorded entries</span><select aria-label="Recorded entries" disabled={!loaded || !matchingDays.length} value="" onChange={event => { if (event.target.value) setDateIso(event.target.value); }}>
+          <option value="">Jump to entry</option>{matchingDays.map(day => <option key={day} value={day}>{day}</option>)}
         </select></label>
+        {entrySearch.trim() && <div className="utility-row-actions"><span role="status">{matchingDays.length} matching {matchingDays.length === 1 ? "entry" : "entries"}</span><button type="button" className="utility-chip" onClick={() => setEntrySearch("")}>Clear journal search</button></div>}
         <div className="utility-chip-row">
           {PROMPTS.map((p, idx) => (
             <button

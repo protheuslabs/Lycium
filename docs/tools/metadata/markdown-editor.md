@@ -65,3 +65,7 @@ On a focused editor, Control/Command+B, I and K reuse the existing selection-pre
 ## 2026-12-29 focused workflow refinement
 
 Revision-checked asynchronous import prevents a slow file read from overwriting newer typed text or a newer import. Existing reference-only Zettlr review and shared Marked/DOMPurify renderer retained; no source copied and no dependency changes. Browser scenario resolves a delayed file read after editing; next: opt-in draft persistence and import undo. Verification claims limited to tests actually executed in release validation; no competitive parity or maturity promotion.
+
+## 2027-01-02 import recovery
+
+Existing Typora/HackMD references support keeping working Markdown intact through source/preview and portable-file workflows. A successful file import previously discarded the current draft and export filename even if the wrong file was selected. Restore both via one-step Undo import before subsequent editing; existing revision guards still block late reads from replacing newer work. Retain shared Marked/DOMPurify rendering and file APIs; no dependency or upstream code adopted. Dedicated desktop/mobile browser scenario checks restored content and downloaded filename/bytes; final verification belongs to release validation. Next: evaluate explicit local recovery checkpoints without exposing private drafts.

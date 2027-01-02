@@ -33,6 +33,7 @@ export function BusinessModelCanvasUtility() {
   const [error, setError] = useState("");
   const importRevision = useRef(0);
   const [previous, setPrevious] = useState<Record<string, string> | null>(null);
+  const [lastAction, setLastAction] = useState<"import" | "clear">("import");
 
   useEffect(() => {
     try {
@@ -61,6 +62,7 @@ export function BusinessModelCanvasUtility() {
       const next = normalizeCanvas(JSON.parse(await file.text()));
       if (revision !== importRevision.current) return;
       setPrevious(blocks);
+      setLastAction("import");
       setBlocks(next);
       setError("");
     } catch (cause) { if (revision === importRevision.current) setError(cause instanceof Error ? cause.message : "Could not import canvas."); }
@@ -87,13 +89,14 @@ export function BusinessModelCanvasUtility() {
     <div className="utility-chemistry business-canvas-shell" inert={!loaded}>
       <div className="utility-row-actions" style={{ justifyContent: "flex-end", flexWrap: "wrap" }}>
         <label className="utility-chip"><Upload size={13}/> Import JSON<input hidden type="file" accept=".json,application/json" onChange={event => { void importCanvas(event.target.files?.[0]); event.currentTarget.value = ""; }}/></label>
+        <button type="button" className="utility-chip" disabled={!Object.values(blocks).some(value => value.length)} onClick={() => { importRevision.current++; setPrevious(blocks); setLastAction("clear"); setBlocks({}); setError(""); }}>Clear canvas</button>
         <button type="button" className="utility-chip" onClick={exportJson}><Download size={13}/> Export JSON</button>
         <button type="button" className="utility-chip" onClick={exportMarkdown}>
           <Download size={13} /> Export Markdown
         </button>
       </div>
       {error && <p role="alert">{error}</p>}
-      {previous && <div role="status" className="utility-row-actions">Canvas imported. <button type="button" className="utility-chip" onClick={() => { importRevision.current++; setBlocks(previous); setPrevious(null); setError(""); }}>Undo import</button></div>}
+      {previous && <div role="status" className="utility-row-actions">{lastAction === "import" ? "Canvas imported." : "Canvas cleared."} <button type="button" className="utility-chip" onClick={() => { importRevision.current++; setBlocks(previous); setPrevious(null); setError(""); }}>Undo {lastAction}</button></div>}
       <div className="business-canvas-blocks" aria-label="Business model blocks">
         {SECTIONS.map((s) => (
           <label key={s.id} data-block={s.id} className="utility-chem-field">

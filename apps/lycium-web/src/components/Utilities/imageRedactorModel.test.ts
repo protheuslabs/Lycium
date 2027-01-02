@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeCropAndScale, normalizeRect } from "./imageRedactorModel";
+import { computeCropAndScale, normalizeRect, orderRedactionLayers } from "./imageRedactorModel";
 
 describe("image redactor model", () => {
   it("computes aspect-locked centered crop and scaled dimensions cleanly", () => {
@@ -19,4 +19,10 @@ it("bounds both output axes while preserving narrow portrait crops", () => {
   expect(computeCropAndScale(1000, 10000, "free", 1600)).toMatchObject({ outWidth: 410, outHeight: 4096 });
   expect(computeCropAndScale(10000, 1000, "free", NaN)).toMatchObject({ outWidth: 4096, outHeight: 410 });
   expect(computeCropAndScale(1, 10, "16:9", 1600)).toMatchObject({ sh: 1, outHeight: 1 });
+});
+
+it("keeps opaque redactions above later mosaics without changing ordering within each layer", () => {
+  const layers = [{ id: "solid", mode: "blackout" as const }, { id: "mosaic1", mode: "pixelate" as const }, { id: "mosaic2", mode: "pixelate" as const }];
+  expect(orderRedactionLayers(layers).map(layer => layer.id)).toEqual(["mosaic1", "mosaic2", "solid"]);
+  expect(layers[0]?.id).toBe("solid");
 });

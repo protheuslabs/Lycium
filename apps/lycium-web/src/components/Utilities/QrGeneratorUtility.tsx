@@ -3,13 +3,15 @@
 import { useMemo, useState } from "react";
 import { Download } from "lucide-react";
 import { computeContrast, normalizeHex } from "./colorContrastModel";
-import { buildQrPayload, generateQrArtifacts, type QrEccLevel, type QrMode, type WifiSecurity } from "./qrGeneratorModel";
+import { buildQrPayload, generateQrArtifacts, qrPngDimensions, type QrEccLevel, type QrMode, type WifiSecurity } from "./qrGeneratorModel";
 import "./studentUtilities.css";
 import "./qrGeneratorRefinements.css";
 
 export function QrGeneratorUtility() {
   const [mode, setMode] = useState<QrMode>("url");
   const [text, setText] = useState("https://lycium.org");
+  const [preserveTextWhitespace, setPreserveTextWhitespace] = useState(false);
+  const [pixelsPerModule, setPixelsPerModule] = useState(16);
   const [ssid, setSsid] = useState("Campus-Study");
   const [password, setPassword] = useState("");
   const [hiddenWifi, setHiddenWifi] = useState(false);
@@ -29,7 +31,7 @@ export function QrGeneratorUtility() {
   let qr: ReturnType<typeof generateQrArtifacts> | null = null;
   let error = "";
   try {
-    const payload = buildQrPayload({ mode, text, ssid, password, wifiSecurity, hiddenWifi, emailAddress, emailSubject, emailBody });
+    const payload = buildQrPayload({ mode, text, preserveTextWhitespace, ssid, password, wifiSecurity, hiddenWifi, emailAddress, emailSubject, emailBody });
     qr = generateQrArtifacts(payload, { ecc, fgColor: safeFg, bgColor: safeBg });
   } catch (err) {
     error = err instanceof Error ? err.message : "Could not encode QR data.";
@@ -43,18 +45,18 @@ export function QrGeneratorUtility() {
     a.href = url;
     a.download = "lycium-qr.svg";
     a.click();
-    URL.revokeObjectURL(url);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     setStatus("Downloaded SVG QR code.");
   };
 
   const downloadPng = () => {
     if (!qr) return;
-    const scale = 16;
+    const scale = pixelsPerModule;
     const canvas = document.createElement("canvas");
-    canvas.width = qr.size * scale;
-    canvas.height = qr.size * scale;
+    canvas.width = qrPngDimensions(qr.size, scale);
+    canvas.height = canvas.width;
     const ctx = canvas.getContext("2d");
-    if (!ctx) return;
+    if (!ctx) { setStatus("PNG export is unavailable. Try SVG instead."); return; }
     ctx.fillStyle = safeBg;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.fillStyle = safeFg;
@@ -64,28 +66,31 @@ export function QrGeneratorUtility() {
       });
     });
     canvas.toBlob(blob => {
-      if (!blob) return;
+      if (!blob) { setStatus("PNG export failed. Try SVG instead."); return; }
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
       a.download = "lycium-qr.png";
       a.click();
-      URL.revokeObjectURL(url);
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
       setStatus(`Downloaded PNG QR code (${canvas.width}×${canvas.height}).`);
     }, "image/png");
   };
 
   return (
-    <div className="utility-qr-studio">
+    <div className="utility-qr-studio" onChangeCapture={() => setStatus("")}>
       <div className="utility-qr-settings">
         <div className="utility-chip-row" role="group" aria-label="QR code payload type">
-          <button type="button" className="utility-chip" aria-pressed={mode === "url"} onClick={() => setMode("url")}>URL / Text</button>
-          <button type="button" className="utility-chip" aria-pressed={mode === "wifi"} onClick={() => setMode("wifi")}>Wi-Fi Card</button>
-          <button type="button" className="utility-chip" aria-pressed={mode === "email"} onClick={() => setMode("email")}>Email</button>
+          <button type="button" className="utility-chip" aria-pressed={mode === "url"} onClick={() => { setMode("url"); setStatus(""); }}>URL / Text</button>
+          <button type="button" className="utility-chip" aria-pressed={mode === "wifi"} onClick={() => { setMode("wifi"); setStatus(""); }}>Wi-Fi Card</button>
+          <button type="button" className="utility-chip" aria-pressed={mode === "email"} onClick={() => { setMode("email"); setStatus(""); }}>Email</button>
         </div>
 
         {mode === "url" && (
-          <label className="utility-chem-field"><span>Website URL or plain text</span><input aria-label="QR link or text" value={text} onChange={e => setText(e.target.value)} /></label>
+          <div className="utility-chemistry">
+            <label className="utility-chem-field"><span>Website URL or plain text</span><textarea rows={3} aria-label="QR link or text" value={text} onChange={e => setText(e.target.value)} /></label>
+            <label className="utility-inline-check"><input type="checkbox" checked={preserveTextWhitespace} onChange={e => setPreserveTextWhitespace(e.target.checked)}/> Keep leading and trailing whitespace</label>
+          </div>
         )}
 
         {mode === "wifi" && (
@@ -136,6 +141,10 @@ export function QrGeneratorUtility() {
             <small style={{ color: "var(--lycium-color-text-muted)", textAlign: "center" }}>
               Version {qr.version} · {qr.size}×{qr.size} modules · Local processing
             </small>
+            <label className="utility-chem-field">
+              <span>PNG resolution ({qrPngDimensions(qr.size, pixelsPerModule)} × {qrPngDimensions(qr.size, pixelsPerModule)} px)</span>
+              <select aria-label="PNG resolution" value={pixelsPerModule} onChange={e => setPixelsPerModule(Number(e.target.value))}><option value={4}>Compact · 4 px/module</option><option value={8}>Standard · 8 px/module</option><option value={16}>Large · 16 px/module</option><option value={20}>Print · 20 px/module</option></select>
+            </label>
             <div className="utility-qr-downloads">
               <button type="button" className="utility-primary-button" style={{ width: "100%" }} onClick={downloadPng}><Download size={15} /> Download PNG</button>
               <button type="button" className="utility-chem-action" style={{ width: "100%" }} onClick={downloadSvg}><Download size={15} /> Download SVG</button>

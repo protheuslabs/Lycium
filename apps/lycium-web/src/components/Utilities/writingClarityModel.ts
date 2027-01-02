@@ -94,11 +94,30 @@ export function analyzeWritingClarity(text: string): WritingClarityReport {
   for (const m of normalized.matchAll(FILLER_RE)) {
     if (m.index !== undefined) matches.push({ start: m.index, end: m.index + m[0].length, kind: "filler", note: "Hedge or filler phrase" });
   }
-  matches.sort((a, b) => a.start - b.start || b.end - a.end);
+  // Preserve actionable filler phrases even when the passive heuristic covers them.
+  const fillers = matches.filter(match => match.kind === "filler");
+  let firstFiller = 0;
+  const annotations = matches.flatMap(match => {
+    if (match.kind === "filler") return [match];
+    let parts = [match];
+    while (firstFiller < fillers.length && fillers[firstFiller]!.end <= match.start) firstFiller++;
+    for (let i = firstFiller; i < fillers.length; i++) {
+      const filler = fillers[i]!;
+      if (filler.start >= match.end) break;
+      parts = parts.flatMap(part => {
+        if (filler.end <= part.start || filler.start >= part.end) return [part];
+        return [
+          ...(part.start < filler.start ? [{ ...part, end: filler.start }] : []),
+          ...(filler.end < part.end ? [{ ...part, start: filler.end }] : []),
+        ];
+      });
+    }
+    return parts;
+  }).sort((a, b) => a.start - b.start || b.end - a.end);
 
   const spans: ClaritySpan[] = [];
   let cursor = 0;
-  for (const m of matches) {
+  for (const m of annotations) {
     if (m.start < cursor) continue;
     if (m.start > cursor) spans.push({ text: normalized.slice(cursor, m.start) });
     spans.push({ text: normalized.slice(m.start, m.end), kind: m.kind, note: m.note });

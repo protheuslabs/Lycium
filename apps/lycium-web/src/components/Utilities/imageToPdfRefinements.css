@@ -1,0 +1,14 @@
+/* Route-local styles: avoid relying on unconfigured utility class names. */
+.image-pdf-workspace { display: grid; gap: 14px; min-width: 0; }
+.image-pdf-upload { display: grid; gap: 5px; padding: 12px; border: 1px dashed var(--border, #8796a8); border-radius: 9px; cursor: pointer; }
+.image-pdf-upload input { max-width: 100%; min-width: 0; }
+.image-pdf-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr)); gap: 10px; min-width: 0; }
+.image-pdf-card { min-width: 0; overflow: hidden; border: 1px solid var(--border, #8796a8); border-radius: 8px; }
+.image-pdf-preview { display: flex; align-items: center; justify-content: center; height: 128px; overflow: hidden; background: color-mix(in srgb, currentColor 6%, transparent); }
+.image-pdf-preview img { display: block; width: 100%; height: 128px; object-fit: contain; }
+.image-pdf-preview img.image-pdf-preview-turned { width: min(128px, 100%); height: min(128px, 100%); }
+.image-pdf-card-body { display: grid; gap: 6px; padding: 8px; min-width: 0; }
+.image-pdf-filename { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.image-pdf-actions, .image-pdf-summary { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.image-pdf-summary { justify-content: space-between; }
+.image-pdf-layout { display: grid; gap: 10px; min-width: 0; border: 1px solid var(--border, #8796a8); border-radius: 8px; padding: 12px; }

@@ -43,3 +43,10 @@ Wide canvas arranges the existing nine sections by their conceptual relationship
 ## 2026-12-28 scoped workflow refinement
 
 Existing Strategyzer/Miro workflow references and prior source-only research suffice. Source review found blank canvas exports could not be imported, malformed mixed-type imports silently erased sections, and importing replaced the unsaved canvas without recovery. Canonical exports include all nine keys and reject type-invalid imports before modifying state; successful imports offer one-step undo until subsequent edits. Native file input, browser-local persistence and existing model reused; no source/dependency adoption. Route coverage attempts blank round-trip, invalid import preservation, undo and reload; production verification pending.
+
+
+## 2027-01-02 scoped workflow refinement
+
+Existing Strategyzer/Miro/Canvanizer references and prior pinned flyingwebie reference-only review remain sufficient. Repeated ideation required manually erasing all nine sections; a Clear canvas action now starts a blank canvas and offers immediate undo using the existing import-recovery pattern. Preserves nine section keys, state and portability; no dependency/source adoption. Next: assess named independent canvas drafts before expanding storage.
+
+Evidence: source-inspected against main; focused model suites 49/49 passed (where applicable), dedicated user-facing route regression in `e2e/jan2-business.spec.ts` prepared for integrated desktop/mobile verification. No maturity or score changes; production verification pending.

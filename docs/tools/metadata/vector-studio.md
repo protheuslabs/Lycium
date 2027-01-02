@@ -93,3 +93,10 @@ Quality dimensions: Usability and accessibility. No new claims about path contro
 ### Dec 29, 2026 — scoped workflow correction
 
 Editable import integrity: reject malformed snapshots without object arrays and SVG without any editable objects, rather than reporting successful empty imports. Import also clears redo history so an edit from another document cannot be restored into the newly opened file, and the new project appears in the saved picker. Existing Fabric pinned source and Figma/Inkscape import/edit references retained; no dependency change. Deterministic validation tests passed; browser scenarios prepared for invalid files and cross-project redo. Broader Fabric unsupported SVG behavior remains unverified. No assessment score or maturity promotion.
+
+
+## 2027-01-02 focused workflow pass
+
+One shared workflow reliability repair: before switching, creating, or importing a project, capture the current Fabric canvas and flush queued saves. Previously the debounced save could capture another design or make the edited project vanish from saved-project selection. Figma/Penpot design-document workflow and existing Fabric serializer/storage remain the reference and implementation. Same code also serves UI Designer; count once. Browser regression creates a second design immediately after edits, returns to the first and checks its exported objects.
+
+Reference coverage reused from the dated preceding reviews; no upstream source newly adopted or independent competitor parity asserted. Verification: jan2StudioModel.test.ts and/or e2e/jan2-studios.spec.ts; integrated and production verification pending. No quality score or maturity promotion.

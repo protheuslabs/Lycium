@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useState } from "react";
-import { buildDistributionChart, calculateDistribution, descriptiveStatistics, dotProduct, matrixAdd, matrixDeterminant, matrixInverse, matrixMultiply, matrixTranspose, normalizeVector, parseNumberList, resizeAugmentedGrid, solveLinearSystem, vectorAngleDegrees, vectorMagnitude, crossProduct } from "./mathAnalysisUtilityModel";
+import { buildDistributionChart, calculateDistribution, descriptiveStatistics, dotProduct, matrixAdd, matrixDeterminant, matrixInverse, matrixMultiply, matrixTranspose, normalizeVector, parseNumberList, projectVectors, resizeAugmentedGrid, solveLinearSystem, vectorAngleDegrees, vectorMagnitude, crossProduct } from "./mathAnalysisUtilityModel";
 import type { DistributionChartData, DistributionKind, NumericMatrix, Vector3 } from "./mathAnalysisUtilityModel";
 import "./utilityVisuals.css";
 
@@ -136,12 +136,8 @@ function readVector(x: string, y: string, z: string): Vector3 {
   if (![x, y, z].every(value => value.trim() !== "" && Number.isFinite(Number(value)))) throw new Error("Vector components must be finite numbers.");
   return [Number(x), Number(y), Number(z)];
 }
-function projectVector([x, y, z]: Vector3): [number, number] {
-  return [x - 0.45 * z, y - 0.35 * z];
-}
-function VectorArrow({ cx, cy, scale, vector, color, label }: { cx: number; cy: number; scale: number; vector: Vector3; color: string; label: string }) {
-  const [px, py] = projectVector(vector);
-  const x2 = cx + px * scale, y2 = cy - py * scale;
+function VectorArrow({ cx, cy, projection: [px, py], color, label }: { cx: number; cy: number; projection: [number, number]; color: string; label: string }) {
+  const x2 = cx + px, y2 = cy - py;
   const len = Math.hypot(x2 - cx, y2 - cy);
   if (len < 1) return <circle cx={cx} cy={cy} r="3.5" fill={color}/>;
   const ux = (x2 - cx) / len, uy = (y2 - cy) / len;
@@ -169,9 +165,8 @@ export function VectorCalculatorUtility() {
     result = typeof value === "number" ? `${numberLabel(value)}${mode === "angle" ? "°" : ""}` : value;
   } catch (cause) { error = cause instanceof Error ? cause.message : "Check vector components."; }
   const vectorsForScale = [firstVec, secondVec, resultVec].filter((v): v is Vector3 => Boolean(v));
-  const projectedExtents = vectorsForScale.flatMap(v => projectVector(v).map(Math.abs));
-  const maxExtent = Math.max(1, ...projectedExtents);
-  const scale = 86 / maxExtent;
+  const projections = projectVectors(vectorsForScale);
+  const projectionFor = (vector: Vector3) => projections[vectorsForScale.indexOf(vector)]!;
   const hasZ = vectorsForScale.some(v => v[2] !== 0);
   return <div className="utility-chemistry">
     <label className="utility-chem-field"><span>Operation</span><select value={mode} onChange={event => setMode(event.target.value as VectorMode)}><option value="magnitude">Magnitude of A</option><option value="normalize">Normalize A</option><option value="dot">Dot product A · B</option><option value="cross">Cross product A × B</option><option value="angle">Angle between A and B</option></select></label>
@@ -187,12 +182,12 @@ export function VectorCalculatorUtility() {
         <text x="276" y="102" className="utility-diagram-label">+x</text>
         <text x="158" y="20" className="utility-diagram-label">+y</text>
         {hasZ && <text x="86" y="166" className="utility-diagram-label">+z</text>}
-        <VectorArrow cx={150} cy={110} scale={scale} vector={firstVec} color="#3b82f6" label="A"/>
-        {secondVec && <VectorArrow cx={150} cy={110} scale={scale} vector={secondVec} color="#10b981" label="B"/>}
-        {resultVec && <VectorArrow cx={150} cy={110} scale={scale} vector={resultVec} color="#f59e0b" label={resultVecLabel}/>}
+        <VectorArrow cx={150} cy={110} projection={projectionFor(firstVec)} color="#3b82f6" label="A"/>
+        {secondVec && <VectorArrow cx={150} cy={110} projection={projectionFor(secondVec)} color="#10b981" label="B"/>}
+        {resultVec && <VectorArrow cx={150} cy={110} projection={projectionFor(resultVec)} color="#f59e0b" label={resultVecLabel}/>}
       </svg>
     </figure>}
-    <small>Vectors use three Cartesian components. Angles are reported in degrees.</small>
+    <small>Vectors use three Cartesian components and a shared diagram scale. Very short or zero projections appear as dots. Angles are reported in degrees.</small>
   </div>;
 }
 
@@ -200,13 +195,13 @@ export function DescriptiveStatisticsUtility() {
   const [input, setInput] = useState("2, 4, 4, 4, 5, 5, 7, 9");
   let summary: ReturnType<typeof descriptiveStatistics> | null = null, error = "";
   try { summary = descriptiveStatistics(parseNumberList(input)); } catch (cause) { error = cause instanceof Error ? cause.message : "Check the data values."; }
-  const result = summary ? `n = ${summary.count}\nMean: ${numberLabel(summary.mean)}\nMedian: ${numberLabel(summary.median)}\nMode: ${summary.modes.length ? summary.modes.map(numberLabel).join(", ") : "none"}\nPopulation variance: ${numberLabel(summary.variance)}\nPopulation standard deviation: ${numberLabel(summary.standardDeviation)}\nMin: ${numberLabel(summary.minimum)}\nQ1: ${numberLabel(summary.q1)}\nQ3: ${numberLabel(summary.q3)}\nMax: ${numberLabel(summary.maximum)}` : "—";
+  const result = summary ? `n = ${summary.count}\nMean: ${numberLabel(summary.mean)}\nMedian: ${numberLabel(summary.median)}\nMode: ${summary.modes.length ? summary.modes.map(numberLabel).join(", ") : "none"}\nPopulation variance: ${numberLabel(summary.variance)}\nPopulation standard deviation: ${numberLabel(summary.standardDeviation)}\nSample variance: ${summary.sampleVariance === null ? "undefined (n < 2)" : numberLabel(summary.sampleVariance)}\nSample standard deviation: ${summary.sampleStandardDeviation === null ? "undefined (n < 2)" : numberLabel(summary.sampleStandardDeviation)}\nMin: ${numberLabel(summary.minimum)}\nQ1: ${numberLabel(summary.q1)}\nQ3: ${numberLabel(summary.q3)}\nMax: ${numberLabel(summary.maximum)}` : "—";
   const sorted = summary ? parseNumberList(input).sort((a,b)=>a-b) : [];
   const iqr = summary ? summary.q3-summary.q1 : 0;
   const lowerWhisker = summary ? sorted.find(value=>value>=summary!.q1-1.5*iqr) ?? summary.minimum : 0;
   const upperWhisker = summary ? [...sorted].reverse().find(value=>value<=summary!.q3+1.5*iqr) ?? summary.maximum : 0;
   const outliers = summary ? sorted.filter(value=>value<lowerWhisker||value>upperWhisker) : [];
-  return <div className="utility-chemistry"><TextArea rows={2} label="Data values" value={input} onChange={setInput}/><Result>{result}</Result>{summary&&<figure className="utility-boxplot"><figcaption>Box-and-whisker plot · median-of-halves quartiles</figcaption><svg viewBox="0 0 600 130" role="img" aria-label={`Box plot: minimum ${numberLabel(summary.minimum)}, lower whisker ${numberLabel(lowerWhisker)}, first quartile ${numberLabel(summary.q1)}, median ${numberLabel(summary.median)}, third quartile ${numberLabel(summary.q3)}, upper whisker ${numberLabel(upperWhisker)}, maximum ${numberLabel(summary.maximum)}; ${outliers.length} outliers.`}>{(()=>{const min=Math.min(summary.minimum,...outliers),max=Math.max(summary.maximum,...outliers),span=max-min||1,x=(v:number)=>36+(v-min)/span*528;return <><path d={`M${x(lowerWhisker)} 65H${x(summary.q1)} M${x(summary.q3)} 65H${x(upperWhisker)} M${x(lowerWhisker)} 49V81 M${x(upperWhisker)} 49V81`} className="utility-boxplot-whisker"/><rect x={x(summary.q1)} y="40" width={Math.max(2,x(summary.q3)-x(summary.q1))} height="50" className="utility-boxplot-box"/><path d={`M${x(summary.median)} 40V90`} className="utility-boxplot-median"/>{outliers.map((value,index)=><circle key={`${value}-${index}`} cx={x(value)} cy={65+(index%3-1)*9} r="4" className="utility-boxplot-outlier"/>)}{[[summary.minimum,"Min"],[summary.q1,"Q1"],[summary.median,"Median"],[summary.q3,"Q3"],[summary.maximum,"Max"]].map(([v,label],i)=><g key={i}><path d={`M${x(v as number)} 94V99`} className="utility-boxplot-whisker"/><text x={x(v as number)} y="116" textAnchor="middle">{label} · {numberLabel(v as number)}</text></g>)}</>})()}</svg></figure>}<ErrorMessage>{error}</ErrorMessage><small>Values may be separated by commas, spaces, or semicolons. Variance is population variance; quartiles use the median-of-halves method. Points beyond 1.5×IQR are plotted as outliers.</small></div>;
+  return <div className="utility-chemistry"><TextArea rows={2} label="Data values" value={input} onChange={setInput}/><Result>{result}</Result>{summary&&<figure className="utility-boxplot"><figcaption>Box-and-whisker plot · median-of-halves quartiles</figcaption><svg viewBox="0 0 600 130" role="img" aria-label={`Box plot: minimum ${numberLabel(summary.minimum)}, lower whisker ${numberLabel(lowerWhisker)}, first quartile ${numberLabel(summary.q1)}, median ${numberLabel(summary.median)}, third quartile ${numberLabel(summary.q3)}, upper whisker ${numberLabel(upperWhisker)}, maximum ${numberLabel(summary.maximum)}; ${outliers.length} outliers.`}>{(()=>{const min=Math.min(summary.minimum,...outliers),max=Math.max(summary.maximum,...outliers),span=max-min||1,x=(v:number)=>36+(v-min)/span*528;return <><path d={`M${x(lowerWhisker)} 65H${x(summary.q1)} M${x(summary.q3)} 65H${x(upperWhisker)} M${x(lowerWhisker)} 49V81 M${x(upperWhisker)} 49V81`} className="utility-boxplot-whisker"/><rect x={x(summary.q1)} y="40" width={Math.max(2,x(summary.q3)-x(summary.q1))} height="50" className="utility-boxplot-box"/><path d={`M${x(summary.median)} 40V90`} className="utility-boxplot-median"/>{outliers.map((value,index)=><circle key={`${value}-${index}`} cx={x(value)} cy={65+(index%3-1)*9} r="4" className="utility-boxplot-outlier"/>)}{[[summary.minimum,"Min"],[summary.q1,"Q1"],[summary.median,"Median"],[summary.q3,"Q3"],[summary.maximum,"Max"]].map(([v,label],i)=><g key={i}><path d={`M${x(v as number)} 94V99`} className="utility-boxplot-whisker"/><text x={x(v as number)} y="116" textAnchor="middle">{label} · {numberLabel(v as number)}</text></g>)}</>})()}</svg></figure>}<ErrorMessage>{error}</ErrorMessage><small>Values may be separated by commas, spaces, or semicolons. Population variance divides by n; sample variance divides by n − 1 and requires at least two values. Quartiles use the median-of-halves method. Points beyond 1.5×IQR are plotted as outliers.</small></div>;
 }
 
 type DistributionField = { key: string; label: string; initial: string };

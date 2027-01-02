@@ -6,7 +6,7 @@ subject: "General"
 route: /utilities/form-builder
 priority: standard
 review_status: reviewed
-last_substantive_review: 2027-01-01
+last_substantive_review: 2027-01-02
 ---
 
 # Form Builder
@@ -52,3 +52,8 @@ Reused adequate dated references from this record and existing local model/UI pr
 ## 2027-01-01 focused workflow improvements
 
 Two response integrity gaps: untouched unchecked checkboxes were blank rather than false in CSV; impossible minimum/maximum combinations silently made forms unsatisfiable. Visible unchecked checkboxes now serialize an explicit false; hidden fields remain omitted. Invalid finite/range/integer length constraints are reported on the field and prevent response submission or form export until corrected. Existing Google Forms and Microsoft Forms typed question/validation references informed these bounded workflow corrections. No new dependency or source adoption. Model and grouped actual-route cases cover captured CSV and range guards. Integrated browser/live verification pending; no maturity or score promotion.
+
+## 2027-01-02 initialization and recovery
+
+The January 1 production browser pass exposed a race: editable starter controls appeared before stored form initialization, so early edits could be replaced by restored fields. Hold editing, preview and export until the browser storage load completes, with a status announcement during initialization. Existing Google Forms and Microsoft Forms references motivate restoring a saved draft before editing. Reuse existing React loading state and storage effect; no new code dependency or external source reuse. Delayed-script browser regression verifies no premature editor or export, restoration and durable title edits; combined release verification pending. No maturity promotion.
+Public Runium scoped GitHub import resolved exact main `e997d313d5c2aca1efbe42d38cb8db7b13f1d9ca` and two source dependencies; the paired official companion 0.8.0 applied the precise replacement, checkpointed and exported the one changed file with verified byte and ZIP hashes. Integrated native build/browser/Git delivery still required because Runium reports package-scoped native tasks unavailable. No runtime permission expansion.

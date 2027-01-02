@@ -24,3 +24,8 @@ last_substantive_review: 2026-12-16
 - [Typora](https://typora.io/) — workflow; Documents Markdown table support in a writing workspace; preserve editable source and verify table syntax works in real rendered documents.
 
 Reference review: 2026-12-27, first-party public descriptions/documentation only; no signed-in, hands-on desktop/mobile, source-license or output verification. New references are reference-only; no code, assets, data or dependencies adopted.
+
+## 2027-01-02 focused workflow pass
+
+- Spreadsheet import: TablesGenerator and TableConvert references identify pasting tables as a core workflow. Before this pass the tool required hand-entry of every cell. Paste TSV or CSV with an explicit separator/header row, preserve multiline quoted cells and blank columns, and reject malformed/oversized tables before replacing the grid. Reuses the existing strict CSV parser with an optional tab delimiter; no external parsing package, code, or assets adopted. Reference-only.
+- Structural recovery: TableConvert's documented undo workflow motivates restoring the exact previous grid, including alignment, after removing the last row/column, transposing, or importing. Subsequent direct edits clear the one-step undo to avoid discarding newer content. Model checks and dedicated browser cases cover both workflows; final production evidence belongs to release validation. Next: evaluate native clipboard matrix editing and broader export workflow; no new maturity assessment.

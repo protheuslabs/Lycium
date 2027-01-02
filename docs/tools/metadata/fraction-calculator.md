@@ -87,3 +87,10 @@ Existing Calculator.net, math.js and Fraction.js references retained. The scoped
 Typing or pasting a whole decimal with a trailing point (12.) showed an error; it now parses exactly, while a bare point is rejected.
 
 Existing references (Calculator.net and math.js fraction references) retained; Dec 27 reference adequacy review sufficient for this model-only defect correction. No new code/dependency adoption. All ten new regression cases failed before the changes; 49 focused model tests passed afterward. Standalone route browser cases added in `dec28-math.spec.ts`; browser execution and production verification are part of the combined batch. Quality dimensions: functional correctness and reliability; no maturity or score change. Next: verify normal and boundary inputs across desktop/mobile and reassess wider common workflows.
+
+## 2027-01-02 scoped workflow pass
+
+- Exact recurring decimals: the prior parser rejected `0.(3)`; accept a bounded parenthesized repeat suffix using the existing BigInt rational model (including negative, non-repeating prefix, and repeating nines).
+- Truthful decimal result: distinguish exact terminating display from rounded approximations by rationally comparing the displayed decimal with the computed fraction. Use ≈ only when needed; normal exact outputs and stacked fraction representation remain intact.
+- Existing Calculator.net / math.js references meet the simple-tool floor; pinned Fraction.js parser and tests above remain a suitable reference-only implementation; the pinned tests were rechecked on 2027-01-02 and include positive/negative parenthesized repeats like 123.4(56). No dependency or copied code.
+- Verification: unit regression suite `jan2-math.test.ts` and existing focused suites passed (64/64 overall; eight new scenarios initially red). Standalone workflow checks in `jan2-math.spec.ts` await shared local browser/production verification. Next: explore an independent clipboard result workflow. Quality impact: functional completeness and correctness, no score or maturity promotion.

@@ -99,6 +99,7 @@ export function VectorStudioUtility(props?: UtilityComponentProps & { variant?: 
     if (saveTimerRef.current !== null) window.clearTimeout(saveTimerRef.current);
     setSaveState("saving");
     saveTimerRef.current = window.setTimeout(() => {
+      saveTimerRef.current = null;
       const updated = { ...documentRef.current, canvas: canvas.toObject(["id", "name", "componentKey", "componentRole"]) };
       saveQueueRef.current = saveQueueRef.current.then(async () => {
         const saved = await saveVectorDocument(updated);
@@ -397,8 +398,25 @@ export function VectorStudioUtility(props?: UtilityComponentProps & { variant?: 
     uiSurfaceObject.set("fill", color); uiSurfaceObject.setCoords(); canvasRef.current.requestRenderAll(); writeHistory(); refreshSelection();
   };
 
+  // Capture the old design before any project transition replaces Fabric's
+  // canvas. Waiting for the queued writes also prevents an older save from
+  // setting the active project after the new design has opened.
+  const flushCurrentProject = async () => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    if (saveTimerRef.current !== null) window.clearTimeout(saveTimerRef.current);
+    if (snapshotTimerRef.current !== null) window.clearTimeout(snapshotTimerRef.current);
+    saveTimerRef.current = null; snapshotTimerRef.current = null;
+    ++saveRevisionRef.current;
+    const snapshot = { ...documentRef.current, canvas: canvas.toObject(["id", "name", "componentKey", "componentRole"]) };
+    await saveQueueRef.current;
+    const saved = await saveVectorDocument(snapshot);
+    setProjects(current => [saved, ...current.filter(item => item.id !== saved.id)]);
+  };
+
   const newProject = async () => {
     const canvas = canvasRef.current; if (!canvas) return;
+    try { await flushCurrentProject(); } catch { setNotice("Could not save the current design; project change canceled."); return; }
     const next = createVectorDocument({ kind: variant, title: variant === "ui" ? "Untitled interface" : "Untitled vector design" }); documentRef.current = next; setProject(next);
     restoringRef.current = true; canvas.clear(); canvas.backgroundColor = "#fff"; canvas.requestRenderAll(); restoringRef.current = false;
     historyRef.current = [JSON.stringify(canvas.toObject(["id", "name", "componentKey", "componentRole"]))]; futureRef.current = [];
@@ -407,6 +425,7 @@ export function VectorStudioUtility(props?: UtilityComponentProps & { variant?: 
   };
 
   const openProject = async (id: string) => {
+    try { await flushCurrentProject(); } catch { setNotice("Could not save the current design; project change canceled."); return; }
     const next = await getVectorDocument(id); const canvas = canvasRef.current;
     if (!next || !canvas) return;
     restoringRef.current = true; await canvas.loadFromJSON(next.canvas); restoringRef.current = false;
@@ -436,6 +455,7 @@ export function VectorStudioUtility(props?: UtilityComponentProps & { variant?: 
       const input = parseVectorDocument(JSON.parse(await file.text()));
       const canvas = canvasRef.current; if (!canvas) return;
       if (input.kind !== variant) throw new Error(`Open this ${input.kind === "ui" ? "UI Designer" : "Vector Studio"} project in its matching workspace.`);
+      await flushCurrentProject();
       const imported = { ...input, id: crypto.randomUUID(), title: `${input.title} copy`, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
       restoringRef.current = true; await canvas.loadFromJSON(imported.canvas); restoringRef.current = false;
       documentRef.current = { ...imported, canvas: canvas.toObject(["id", "name", "componentKey", "componentRole"]) }; setProject(documentRef.current);

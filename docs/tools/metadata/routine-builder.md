@@ -54,3 +54,11 @@ Verification: scoped model/browser regressions added in dec26-productivity; host
 Undo routine reset within the session while retaining subsequent explicit checkoffs, instead of irreversibly discarding progress. Existing Routinery routine and TickTick habit reference workflows inform reusable ordered steps and reset; pinned Vikunja remains reference-only. No code imported. Route acceptance in e2e/dec29-life.spec.ts. Remaining: running step timers.
 
 Quality dimensions: functional completeness, reliability, UI/UX. Existing reference coverage and local-only storage/privacy retained; no maturity change. Integrated desktop/mobile and production verification pending.
+
+
+## 2027-01-02 bounded workflow refinement
+
+- Reference-driven selection: Routinery reusable timed routines and TickTick recurring habit workflows; existing pinned Vikunja is reference-only. No new external dependency or external source copied; use existing browser-local state, shared search/recovery helpers and data model. Existing upstream implementation evidence remains reference-only, not a licensing or parity claim.
+- Improvement: Repeated reset previously accumulated checked steps from earlier runs; undo after a subsequent run could wrongly mark older steps complete. Undo now restores only the most recent reset's completion set, still respecting checkoffs that follow that reset.
+- User verification: dedicated actual route acceptance in `apps/lycium-web/e2e/jan2-life.spec.ts`; targeted deterministic life/goal/habit/reading/journal model tests passed (24/24). Integrated desktop/mobile, CI and live acceptance pending release. No quality score, maturity, visibility, or storage contract change.
+- Remaining: No background countdown timer execution.

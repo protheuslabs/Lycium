@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { calculatePipeReynolds, calculateStressStrain, calculateTorque, convertIntegerBase, solveKinematicsProfile } from "./EngineeringAdvancedUtilityModel";
-import type { KinematicsEquation, KinematicsProfile, KinematicsUnknown } from "./EngineeringAdvancedUtilityModel";
+import { calculatePipeReynolds, calculateStressStrain, calculateTorque, convertIntegerBase, solveKinematicsProfile, stressInputsToSI } from "./EngineeringAdvancedUtilityModel";
+import type { KinematicsEquation, KinematicsProfile, KinematicsUnknown, StressInputUnits } from "./EngineeringAdvancedUtilityModel";
 import { UtilityLineChart } from "./UtilityLineChart";
 import "./utilityVisuals.css";
 
@@ -20,9 +20,18 @@ export function KinematicsUtility() {
     profile = solveKinematicsProfile(equation, unknown, numericValues(values));
     result = `${Number(profile.solvedValue.toPrecision(7))} ${unknown === "time" ? "s" : unknown === "acceleration" ? "m/s²" : unknown === "displacement" ? "m" : "m/s"}`;
   } catch (cause) { error = cause instanceof Error ? cause.message : "Check the motion values."; }
+  const switchUnknown = (next: KinematicsUnknown) => {
+    if (next === unknown) return;
+    // Make the just-solved quantity available as an input for the next equation.
+    setValues(old => ({ ...old, ...(profile ? {
+      initialVelocity: String(profile.initialVelocity), finalVelocity: String(profile.finalVelocity),
+      acceleration: String(profile.acceleration), time: String(profile.time), displacement: String(profile.displacement),
+    } : {}), [next]: "" }));
+    setUnknown(next);
+  };
   return <div className="utility-chemistry">
-    <label className="utility-chem-field"><span>Equation</span><select value={equation} onChange={event => { const next = event.target.value as KinematicsEquation; setEquation(next); const nextUnknown = next === "velocity" ? "finalVelocity" : "displacement"; setUnknown(nextUnknown); setValues(old => ({ ...old, [nextUnknown]: "" })); }}><option value="velocity">v = u + at</option><option value="displacement">s = ut + ½at²</option></select></label>
-    <label className="utility-chem-field"><span>Solve for</span><select value={unknown} onChange={event => { const next = event.target.value as KinematicsUnknown; setUnknown(next); setValues(old => ({ ...old, [next]: "" })); }}>{keys.map(key => <option key={key} value={key}>{kinematicLabels[key]}</option>)}</select></label>
+    <label className="utility-chem-field"><span>Equation</span><select value={equation} onChange={event => { const next = event.target.value as KinematicsEquation; setEquation(next); switchUnknown(next === "velocity" ? "finalVelocity" : "displacement"); }}><option value="velocity">v = u + at</option><option value="displacement">s = ut + ½at²</option></select></label>
+    <label className="utility-chem-field"><span>Solve for</span><select value={unknown} onChange={event => switchUnknown(event.target.value as KinematicsUnknown)}>{keys.map(key => <option key={key} value={key}>{kinematicLabels[key]}</option>)}</select></label>
     <div className="utility-chem-grid">{keys.filter(key => key !== unknown).map(key => <Field key={key} label={kinematicLabels[key]} value={values[key]} onChange={value => setValues(old => ({ ...old, [key]: value }))}/>)}</div>
     <Result>{result}</Result>
     <ErrorMessage>{error}</ErrorMessage>
@@ -83,28 +92,40 @@ export function TorqueUtility() {
 
 export function StressStrainUtility() {
   const [force, setForce] = useState("1000"), [area, setArea] = useState("0.0001"), [length, setLength] = useState("1"), [extension, setExtension] = useState("0.0005");
+  const [units, setUnits] = useState<StressInputUnits>("si");
+  const lengthUnit = units === "si" ? "m" : "mm", areaUnit = `${lengthUnit}²`;
+  const switchUnits = (next: StressInputUnits) => {
+    if (next === units) return;
+    const convert = (text: string, scale: number) => {
+      if (!text.trim() || !Number.isFinite(Number(text))) return text;
+      const value = next === "laboratory" ? Number(text) * scale : Number(text) / scale;
+      return Number.isFinite(value) ? String(Number(value.toPrecision(15))) : "";
+    };
+    setArea(convert(area, 1e6)); setLength(convert(length, 1000)); setExtension(convert(extension, 1000)); setUnits(next);
+  };
   let values: ReturnType<typeof calculateStressStrain> | null = null, error = "";
-  try { values = calculateStressStrain(Number(force), Number(area), Number(length), Number(extension)); } catch (cause) { error = cause instanceof Error ? cause.message : "Check the material values."; }
+  try { values = calculateStressStrain(...stressInputsToSI([force, area, length, extension], units)); } catch (cause) { error = cause instanceof Error ? cause.message : "Check the material values."; }
   const extNum = Number(extension), lenNum = Number(length);
   const deltaPx = values ? (extNum === 0 ? 0 : Math.min(64, Math.max(8, (extNum / lenNum) * 1800))) : 0;
   const baseWidth = 170, x0 = 44;
 
   return <div className="utility-chemistry">
-    <div className="utility-chem-grid"><Field label="Tensile force (N)" value={force} onChange={setForce}/><Field label="Cross-sectional area (m²)" value={area} onChange={setArea}/><Field label="Original length (m)" value={length} onChange={setLength}/><Field label="Extension (m)" value={extension} onChange={setExtension}/></div>
+    <label className="utility-chem-field"><span>Specimen units</span><select value={units} onChange={event => switchUnits(event.target.value as StressInputUnits)}><option value="si">SI (m, m²)</option><option value="laboratory">Laboratory (mm, mm²)</option></select></label>
+    <div className="utility-chem-grid"><Field label="Tensile force (N)" value={force} onChange={setForce}/><Field label={`Cross-sectional area (${areaUnit})`} value={area} onChange={setArea}/><Field label={`Original length (${lengthUnit})`} value={length} onChange={setLength}/><Field label={`Extension (${lengthUnit})`} value={extension} onChange={setExtension}/></div>
     <Result>{values ? `Stress ${Number((values.stressPa / 1e6).toPrecision(6))} MPa · Strain ${Number(values.strain.toPrecision(6))} · E ${values.youngsModulusPa === null ? "undefined at zero strain" : `${Number((values.youngsModulusPa / 1e9).toPrecision(6))} GPa`}` : "—"}</Result>
     <ErrorMessage>{error}</ErrorMessage>
     {values && <figure className="utility-diagram-card">
       <figcaption>Tensile specimen illustration (deformation exaggerated for clarity)</figcaption>
-      <svg viewBox="0 0 360 140" role="img" aria-label={`Tensile specimen of original length ${length} m, area ${area} m², loaded by ${force} N, extending by ${extension} m.`}>
+      <svg viewBox="0 0 360 140" role="img" aria-label={`Tensile specimen of original length ${length} ${lengthUnit}, area ${area} ${areaUnit}, loaded by ${force} N, extending by ${extension} ${lengthUnit}.`}>
         <line x1={x0} y1="24" x2={x0} y2="108" stroke="var(--lycium-color-text)" strokeWidth="4"/>
         <rect x={x0} y="44" width={baseWidth + deltaPx} height="40" rx="3" fill="color-mix(in srgb,#3b82f6 25%,transparent)" stroke="#3b82f6" strokeWidth="2"/>
         <rect x={x0} y="44" width={baseWidth} height="40" fill="none" stroke="var(--lycium-color-text-muted)" strokeWidth="1.5" strokeDasharray="4 3"/>
         <line x1={x0 + baseWidth + deltaPx} y1="64" x2={x0 + baseWidth + deltaPx + 42} y2="64" stroke="#ef4444" strokeWidth="2.6"/>
         <polygon points={`${x0 + baseWidth + deltaPx + 48},64 ${x0 + baseWidth + deltaPx + 39},59 ${x0 + baseWidth + deltaPx + 39},69`} fill="#ef4444"/>
         <text x={x0 + baseWidth + deltaPx + 24} y="53" textAnchor="middle" fill="#ef4444" fontSize="10" fontWeight="700">F = {force} N</text>
-        <text x={x0 + baseWidth / 2} y="34" textAnchor="middle" className="utility-diagram-label">A = {area} m²</text>
-        <text x={x0 + baseWidth / 2} y="102" textAnchor="middle" className="utility-diagram-label">L₀ = {length} m</text>
-        {deltaPx > 0 && <text x={x0 + baseWidth + deltaPx / 2} y="102" textAnchor="middle" fill="#f59e0b" fontSize="10" fontWeight="700">ΔL = {extension} m</text>}
+        <text x={x0 + baseWidth / 2} y="34" textAnchor="middle" className="utility-diagram-label">A = {area} {areaUnit}</text>
+        <text x={x0 + baseWidth / 2} y="102" textAnchor="middle" className="utility-diagram-label">L₀ = {length} {lengthUnit}</text>
+        {deltaPx > 0 && <text x={x0 + baseWidth + deltaPx / 2} y="102" textAnchor="middle" fill="#f59e0b" fontSize="10" fontWeight="700">ΔL = {extension} {lengthUnit}</text>}
       </svg>
     </figure>}
     <small>Engineering stress and strain; Young’s modulus is inferred only for nonzero extension. Assumes a uniform specimen and linear elastic response.</small>
@@ -160,6 +181,7 @@ export function NumberBaseUtility() {
   return <div className="utility-chemistry">
     <div className="utility-chem-grid"><label className="utility-chem-field"><span>From base</span><select value={from} onChange={event => setFrom(Number(event.target.value))}>{bases.map(([base,label])=><option key={base} value={base}>{label}</option>)}</select></label><label className="utility-chem-field"><span>To base</span><select value={to} onChange={event => setTo(Number(event.target.value))}>{bases.map(([base,label])=><option key={base} value={base}>{label}</option>)}</select></label></div>
     <Field label="Whole number" value={input} onChange={setInput} inputMode="text"/>
+    <button type="button" className="utility-chem-action" disabled={!!error || from === to || result.length > 4096} onClick={() => { setInput(result); setFrom(to); setTo(from); }}>Reverse conversion</button>{!error && result.length > 4096 && <small>Result exceeds the 4,096-character input limit for reversing.</small>}
     <Result>{result}</Result>
     <ErrorMessage>{error}</ErrorMessage>
     <div className="utility-data-results" aria-label="All base equivalents"><div><span>Binary (base 2)</span><strong>{allResults[0]!.value}</strong></div><div><span>Octal (base 8)</span><strong>{allResults[1]!.value}</strong></div><div><span>Decimal (base 10)</span><strong>{allResults[2]!.value}</strong></div><div><span>Hexadecimal (base 16)</span><strong>{allResults[3]!.value}</strong></div></div>

@@ -6,7 +6,7 @@ subject: "General"
 route: /utilities/image-to-pdf
 priority: standard
 review_status: reviewed
-last_substantive_review: 2026-12-27
+last_substantive_review: 2027-01-02
 ---
 
 # Image to PDF
@@ -30,3 +30,11 @@ last_substantive_review: 2026-12-27
 
 - Mixed selections retain valid PNG/JPEG pages while identifying unsupported files; a wholly unsupported selection leaves the prior output unchanged. Clear pages resets the working list and invalidates the previous download without repeated deletion.
 - Reuse existing iLovePDF/Smallpdf references and pdf-lib; no new dependency. Browser regression verifies mixed upload generates an actual one-page PDF and clear removes prior output.
+
+## 2027-01-02 scoped workflow pass
+
+Existing Adobe, iLovePDF and Smallpdf layout workflows were adequate references; the [pdf-lib rotate/drawImage API](https://pdf-lib.js.org/docs/api/classes/pdfpage#drawimage) provides the direct implementation path. Installed pdf-lib **1.17.1** ([upstream tagged source](https://github.com/Hopding/pdf-lib/blob/v1.17.1/src/api/PDFPage.ts), src/api/PDFPage.ts drawImage, MIT license read in installed package). Installed direct dependencies: standard-fonts 1.0.0 MIT; upng 1.0.1 MIT; pako 1.0.11 MIT and Zlib; tslib 1.14.1 0BSD. Retain existing SVC-06B dependency and notices; no copied code or new package.
+- Functional workflow: rotate each scanned/photo page clockwise, see rotation in preview, and generate actual PDF geometry with aspect-preserving centering. Rotation invalidates any prior output; automatic orientation uses rotated dimensions.
+- Reliability: a failed image embed identifies the page number and filename, allowing removal/replacement and retry rather than an opaque conversion error.
+- Model tests cover all quarter-turn placement and size; browser tests download and parse a rotated real PDF, identify a deliberately corrupt page, remove it and regenerate. Scoped model tests passed; browser and deployment verification pending. Real scanner/printer workflow and comparative parity remain unverified; no rating change.
+Integrated visual inspection exposed rotated thumbnails escaping unstyled utility-class containers. The same page-rotation improvement now uses explicit scoped preview containment, responsive card layout and readable file/actions spacing. Verify the transformed preview stays within the card before PDF geometry/export checks.

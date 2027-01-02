@@ -63,3 +63,7 @@ Inspect the actual desktop and mobile tool, light and dark themes, primary inter
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
 - [x] Add a categorized palette of commonly used mathematical templates, such as integrals, limits, matrices and fractions.
+
+## 2027-01-02 source template placement
+
+MathLive and CodeCogs references describe coordinated visual/source equation editing. The existing template palette appended every template to the end regardless of selected LaTeX source. Templates now replace the source selection or insert at the last source cursor; editing via the separate visual field resets that source context. Retains shared MathLive dependency and canonical LaTeX (no additional code, assets or packages). A browser scenario verifies preserved surrounding expression and returned source focus. Final live verification belongs to the release; no independent comparison or maturity promotion. Next: evaluate math-field-native insertion at its own cursor.

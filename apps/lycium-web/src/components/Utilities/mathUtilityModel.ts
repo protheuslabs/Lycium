@@ -39,7 +39,16 @@ export function parseFraction(input: string): Fraction {
     const [, sign, whole, places] = decimal;
     return simplifyFraction(BigInt(`${sign}${whole}${places}`), 10n ** BigInt(places!.length));
   }
-  throw new Error("Enter an integer, finite decimal, fraction, or mixed number.");
+  // The parenthesized digits repeat indefinitely, e.g. 1.2(34).
+  const recurring = /^([+-]?)(\d*)\.(\d*)\((\d+)\)$/.exec(value);
+  if (recurring) {
+    const [, sign, whole, nonRepeating, repeating] = recurring;
+    const prefix = BigInt(whole! + nonRepeating! || "0");
+    const full = BigInt(whole! + nonRepeating! + repeating!);
+    const denominator = 10n ** BigInt(nonRepeating!.length) * (10n ** BigInt(repeating!.length) - 1n);
+    return simplifyFraction((sign === "-" ? -1n : 1n) * (full - prefix), denominator);
+  }
+  throw new Error("Enter an integer, decimal (including repeating decimals), fraction, or mixed number.");
 }
 
 export function fractionOperation(leftInput: string, rightInput: string, operation: "+" | "−" | "×" | "÷") {
@@ -66,6 +75,19 @@ export function formatFraction(value: Fraction) {
 export function fractionDecimal(value: Fraction) {
   const decimal = Number(value.numerator) / Number(value.denominator);
   return Number.isFinite(decimal) ? decimal.toPrecision(10).replace(/(?:\.0+|(?:(\.\d*?)0+))(e|$)/, "$1$2") : "Outside decimal range";
+}
+
+/** Compare the displayed (rounded) decimal as an exact rational, not a float. */
+export function fractionDecimalIsExact(value: Fraction) {
+  const decimal = fractionDecimal(value);
+  const match = /^([+-]?)(\d+)(?:\.(\d+))?(?:e([+-]?\d+))?$/i.exec(decimal);
+  if (!match) return false;
+  const [, sign, whole, places = "", exponent = "0"] = match;
+  const power = Number(exponent) - places.length;
+  const digits = BigInt(sign! + whole + places);
+  const numerator = power >= 0 ? digits * 10n ** BigInt(power) : digits;
+  const denominator = power < 0 ? 10n ** BigInt(-power) : 1n;
+  return numerator * value.denominator === value.numerator * denominator;
 }
 
 function finite(value: number, label: string) {
@@ -280,4 +302,23 @@ export function solveQuadratic(a: number, b: number, c: number): QuadraticSoluti
   const roots = [q / a, c / q].map(real => ({ real, imaginary: 0 })).sort((left, right) => left.real - right.real);
   if (roots.some(item => !Number.isFinite(item.real))) throw new Error("The roots are outside the supported numeric range.");
   return { discriminant, kind: "two-real", roots: roots.map(item => ({ ...item, real: Object.is(item.real, -0) ? 0 : item.real })) };
+}
+
+/** A vertex-centered preview that includes the real intercepts when available. */
+export function quadraticPreview(a: number, b: number, c: number) {
+  const solution = solveQuadratic(a, b, c);
+  if (a === 0) return null;
+  const vertexX = -(b / 2) / a;
+  const vertexY = c + (b / 2) * vertexX;
+  const rootDistance = Math.max(...solution.roots.map(root =>
+    Math.hypot(root.real - vertexX, root.imaginary)));
+  const radius = Math.max(1, rootDistance * 1.25, Math.abs(vertexX) * Number.EPSILON * 32);
+  const minX = vertexX - radius, maxX = vertexX + radius;
+  const points = Array.from({ length: 25 }, (_, index) => {
+    const offset = radius * (index / 12 - 1);
+    return a * offset * offset + vertexY;
+  });
+  if (![vertexX, vertexY, minX, maxX, ...points].every(Number.isFinite) ||
+      !Number.isFinite(maxX - minX) || !Number.isFinite(Math.max(...points) - Math.min(0, ...points))) return null;
+  return { vertexX, vertexY, minX, maxX, points };
 }

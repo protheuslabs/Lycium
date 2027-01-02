@@ -36,7 +36,7 @@ export function TerminalTrainerUtility() {
     commandDraft.current = "";
     const session: TerminalSessionRecord = { id: "trainer", name: "Trainer", cwd, status: "idle", history, output: [], clearRevision: 0 };
     try {
-      const simple = text === "date" ? new Date().toString() : text === "echo" ? "" : text.startsWith("echo ") ? text.slice(5) : null;
+      const simple = text === "date" ? new Date().toString() : null;
       if (simple !== null) {
         setLines(previous => [...previous, `${cwd} $ ${text}`, simple].slice(-300));
         setHistory(previous => [text, ...previous].slice(0, 100));
@@ -81,6 +81,6 @@ export function TerminalTrainerUtility() {
     </div>
     <div className="flex flex-wrap gap-2" aria-label="Example commands">{["help", "ls", "cat notes.txt", "mkdir practice"].map(example =>
       <button type="button" key={example} className="utility-chip" onClick={() => run(example)}>{example}</button>)}</div>
-    <small>Files exist only in this practice session. Use echo, date or help to explore, and arrow keys to recall commands.</small>
+    <small>Files exist only in this practice session. Use echo, date or help to explore, arrow keys to recall commands, and text redirection (&gt;) to write practice files.</small>
   </div>;
 }

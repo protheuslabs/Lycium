@@ -29,3 +29,7 @@ Verification covers targeted automated checks and TypeScript. Terminal filesyste
 ## 2026-12-28 improvement pass
 
 Existing GNU Coreutils, Webminal and JSLinux references establish command-history workflow for bounded shell training. Source reproduced ArrowUp/Down discarding an unfinished command and focus remaining on clicked command controls instead of prompt. Restore original draft after history navigation and return focus after run/reset. Existing browser filesystem reused; no dependency. Tests: dec28-text.spec.ts. Next: compare supported command semantics; no claim of real OS shell parity.
+
+## 2027-01-02 text redirection practice
+
+GNU Coreutils/Webminal command references motivate consistent echo, quoting and pipeline semantics within advertised simulation limits. The utility intercepted every echo command and printed it literally, bypassing the shared browser-filesystem backend's existing redirection, quoting and text pipelines. Route echo through that backend; retain date convenience, isolation and bounded command surface. Shared engine already implements pipes and redirects; no operating-system shell, downloaded code or dependency added. Targeted backend tests and dedicated direct-route browser scenario verify the text write/read and pipeline loop. Final production evidence belongs to release validation. Next: review practice-scoped completion using existing commands and avoid promising shell parity.

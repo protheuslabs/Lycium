@@ -5,6 +5,8 @@ import { Check, Download, Pencil, Plus, RotateCcw, Trash2 } from "lucide-react";
 import "./studentUtilities.css";
 import "./mealPlannerRefinements.css";
 import "./plannerEditing.css";
+import { restoreBusinessRecord } from "./dec30BusinessModel";
+import { gatheredBatch, restoreGatheredBatches, type RemovedRecord } from "./jan2LifeModel";
 
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
 type GroceryItem = { id: string; name: string; done: boolean };
@@ -17,7 +19,7 @@ export function MealPlannerUtility() {
   const [hydrated, setHydrated] = useState(false);
   const [exportStatus, setExportStatus] = useState("");
   const [removed, setRemoved] = useState<{ item: GroceryItem; index: number } | null>(null);
-  const [cleared, setCleared] = useState<GroceryItem[]>([]);
+  const [cleared, setCleared] = useState<RemovedRecord<GroceryItem>[][]>([]);
   const [alphabetical, setAlphabetical] = useState(false);
   const [editing, setEditing] = useState<{ id: string; name: string } | null>(null);
 
@@ -79,7 +81,7 @@ export function MealPlannerUtility() {
 
       {groceries.length > 0 && (
         <section className="meal-grocery-list">
-          <header><div><h3>Grocery checklist</h3><span>{purchasedCount} of {groceries.length} gathered</span></div><button type="button" className="utility-chip" onClick={() => { setCleared(current => [...current, ...groceries.filter(item => item.done && !current.some(old => old.id === item.id))]); if (editing && groceries.some(item => item.id === editing.id && item.done)) setEditing(null); setGroceries(current => current.filter(item => !item.done)); }} disabled={!purchasedCount}>Clear gathered</button></header>
+          <header><div><h3>Grocery checklist</h3><span>{purchasedCount} of {groceries.length} gathered</span></div><button type="button" className="utility-chip" onClick={() => { setCleared(current => [...current, gatheredBatch(groceries)]); if (editing && groceries.some(item => item.id === editing.id && item.done)) setEditing(null); setGroceries(current => current.filter(item => !item.done)); }} disabled={!purchasedCount}>Clear gathered</button></header>
           <div className="meal-grocery-progress" role="progressbar" aria-label="Grocery items gathered" aria-valuemin={0} aria-valuemax={groceries.length} aria-valuenow={purchasedCount}><span style={{ width: `${(purchasedCount / groceries.length) * 100}%` }} /></div>
           <button type="button" className="utility-chip" aria-pressed={alphabetical} onClick={() => setAlphabetical(value => !value)}>Alphabetical order</button>
           {(alphabetical ? [...groceries].sort((a, b) => a.name.localeCompare(b.name)) : groceries).map((g) => (
@@ -100,8 +102,8 @@ export function MealPlannerUtility() {
           ))}
         </section>
       )}
-      {removed && <button type="button" className="utility-chip" onClick={() => { setGroceries(current => { const next = [...current]; next.splice(Math.min(removed.index, next.length), 0, removed.item); return next; }); setRemoved(null); }}>Undo removal of {removed.item.name}</button>}
-      {cleared.length > 0 && <button type="button" className="utility-chip" onClick={() => { setGroceries(current => [...current, ...cleared.filter(item => !current.some(existing => existing.id === item.id))]); setCleared([]); }}><RotateCcw size={14}/> Undo clearing groceries</button>}
+      {removed && <button type="button" className="utility-chip" onClick={() => { setGroceries(current => restoreBusinessRecord(current, removed)); setRemoved(null); }}>Undo removal of {removed.item.name}</button>}
+      {cleared.length > 0 && <button type="button" className="utility-chip" onClick={() => { setGroceries(current => restoreGatheredBatches(current, cleared)); setCleared([]); }}><RotateCcw size={14}/> Undo clearing groceries</button>}
       {exportStatus && <p role="status">{exportStatus}</p>}
     </div>
   );

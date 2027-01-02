@@ -20,3 +20,19 @@ export function calculateAcquisition(price: string, cost: string, churn: string,
   const ratio = cac > 0 && rate > 0 ? unitProfit / (rate / 100) / cac : null;
   return { payback: payback !== null && Number.isFinite(payback) ? payback : null, ratio: ratio !== null && Number.isFinite(ratio) ? ratio : null };
 }
+
+/** Forecast the existing customer cohort, without assuming any new purchases. */
+export function projectPricingCohort(price: string, cost: string, customers: string, churn: string) {
+  const base = calculatePricing(price, cost, customers, churn);
+  if (!base) return null;
+  const survival = 1 - Number(churn) / 100;
+  let totalRevenue = 0, totalProfit = 0;
+  const rows = [];
+  for (let month = 1; month <= 12; month++) {
+    const share = survival ** (month - 1);
+    const revenue = base.mrr * share, profit = base.profit * share;
+    totalRevenue += revenue; totalProfit += profit;
+    rows.push({ month, customers: Number(customers) * share, revenue, profit });
+  }
+  return Number.isFinite(totalRevenue) && Number.isFinite(totalProfit) ? { rows, totalRevenue, totalProfit } : null;
+}

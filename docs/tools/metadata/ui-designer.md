@@ -84,3 +84,10 @@ Added reusable master/instance groups with explicit synchronization and horizont
 ### Dec 29, 2026 — scoped workflow correction
 
 Shared vector editor inherits import validation and project-local redo reset; see Vector Studio Dec 29. No new count or maturity promotion. No assessment score or maturity promotion.
+
+
+## 2027-01-02 focused workflow pass
+
+Inherits the shared Vector Studio project-transition pending-save repair, covered by separate UI Designer browser replay; counted once under Vector Studio. Existing Fabric direct dependency and reference workflow retained.
+
+Reference coverage reused from the dated preceding reviews; no upstream source newly adopted or independent competitor parity asserted. Verification: jan2StudioModel.test.ts and/or e2e/jan2-studios.spec.ts; integrated and production verification pending. No quality score or maturity promotion.

@@ -72,6 +72,9 @@ export function FormBuilderUtility() {
     setSubmissions(current => [...current, { id: crypto.randomUUID(), submittedAt: new Date().toISOString(), values: formResponseValues(fields, values) }]);
     setValues({}); setMessage("Response saved on this device.");
   };
+  // The initial render contains only placeholders until browser state is restored.
+  // Do not expose editable defaults or export actions before initialization.
+  if (!loaded) return <div className="form-builder" aria-busy="true"><p role="status">Loading saved form…</p></div>;
   return <div className="form-builder">
     <div className="form-builder-titlebar"><label>Form title<input value={title} onChange={e => setTitle(e.target.value)}/></label>
       <div className="form-builder-actions">

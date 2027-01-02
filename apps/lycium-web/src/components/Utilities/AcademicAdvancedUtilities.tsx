@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AlarmClock, BarChart3, Check, ChevronRight, ListTodo, Pause, Play, RotateCcw, Settings2, SkipForward, Timer, X } from "lucide-react";
 import MathField from "../Math/MathField";
 import { normalizeSymbolSearch, matchesSymbolSearch, parsePickerEntries, pickRandomIndexFromPool, pomodoroSeconds, validateCitationInput } from "./AcademicAdvancedUtilityModel";
@@ -64,8 +64,27 @@ const LATEX_TEMPLATE_CATEGORIES = [
 export function LatexEquationUtility() {
   const [latex, setLatex] = useState("\\frac{-b \\pm \\sqrt{b^2-4ac}}{2a}"), [copied, setCopied] = useState(false), [category, setCategory] = useState("calculus");
   const activeTemplates = LATEX_TEMPLATE_CATEGORIES.find(item => item.id === category)?.templates ?? [];
-  const insertTemplate = (template: string) => { setLatex(current => current === "" ? template : `${current} ${template}`); setCopied(false); };
-  return <div className="utility-chemistry"><div className="utility-latex-field"><MathField value={latex} label="LaTeX equation" onChange={value=>{setLatex(value);setCopied(false);}} variant="practice"/></div><p className="utility-latex-caption">Edit the expression above. It is rendered by MathLive while retaining copyable LaTeX.</p><Field label="LaTeX source" value={latex} onChange={value=>{setLatex(value);setCopied(false);}} multiline/><div className="utility-latex-palette" aria-label="Mathematical templates">
+  const sourceRef = useRef<HTMLTextAreaElement>(null);
+  const lastSourceSelection = useRef<{ start: number; end: number } | null>(null);
+  const rememberSelection = () => {
+    const source = sourceRef.current;
+    if (source) lastSourceSelection.current = {start: source.selectionStart, end: source.selectionEnd};
+  };
+  const insertTemplate = (template: string) => {
+    const selection = lastSourceSelection.current;
+    if (selection) {
+      const after = latex.slice(selection.end);
+      const inserted = /\\[A-Za-z]+$/.test(template) && /^[A-Za-z]/.test(after) ? template + " " : template;
+      setLatex(latex.slice(0, selection.start) + inserted + after);
+      const end = selection.start + inserted.length;
+      lastSourceSelection.current = {start: end, end};
+      requestAnimationFrame(() => { sourceRef.current?.focus(); sourceRef.current?.setSelectionRange(end, end); });
+    } else {
+      setLatex(current => current === "" ? template : `${current} ${template}`);
+    }
+    setCopied(false);
+  };
+  return <div className="utility-chemistry"><div className="utility-latex-field"><MathField value={latex} label="LaTeX equation" onChange={value=>{lastSourceSelection.current = null; setLatex(value);setCopied(false);}} variant="practice"/></div><p className="utility-latex-caption">Edit the expression above. It is rendered by MathLive while retaining copyable LaTeX.</p><label className="utility-chem-field"><span>LaTeX source</span><textarea ref={sourceRef} value={latex} rows={3} onSelect={rememberSelection} onFocus={rememberSelection} onChange={event=>{setLatex(event.target.value);rememberSelection();setCopied(false);}}/></label><div className="utility-latex-palette" aria-label="Mathematical templates"><small>Templates replace the selected source text, or insert at its cursor.</small>
   <label className="utility-chem-field"><span>Template category</span><select aria-label="LaTeX template category" value={category} onChange={event => setCategory(event.target.value)}>{LATEX_TEMPLATE_CATEGORIES.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}</select></label>
   <div className="utility-latex-templates">{activeTemplates.map(([name, template]) => <button type="button" key={name} aria-label={`Insert ${name} template`} onClick={() => insertTemplate(template)}><strong>{name}</strong><code>{template}</code></button>)}</div>
 </div>

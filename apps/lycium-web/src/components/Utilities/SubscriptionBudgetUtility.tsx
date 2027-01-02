@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Download } from "lucide-react";
-import { annualizedSubscriptionCost, auditSubscriptions, type BillingCadence, type SubscriptionItem } from "./subscriptionBudgetModel";
+import { annualizedSubscriptionCost, auditSubscriptions, validateSubscriptionItems, type BillingCadence, type SubscriptionItem } from "./subscriptionBudgetModel";
 import "./studentUtilities.css";
 import "./subscriptionBudgetRefinements.css";
 
@@ -30,6 +30,8 @@ export function SubscriptionBudgetUtility() {
   const [newCadence, setNewCadence] = useState<BillingCadence>("monthly");
   const [hydrated, setHydrated] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [removed, setRemoved] = useState<{ item: SubscriptionItem; index: number } | null>(null);
+  const [restoreWarning, setRestoreWarning] = useState("");
 
   useEffect(() => {
     try {
@@ -39,7 +41,11 @@ export function SubscriptionBudgetUtility() {
         returnPct?: string;
         impulsePrice?: string;
       } | null;
-      if (Array.isArray(saved?.items)) setItems(saved.items);
+      if (Array.isArray(saved?.items)) {
+        const valid = validateSubscriptionItems(saved.items);
+        setItems(valid);
+        if (valid.length !== saved.items.length) setRestoreWarning("Some invalid saved subscriptions could not be restored.");
+      }
       if (typeof saved?.hourlyWage === "string") setHourlyWage(saved.hourlyWage);
       if (typeof saved?.returnPct === "string") setReturnPct(saved.returnPct);
       if (typeof saved?.impulsePrice === "string") setImpulsePrice(saved.impulsePrice);
@@ -87,7 +93,8 @@ export function SubscriptionBudgetUtility() {
   };
 
   return (
-    <div className="utility-chemistry">
+    <div className="utility-chemistry" inert={!hydrated}>
+      {restoreWarning && <p role="status">{restoreWarning}</p>}
       <div className="utility-subgrid">
         <label className="utility-chem-field"><span>After-tax hourly pay ($/hr)</span><input inputMode="decimal" value={hourlyWage} onChange={e => setHourlyWage(e.target.value)} /></label>
         <label className="utility-chem-field"><span>Impulse buy check ($)</span><input inputMode="decimal" value={impulsePrice} onChange={e => setImpulsePrice(e.target.value)} /></label>
@@ -128,12 +135,13 @@ export function SubscriptionBudgetUtility() {
                 {item.keep ? "Keep" : "Cut"}
               </button>
               <button type="button" className="utility-chip" aria-label={`Edit ${item.name}`} onClick={() => { setEditingId(item.id); setNewName(item.name); setNewCost(String(item.cost)); setNewCadence(item.cadence); }}>Edit</button>
-              <button type="button" className="utility-chip" aria-label={`Remove ${item.name}`} onClick={() => { if (editingId === item.id) clearDraft(); setItems(curr => curr.filter(s => s.id !== item.id)); }}>Remove</button>
+              <button type="button" className="utility-chip" aria-label={`Remove ${item.name}`} onClick={() => { if (editingId === item.id) clearDraft(); setRemoved({ item, index: items.indexOf(item) }); setItems(curr => curr.filter(s => s.id !== item.id)); }}>Remove</button>
             </div>
           </div>
         ))}
       </section>
 
+      {removed && <div role="status" className="utility-row-actions">Removed {removed.item.name}. <button type="button" className="utility-chip" onClick={() => { const { item, index } = removed; setItems(current => { const next = [...current]; next.splice(index, 0, item); return next; }); setRemoved(null); }}>Undo removal</button></div>}
       <div className="subscription-summary">
         <div><span>All subscriptions (monthly / annual)</span><strong><output aria-live="polite">${audit.totalMonthly.toFixed(2)}/mo · ${audit.totalAnnual.toFixed(2)}/yr</output></strong></div>
         <div><span>Remaining monthly cost after cuts</span><strong>${audit.keptMonthly.toFixed(2)}/mo</strong></div>
